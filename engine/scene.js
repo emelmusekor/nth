@@ -321,5 +321,97 @@
     else pose = this.pose;
     return this.look(pose, now);
   };
+  /* ---------- 돌아다니는 동물과 누르면 반응하는 물건(모드 공용) ----------
+     장면 묶음이 DEF.critters(host) 로 [{kind:'cat'|'bird', X, Y, Z, area:[x0,y0,x1,y1], key:function(o){}, color}] 를 주면
+     CRITTERS.tick 이 사람 목록에 넣고(없어졌으면 다시) 돌아다니게 한다. 물건은 objects 에서 tap: CRITTERS.poke('bell', 'ring') 처럼 단다. */
+  var CR = {};
+  function crSpr(key, rows, map, ax, ay) { return CR[key] || (CR[key] = ISO.grid(rows, map, ax, ay)); }
+  function catMap(col) {
+    var c = col === 'gray' ? [PAL.C.slate3, PAL.C.slate4] : col === 'black' ? [PAL.C.night1, PAL.C.night2] : col === 'white' ? [PAL.C.slate5, PAL.C.white] : [PAL.C.amb1, PAL.C.amb2];
+    return { k: PAL.C.night0, o: c[0], O: c[1], e: PAL.C.leaf3, p: PAL.C.pink };
+  }
+  var CAT = {
+    walk0: ['.........k.k.', '.k......kOkOk', 'kOk.....kOOek', '.kk.kkkkkOOOk', '..kOOoooOOkk.', '..kOooooook..', '...k.k..k.k..'],
+    walk1: ['.........k.k.', '..k.....kOkOk', '.kOk....kOOek', '..kkkkkkkOOOk', '..kOOoooOOkk.', '..kOooooook..', '..k...kk...k.'],
+    sit: ['....k.k..', '...kOkOk.', '...kOOek.', '...kOOOk.', '..kOooOk.', '.kOoooOk.', 'k.kOoooOk', 'Ok.kOooOk', '.Okkkkkk.'],
+    sleep: ['.......k.k.', '..kkkkkOkOk', '.kOoooOOOOk', 'kOooooooOpk', 'kOOooooOOk.', '.kkkkkkkkk.']
+  };
+  var BIRD = {
+    peck0: ['....kk..', '...kSSka', 'kk.kssk.', 'kSkssssk', '.kssssk.', '..kkkk..', '...a.a..'],
+    peck1: ['........', '........', 'kk..kk..', 'kSkkSSk.', '.ksssSka', '..kkkk..', '...a.a..'],
+    fly0: ['k......k', 'sk....ks', '.sk..ks.', '..kSSk..', '...kk...'],
+    fly1: ['........', 'kkk..kkk', '.sskkss.', '..kSSk..', '...kk...']
+  };
+  var BMAP = { k: PAL.C.night0, s: PAL.C.slate4, S: PAL.C.slate5, a: PAL.C.amb1 };
+  function makeCritter(spec) {
+    var o = { crit: spec.kind, X: spec.X, Y: spec.Y, Z: spec.Z || 0, Z0: spec.Z || 0, area: spec.area, keyFn: spec.key, col: spec.color || 'amber', mode: 'sit', t: 0, speed: spec.kind === 'cat' ? 0.018 : 0.03, flip: false, home: { X: spec.X, Y: spec.Y }, noShadow: true };
+    o.shadow = spec.kind === 'cat' ? [4, 1] : [2, 1];
+    o.updKey = function () { this.key = this.keyFn ? this.keyFn(this) : this.X + this.Y + 0.5; };
+    o.sprite = function (now) {
+      if (this.crit === 'cat') {
+        var m = catMap(this.col), c = this.col;
+        if (this.mode === 'walk') { var f = Math.floor(now / 160) % 2; return crSpr('cw' + f + c, CAT['walk' + f], m, 7, 6); }
+        if (this.mode === 'sleep') return crSpr('cs' + c, CAT.sleep, m, 6, 5);
+        return crSpr('ct' + c, CAT.sit, m, 5, 8);
+      }
+      if (this.mode === 'fly' || this.mode === 'back') { var g = Math.floor(now / 90) % 2; return crSpr('bf' + g, BIRD['fly' + g], BMAP, 4, 3); }
+      var p = ((now + this.ph) % 1400) < 220 ? 1 : 0; return crSpr('bp' + p, BIRD['peck' + p], BMAP, 4, 6);
+    };
+    o.ph = Math.random() * 2000 | 0;
+    o.tap = function (me, host) {
+      if (me.crit === 'cat') { if (root.SFX) SFX.play('meow'); host.bubble(me, me.mode === 'sleep' ? 'bang' : Math.random() < 0.5 ? 'heart' : 'paw', 1300); me.mode = 'sit'; me.target = null; me.t = performance.now() + 2500; }
+      else flyAway(me, host);
+    };
+    o.updKey();
+    return o;
+  }
+  function flyAway(b, host) {
+    if (b.mode === 'fly' || b.mode === 'back' || b.hidden) return;
+    if (root.SFX) SFX.play('flap');
+    b.mode = 'fly'; b.vx = (Math.random() < 0.5 ? -1 : 1) * (0.05 + Math.random() * 0.03); b.vy = -0.04; b.t = performance.now() + 1800; b.flip = b.vx < 0;
+  }
+  function inside(a, X, Y) { return X >= a[0] && X <= a[2] && Y >= a[1] && Y <= a[3]; }
+  function critTick(host, now, dt) {
+    var def = host.def; if (!def.critters) return;
+    var has = host.actors.some(function (a) { return a.crit; });
+    if (!has) { (def.critters(host) || []).forEach(function (sp) { host.actors.push(makeCritter(sp)); }); }
+    var hero = host.hero;
+    host.actors.forEach(function (o) {
+      if (!o.crit) return;
+      if (o.crit === 'cat') {
+        if (o.target) {
+          var dx = o.target.X - o.X, dy = o.target.Y - o.Y, d = Math.sqrt(dx * dx + dy * dy), mv = o.speed * dt;
+          if (d <= mv) { o.X = o.target.X; o.Y = o.target.Y; o.target = null; o.mode = 'sit'; o.t = now + 2500 + Math.random() * 4000; }
+          else { o.X += dx / d * mv; o.Y += dy / d * mv; o.flip = (dx - dy) < 0; }
+          o.updKey(); return;
+        }
+        if (now < o.t) return;
+        var r = Math.random();
+        if (r < 0.6) { o.mode = 'walk'; o.target = { X: o.area[0] + Math.random() * (o.area[2] - o.area[0]), Y: o.area[1] + Math.random() * (o.area[3] - o.area[1]) }; }
+        else if (r < 0.8) { o.mode = 'sleep'; o.t = now + 7000 + Math.random() * 6000; }
+        else { o.mode = 'sit'; o.t = now + 3000; if (Math.random() < 0.5) host.bubble(o, 'note', 1100); }
+        return;
+      }
+      // 새: 쪼다가 가끔 옆으로 깡충, 누르거나 사람이 가까이 오면 날아갔다가 돌아온다
+      if (o.mode === 'fly') {
+        o.X += o.vx * dt; o.Y += o.vy * dt * 0.3; o.Z += 0.03 * dt; o.updKey();
+        if (now > o.t) { o.hidden = true; o.mode = 'gone'; o.t = now + 6000 + Math.random() * 6000; }
+        return;
+      }
+      if (o.mode === 'gone') { if (now > o.t) { o.hidden = false; o.mode = 'back'; o.X = o.home.X - o.vx * 900; o.Y = o.home.Y; o.Z = o.Z0 + 30; o.flip = o.vx > 0; } return; }
+      if (o.mode === 'back') {
+        var bx = o.home.X - o.X; o.X += Math.sign(bx) * Math.min(Math.abs(bx), 0.06 * dt); o.Z = Math.max(o.Z0, o.Z - 0.035 * dt); o.updKey();
+        if (Math.abs(bx) < 0.5 && o.Z <= o.Z0) { o.mode = 'sit'; o.t = now + 1000; }
+        return;
+      }
+      if (hero && !hero.hidden && Math.abs(hero.X - o.X) + Math.abs(hero.Y - o.Y) < 10 && Math.abs((hero.Z || 0) - o.Z0) < 6) { flyAway(o, host); return; }
+      if (now > o.t) { o.t = now + 1500 + Math.random() * 3000; var nx = o.X + (Math.random() * 6 - 3), ny = o.Y + (Math.random() * 4 - 2); if (inside(o.area, nx, ny)) { o.flip = nx < o.X; o.X = nx; o.Y = ny; o.home = { X: nx, Y: ny }; o.updKey(); } }
+    });
+  }
+  /* 물건을 누르면: 소리 + 말풍선(+ 할 일) */
+  function poke(sound, bub, fn) {
+    return function (o, host) { if (sound && root.SFX) SFX.play(sound); if (bub) host.bubble(o, bub, 1300); if (fn) fn(o, host); };
+  }
+  root.CRITTERS = { tick: critTick, poke: poke, make: makeCritter, catRows: CAT, birdRows: BIRD, sprite: crSpr };
   root.SceneHost = SceneHost; root.Walker = Walker;
 })(typeof window !== 'undefined' ? window : globalThis);

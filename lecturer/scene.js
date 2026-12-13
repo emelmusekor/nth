@@ -450,13 +450,13 @@
     LAMPS.forEach(function (l, i) { Q('lamp' + i, lampSpr, l[0], l[1] - 5, band(l[1]) + l[0] + l[1] + 1, [3, 1]); });
     Q('stop', busStopSpr, STOPX, 92, 5000 + STOPX + 92 + 10, null);
     Q('stopbin', function () { return binSpr(); }, STOPX - 8, 96, 5000 + STOPX + 90, [3, 1]);
-    Q('postbox', function () { return postboxSpr(); }, 186, 141, 5000 + 186 + 144, [4, 2]);
+    Q('postbox', function () { return postboxSpr(); }, 186, 141, 5000 + 186 + 144, [4, 2], { tap: CRITTERS.poke('page', 'mail') });
     Q('sigA', function (se, nt) { return signalSpr(nt); }, CW0 - 4, 104, 5000 + CW0 + 100, [2, 1]);
     Q('sigB', function (se, nt) { return signalSpr(nt); }, CW1 + 2, 139, 5000 + CW1 + 141, [2, 1]);
     for (var f = 0; f < 4; f++) Q('fence' + f, function (se) { return fenceSpr(100, se); }, 120 + f * 102, 87, 4000 + f, null);
     Q('gateA', gateSpr, 108, 84, 4000 - 1, [5, 2]);
     Q('fenceL', function (se) { return fenceSpr(100, se); }, -460, 87, 3990, null);
-    Q('slide', slideSpr, 250, 56, 250 + 56 + 10, [10, 3]);
+    Q('slide', slideSpr, 250, 56, 250 + 56 + 10, [10, 3], { tap: CRITTERS.poke('pop', 'laugh') });
     Q('benchY', benchSpr, 186, 66, 186 + 66 + 8, [6, 2]);
     Q('bedA', function (se) { return flowerBed(90, se); }, 4, -26, -1600, null);
     Q('bedB', function (se) { return flowerBed(60, se); }, 152, 76, 152 + 76 + 30, null);
@@ -465,7 +465,7 @@
     Q('parkBed', function (se) { return flowerBed(40, se); }, -96, 76, -2390, null);
     Q('parkBench', benchSpr, -40, 64, -2380, [6, 2]);
     Q('parasol', parasolSpr, 214, 178, 10000 + 214 + 186, [9, 3]);
-    Q('vend', function (se, nt) { return vendSpr(nt); }, 206, 166, 10000 + 206 + 170, [4, 2]);
+    Q('vend', function (se, nt) { return vendSpr(nt); }, 206, 166, 10000 + 206 + 170, [4, 2], { tap: CRITTERS.poke('coin', 'can') });
     Q('carP1', function (se, nt) { return carSpr(R.blue, nt); }, -204, 172, 10000 - 1900, [10, 4]);
     Q('carP2', function (se, nt) { return carSpr(WHITE, nt); }, -182, 206, 10000 - 1890, [10, 4]);
     Q('carP3', function (se, nt) { return carSpr(R.red, nt); }, -40, 248, 10000 - 40 + 248, [10, 4]);
@@ -1050,6 +1050,31 @@
     if (frame !== undefined) { P.dot(1 + frame, 1, 8, C.white); P.dot(1, 1 + frame, 10, C.slate6); }
     return P.sprite();
   }
+  /* 탈것·계절 소품(옆에서 본 도트) */
+  function bikeSpr() {
+    return ISO.grid(['............kk...', '..kkkk......kk...', '...kk......k.....', '...krrrrrrrk.....', '..krk....krk.....', '.kkkkk..kkkkk....', 'kwk.rkkkk.kwk.k..', 'kwskkk...kwskk...', 'kwwk.....kwwk....', '.kk.......kk.....'],
+      { k: C.night0, r: C.red2, w: C.slate5, s: C.slate3 }, 8, 9);
+  }
+  function scooterSpr() {
+    return ISO.grid(['..kk..........', '...k..........', '...k..........', '...ak.........', '...ak..kkkkk..', '...aakkAAAAAk.', '..kaaaaaaaaak.', '.kkk.kkkk.kkk.', 'k.s.k....k.s.k', '.kkk......kkk.'],
+      { k: C.night0, a: C.amb1, A: C.amb2, s: C.slate4 }, 7, 9);
+  }
+  function snowmanSpr() {
+    return ISO.grid(['..kkkkk..', '..kKKKk..', '.kkkkkkk.', '..kwwwk..', '.kwkwkwk.', '.kwwawwk.', '..kwwwk..', '.kwrrrwk.', 'kwwkwwwwk', 'kwwwwwwwk', 'kwwkwwwwk', 'kwwwwwwwk', '.kwwwwwk.', '..kkkkk..'],
+      { k: C.night0, K: C.slate2, w: C.white, a: C.amb1, r: C.red1 }, 4, 13);
+  }
+  function leafPileSpr() {
+    return ISO.grid(['....kkkk.....', '..kkarOrakk..', '.karOaraOrak.', 'kaOraOarOraOk', '.kkkkkkkkkkk.'],
+      { k: C.wood0, a: C.amb1, O: C.amb2, r: C.red2 }, 6, 4);
+  }
+  function melonSpr() {
+    return ISO.grid(['..kkkkk..', '.kgGgGgk.', 'kGgGgGgGk', 'krrrrrrrk', '.kRkRkRk.', '..kkkkk..'],
+      { k: C.night0, g: C.leaf1, G: C.leaf2, r: C.red2, R: C.pink }, 4, 5);
+  }
+  function kiteSpr() {
+    return ISO.grid(['...k...', '..kak..', '.kaAak.', 'kaAAAak', '.krRrk.', '..krk..', '...k...', '....k..', '...r...', '....k..', '.....r.'],
+      { k: C.night0, a: C.amb1, A: C.amb3, r: C.red1, R: C.red2 }, 3, 10);
+  }
   function plantSpr(size) {
     var P = new ISO.Painter(50);
     P.box(0, 0, 0, 4, 4, 4, R.amber, { paint: function (f, u, v) { return f !== 'top' && v === 3 ? C.amb3 : null; } });
@@ -1145,7 +1170,7 @@
       A('seat' + i, once('seat' + tier + (i % 4), function () { return seatSpr(cl, false); }), s.sx - 3, s.sy - 4, 0, K(s.sx - 3, s.sy - 4, 7), { quiet: true });
       A('back' + i, once('back' + tier + (i % 4), function () { return seatSpr(cl, true); }), s.sx + 4, s.sy - 4, 0, K(s.sx + 4, s.sy - 4, 12), { quiet: true });
     });
-    A('cpot', once('cpot', function () { return potSpr(true); }), 96, 2, 0, K(96, 2, 6), { quiet: true, shadow: [5, 2] });
+    A('cpot', once('cpot', function () { return potSpr(true); }), 96, 2, 0, K(96, 2, 6), { quiet: true, shadow: [5, 2], tap: CRITTERS.poke('pop', 'leaf') });
     if (tier === 2) { A('spot1', once('pot2', function () { return potSpr(false); }), 4, 2, 6, K(4, 2, 4), { quiet: true }); A('spot2', once('pot2', function () { return potSpr(false); }), 4, 80, 6, K(4, 80, 4), { quiet: true }); }
     // 강의실 산 물건
     if (hasDeco(st, 'beam')) A('d_beam', null, ct[0] + 3, ct[1] + 4, (tier === 2 ? 6 : 0) + (tier === 0 ? 13 : tier === 1 ? 17 : 18), K(ct[0], ct[1], 15), { sprite: function (now, host) { var h = host.hero; return once('beam' + (h && inClass(h) ? 1 : 0), function () { return beamSpr(!!(h && inClass(h))); }); } });
@@ -1176,7 +1201,7 @@
       var lap = hasDeco(st, 'laptop');
       if (tier === 0 || lap) A('laptop', null, tier === 0 ? 35 : 42, hy + 2, 14, K(36, hy + 2, 12), { sprite: function (now, host) { var h = host.hero, on = h && h._at === 'home_desk' ? Math.floor(now / 260) % 3 : 0; return once('lap' + (lap ? 1 : 0) + on, function () { return laptopSpr(lap, on); }); } });
     }
-    if (show('print')) A('printer', null, 52, hy, tier === 0 ? 0 : 0, K(52, hy, 13), { sprite: function (now, host) {
+    if (show('print')) A('printer', null, 52, hy, tier === 0 ? 0 : 0, K(52, hy, 13), { tap: CRITTERS.poke('page', 'doc', function (o, host) { host._printT = performance.now(); }), sprite: function (now, host) {
       var t = now - (host._printT || -1e9), k = t < 0 ? 0 : t < 2600 ? 1 + Math.floor(t / 520) : 0;
       if (k > 4) k = 4; if (!k && host._printed) k = 1;
       return once('prn' + tier + k, function () { return printerSpr(tier, k); });
@@ -1187,13 +1212,23 @@
     if (hasDeco(st, 'carrier')) A('d_carrier', once('carrierN', function () { return carrierSpr(true); }), 78, hy + 26, 0, K(78, hy + 26, 6), { shadow: [5, 2], sprite: function (now, host) { return carryHidden(host, 'carrier') ? null : once('carrierN', function () { return carrierSpr(true); }); } });
     else A('carrier', once('carrierO', function () { return carrierSpr(false); }), 78, hy + 26, 0, K(78, hy + 26, 6), { quiet: true, shadow: [4, 2] });
     if (hasDeco(st, 'cart')) A('d_cart', null, 74, hy + 62, 0, K(74, hy + 62, 6), { shadow: [6, 2], sprite: function (now, host) { return carryHidden(host, 'cart') ? null : once('cartX', function () { return cartSpr('X'); }); } });
-    if (hasDeco(st, 'mug')) A('d_mug', null, 29, hy + 7, 14, K(29, hy + 7, 13), { sprite: function (now) { var f = Math.floor(now / 400) % 2; return once('mug' + f, function () { return mugSpr(f); }); } });
-    if (hasDeco(st, 'plant')) { var ps = Math.min(2, Math.floor((st.stage || 0) / 3)); A('d_plant', once('plant' + ps, function () { return plantSpr(ps); }), tier === 2 ? 47 : 45, hy + 7, 14, K(46, hy + 7, 13)); }
+    if (hasDeco(st, 'mug')) A('d_mug', null, 29, hy + 7, 14, K(29, hy + 7, 13), { tap: CRITTERS.poke('soft', 'heart'), sprite: function (now) { var f = Math.floor(now / 400) % 2; return once('mug' + f, function () { return mugSpr(f); }); } });
+    if (hasDeco(st, 'plant')) { var ps = Math.min(2, Math.floor((st.stage || 0) / 3)); A('d_plant', once('plant' + ps, function () { return plantSpr(ps); }), tier === 2 ? 47 : 45, hy + 7, 14, K(46, hy + 7, 13), { tap: CRITTERS.poke('pop', 'leaf') }); }
     if (hasDeco(st, 'shoes')) A('d_shoes', once('shoes', shoesSpr), 82, hy + 54, 1, K(82, hy + 54, 3));
     if (hasDeco(st, 'lightstand')) A('d_light', once('lightst', function () { return lightSpr(); }), 66, hy + 26, 0, K(66, hy + 26, 3), { shadow: [4, 2] });
     var WI = function (id, side, u, v, w, h, fn) { var it = once('wi' + id + tier, function () { return ISO.wallItem(id, side, u, v, w, h, fn); }); o.push({ id: id, spr: it.spr, X: it.X, Y: it.Y + hy, Z: it.Z, key: 10000 - 990 + u * 0.01 }); };
     if (hasDeco(st, 'planner')) WI('d_planner', 'L', 42, 16, 20, 15, plannerFn);
     if (hasDeco(st, 'sticker')) WI('d_sticker', 'L', 4, 18, 16, 11, stickerFn);
+    /* 출강 탈것: 단계가 오르면 자전거 → 스쿠터 → 작은 차 */
+    var ride = (st.stage || 0) >= 5 ? 2 : (st.stage || 0) >= 2 ? 1 : 0;
+    A('ride', null, ride === 2 ? 96 : 100, ride === 2 ? 158 : 162, GZ, 10000 + 100 + 162 + 8, { quiet: true, shadow: ride === 2 ? null : [6, 2],
+      sprite: function () { return outerCache('ride' + ride, function () { return ride === 2 ? carSpr(TEAL, !!DEF._night) : ride === 1 ? scooterSpr() : bikeSpr(); }); },
+      tap: CRITTERS.poke(ride === 2 ? 'honk' : 'bell', ride === 2 ? 'bang' : 'ring') });
+    /* 계절: 겨울 눈사람, 가을 낙엽 더미, 봄 화분 줄, 여름 수박 */
+    if (se === 'winter') A('snowman', null, 132, 62, GZ, K(132, 62, 3), { quiet: true, shadow: [4, 2], sprite: function () { return once('snowman', snowmanSpr); }, tap: CRITTERS.poke('pop', 'heart') });
+    if (se === 'fall') A('leafpile', null, 132, 62, GZ, K(132, 62, 3), { quiet: true, sprite: function () { return outerCache('leafpile', leafPileSpr); }, tap: CRITTERS.poke('pop', 'leaf', function (o, host) { host.puff(o.X, o.Y); }) });
+    if (se === 'summer') A('melon', null, 188, 70, GZ + 5, K(188, 70, 9), { quiet: true, sprite: function () { return once('melon', melonSpr); }, tap: CRITTERS.poke('pop', 'heart') });
+    if (se === 'spring') A('kite', null, 136, 50, 50, K(136, 50, 3), { quiet: true, bob: function (now) { return Math.round(Math.sin(now / 500) * 2); }, sprite: function () { return once('kite', kiteSpr); }, tap: CRITTERS.poke('pop', 'star') });
     /* 행사 날 */
     if (dress) dressObjects(o, dress, tier, A, K);
     return o;
@@ -1504,6 +1539,7 @@
       if (i === 0) k.role = 'student';
       if (o.entering) { k.hidden = true; setTimeout(function () { k.hidden = false; }, 300 + i * 260); }
       k.bob = function (now) { return ((Math.floor(now / 260) + i * 7) % 23 === 0) ? -1 : 0; };
+      k.tap = function (me, h2) { me._raise = performance.now() + 900; h2.bubble(me, ['laugh', 'idea', 'heart', 'note'][Math.floor(Math.random() * 4)], 1200); SFX.play('pop'); };
       host.actors.push(k); host.kids.push(k);
     })(i);
     // 담당자: 강의실 뒤(오른쪽)에 서서 본다
@@ -1537,6 +1573,7 @@
     host.car = host.car || { X: 500, Y: 124, speed: 0.07 };
     var BUS = { X: host.bus.X, Y: 110, Z: GZ, key: 0, vehicle: true, sprite: function () { return outerCache('bus' + (host.bus.mode === 'stop' ? 1 : 0), function () { return busSpr(!!DEF._night, host.bus.mode === 'stop'); }); } };
     var CAR = { X: host.car.X, Y: 124, Z: GZ, key: 0, vehicle: true, sprite: function () { return outerCache('car', function () { return carSpr(R.amber, !!DEF._night); }); } };
+    BUS.tap = CRITTERS.poke('honk', 'bang'); CAR.tap = CRITTERS.poke('honk', null);
     host.actors.push(BUS, CAR); host._busO = BUS; host._carO = CAR;
     // 행사 날 사람들
     dressPeople(host, dress, tier);
@@ -1802,6 +1839,13 @@
     return b.toCanvas();
   };
 
+  /* 돌아다니는 동물: 강의실 옆 마당 고양이, 정류장 비둘기 셋 */
+  DEF.critters = function () {
+    var yardKey = function (o) { this.key = band(this.Y) + this.X + this.Y + 0.5; return this.key; };
+    var walkKey = function (o) { return 5000 + o.X + o.Y + 1; };
+    return [{ kind: 'cat', X: 124, Y: 70, Z: GZ, area: [112, 56, 146, 86], color: 'amber', key: function (o) { return band(o.Y) + o.X + o.Y + 0.5; } }, { kind: 'cat', X: 104, Y: 200, Z: GZ, area: [94, 178, 118, 226], color: 'gray', key: function (o) { return 10000 + o.X + o.Y + 0.5; } }]
+      .concat([[-92, 100], [-84, 103], [-76, 99]].map(function (p) { return { kind: 'bird', X: p[0], Y: p[1], Z: GZ, area: [-104, 97, -66, 106], key: walkKey }; }));
+  };
   DEF.size = { w: 200, h: 180 };
   DEF.place = place;
   DEF.panLimit = function () { return 0; };

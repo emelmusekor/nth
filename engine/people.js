@@ -133,7 +133,12 @@
     angry: ['.r...r.', 'rr...rr', '.......', '.......', 'rr...rr', '.r...r.'],
     sleepy: ['zzzz...', '...z...', '..z..zz', '.z....z', 'zzzz.z.', '.....zz'],
     music: ['.ppppp.', '.p...p.', '.p...p.', '.p...p.', 'pp..pp.', 'pp..pp.'],
-    cam: ['.kk..A.', 'kkkkkkk', 'kk...kk', 'k..l..k', 'kk...kk', 'kkkkkkk']
+    cam: ['.kk..A.', 'kkkkkkk', 'kk...kk', 'k..l..k', 'kk...kk', 'kkkkkkk'],
+    can: ['..sss..', '.kPPPk.', '.kwwwk.', '.kPPPk.', '.kPPPk.', '..kkk..'],
+    mail: ['.......', 'kkkkkkk', 'kWkkkWk', 'kwWkWwk', 'kwwwwwk', 'kkkkkkk'],
+    paw: ['.k...k.', '.......', 'k..k..k', '..kkk..', '.kkkkk.', '..kkk..'],
+    ring: ['...a...', '..aAa..', '.aAAAa.', '.aAAAa.', 'aaaaaaa', '...k...'],
+    leaf: ['....gg.', '..gGGg.', '.gGGg..', 'gGGg...', '.gg....', 'g......']
   };
   function bubble(kind) {
     var key = 'b' + kind; if (cache[key]) return cache[key];

@@ -119,6 +119,7 @@
     else if (autoDue && (!S || !S.auto)) autoClear();
     else if (autoDue) autoTick(now);
     if (DEF.life) DEF.life(host, now, dt);
+    if (root.CRITTERS) CRITTERS.tick(host, now, dt);
     host.frame();
     requestAnimationFrame(loop);
   }

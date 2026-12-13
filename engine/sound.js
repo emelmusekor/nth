@@ -24,6 +24,11 @@
     cam: function () { note(2400, 0, 0.015, 'square', 0.03); note(180, 0.03, 0.05, 'triangle', 0.07, 90); note(1800, 0.12, 0.02, 'square', 0.02); },
     soft: function () { note(523, 0, 0.05, 'square', 0.02); note(784, 0.06, 0.07, 'square', 0.02); }, // 자동으로 처리할 때 작게
     softQ: function () { note(440, 0, 0.05, 'triangle', 0.03); },
+    meow: function () { note(700, 0, 0.12, 'triangle', 0.06, 980); note(980, 0.12, 0.14, 'triangle', 0.05, 620); },
+    flap: function () { [0, 0.05, 0.1, 0.15].forEach(function (t) { note(300 + Math.random() * 200, t, 0.03, 'square', 0.025); }); },
+    honk: function () { note(330, 0, 0.12, 'square', 0.04); note(330, 0.16, 0.16, 'square', 0.04); },
+    bell: function () { note(1568, 0, 0.08, 'triangle', 0.05); note(1568, 0.12, 0.12, 'triangle', 0.04); },
+    pop: function () { note(880, 0, 0.03, 'square', 0.03, 1320); },
     weekend: function () { [392, 494, 587].forEach(function (f, i) { note(f, i * 0.08, 0.1, 'triangle', 0.07); }); }
   };
   root.SFX = {
