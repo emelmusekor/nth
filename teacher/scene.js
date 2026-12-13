@@ -1176,7 +1176,7 @@
     o.push({ id: 'lockers', spr: once('lockers', lockers), X: 18, Y: 0, key: 46, quiet: true });
     o.push({ id: 'shelf', spr: once('shelf', bookshelf), X: 90, Y: 0, key: 105, quiet: !st.fresh, hidden: !(st.stage >= 3) });
     o.push({ id: 'cab', spr: once('cab', cleanCab), X: 117, Y: 1, key: 124, quiet: true });
-    o.push({ id: 'broom', spr: once('broom', broom), X: 114, Y: 2, key: 118, quiet: true });
+    o.push({ id: 'broom', spr: once('broom', broom), X: 114, Y: 4, key: 125, quiet: true });
     o.push({ id: 'bin', spr: once('bin', bin), X: 120, Y: 60, key: 185, quiet: true, shadow: [4, 2] });
     if (st.lesson && DRESS !== 'fest') o.push({ id: 'lectern', spr: once('lectern', lectern), X: 8, Y: 42, key: 63, shadow: [8, 3, 1, 0] });
     var tdk = 'tdesk' + (st.prep ? 1 : 0) + (st.eval ? 1 : 0) + (st.neis ? 1 : 0) + (st.parent ? 1 : 0);

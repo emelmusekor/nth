@@ -633,6 +633,10 @@
     }
     if (q.kind === 'cards') { // 체력이 낮으면 쉼부터, 그다음 체력이 덜 드는 카드로 두 칸(BAL.autoCards)
       var av = availableCards(P, S, q.sem), rest = av.filter(function (c) { return c.rest; }), non = av.filter(function (c) { return !c.rest; }).sort(function (a, b) { return a.cost - b.cost; });
+      var g = goalOf(P, S), gres = {};
+      if (g && g.cur) { var base = g.cur(S); Object.keys(S.res).forEach(function (k) { var S2 = Object.assign({}, S, { res: Object.assign({}, S.res) }); S2.res[k] += 50; try { if (g.cur(S2) > base) gres[k] = 1; } catch (e) {} }); }
+      var val = function (c) { var v = 0; Object.keys(c.gain || {}).forEach(function (k) { var x = c.gain[k]; if (x > 0) v += x * (gres[k] ? (P.BAL.autoGoalW || 3) : 1); }); return v / Math.max(0.3, c.cost); };
+      if (P.BAL.autoGoalW !== 0) non.sort(function (a, b) { return val(b) - val(a) || a.cost - b.cost; }); // 올해 목표에 닿는 카드부터, 같으면 싼 것
       var pick = []; if (rest.length && hp < (P.BAL.autoRestBelow || 80)) pick.push(rest[0].id);
       while (pick.length < (P.BAL.autoCards || 2) && non.length) pick.push(non.shift().id);
       return pick;

@@ -78,8 +78,16 @@
     all.forEach(function (o) {
       if (!o.tap) return;
       var spr = o.sprite ? o.sprite(now, self) : o.spr; if (!spr) return;
-      var p = self.screen(o.X, o.Y, o.Z || 0), L = p.x - spr.ax - 3, T = p.y - spr.ay - 3;
-      if (x >= L && x <= L + spr.w + 6 && y >= T && y <= T + spr.h + 6 && (!best || o.key > best.key)) best = o;
+      // 누른 점이 그림의 칠한 픽셀이면 맨 앞에 그려진 것, 아니면 테두리 안의 작은 것, 그다음 넓힌 범위(22px) 안의 가까운 것
+      var p = self.screen(o.X, o.Y, o.Z || 0), x0 = p.x - spr.ax, y0 = p.y - spr.ay;
+      var px = Math.max(3, (22 - spr.w) / 2), py = Math.max(3, (22 - spr.h) / 2);
+      if (x < x0 - px || x > x0 + spr.w + px || y < y0 - py || y > y0 + spr.h + py) return;
+      var ix = Math.floor(x - x0), iy = Math.floor(y - y0), inBox = ix >= 0 && iy >= 0 && ix < spr.w && iy < spr.h;
+      if (inBox && o.flip) ix = spr.w - 1 - ix;
+      var solid = inBox && spr.d && spr.d[iy * spr.w + ix];
+      var d = Math.abs(x - (x0 + spr.w / 2)) + Math.abs(y - (y0 + spr.h / 2));
+      var sc = solid ? -1e6 - (o.key || 0) : inBox ? spr.w * spr.h : 1e5 + d;
+      if (!best || sc < best._sc) { best = o; o._sc = sc; }
     });
     if (!best) return false;
     best.tapT = now;

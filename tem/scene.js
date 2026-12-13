@@ -1408,7 +1408,7 @@
     return [
       { kind: 'cat', X: 36, Y: RD + 17, Z: GZ, area: [18, RD + 12, 56, RD + 24], color: 'amber', key: k },
       { kind: 'cat', X: -94, Y: 30, Z: GZ, area: [-100, 4, -84, 52], color: 'gray', key: function (o) { return -700 + o.Y; } }
-    ].concat([[-14, RD + 17], [-8, RD + 20], [-2, RD + 18]].map(function (p) { return { kind: 'bird', X: p[0], Y: p[1], Z: GZ, area: [-20, RD + 14, 4, RD + 22], key: k }; }));
+    ].concat([[66, RD + 17], [72, RD + 20], [78, RD + 18]].map(function (p) { return { kind: 'bird', X: p[0], Y: p[1], Z: GZ, area: [60, RD + 14, 88, RD + 22], key: k }; }));
   };
   function objects(st) {
     var o = [], n = DEF._night ? 'n' : 'd', OO = O();
