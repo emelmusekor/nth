@@ -637,7 +637,8 @@
       { label: T('sick'), pv: esc(S.sickUsed ? T('sickUsed') : T('sickNote')), off: S.sickUsed },
       { label: ct.leave || T('leave'), pv: esc(ct.leaveNote || T('leaveNote')) }
     ];
-    UI.dialog({ title: T('collapseHead'), body: '<p>' + esc(T('collapseBody')) + '</p>' });
+    var cbs = P.T.collapseBodies, cb = cbs && cbs.length ? cbs[Math.min(cbs.length - 1, S.collapses || 0)] : T('collapseBody'); // 쓰러질 때마다 다른 글
+    UI.dialog({ title: T('collapseHead'), body: '<p>' + esc(fill(cb)) + '</p>' });
     $('dialog').insertAdjacentHTML('beforeend', choicesHtml(ch).replace('class="choices"', 'class="choices" data-kind="collapse"'));
     $('dialog').className = 'panel dlg fall';
     SFX.play('bad');

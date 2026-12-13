@@ -144,7 +144,7 @@
     var groups = (P.ASSIGN.groups || []).filter(function (g) { return groupOpen(P, S, g); });
     if (groups.length) S.queue.push({ kind: 'assign' });
     if (P.CROSS && st.id === P.CROSS.stage && !S.path && !P.CROSS.week) S.queue.push({ kind: 'cross' });
-    if (!first) pushShop(P, S);
+    // 가게는 해 첫 주에 열지 않는다(해 초에 창이 줄줄이 뜨지 않게). 둘째 반기 첫 주에 연다
     if (cardsOpen(P, S, 0)) S.queue.push({ kind: 'cards', sem: 0 });
     news(P, S, st.name + ' · ' + (st.goal || ''), 'year');
   }
@@ -400,7 +400,7 @@
       S.res[hpId(P)] = clampRes(P, hpId(P), S.res[hpId(P)] - left * 3);
       while (S.tut < P.TUTORIAL.length) tutStep(P, S, true);
     }
-    if (!S.sick && S.tut >= P.TUTORIAL.length && S.fired.firstSem) pushShop(P, S);
+    if (!S.sick && i > 0 && S.tut >= P.TUTORIAL.length && S.fired.firstSem) pushShop(P, S);
     if (!S.sick && cardsOpen(P, S, i)) S.queue.push({ kind: 'cards', sem: i, first: S.si === 0 && i === 1 && !S.fired.firstSem });
     if (S.si === 0 && i === 1) S.fired.firstSem = true;
   }
@@ -483,8 +483,10 @@
     var WK = M.WEEKEND;
     if (WK && (WK.weeks || []).indexOf(S.w) >= 0 && !S.fired['k:' + S.si + ':' + S.w]) {
       S.fired['k:' + S.si + ':' + S.w] = 1;
-      var pool = WK.opts.map(function (o) { return o.id; }), pickd = [];
-      while (pickd.length < Math.min(3, WK.opts.length)) { var i = Math.floor(rnd(S) * pool.length); pickd.push(pool.splice(i, 1)[0]); }
+      var prev = S.lastWk || [], pool = WK.opts.map(function (o) { return o.id; }).filter(function (id) { return prev.indexOf(id) < 0; }), pickd = []; // 지난 주말에 나온 것은 빼고 고른다
+      if (pool.length < 3) pool = WK.opts.map(function (o) { return o.id; });
+      while (pickd.length < Math.min(3, pool.length)) { var i = Math.floor(rnd(S) * pool.length); pickd.push(pool.splice(i, 1)[0]); }
+      S.lastWk = pickd.slice();
       put(S, { kind: 'weekend', opts: pickd }, P);
     }
   }

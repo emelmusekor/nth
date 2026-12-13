@@ -12,7 +12,7 @@
     keepCode: '쌓아 온 코드의 상태', keepFans: '플레이어들 사이의 평판',
     endRest1: '한 반기는 개발을 내려놓고 몸을 돌봤습니다.', endRestN: '개발을 {n}번 내려놓아 가며 여기까지 왔습니다.',
     endGoalsHigh: '해마다 세운 목표를 거의 다 이루었습니다.', endGoalsLow: '해마다 세운 목표는 자주 다음 해로 밀렸습니다.',
-    endCoinHigh: '월급이 끊긴 달에도 통장이 바닥난 적이 드물었습니다.', endCoinLow: '판매 수익 보고서를 열 때마다 통장 잔액을 함께 세었습니다.',
+    endCoinHigh: '12년 동안 통장이 바닥난 적이 없었습니다.', endCoinLow: '판매 수익 보고서를 열 때마다 통장 잔액을 함께 세었습니다.',
     shopNote: '달마다 생활비 {f}만 원 · 판매 수익 지난달 {s}만 원',
     minusYears: '통장이 바닥난 해'
   }), B = Object.assign({}, D.BAL), ST = D.STAGES, PAY = D.PAY, SL = D.SALES;
@@ -108,10 +108,12 @@
   function fixed(S) { var p = curPath(S), j = find(D.JOBS, S.assign.job); return r1(stageKey(PAY.fixed, S) + (p ? p.fixedAdd : 0) - (j && j.fixedCut || 0)); }
   function salesNow(S, m) {
     var mul = (D.SEASON.sale || {})[m] || 1;
-    return r1((S.salesList || []).reduce(function (a, x) { return a + x.base * x.k; }, 0) * mul);
+    var web = (S.si >= 0 && active(S)) ? Math.round(S.res.fans * 0.06 + (S.cnt.builds || 0) * 0.05) : 0; // 놀이판 무료 게임 광고 수익: 그달에 손을 댔을 때만
+    return r1((S.salesList || []).reduce(function (a, x) { return a + x.base * x.k; }, 0) * mul + web);
   }
   function payday(S, A, m, quiet) {
     var sal = salary(S), sale = salesNow(S, m), fx = fixed(S);
+    if (S.unpaid > 0 && sal) { S.unpaid--; sal = r1(sal * 0.3); if (!quiet) A.news(T.unpaidLine, 'warn'); } // 병가·휴직 달은 월급이 30%만 들어옴
     (S.salesList || []).forEach(function (x) { x.k = Math.max(SL.tail, x.k * SL.decay); });
     A.fx({ coin: r1(sal + sale - fx) });
     S.yr.in = r1((S.yr.in || 0) + sal + sale); S.yr.out = r1((S.yr.out || 0) + fx); S.yr.sales = r1((S.yr.sales || 0) + sale);
@@ -128,7 +130,7 @@
   var FLAGS_AT = { y4: ['cut', 'bigScope', 'early', 'dateClash', 'dateMove', 'priceLow', 'priceHigh', 'aiHidden', 'mobile'], y8: ['pub'], y12: [] };
   function release(S, A, rel) {
     var p = curPath(S);
-    S.cnt.games = (S.cnt.games || 0) + 1;
+    S.cnt.games = (S.cnt.games || 0) + 1; S.dev = 0; // 다음 게임 진척은 처음부터
     if (p && p.id === 'company') { A.fx({ coin: 60 }); A.news(fill(T.releaseCo, { name: rel.name }), 'good'); return; }
     var mul = 1; (FLAGS_AT[rel.stage] || []).forEach(function (f) { if (S.flags[f] && D.SALES_FLAG[f]) mul *= D.SALES_FLAG[f]; });
     if (p) mul *= p.salesMul;
@@ -145,6 +147,7 @@
   H.yearOpen = function (S) {
     S.yr.in = 0; S.yr.out = 0; S.yr.sales = 0; S.yr.minCoin = S.coin; S.yrBuilds = 0;
     if (S.si > 0) S.openLines.push([T.code, Math.round(S.res.code) + ' · ' + T.keepCode], [T.fans, Math.round(S.res.fans) + ' · ' + T.keepFans]);
+    var rn = relNow(S); if (rn) S.openLines.push([T.relHead, fill(T.relLine, { name: rn.name, n: rn.need })]);
     if (ST[S.si].id === 'y8' && S.flags.pub) S.cnt.wish = (S.cnt.wish || 0) + 1500; // 퍼블리셔 홍보
   };
   H.tut = function (S, t, A) {
@@ -156,27 +159,48 @@
     payday(S, A, A.month());
   };
   H.leaveWeeks = function (S, from, to, A) {
+    S.unpaid = (S.unpaid || 0) + Math.ceil((to - from) / P.CAL.wpm); // 쉬는 달은 무급 휴직
     for (var w = from; w < to; w++) if (w % P.CAL.wpm === P.CAL.wpm - 1) payday(S, A, D.MONTHS[Math.floor(w / P.CAL.wpm)], true);
   };
+  /* 손으로 한 일만 게임을 앞으로 보낸다: 기능 만들기·버그 잡기를 하면 진척(dev)이 오르고, 출시는 진척이 모자라면 미뤄진다 */
+  function absW(S) { return S.si * 48 + S.w; }
   H.task = function (S, t, mode, A) {
-    S.fired['done:' + t.k] = 1;
+    S.fired['done:' + t.k] = 1; S.lastDone = absW(S);
+    if (t.k === 'make' || t.k === 'bug') { S.dev = (S.dev || 0) + (mode === 'good' ? 1 : 0.5); }
     if ((t.k === 'make' || t.k === 'bug') && mode === 'good') { S.cnt.builds++; S.yrBuilds = (S.yrBuilds || 0) + 1; }
   };
+  function active(S) { return S.lastDone !== undefined && absW(S) - S.lastDone <= 6; } // 최근 6주 안에 손으로 한 일이 있는가
   H.afterFx = function (S) { if (S.yr && S.coin < (S.yr.minCoin === undefined ? 1e9 : S.yr.minCoin)) S.yr.minCoin = S.coin; };
   /* 주마다: 출시, 입소문 위시리스트, 갈림길 뒤 낮 직장 맞추기 */
   var WISH = { base: +ENV.GD_WB || 12, fans: +ENV.GD_WF || 0.25 };
   H.week = function (S, A) {
     var id = ST[S.si].id, p = curPath(S);
+    if ((S.collapses || 0) > (S.colSeen || 0)) { S.unpaid = (S.unpaid || 0) + (S.collapses - (S.colSeen || 0)) * 2; S.colSeen = S.collapses; } // 쓰러질 때마다 두 달 병가
     if (p) S.assign.job = p.id === 'company' ? 'work' : 'full';
-    D.RELEASE.forEach(function (r) { if (r.stage === id && S.w >= K.w0(r.week) && !S.fired['rel:' + id]) { S.fired['rel:' + id] = 1; release(S, A, r); } });
-    if (S.si >= 1 && !A.vac()) S.cnt.wish = Math.round((S.cnt.wish || 0) + WISH.base + S.res.fans * WISH.fans);
+    D.RELEASE.forEach(function (r) {
+      if (r.stage !== id || S.w < K.w0(r.week) || S.fired['rel:' + id]) return;
+      if ((S.dev || 0) >= r.need) { S.fired['rel:' + id] = 1; release(S, A, r); }
+      else if (!S.fired['relwait:' + id]) { S.fired['relwait:' + id] = 1; A.news(fill(T.releaseWait, { name: r.name, n: Math.ceil(r.need - (S.dev || 0)) }), 'warn'); }
+    });
+    // 낮 직장을 다니며 한 해에 두 번 쓰러지면 팀장 면담
+    if ((!p || p.id === 'company') && S.assign.job !== 'full' && S.yr.col >= 2 && !S.yr.boss && !S.sick) { S.yr.boss = 1; A.queue({ kind: 'dilemma', id: 'bossTalk' }); }
+    if (S.si >= 1 && !A.vac() && active(S)) S.cnt.wish = Math.round((S.cnt.wish || 0) + WISH.base + S.res.fans * WISH.fans);
   };
-  H.dayOk = function (S, d) { return !(/^launch/.test(d.id) && S.si > 4 && S.path === 'company'); };
+  function relNow(S) { var id = ST[S.si].id; return D.RELEASE.filter(function (r) { return r.stage === id; })[0]; }
+  H.dayOk = function (S, d) {
+    if (/^launch/.test(d.id)) { var r = relNow(S); if (r && (S.dev || 0) < r.need) return false; } // 다 만들지 못했으면 출시일 행사도 없다
+    return !(/^launch/.test(d.id) && S.si > 4 && S.path === 'company');
+  };
   H.yearClose = function (S, A) {
     var id = ST[S.si].id; // 쉬느라 출시 주를 건너뛰었으면 해 끝에 출시
-    D.RELEASE.forEach(function (r) { if (r.stage === id && !S.fired['rel:' + id]) { S.fired['rel:' + id] = 1; release(S, A, r); } });
+    D.RELEASE.forEach(function (r) { // 해 끝까지 진척이 모자라면 이번 게임은 나오지 못한다
+      if (r.stage !== id || S.fired['rel:' + id]) return;
+      S.fired['rel:' + id] = 1;
+      if ((S.dev || 0) >= r.need) release(S, A, r);
+      else { S.relMiss = (S.relMiss || 0) + 1; A.news(fill(T.releaseMiss, { name: r.name }), 'bad'); }
+    });
     if (S.yr.rest === true) return;
-    var r = B.buildsPerYear, l = A.level(), add = Math.round(r[0] + (r[1] - r[0]) * Math.min(1, (l - 1) / 5));
+    var r = B.buildsPerYear, l = A.level(), add = Math.round((r[0] + (r[1] - r[0]) * Math.min(1, (l - 1) / 5)) * Math.min(1, (S.yrBuilds || 0) / 12)); // 손으로 만든 빌드가 적은 해는 덜 쌓인다
     if (S.yr.rest === 'sem') add = Math.round(add / 2);
     S.cnt.builds += add; S.yrBuilds = (S.yrBuilds || 0) + add;
     if (S.yr.minus || S.yr.minCoin < 0) S.minusYears = (S.minusYears || 0) + 1;
@@ -241,7 +265,7 @@
   };
   P.actorsShown = function (S) { return { mate: !!((S.scene || {}).playtest || S.si > 0) }; }; // 도현은 같이 해 보기 안내부터 방에 온다
   H.top = function () { return ['hp', 'skill', 'code', 'fans']; };
-  H.growth = function (S) { return [[T.games, (S.cnt.games || 0) + '개'], [T.wish, Math.round(S.cnt.wish || 0) + '명'], [T.buildsSum, S.cnt.builds + '개'], [T.salesSum, Math.round(S.salesSum || 0) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번']]; };
+  H.growth = function (S) { var rn = D.RELEASE.filter(function (r) { return !S.fired['rel:' + r.stage]; })[0]; return (rn ? [[T.relHead, fill(T.relProg, { name: rn.name, d: Math.floor(S.dev || 0), n: rn.need })]] : []).concat([[T.games, (S.cnt.games || 0) + '개'], [T.wish, Math.round(S.cnt.wish || 0) + '명'], [T.buildsSum, S.cnt.builds + '개'], [T.salesSum, Math.round(S.salesSum || 0) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번']]); };
   H.shopNote = function (S) { return fill(T.shopNote, { f: Math.round(fixed(S)), s: Math.round(S.lastSale || 0) }); };
   H.sceneState = function (S) {
     var sc = Object.assign({}, S.scene), y = stageYear(S), cn = S.cnt || {}; // 처음 화면의 가짜 상태에는 assign·cnt 가 없을 수 있다

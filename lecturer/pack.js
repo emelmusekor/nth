@@ -14,7 +14,7 @@
     keepReq: '담당자들과 이어 가는 사이', keepStu: '수강생들 사이의 평판',
     endRest1: '한 학기는 일감을 내려놓고 몸을 돌봤습니다.', endRestN: '일감을 {n}번 내려놓아 가며 여기까지 왔습니다.',
     endGoalsHigh: '해마다 세운 목표를 거의 다 이루었습니다.', endGoalsLow: '해마다 세운 목표는 자주 다음 해로 밀렸습니다.',
-    endCoinHigh: '비수기에도 통장이 바닥난 적이 드물었습니다.', endCoinLow: '비수기마다 통장 잔액을 세며 겨울을 났습니다.',
+    endCoinHigh: '비수기에도 통장이 바닥난 적이 없었습니다.', endCoinLow: '비수기마다 통장 잔액을 세며 겨울을 났습니다.',
     shopOff: '비수기까지 {n}달 · 달마다 고정 지출 {f}만 원', shopOffNow: '지금 비수기 · 달마다 고정 지출 {f}만 원',
     venueNew: '새로 출강할 곳이 생겼습니다', minusYears: '통장이 바닥난 해'
   }), B = Object.assign({}, D.BAL), ST = D.STAGES, PAY = D.PAY;
