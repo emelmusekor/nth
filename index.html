@@ -12,52 +12,192 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preload" href="engine/fonts/Galmuri14.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="engine/style.css">
+<style>
+/* 첫 화면: 직업 카드 격자. 배경은 잔디 마을 그림(화면 고정, 늘 꽉 채움), 카드가 앞 */
+html, body { margin: 0; height: auto; min-height: 100%; }
+body.home { overflow-x: hidden; }
+body.home { background: #2f6b3a; }
+#bg { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 0; image-rendering: pixelated; }
+#bgdim { position: fixed; inset: 0; z-index: 0; background: rgba(16, 22, 30, .38); }
+.home-in { position: relative; z-index: 1; box-sizing: border-box; width: 100%; max-width: 1600px; margin: 0 auto; padding: 18px 16px 32px; }
+.home-top { text-align: center; margin: 6px 0 18px; }
+.home-top h1 { font-family: 'Galmuri14'; font-weight: normal; font-size: 56px; line-height: 1; margin: 8px 0 12px; color: #fffbea; text-shadow: 4px 4px 0 #2b1d3a; letter-spacing: 0; display: inline-flex; align-items: flex-end; }
+.home-top h1 span { display: inline-block; }
+.home-top p { display: inline-block; margin: 0; padding: 6px 14px; background: var(--panel); color: var(--text); font-size: 20px; box-shadow: 3px 3px 0 rgba(10,10,20,.7); }
+.jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.jc { display: flex; flex-direction: column; text-decoration: none; color: var(--text); background: var(--panel); border: 2px solid #10141c; box-shadow: inset 2px 2px 0 var(--edge-hi), inset -2px -2px 0 var(--edge-lo), 4px 4px 0 rgba(10,10,20,.75); overflow: hidden; min-width: 0; }
+.jc:hover { box-shadow: inset 2px 2px 0 var(--amber), inset -2px -2px 0 var(--amber-lo), 4px 4px 0 rgba(10,10,20,.75); }
+.jc:active { transform: translate(2px, 2px); box-shadow: inset 2px 2px 0 var(--amber), inset -2px -2px 0 var(--amber-lo), 2px 2px 0 rgba(10,10,20,.75); }
+.jc .th { position: relative; margin: 6px 6px 0; background: #2f6b3a; border: 2px solid #10141c; aspect-ratio: 268 / 196; overflow: hidden; }
+.jc .th canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.jc .th canvas.soft { image-rendering: auto; }
+.jc .tx { text-align: left; align-items: flex-start; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; }
+.jc .job { font-size: 26px; font-weight: bold; color: #fffbea; line-height: 1.15; }
+.jc .mode { font-size: 20px; color: var(--amber); line-height: 1.2; }
+.jc .sub { font-family: 'Galmuri14'; font-size: 15px; color: var(--dim); line-height: 1.4; }
+.jc .cont { position: absolute; left: 6px; top: 6px; background: var(--amber); color: var(--amber-ink); font-family: 'Galmuri14'; font-size: 15px; padding: 3px 8px; border: 2px solid var(--amber-ink); box-shadow: 2px 2px 0 rgba(10,10,20,.7); }
+@media (max-width: 640px) {
+  .home-in { padding: 12px 10px 24px; }
+  .home-top { margin: 2px 0 12px; }
+  .home-top h1 { font-size: 44px; margin: 6px 0 10px; }
+  .home-top p { font-size: 17px; font-family: 'Galmuri14'; }
+  .jobs { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .jc .th { margin: 4px 4px 0; }
+  .jc .tx { padding: 8px 8px 10px; gap: 3px; }
+  .jc .job { font-size: 19px; }
+  .jc .mode { font-size: 16px; }
+  .jc .sub { font-size: 13px; }
+  .jc .cont { font-size: 13px; padding: 2px 6px; left: 4px; top: 4px; }
+}
+@media (min-width: 1100px) { .jobs { grid-template-columns: repeat(5, 1fr); } }
+@media (min-width: 1800px) { .home-in { max-width: 1760px; } .jobs { grid-template-columns: repeat(5, 1fr); } }
+</style>
 </head>
-<body class="pickpage">
-<div id="root"></div>
+<body class="home">
+<canvas id="bg"></canvas><div id="bgdim"></div>
+<div class="home-in">
+  <header class="home-top"><h1 aria-label="N년차"><span style="transform:translateY(0)">N</span><span style="transform:translateY(-0.1429em)">년</span><span style="transform:translateY(-0.2858em)">차</span></h1><br><p>어떤 일부터 시작해 볼까요?</p></header>
+  <main class="jobs" id="jobs"></main>
+</div>
 <script>window.__err = []; window.onerror = function (m, s, l) { window.__err.push(m + ' @' + l); };</script>
 <script src="engine/palette.js"></script>
 <script src="engine/iso.js"></script>
 <script src="engine/people.js"></script>
 <script src="engine/scene.js"></script>
 <script src="teacher/data.js"></script>
+<script src="teacher/data_late.js"></script>
 <script src="researcher/data.js"></script>
 <script src="tem/data.js"></script>
+<script src="lecturer/data.js"></script>
+<script src="gamedev/data.js"></script>
 <script src="teacher/scene.js"></script>
 <script src="researcher/scene.js"></script>
 <script src="tem/scene.js"></script>
-<script src="lecturer/data.js"></script>
 <script src="lecturer/scene.js"></script>
-<script src="gamedev/data.js"></script>
 <script src="gamedev/scene.js"></script>
-<script src="engine/picker.js"></script>
 <script>
 (function () {
-  var recs = []; try { recs = JSON.parse(localStorage.getItem('jobtycoon.records') || '[]'); } catch (e) {}
-  var TP = TEACHER_SCENE.parts(), RP = RESEARCHER_SCENE.parts();
-  PICKER.draw(document.getElementById('root'), {
-    title: 'N년차',
-    question: '어떤 일부터 시작해 볼까요?',
-    recordsHead: '지난 기록',
-    records: recs.slice(-4).reverse().map(function (r) { return (r.modeName || '') + ' · ' + r.title + (r.date ? ' · ' + r.date : ''); }),
-    tree: TP['큰 나무'], lamp: RP['가로등'],
-    tri: [{ X: 0, Y: 0 }, { X: 236, Y: 236 }, { X: 124, Y: -124 }, { X: 360, Y: 112 }, { X: 248, Y: -248 }, { X: 484, Y: -12 }], // 화면에서 두 줄, 위 줄부터 채움
-    stack: [{ X: 0, Y: 0 }, { X: 250, Y: 250 }, { X: 500, Y: 500 }, { X: 750, Y: 750 }, { X: 1000, Y: 1000 }, { X: 1250, Y: 1250 }],
-    modes: [
-      { id: 'teacher', job: '교사', def: TEACHER_SCENE, href: 'teacher/', name: FP_DATA.T.title, sub: FP_DATA.T.sub, pop: { kids: 12, tx: 12, ty: 66 },
-        state: { desks: 1, rule: 1, prep: 1, lesson: 1, board: 5, eval: 1, guide: 1, parent: 1, neis: 1, stage: 4, art: 7 } },
-      { id: 'researcher', job: '연구자', def: RESEARCHER_SCENE, href: 'researcher/', name: FP_RESEARCHER.T.title, sub: FP_RESEARCHER.T.sub,
-        state: { books: 1, lamp: 1, laptop: 1, postit: 1, stats: 1, ms: 1, mail: 1, review: 1, shelf: 3, thermos: 1, whiteboard: 1, poster: 1, badge: 2, calendar: 1, plant: 1, offprints: 2 } },
-      { id: 'tem', job: '반도체 분석실', def: TEM_SCENE, href: 'tem/', name: TEM_DATA.T.title, sub: TEM_DATA.T.sub,
-        state: { intake: 1, airshower: 1, fib: 1, holder: 1, column: 1, console: 1, metro: 1, report: 1, logboard: 1, restchair: 1, shelf: 1, certframe: 1, teamboard: 1, scope2: 1 } }
-    ].concat(window.LECTURER_SCENE ? [
-      { id: 'lecturer', job: '강사', def: LECTURER_SCENE, href: 'lecturer/', name: LECTURER_DATA.T.title, sub: '프리랜서 강사 1~20년차',
-        state: { notice: 1, apply: 1, interview: 1, plan: 1, pack: 1, teach: 1, bill: 1, renew: 1, busstop: 1, planboard: 1, cartrack: 1, namewall: 1, shelf: 1, groupboard: 1, stage: 2 } }
-    ] : []).concat(window.GAMEDEV_SCENE ? [
-      { id: 'gamedev', job: '1인 개발자', def: GAMEDEV_SCENE, href: 'gamedev/', name: GAMEDEV_DATA.T.title, sub: 'AI 코딩 도구로 혼자 만드는 게임',
-        state: { idea: 1, prompt: 1, run: 1, fix: 1, build: 1, playtest: 1, upload: 1, feedback: 1, commute: 1, postit: 1, bugboard: 1, wishwall: 1, shelf: 1, poster: 1, stage: 4, games: 1, job: 'part', deco: ['plant', 'monitor2', 'lamp'] } }
-    ] : [])
+  'use strict';
+  var C = PAL.C, HX = {};
+  function hx(c) { return HX[c] || (HX[c] = ISO.hex(c)); }
+  function hs(x, y) { var h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+  function smooth(x, y, s) { var gx = Math.floor(x / s), gy = Math.floor(y / s), fx = x / s - gx, fy = y / s - gy;
+    return (hs(gx, gy) * (1 - fx) + hs(gx + 1, gy) * fx) * (1 - fy) + (hs(gx, gy + 1) * (1 - fx) + hs(gx + 1, gy + 1) * fx) * fy; }
+  function grass(b, ox, oy) {
+    for (var y = 0; y < b.h; y++) for (var x = 0; x < b.w; x++) {
+      var X = x + ox, Y = y + oy, n = smooth(X + Y * 2, Y * 2 - X, 16), d = hs(X, Y), c = n < 0.15 ? C.leaf1 : C.leaf2;
+      if (n > 0.84 && d < 0.5) c = C.leaf3;
+      if (d < 0.025) c = n > 0.5 ? C.leaf3 : C.leaf1;
+      if (d > 0.996) c = hs(Y, X) < 0.5 ? C.white : C.amb3;
+      b.d[y * b.w + x] = hx(c);
+    }
+  }
+  function shadow(b, x, y, rx, ry) {
+    for (var j = -ry; j <= ry; j++) for (var i = -rx; i <= rx; i++) {
+      if ((i * i) / (rx * rx) + (j * j) / (ry * ry) > 1) continue;
+      var X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= b.w || Y >= b.h) continue;
+      var n = Y * b.w + X, v = b.d[n], r = v & 255, g = (v >> 8) & 255, bl = (v >> 16) & 255;
+      b.d[n] = (0xFF000000 | (((bl * 0.62 + 15) | 0) << 16) | (((g * 0.62 + 11) | 0) << 8) | ((r * 0.62 + 15) | 0)) >>> 0;
+    }
+  }
+
+  /* 직업 목록: 장면이 있는 것만 카드로 만든다. 새 직업은 여기에 한 줄 보탠다. */
+  function stLabel(D, si) { var st = D && D.STAGES && D.STAGES[si]; if (!st) return ''; return st.year ? st.year + '년차' : st.name; }
+  var JOBS = [
+    { id: 'teacher', job: '교사', D: window.FP_DATA, def: window.TEACHER_SCENE, pop: { kids: 12, tx: 12, ty: 66 },
+      state: { desks: 1, rule: 1, prep: 1, lesson: 1, board: 5, eval: 1, guide: 1, parent: 1, neis: 1, stage: 4, art: 7 } },
+    { id: 'researcher', job: '연구자', D: window.FP_RESEARCHER, def: window.RESEARCHER_SCENE,
+      state: { books: 1, lamp: 1, laptop: 1, postit: 1, stats: 1, ms: 1, mail: 1, review: 1, shelf: 3, thermos: 1, whiteboard: 1, poster: 1, badge: 2, calendar: 1, plant: 1, offprints: 2 } },
+    { id: 'tem', job: '반도체 분석실', D: window.TEM_DATA, def: window.TEM_SCENE,
+      state: { intake: 1, airshower: 1, fib: 1, holder: 1, column: 1, console: 1, metro: 1, report: 1, logboard: 1, restchair: 1, shelf: 1, certframe: 1, teamboard: 1, scope2: 1 } },
+    { id: 'lecturer', job: '강사', D: window.LECTURER_DATA, def: window.LECTURER_SCENE, sub: '프리랜서 강사 1~20년차',
+      state: { notice: 1, apply: 1, interview: 1, plan: 1, pack: 1, teach: 1, bill: 1, renew: 1, busstop: 1, planboard: 1, cartrack: 1, namewall: 1, shelf: 1, groupboard: 1, stage: 2 } },
+    { id: 'gamedev', job: '1인 개발자', D: window.GAMEDEV_DATA, def: window.GAMEDEV_SCENE, sub: 'AI 코딩 도구로 혼자 만드는 게임',
+      state: { idea: 1, prompt: 1, run: 1, fix: 1, build: 1, playtest: 1, upload: 1, feedback: 1, commute: 1, postit: 1, bugboard: 1, wishwall: 1, shelf: 1, poster: 1, stage: 4, games: 1, job: 'part', deco: ['plant', 'monitor2', 'lamp'] } }
+  ].filter(function (j) { return j.def && j.D; });
+
+  /* 카드 그림: 방 하나를 268×196 판에 그린다(바닥 X 0~128, Y 0~112) */
+  var TW = 268, TH = 196, CX = 132, CY = 66;
+  function makeRoom(j) {
+    var host = { state: j.state, actors: [], bubbles: [], fx: [], screen: function () { return { x: 0, y: 0 }; }, bubble: function () {}, puff: function () {}, W: 400, H: 300, cx: 0, cy: 0 };
+    var objs = [];
+    try { objs = j.def.objects(j.state).filter(function (o) { return !o.hidden && o.key >= -999 && o.X > -12 && o.X < 140 && o.Y > -12 && o.Y < 124; }); } catch (e) {}
+    try { if (j.def.populate) j.def.populate(host, j.pop || {}); } catch (e) { host.actors = []; }
+    var ground = new ISO.Buf(TW, TH); grass(ground, j.id.length * 37, j.id.length * 11);
+    // 문 앞 길
+    for (var Y = 112; Y < 140; Y++) for (var X = 48; X < 72; X++) {
+      var x = CX + X - Y, y = CY + Math.floor((X + Y) / 2); if (x < 0 || y < 0 || x >= TW || y >= TH) continue;
+      ground.d[y * TW + x] = hx((X % 8 < 1 || Y % 8 < 1) ? C.sand1 : ((Math.floor(X / 8) + Math.floor(Y / 8)) % 2 ? C.sand3 : C.sand2));
+    }
+    return { j: j, host: host, objs: objs, ground: ground, buf: new ISO.Buf(TW, TH) };
+  }
+  function drawRoom(R, cv, now, dt) {
+    var b = R.buf; b.d.set(R.ground.d);
+    try { if (R.j.def.life) R.j.def.life(R.host, now, dt); } catch (e) {}
+    var list = R.objs.slice();
+    R.host.actors.forEach(function (a) { if (!a.hidden && a.X > -8 && a.X < 136 && a.Y > -8 && a.Y < 120) list.push(a); });
+    list.sort(function (p, q) { return p.key - q.key; });
+    list.forEach(function (o) {
+      var spr; try { spr = o.sprite ? o.sprite(now, R.host) : o.spr; } catch (e) { spr = null; }
+      if (!spr) return;
+      var x = CX + o.X - o.Y, y = CY + Math.floor((o.X + o.Y) / 2) - (o.Z || 0);
+      if (o.shadow) shadow(b, x + (o.shadow[2] || 0), y + (o.shadow[3] || 0), o.shadow[0], o.shadow[1]);
+      b.blit(spr, x - spr.ax, y - spr.ay + (o.bob ? o.bob(now) : 0), o.flip);
+    });
+    var ctx = cv.getContext('2d');
+    if (!R.img) R.img = ctx.createImageData(TW, TH);
+    new Uint32Array(R.img.data.buffer).set(b.d);
+    ctx.putImageData(R.img, 0, 0);
+  }
+
+  /* 저장된 판 읽기(키는 그대로, 읽기만) */
+  function saved(id) { try { var s = JSON.parse(localStorage.getItem('jobtycoon.' + id) || 'null'); return s && s.v === 2 && !s.ended ? s : null; } catch (e) { return null; } }
+
+  var box = document.getElementById('jobs'), rooms = [];
+  JOBS.forEach(function (j) {
+    var s = saved(j.id), a = document.createElement('a');
+    a.className = 'jc'; a.href = j.id + '/';
+    var sub = j.sub || (j.D.T && j.D.T.sub) || '';
+    a.innerHTML = '<div class="th"><canvas width="' + TW + '" height="' + TH + '"></canvas>' + (s ? '<span class="cont">이어 하기 · ' + stLabel(j.D, s.si) + '</span>' : '') + '</div>' +
+      '<div class="tx"><span class="job">' + j.job + '</span><span class="mode">「' + j.D.T.title + '」</span><span class="sub">' + sub + '</span></div>';
+    box.appendChild(a);
+    var R = makeRoom(j); R.cv = a.querySelector('canvas'); R.vis = true; rooms.push(R);
   });
+  function sharp() { rooms.forEach(function (R) { var w = R.cv.getBoundingClientRect().width; R.cv.classList.toggle('soft', w < TW * 0.98); }); }
+  if (window.IntersectionObserver) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { rooms.forEach(function (R) { if (R.cv === e.target) R.vis = e.isIntersecting; }); }); });
+    rooms.forEach(function (R) { io.observe(R.cv); });
+  }
+  var t0 = performance.now(), last = t0;
+  rooms.forEach(function (R) { drawRoom(R, R.cv, t0, 0); });
+  function loop(now) {
+    if (now - last > 120) { var dt = Math.min(200, now - last); last = now; rooms.forEach(function (R) { if (R.vis) drawRoom(R, R.cv, now, dt); }); }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* 배경: 화면 크기에 맞춰 잔디·나무·덤불을 정수 배로 꽉 채운다 */
+  var tree = null; try { tree = TEACHER_SCENE.parts()['큰 나무']; } catch (e) {}
+  var bush = ISO.grid(['.....kkkkk.......', '...kkGGHGGkk.kk..', '..kGGHHGGgGGkGGk.', '.kGgGGGGgGGgGHGGk', 'kGGGgGGGGGgGGGgGk', 'kgGGGgGGgGGGgGggk', '.kggGGggGGgggGgk.', '..kkggggggggkkk..', '....kkkkkkkk.....'], { k: C.leaf0, g: C.leaf1, G: C.leaf2, H: C.leaf3 });
+  bush.ax = 8; bush.ay = 8;
+  var bg = document.getElementById('bg');
+  function paintBg() {
+    var W = innerWidth, H = innerHeight, s = W < 640 ? 2 : 3, w = Math.ceil(W / s), h = Math.ceil(H / s);
+    bg.width = w; bg.height = h;
+    var b = new ISO.Buf(w, h); grass(b, 0, 0);
+    var items = [];
+    for (var y = -20; y < h + 60; y += 26) for (var x = -20; x < w + 30; x += 30) {
+      var jx = x + ((hs(x, y) * 18) | 0), jy = y + ((hs(y, x) * 14) | 0), r = hs(x + 3, y + 5);
+      if (r < 0.22 && tree) items.push([tree, jx, jy]); else if (r < 0.4) items.push([bush, jx, jy]);
+    }
+    items.sort(function (p, q) { return p[2] - q[2]; });
+    items.forEach(function (it) { if (it[0] === tree) shadow(b, it[1], it[2], 8, 3); b.blit(it[0], it[1] - it[0].ax, it[2] - it[0].ay); });
+    var ctx = bg.getContext('2d'), img = ctx.createImageData(w, h);
+    new Uint32Array(img.data.buffer).set(b.d); ctx.putImageData(img, 0, 0);
+    sharp();
+  }
+  paintBg();
+  var tm; addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(paintBg, 150); });
 })();
 </script>
 </body>
