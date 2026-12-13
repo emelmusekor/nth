@@ -417,3 +417,22 @@ body.peeking #veil { opacity: 0; transition: opacity .2s; }
   #speed .btn.auto { min-width: 52px; }
   #top .when { font-size: 16px; }
 }
+
+/* 7차: 자동 셈, 용어 */
+.autocd { position: relative; display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 6px 8px; background: var(--panel2); border: 2px solid var(--amber); font-family: 'Galmuri14'; font-size: var(--fs2); }
+.autocd i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--amber); width: 100%; }
+.autocd span { flex: 1; } .autocd b { color: var(--amber); font-size: 1.3em; margin-right: 6px; }
+.autocd .btn { min-height: 36px; padding: 2px 10px; font-size: var(--fs2); }
+#full .autocd { max-width: 520px; margin: 10px auto 0; }
+button.term { all: unset; cursor: pointer; color: var(--amber-hi); border-bottom: 2px dotted var(--amber); }
+button.term.new::after { content: '?'; font-family: 'Galmuri14'; font-size: .6em; vertical-align: super; color: var(--amber); }
+.termbox { margin-top: 8px; padding: 8px 10px; background: var(--slate-lo); border-left: 4px solid var(--amber); font-family: 'Galmuri14'; font-size: var(--fs2); line-height: 1.55; }
+.termbox b { display: block; color: var(--amber-hi); font-family: 'Galmuri11'; font-size: var(--fs); }
+.tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; margin-bottom: 8px; }
+.tm { background: var(--panel2); border: 2px solid var(--line); padding: 6px 8px; }
+.tm summary { cursor: pointer; color: var(--amber-hi); } .tm p { margin: 6px 0 0; font-family: 'Galmuri14'; font-size: var(--fs2); }
+.tm.lock { color: var(--dim); font-family: 'Galmuri14'; font-size: var(--fs2); opacity: .6; }
+#speed .btn.auto.on::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; background: #2b8a3e; box-shadow: 0 0 0 2px var(--amber-ink); animation: autoDot 1s steps(2) infinite; }
+@keyframes autoDot { 50% { background: var(--amber-hi); } }
+body.autoOn #stage::before { content: ''; position: absolute; inset: 0; border: 3px solid var(--amber); pointer-events: none; z-index: 4; }
+body.autoOn #stage::after { content: '자동 진행 중'; position: absolute; left: 50%; top: 6px; transform: translateX(-50%); padding: 2px 10px; background: var(--amber); color: var(--amber-ink); font-family: 'Galmuri14'; font-size: var(--fs2); z-index: 4; pointer-events: none; box-shadow: 0 2px 0 var(--amber-lo); }

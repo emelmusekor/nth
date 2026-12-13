@@ -515,6 +515,7 @@
     S.scene[t.scene || t.id] = 1;
     if (!auto) applyFx(P, S, P.BAL.tutFx || {});
     if (P.hooks.tut) P.hooks.tut(S, t, api(P, S));
+    if (P.TERMS) learn(P, S, [t.name, t.what, t.why].join(' '));
     if (!auto && t.name) news(P, S, t.name + (P.T.tutDone ? ' · ' + P.T.tutDone : ''), '');
     // 누른 만큼 달력이 넘어갑니다. 안내 중에는 할 일이 쌓이지 않고 딜레마만 옵니다.
     if (!auto) for (var w = w0; w < w1; w++) {
@@ -550,6 +551,7 @@
     for (i = 0; i < S.tasks.length; i++) if (S.tasks[i].id === id) { t = S.tasks[i]; break; }
     if (!t) return null;
     S.tasks.splice(i, 1);
+    if (P.TERMS) learn(P, S, (t.title || '') + ' ' + (P.TASKS[t.k].name || ''));
     var T = P.TASKS[t.k], fx = copy(T[mode]), m = mods(P, S), res = [];
     var risk = fx.risk; delete fx.risk;
     if (t.over) { Object.keys(fx).forEach(function (k) { if (typeof fx[k] === 'number' && fx[k] > 0) delete fx[k]; }); risk = null; }
@@ -584,6 +586,67 @@
     if (!mode) return null;
     var c = S.tasks.filter(function (t) { return t.over || t.due - t.left > wait; }).sort(function (a, b) { return a.left - b.left || a.id - b.id; })[0];
     return c ? { id: c.id, mode: mode } : null;
+  }
+
+  /* 용어 도감: P.TERMS = [{id, name, match?[], text}]. 창 글·할 일 이름에 낱말이 나오면 모인다.
+     처음 모을 때마다 성장 수치(lvRes)가 BAL.termGain(기본 1)만큼 오른다. */
+  function termsIn(P, str) {
+    if (!P.TERMS || !str) return [];
+    return P.TERMS.filter(function (t) { return [t.name].concat(t.match || []).some(function (m) { return str.indexOf(m) >= 0; }); }).map(function (t) { return t.id; });
+  }
+  function learn(P, S, str) {
+    var got = [];
+    termsIn(P, str).forEach(function (id) {
+      S.terms = S.terms || {};
+      if (S.terms[id]) return;
+      S.terms[id] = 1; got.push(id);
+      var lr = lvRes(P); if (lr) S.res[lr.id] += (P.BAL.termGain === undefined ? 1 : P.BAL.termGain);
+    });
+    if (got.length && P.T.termNews) news(P, S, P.T.termNews + ' · ' + got.map(function (id) { return find(P.TERMS, id).name; }).join(', '), 'info');
+    return got;
+  }
+  function termCount(P, S) { return { n: Object.keys(S.terms || {}).length, all: (P.TERMS || []).length }; }
+  /* 자동으로 고를 때: 지금 + 나중(확률 평균) 효과를 더해 점수를 매긴다. 체력이 낮을수록 체력을, 통장이 얇을수록 돈을 무겁게 본다. */
+  function expFx(c) {
+    var e = {};
+    function add(fx, k) { Object.keys(fx || {}).forEach(function (x) { if (typeof fx[x] === 'number') e[x] = (e[x] || 0) + fx[x] * k; }); }
+    add(c.fx, 1); (c.out || []).forEach(function (o) { add(o.fx, o.p || 0); });
+    return e;
+  }
+  function choiceScore(P, S, c) {
+    var e = expFx(c), hp = S.res[hpId(P)], s = 0, lr = lvRes(P);
+    var wHp = hp < 35 ? 2.5 : hp < 60 ? 1.4 : 0.8, wCoin = P.coinMain ? ((S.coin || 0) < 15 ? 1.6 : 0.7) : 0.3;
+    Object.keys(e).forEach(function (k) {
+      if (k === hpId(P)) s += e[k] * wHp; else if (k === 'coin') s += e[k] * wCoin; else if (isRes(P, k)) s += e[k] * 0.3; // 체력·돈만 무겁게 본다(사람이 고르면 신뢰·성장까지 챙길 수 있다)
+    });
+    return s;
+  }
+  function autoAnswer(P, S, q) {
+    var hp = S.res[hpId(P)], i, best, bs;
+    if (q.kind === 'collapse') return S.sickUsed ? 'leave' : 'sick';
+    if (q.kind === 'assign') return {};
+    if (q.kind === 'cross') { var op = P.CROSS.paths.filter(function (p) { return !p.need || p.need.ok(S); }); return (op[0] || P.CROSS.paths[0]).id; }
+    if (q.kind === 'yearEnd') { var y = yearEndInfo(P, S); return y.offer[0] || null; }
+    if (q.kind === 'shop') { // 두 달 지출(또는 30)을 남기고 가장 싼 것 하나
+      var keep = P.fixedNow ? P.fixedNow(S) * 2 : 30, l = shopList(P, S).filter(function (x) { return S.deco.indexOf(x.id) < 0 && x.price <= (S.coin || 0) - keep; }).sort(function (a, b) { return a.price - b.price; });
+      return l.length ? [l[0].id] : [];
+    }
+    if (q.kind === 'cards') { // 체력이 낮으면 쉼부터, 그다음 체력이 덜 드는 카드로 두 칸(BAL.autoCards)
+      var av = availableCards(P, S, q.sem), rest = av.filter(function (c) { return c.rest; }), non = av.filter(function (c) { return !c.rest; }).sort(function (a, b) { return a.cost - b.cost; });
+      var pick = []; if (rest.length && hp < (P.BAL.autoRestBelow || 80)) pick.push(rest[0].id);
+      while (pick.length < (P.BAL.autoCards || 2) && non.length) pick.push(non.shift().id);
+      return pick;
+    }
+    if (q.kind === 'weekend') {
+      var wk = lookup(P, S, q).choices; best = 0; bs = -1e9;
+      for (i = 0; i < wk.length; i++) { var v = choiceScore(P, S, { fx: wk[i].fx }); if (v > bs) { bs = v; best = i; } }
+      return best;
+    }
+    if (q.kind === 'custom' || q.kind === 'note') return 0;
+    var d = lookup(P, S, q); if (!d || !d.choices) return 0;
+    best = 0; bs = -1e9;
+    for (i = 0; i < d.choices.length; i++) { if (d.choices[i].off) continue; var sc = choiceScore(P, S, d.choices[i]); if (sc > bs + 0.01) { bs = sc; best = i; } }
+    return best;
   }
   function head(S) { return S.queue[0] || null; }
   function lookup(P, S, q) {
@@ -622,12 +685,14 @@
     var A = api(P, S), r = { fx: [], lines: [] };
     if (q.kind === 'dilemma' || q.kind === 'event' || q.kind === 'pathEvent' || q.kind === 'low') {
       var d = lookup(P, S, q), c = (d.choices || [{ fx: d.fx, out: d.out }])[a || 0];
+      if (P.TERMS) learn(P, S, [d.title, d.text, d.tag].concat((d.choices || []).map(function (x) { return x.label; })).join(' '));
       if (d.title && q.kind !== 'event') news(P, S, d.title, 'event');
       r = resolveOut(P, S, c);
       r.lines.forEach(function (l) { news(P, S, l, 'event'); });
       if (P.hooks.dilemmaDone) P.hooks.dilemmaDone(S, d, a, A);
     } else if (q.kind === 'arc') {
       var ar = lookup(P, S, q), ac = ar.choices[a || 0];
+      if (P.TERMS) learn(P, S, [ar.title, ar.text].concat(ar.choices.map(function (x) { return x.label; })).join(' '));
       news(P, S, ar.title, 'event');
       r = resolveOut(P, S, ac);
       r.lines.forEach(function (l) { news(P, S, l, 'event'); });
@@ -639,6 +704,7 @@
       if (ar.photo) photo(P, S, ar.photo);
     } else if (q.kind === 'day') {
       var dv = lookup(P, S, q), dc = dv.choices[a || 0];
+      if (P.TERMS) learn(P, S, dv.text + ' ' + dv.choices.map(function (x) { return x.label; }).join(' '));
       r = resolveOut(P, S, dc);
       r.lines.forEach(function (l) { news(P, S, l, 'event'); });
       if (!dv.last) S.queue.unshift({ kind: 'day', id: q.id, step: dv.step + 1 });
@@ -817,7 +883,8 @@
   }
 
   var FPCore = {
-    newGame: newGame, tick: tick, answer: answer, head: head, lookup: lookup, doTask: doTask, autoPick: autoPick, tutStep: tutStep,
+    newGame: newGame, tick: tick, answer: answer, head: head, lookup: lookup, doTask: doTask, autoPick: autoPick, autoAnswer: autoAnswer, tutStep: tutStep,
+    termsIn: termsIn, learn: learn, termCount: termCount,
     taskCost: taskCost, cardCost: cardCost, availableCards: availableCards, mods: mods, level: level, month: month,
     isVac: isVac, shiftOf: shiftOf, semIdx: semIdx, dateText: dateText, fxText: fxText, choicePreview: choicePreview,
     yearEndInfo: yearEndInfo, skipInfo: skipInfo, summary: summary, api: api, hpId: hpId, lvRes: lvRes, find: find,

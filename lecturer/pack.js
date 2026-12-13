@@ -69,11 +69,11 @@
     SKIP: function (a, b) { var s = D.SKIPS.filter(function (x) { return x.from === a.year && x.to === b.year; })[0]; return s ? s.text : ''; },
     BAL: {
       weekMs: B.weekMs, regen: B.regen, vacRegen: B.vacRegen, stageRegen: B.stageRegen, taskDue: 6,
-      pendingStress: B.pendingStress * 1.5, rates: (function () { var r = {}; Object.keys(B.rates).forEach(function (k) { r[k] = B.rates[k] * 0.8; }); return r; })(), monthBusy: B.monthBusy,
+      pendingStress: B.pendingStress * 1.2, rates: (function () { var r = {}; Object.keys(B.rates).forEach(function (k) { r[k] = B.rates[k] * 0.8; }); return r; })(), monthBusy: B.monthBusy,
       overlapFrom: 4, overlapRate: 0.15,
       sickWeeks: D.COLLAPSE.sickWeeks || 3, sickHp: B.sickHp, sickRegen: 14, sickCoin: D.COLLAPSE.sickCoin, leaveHp: B.leaveHp, leaveTo: 'sem', yearHp: 75, firstBusy: 1.4,
-      rateMul: 0.45, rateCap: 0.3, pileAt: 2, overStress: 0, overSteps: [3, 7, 13, 21], autoWait: 1, autoGood: 70, drift: { ids: ['req', 'stu'], to: 60, rate: 0.03 },
-      missMul: 1.5, cardMul: 1.05, slots: 3, tutFx: { hp: -3, skill: 2 },
+      rateMul: 0.45, rateCap: 0.3, pileAt: 2, termGain: 1, overStress: 0, overSteps: [3, 7, 13, 21], autoWait: 1, autoGood: 70, autoCards: 1, drift: { ids: ['req', 'stu'], to: 60, rate: 0.03 },
+      missMul: 1.35, cardMul: 1.05, slots: 3, tutFx: { hp: -3, skill: 2 },
       low: [{ res: 'req', below: B.lowReqAt, task: 'contact', add: B.lowReqRate }, { res: 'stu', below: B.lowStuAt, task: 'ask', add: B.lowReqRate }]
     },
     TASKS: (function () { // 할 일이 주는 돈은 TASKCOIN 배
@@ -95,6 +95,7 @@
     CROSS: { stage: K.stageByYear(ST, D.FORK.year), week: 4, head: T.forkHead, body: T.forkBody, paths: paths },
     KNOWHOW: D.KNOWHOW.map(function (k) { return Object.assign({}, k); }).concat([K.slotKnow('plan4', '학기 계획표', '학기 카드를 네 가지까지 고를 수 있습니다.')]),
     BOOK: D.BOOK,
+    TERMS: D.TERMS,
     LOW: D.LOW,
     coinMain: true, // 위 띠에 통장을 늘 보인다(휴대폰 포함)
     hooks: {}

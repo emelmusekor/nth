@@ -6,7 +6,7 @@
     restart: '새로 시작', toTitle: '처음 화면', week: '주', confirmNew: '지금 판을 지우고 새로 시작합니다', sickNow: '쉬는 중', more2: '그 밖에',
     timeline: '걸어온 길', records: '쌓인 기록', skipYears: '해가 지났습니다', perWeek: '주마다', none: '없음',
     goalHead: '올해 목표', goalOk: '이룸', goalFail: '못 이룸', slots: '고른 칸', locked: '잠김', need: '필요', now: '지금', grade: '목표 달성',
-    done: '마쳤습니다', from: '에서', to: '로', slow: '일이 오면 1×로', auto: '자동', autoOn: '자동 켬', nearLimit: '한계가 가깝습니다',
+    done: '마쳤습니다', from: '에서', to: '로', slow: '일이 오면 1×로', auto: '자동', autoOn: '자동 켬', autoIn: '초 뒤 자동으로 고릅니다', autoStop: '내가 고르기', terms: '용어 도감', termNew: '새 용어', termLocked: '아직 못 본 용어', nearLimit: '한계가 가깝습니다',
     navDeep: '기록', navBook: '도감', album: '사진첩', albumEmpty: '아직 찍은 사진이 없습니다.', shopHead: '가게', shopDone: '다 봤습니다',
     owned: '들임', locked2: '아직', relUp: '사이가 가까워졌습니다', relDown: '사이가 조금 멀어졌습니다', rel: '관계', people: '함께한 사람들',
     prev: '앞', next: '뒤', deco: '방에 들인 것', wallet: '지갑' };
@@ -17,7 +17,7 @@
   var SFX = root.SFX;
   // 1×에서 한 주 2.25초(한 해 약 105초). 모드 묶음의 weekMs 보다 이것이 우선한다.
   var WEEK_MS = { 1: 2250, 3: 750, 8: 280 };
-  function toggleAuto() { if (!S || S.ended || C.tutOn(P, S)) return; S.auto = S.auto ? 0 : 1; save(); top(); }
+  function toggleAuto() { if (!S || S.ended || C.tutOn(P, S)) return; S.auto = S.auto ? 0 : 1; save(); top(); var q = C.head(S); if (S.auto && q && openKind && !sheet) autoArm(q.kind); else if (!S.auto) autoClear(); }
   function slowOn() { try { return localStorage.getItem('jobtycoon.slow') !== '0'; } catch (e) { return true; } }
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return UI.esc(s == null ? '' : s); }
@@ -115,6 +115,9 @@
         if (acc >= ms) { acc = 0; step(); }
       }
     }
+    if (autoDue && S && S.auto && now >= autoDue) autoDecide();
+    else if (autoDue && (!S || !S.auto)) autoClear();
+    else if (autoDue) autoTick(now);
     if (DEF.life) DEF.life(host, now, dt);
     host.frame();
     requestAnimationFrame(loop);
@@ -238,6 +241,7 @@
     var when = S ? whenText() : { text: P.TITLE.title };
     var tutNow = !S || C.tutOn(P, S);
     if (S && !tutNow && S.tasks.length && !S.fired.autoHint) { S.fired.autoHint = 1; autoBlink = performance.now() + 1700; } // 안내 뒤 첫 할 일이 오면 한 번 반짝
+    document.body.classList.toggle('autoOn', !!(S && S.auto && !tutNow));
     UI.top(when, stats, speed, lastSp, { on: !!(S && S.auto), off: tutNow, blink: performance.now() < autoBlink, text: E.auto, onText: E.autoOn });
     var hpEl = document.querySelector('#stats .stat.hp');
     if (hpEl && performance.now() < hpFlash) hpEl.classList.add('flash');
@@ -377,6 +381,37 @@
     syncScene(); render(); floats(b); save(); goalHit();
   }
 
+  /* ---------- 용어 ---------- */
+  /* 창 글에 나온 용어를 눌러 볼 수 있게 밑줄을 긋는다. 뜻은 창 아래 작은 칸에만 나온다. */
+  function termChips(q) {
+    if (!P.TERMS) return;
+    var d = $('dialog'); if (!d || d.style.display !== 'block') return;
+    d.querySelectorAll('.body p, .say').forEach(function (p) {
+      var h = p.innerHTML;
+      P.TERMS.forEach(function (t) {
+        [t.name].concat(t.match || []).some(function (m) {
+          var k = h.indexOf(m); if (k < 0 || h.lastIndexOf('<', k) > h.lastIndexOf('>', k)) return false;
+          h = h.slice(0, k) + '<button class="term' + ((S.terms || {})[t.id] ? '' : ' new') + '" data-term="' + t.id + '">' + m + '</button>' + h.slice(k + m.length); return true;
+        });
+      });
+      p.innerHTML = h;
+    });
+  }
+  function termShow(id, el) {
+    var t = C.find(P.TERMS, id); if (!t) return;
+    var old = document.querySelector('.termbox'); if (old) { var same = old.dataset.id === id; old.remove(); if (same) return; }
+    var box = document.createElement('div'); box.className = 'termbox'; box.dataset.id = id;
+    box.innerHTML = '<b>' + esc(t.name) + '</b>' + esc(t.text);
+    var host2 = el.closest('.body, .say') || el.parentNode; host2.appendChild(box);
+  }
+  function termBook() {
+    if (!P.TERMS) return '';
+    var have = (S && S.terms) || {}, tc = S ? C.termCount(P, S) : { n: 0, all: P.TERMS.length };
+    return '<div class="sec">' + esc(E.terms) + ' · ' + tc.n + ' / ' + tc.all + '</div><div class="tgrid">' + P.TERMS.map(function (t) {
+      return have[t.id] ? '<details class="tm"><summary>' + esc(t.name) + '</summary><p>' + esc(t.text) + '</p></details>' : '<div class="tm lock">' + esc(E.termLocked) + '</div>';
+    }).join('') + '</div><div class="sec">' + esc(P.T.nav.book) + '</div>';
+  }
+
   /* ---------- 창 ---------- */
   function showQueue() {
     var q = C.head(S); if (!q) return;
@@ -384,9 +419,30 @@
     sel = null; shownAt = performance.now();
     var fn = VIEWS[q.kind] || VIEWS.choice;
     fn(q);
+    termChips(q);
     glow();
+    autoArm(q.kind);
   }
-  function closeDialog() { UI.dialog(null); $('dialog').className = 'panel'; openKind = null; }
+  /* 자동이 켜져 있으면 창마다 5초를 세고, 그 안에 누르지 않으면 무난한 쪽을 고른다. 사람이 무엇이든 누르면 셈을 멈춘다. */
+  var autoDue = 0, autoKind = null, AUTO_WAIT = 5000;
+  function autoArm(kind) {
+    autoClear();
+    if (!S || !S.auto || kind === 'ending') return;
+    autoDue = performance.now() + AUTO_WAIT; autoKind = kind;
+    var box = $('full').className.indexOf('on') >= 0 ? $('full').querySelector('.panel, .skipbox') : $('dialog');
+    if (box) box.insertAdjacentHTML('beforeend', '<div class="autocd" id="autocd"><i></i><span><b>5</b>' + esc(E.autoIn) + '</span><button class="btn dark" data-autostop="1">' + esc(E.autoStop) + '</button></div>');
+  }
+  function autoTick(now) { var b = document.querySelector('#autocd b'); if (b) { var n = Math.max(1, Math.ceil((autoDue - now) / 1000)); if (b.textContent !== String(n)) b.textContent = n; } var i = document.querySelector('#autocd i'); if (i) i.style.width = Math.max(0, (autoDue - now) / AUTO_WAIT * 100) + '%'; }
+  function autoClear() { autoDue = 0; autoKind = null; var c = $('autocd'); if (c) c.remove(); }
+  function autoDecide() {
+    var kind = autoKind; autoClear();
+    if (kind === 'skip') { if ($('full').className.indexOf('on') >= 0) { $('full').className = ''; $('full').innerHTML = ''; openKind = null; render(); } return; }
+    var q = C.head(S); if (!q || sheet) return;
+    var a = C.autoAnswer(P, S, q);
+    if (q.kind === 'shop') { (a || []).forEach(function (id) { var it = C.buy(P, S, id); if (it) { S.freshDeco = it.id; SFX.play('coin'); } }); return answer(null); }
+    answer(a);
+  }
+  function closeDialog() { autoClear(); UI.dialog(null); $('dialog').className = 'panel'; openKind = null; }
   function answer(a, after) {
     var b = snap(), q = C.head(S);
     var r = C.answer(P, S, a);
@@ -563,6 +619,7 @@
       (info.text ? '<p>' + esc(info.text) + '</p>' : '') +
       (lines.length ? '<div class="rows">' + lines.slice(0, 5).map(function (l) { return '<div><span>' + esc(l[0]) + '</span><b>' + esc(l[1]) + '</b></div>'; }).join('') + '</div>' : '') +
       '<p class="goal">' + esc(info.to.goal || '') + '</p><button class="btn pri" data-skip="go">' + esc(T('skipGo') || T('next')) + '</button></div></div>';
+    autoArm('skip');
     var pg = $('calpg'), i = 0, labels = pages.map(function (y) { return yLabel(y, y === b ? info.to : null); });
     if (!labels.length) labels.push(yLabel(b, info.to));
     var final = labels[labels.length - 1];
@@ -609,10 +666,10 @@
     }).join('') + '</div>';
     $('full').className = 'on';
     flipAt = 0;
-    var gc = C.goalCount(P, S), stars = gc.all ? Math.round(gc.ok / gc.all * 5) : 0;
+    var gc = C.goalCount(P, S), tc = P.TERMS ? C.termCount(P, S) : null, tb = tc && tc.all ? tc.n / tc.all : 0, stars = gc.all ? Math.min(5, Math.round((gc.ok + tb) / gc.all * 5)) : 0; // 모은 용어는 목표 하나 몫까지 별에 보탠다
     $('full').innerHTML = '<div class="endbox panel"><div class="hd">' + esc(info.head) + '</div>' +
       '<div class="ttl">' + esc(ttl) + '</div>' +
-      '<div class="grade" title="' + gc.ok + ' / ' + gc.all + '">' + (stars ? '★★★★★'.slice(0, stars) + '<s>' + '★★★★★'.slice(0, 5 - stars) + '</s>' : '') + '<span>' + E.grade + ' ' + gc.ok + ' / ' + gc.all + '</span></div>' +
+      '<div class="grade" title="' + gc.ok + ' / ' + gc.all + '">' + (stars ? '★★★★★'.slice(0, stars) + '<s>' + '★★★★★'.slice(0, 5 - stars) + '</s>' : '') + '<span>' + E.grade + ' ' + gc.ok + ' / ' + gc.all + (tc ? ' · ' + E.terms + ' ' + tc.n + ' / ' + tc.all : '') + '</span></div>' +
       (path ? '<div class="pathn">' + icon(path.icon) + esc(path.name) + '</div>' : '') +
       (info.text ? '<p>' + esc(info.text) + '</p>' : '') + ((info.lines || []).length ? '<p class="more">' + info.lines.map(esc).join(' ') + '</p>' : '') +
       '<div class="sec">' + E.timeline + '</div>' + tl +
@@ -657,7 +714,7 @@
       html = '<div class="rows">' + P.RES.map(function (r) {
         var v = r.stages ? C.level(P, S) + T('stage') + ' <small>(' + Math.round(S.res[r.id]) + ')</small>' : Math.round(S.res[r.id]);
         return '<div><span>' + esc(r.name) + '</span><b>' + v + '</b></div>';
-      }).join('') + (P.hooks.growth ? P.hooks.growth(S).map(function (r) { return '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') : '') + '</div>' +
+      }).join('') + (P.TERMS ? '<div><span>' + esc(E.terms) + '</span><b>' + C.termCount(P, S).n + ' / ' + C.termCount(P, S).all + '</b></div>' : '') + (P.hooks.growth ? P.hooks.growth(S).map(function (r) { return '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') : '') + '</div>' +
         '<div class="sec">' + esc(T('knowOwned')) + '</div>' + (S.know.length ? '<div class="kgrid small">' + S.know.map(function (k) { var x = C.find(P.KNOWHOW, k); return '<div class="kc">' + icon(x.icon) + '<b>' + esc(x.name) + '</b><span>' + esc(x.text) + '</span></div>'; }).join('') + '</div>' : '<p class="dim">' + esc(T('none')) + '</p>');
     } else if (id === 'deep') {
       var gs = P.ASSIGN.groups.map(function (g) { var o = C.find(g.opts, S.assign[g.id]); return o ? '<div><span>' + esc(g.now || g.label) + '</span><b>' + esc(o.name) + '</b></div><p class="dim">' + esc(o.warn || '') + '</p>' : ''; }).join('');
@@ -670,7 +727,7 @@
       S.albumNew = 0;
       html = albumHtml();
     } else if (id === 'book') {
-      html = P.BOOK.map(function (b) { return '<details><summary>' + esc(b.title) + '</summary><p>' + esc(b.body) + '</p></details>'; }).join('');
+      html = termBook() + P.BOOK.map(function (b) { return '<details><summary>' + esc(b.title) + '</summary><p>' + esc(b.body) + '</p></details>'; }).join('');
     } else if (id === 'more') {
       html = '<div class="morebox"><button class="btn dark" data-more="sound">' + E.sound + ' · ' + (SFX.on ? E.on : E.off) + '</button>' +
         '<button class="btn dark" data-more="slow">' + E.slow + ' · ' + (slowOn() ? E.on : E.off) + '</button>' +
@@ -695,6 +752,9 @@
       var t = e.target.closest('button, a'); if (!t) return;
       var d = t.dataset;
       if (t.tagName === 'BUTTON') SFX.play('tap');
+      if (d.autostop) { autoClear(); return; }
+      if (d.term) { termShow(d.term, t); return; }
+      if (autoDue && (d.card || d.g || d.path || d.buy)) autoClear(); // 사람이 고르기 시작하면 셈을 멈춘다
       if (d.go) return begin(d.go === 'cont');
       if (d.speed !== undefined) { if (speed > 0) lastSp = speed; speed = +d.speed; if (speed > 0) lastSp = speed; acc = 0; top(); return; } // 멈추기 전 속도를 기억
       if (d.auto) return toggleAuto();
@@ -722,7 +782,7 @@
       if (d.buy) { var it = C.buy(P, S, d.buy); if (it) { S.freshDeco = it.id; SFX.play('coin'); pop(hero(), '-' + it.price, 'coin'); syncScene(); save(); VIEWS._shopDraw(); peekBuy(it); return; } SFX.play('bad'); VIEWS._shopDraw(); return; }
       if (d.shop) return answer(null);
       if (d.flip !== undefined) { flipAt = Math.max(0, Math.min((S.album || []).length - 1, flipAt + (+d.flip))); var fb = $('flipbox'); if (fb) fb.outerHTML = flipper(); return; }
-      if (d.skip) { $('full').className = ''; $('full').innerHTML = ''; openKind = null; render(); return; }
+      if (d.skip) { autoClear(); $('full').className = ''; $('full').innerHTML = ''; openKind = null; render(); return; }
       if (d.path) { sel = d.path; VIEWS._crossDraw(); glow(); return; }
       if (d.cross && sel) return answer(sel);
       if (d.end === 'new') { S = null; $('full').className = ''; return begin(false); }
