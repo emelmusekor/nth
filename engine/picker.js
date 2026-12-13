@@ -1,4 +1,4 @@
-/* 잡 타이쿤 · 모드 고르기: 세 모드의 장면(교실·밤의 방·분석실)을 한 동네에 길로 잇는다.
+/* N년차 · 모드 고르기: 모드마다 장면을 한 동네에 길로 잇는다. 제목 아래에는 모드 이름 목록(바로 가기)이 있다.
    MODES = [{id, def(장면 묶음), state(불 켜진 상태), at{X,Y}, href, name, sub, plate}]  낱말은 부르는 쪽이 넘긴다. */
 (function (root) {
   'use strict';
@@ -34,7 +34,7 @@
       minx = Math.min(minx, a.X - a.Y - 112 - 8); maxx = Math.max(maxx, a.X + 128 - a.Y + 8);
       miny = Math.min(miny, (a.X + a.Y) / 2 - 64); maxy = Math.max(maxy, (a.X + a.Y + 240) / 2 + 44);
     });
-    var top = narrow ? 150 : 96, bw = maxx - minx, bh = maxy - miny;
+    var top = (narrow ? 150 : 96) + (this.opt.jumpH || 0), bw = maxx - minx, bh = maxy - miny;
     // 가로에 맞는 가장 큰 정수 배율. 넓은 화면(1200 이상)은 건물이 한 화면에 다 들어오게, 그보다 좁으면 1.45배까지 내려 본다.
     var s = Math.max(1, Math.floor(W / bw)), room = W >= 1200 ? H : H * 1.45;
     while (s > 1 && bh * s + top + 40 > room) s--;
@@ -139,7 +139,7 @@
       for (var i = 0, j = P.length - 1; i < P.length; j = i++) if (((P[i][1] > y) !== (P[j][1] > y)) && (x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0])) c = !c;
       return c;
     }
-    var top = (this.narrow ? 150 : 96) / this.scale;
+    var top = ((this.narrow ? 150 : 96) + (this.opt.jumpH || 0)) / this.scale;
     function freeBox(x0, y0, x1, y1) {
       if (y0 < top) return false;
       for (var i = 0; i < boxes.length; i++) { var q = boxes[i]; if (x1 > q[0] && x0 < q[2] && y1 > q[1] && y0 < q[3]) return false; }
@@ -280,12 +280,15 @@
     host.innerHTML = '<div id="pick"><canvas id="town"></canvas>' +
       '<div class="ptop"><h1 class="stair" aria-label="' + cfg.title + '">' + cfg.title.split('').map(function (ch, i) {
         return '<span style="transform:translateY(' + (-0.1429 * i).toFixed(4) + 'em)">' + (ch === ' ' ? '&nbsp;' : ch) + '</span>'; }).join('') + '</h1>' +
-      '<p class="pq">' + cfg.question + '</p></div>' +
+      '<p class="pq">' + cfg.question + '</p>' +
+      '<nav class="pjump">' + M.map(function (m) { return '<a href="' + m.href + '">' + (m.job ? '<span>' + m.job + '</span>' : '') + '「' + m.name + '」</a>'; }).join('') + '</nav></div>' +
       '<div class="plates"></div>' +
       (cfg.records && cfg.records.length ? '<div class="precs panel"><b>' + cfg.recordsHead + '</b>' + cfg.records.map(function (r) { return '<div>' + r + '</div>'; }).join('') + '</div>' : '') + '</div>';
     var cv = host.querySelector('#town');
     var town = new Town(cv, M, { tri: cfg.tri, stack: cfg.stack, tree: cfg.tree, lamp: cfg.lamp, bus: busSprite() });
-    var plates = host.querySelector('.plates');
+    var plates = host.querySelector('.plates'), jump = host.querySelector('.pjump');
+    function jumpH() { return jump ? Math.ceil(jump.getBoundingClientRect().height) + 8 : 0; }
+    town.opt.jumpH = jumpH(); town.layout();
     function place() {
       plates.innerHTML = '';
       M.forEach(function (m) {
@@ -306,7 +309,7 @@
     var last = performance.now(), acc = 0;
     function loop(now) { var dt = Math.min(80, now - last); last = now; acc += dt; if (acc > 40) { town.frame(now, acc); acc = 0; } requestAnimationFrame(loop); }
     requestAnimationFrame(loop);
-    var tm; addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(function () { town.layout(); place(); }, 150); });
+    var tm; addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(function () { town.opt.jumpH = jumpH(); town.layout(); place(); }, 150); });
     root.__town = town;
   }
   root.PICKER = { draw: draw };

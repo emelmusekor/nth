@@ -1,12 +1,12 @@
-/* 잡 타이쿤 화면 연결: 규칙 엔진(FPCore) + 모드 묶음(P) + 장면 묶음(DEF) 을 한 화면으로 묶는다.
+/* N년차 화면 연결: 규칙 엔진(FPCore) + 모드 묶음(P) + 장면 묶음(DEF) 을 한 화면으로 묶는다.
    모드 낱말은 모두 P.T 에서 읽고, 여기에는 어느 모드에도 쓰는 말(소리, 닫기 같은 것)만 둔다. */
 (function (root) {
   'use strict';
-  var E = { otherJob: '다른 직업 해 보기', home: '잡 타이쿤', more: '더보기', sound: '소리', on: '켜짐', off: '꺼짐', close: '닫기',
+  var E = { otherJob: '다른 직업 해 보기', home: 'N년차', more: '더보기', sound: '소리', on: '켜짐', off: '꺼짐', close: '닫기',
     restart: '새로 시작', toTitle: '처음 화면', week: '주', confirmNew: '지금 판을 지우고 새로 시작합니다', sickNow: '쉬는 중', more2: '그 밖에',
     timeline: '연차별 기록', feedback: '의견 보내기', shot: '사진', shotDone: '사진첩에 넣었습니다', shotName: '내가 찍은 사진', download: '내려받기', records: '쌓인 기록', skipYears: '해가 지났습니다', perWeek: '주마다', none: '없음',
     goalHead: '올해 목표', goalOk: '이룸', goalFail: '못 이룸', slots: '고른 칸', locked: '잠김', need: '필요', now: '지금', grade: '목표 달성',
-    done: '마쳤습니다', from: '에서', to: '로', slow: '일이 오면 1×로', auto: '자동', autoOn: '자동 켬', autoIn: '초 뒤 자동으로 고릅니다', autoStop: '내가 고르기', terms: '용어 도감', termNew: '새 용어', termLocked: '아직 못 본 용어', nearLimit: '한계가 가깝습니다',
+    done: '마쳤습니다', from: '에서', to: '로', slow: '일이 오면 1×로', auto: '자동', autoOn: '자동 켬', autoIn: '초 뒤 자동으로 고릅니다', readIn: '초 뒤 넘어갑니다 · 누르면 바로', pickTag: '고르기', autoStop: '내가 고르기', terms: '용어 도감', termNew: '새 용어', termLocked: '아직 못 본 용어', nearLimit: '한계가 가깝습니다',
     navDeep: '기록', navBook: '도감', album: '사진첩', albumEmpty: '아직 찍은 사진이 없습니다.', shopHead: '가게', shopDone: '다 봤습니다',
     owned: '들임', locked2: '아직', relUp: '사이가 가까워졌습니다', relDown: '사이가 조금 멀어졌습니다', rel: '관계', people: '함께한 사람들',
     prev: '앞', next: '뒤', deco: '방에 들인 것', wallet: '지갑' };
@@ -18,7 +18,7 @@
   // 1×에서 한 주 2.25초(한 해 약 105초). 모드 묶음의 weekMs 보다 이것이 우선한다.
   var WEEK_MS = { 1: 2250, 3: 750, 8: 280 };
   function toggleAuto() { if (!S || S.ended || C.tutOn(P, S)) return; S.auto = S.auto ? 0 : 1; save(); top(); var q = C.head(S); if (S.auto && q && openKind && !sheet) autoArm(q.kind); else if (!S.auto) autoClear(); }
-  function slowOn() { try { return localStorage.getItem('jobtycoon.slow') !== '0'; } catch (e) { return true; } }
+  function slowOn() { try { return localStorage.getItem('jobtycoon.slow') === '1'; } catch (e) { return false; } } // 기본은 끔: 켜 두면 빨리 감기 중 새 일이 올 때 1×로 내려간다
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return UI.esc(s == null ? '' : s); }
   function ic(n) { return ICONS.names.indexOf(n) >= 0 ? n : 'star'; }
@@ -109,26 +109,30 @@
       if (S.sick > 0 && C.hold) C.hold(P, S);
       var q = C.head(S);
       if (q) { if (!sheet && $('full').className.indexOf('on') < 0 && (!openKind || openKind !== q.kind + (q.id || '') + S.queue.length)) showQueue(); }
-      else if (!S.ended && !sheet && speed > 0 && !C.tutOn(P, S)) {
+      else if (!S.ended && !sheet && speed > 0 && !C.tutOn(P, S) && $('full').className.indexOf('on') < 0 && !fbBusy()) { // 창이 떠 있는 동안은 주가 흐르지 않는다
         acc += dt;
         var ms = (WEEK_MS[speed] || WEEK_MS[1]) * (C.isVac(P, S.w) && !S.tasks.length ? 0.7 : 1); // 일이 없는 방학 주는 조금 빨리 지나간다
         if (acc >= ms) { acc = 0; step(); }
       }
     }
-    if (autoDue && S && S.auto && now >= autoDue) autoDecide();
-    else if (autoDue && (!S || !S.auto)) autoClear();
+    if (autoDue && (readHold || sheet)) { autoDue += dt; var hb = document.querySelector('#autocd'); if (hb) hb.classList.toggle('held', !!readHold); } // 창을 누르고 있거나 도감·더보기를 연 동안은 셈을 멈춘다
+    if (autoDue && S && (S.auto || readMode) && now >= autoDue) autoDecide();
+    else if (autoDue && (!S || (!S.auto && !readMode))) autoClear();
     else if (autoDue) autoTick(now);
+    if (limBack && now >= limUntil) { if (speed === 1) speed = limBack; limBack = 0; if (S) top(); }
     if (DEF.life) DEF.life(host, now, dt);
     if (root.CRITTERS) CRITTERS.tick(host, now, dt);
     host.frame();
     requestAnimationFrame(loop);
   }
+  var fbOpen = 0, limBack = 0;
+  function fbBusy() { if (fbOpen && !document.querySelector('.jtfb-bg, #jtfb, [data-jtfb]')) fbOpen = 0; return fbOpen; }
   var urgent = -1, openKind = null, shownAt = 0, shook = {}, hpFlash = 0, limUntil = 0;
   function step() {
     var hp0 = S.res[C.hpId(P)], n0 = S.news.length && S.news[0], tid0 = S.tid, coin0 = S.coin || 0;
     C.tick(P, S);
-    // 빨리 감기 중에 새 일이나 창이 오면 1×로 돌아온다
-    if (speed > 1 && slowOn() && !S.auto && (S.tid !== tid0 || S.queue.length)) { speed = 1; acc = 0; } // 자동을 켜 두면 창이 뜰 때만 멈춘다
+    // '일이 오면 1×로'를 켠 사람만: 빨리 감기 중에 새 일이 오면 1×로. 창은 떠 있는 동안 시간이 멈추므로 속도를 건드리지 않는다(닫으면 고른 배속 그대로)
+    if (speed > 1 && slowOn() && !S.auto && S.tid !== tid0) { lastSp = speed; speed = 1; acc = 0; }
     var hp1 = S.res[C.hpId(P)];
     if (hp1 - hp0 <= -5) UI.float(C.hpId(P), hp1 - hp0);
     if (hp1 - hp0 <= -8) hpFlash = performance.now() + 900; // 빠르게 줄면 체력 막대가 붉게 깜빡인다
@@ -139,7 +143,7 @@
       if (cp[1] < 0) setTimeout(function () { pop(hero(), '' + C.r1(cp[1]), 'coin'); }, 650);
     } else if (S.coin > coin0) { pop(hero(), '+' + C.r1(S.coin - coin0), 'coin'); SFX.play('coin'); }
     if (hp1 < 25 && hp1 > 0 && !S.yr.lowWarn) { // 한계가 가까우면 한 번 1×로 돌아오고 알린다
-      S.yr.lowWarn = 1; speed = 1; acc = 0; limUntil = performance.now() + 5000;
+      S.yr.lowWarn = 1; if (speed > 1) limBack = speed; speed = 1; acc = 0; limUntil = performance.now() + 5000; // 5초 동안 1×로 알리고 고른 배속으로 돌아간다
       S.news.unshift({ d: C.dateText(P, S), t: E.nearLimit, c: 'warn' }); SFX.play('bad');
     }
     if (S.news[0] !== n0 && S.news[0] && S.news[0].c === 'bad') SFX.play('bad');
@@ -387,8 +391,8 @@
     return c.toDataURL('image/png');
   }
   function openFeedback() {
-    if (S && speed > 0) { lastSp = speed; speed = 0; top(); } // 쓰는 동안 멈춤
-    var go = function () { root.JTFeedback.open({ mode: P.id, when: S ? C.dateText(P, S) : '', getShot: host ? feedbackShot : undefined }); };
+    // 쓰는 동안 멈춤(속도 값은 그대로 두고, 창이 닫히면 이어서 흐른다)
+    var go = function () { fbOpen = 1; root.JTFeedback.open({ mode: P.id, when: S ? C.dateText(P, S) : '', getShot: host ? feedbackShot : undefined }); };
     if (root.JTFeedback) return go();
     var sc = document.createElement('script'); sc.src = FB_SRC; sc.onload = go;
     sc.onerror = function () { UI.toast('의견 창을 불러오지 못했습니다', 2500); };
@@ -401,7 +405,7 @@
     im.onload = function () {
       var k = 4, c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k;
       var g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, c.width, c.height);
-      var l = document.createElement('a'); l.download = 'job-tycoon-' + P.id + '-' + (a.d || '').replace(/[^0-9가-힣]+/g, '-') + '.png'; l.href = c.toDataURL('image/png');
+      var l = document.createElement('a'); l.download = 'N년차-' + P.id + '-' + (a.d || '').replace(/[^0-9가-힣]+/g, '-') + '.png'; l.href = c.toDataURL('image/png');
       document.body.appendChild(l); l.click(); l.remove();
     };
     im.src = a.img;
@@ -462,22 +466,64 @@
     var fn = VIEWS[q.kind] || VIEWS.choice;
     fn(q);
     termChips(q);
+    markChoose(q);
     glow();
     autoArm(q.kind);
   }
   /* 자동이 켜져 있으면 창마다 5초를 세고, 그 안에 누르지 않으면 무난한 쪽을 고른다. 사람이 무엇이든 누르면 셈을 멈춘다. */
-  var autoDue = 0, autoKind = null, AUTO_WAIT = 5000;
+  /* 읽기만 하면 되는 창(고를 것이 하나뿐인 창, 세월, 해 끝 정리)은 자동을 켜지 않아도 5초 뒤 스스로 넘어간다. 창을 누르면 바로 넘어가고, 누르고 있으면 멈춘다. */
+  /* 넘김 시간(초) = base + 글자 수(공백 빼고) × perChar. 읽기 창은 min~max, 자동이 대신 고르는 창은 pickMin~pickMax. 바꿀 때는 이 줄만 고친다. */
+  var READ = { base: 2, perChar: 0.08, min: 3, max: 8, pickMin: 8, pickMax: 12, cap: 75 }; // cap: 읽기 창 글자 수 상한(넘으면 덜 중요한 줄부터 뺀다)
+  root.JOB_READ = READ;
+  function waitMs(box, pick) {
+    var t = box ? (box.textContent || '').replace(/\s+/g, '').length : 0, sec = READ.base + t * READ.perChar;
+    return Math.round(Math.max(pick ? READ.pickMin : READ.min, Math.min(pick ? READ.pickMax : READ.max, sec)) * 1000);
+  }
+  var autoDue = 0, autoKind = null, AUTO_WAIT = 5000, readMode = false, readHold = 0, holdAt = 0;
+  var NOREAD = ['cards', 'assign', 'shop', 'cross', 'collapse', 'ending', 'weekend', 'low'];
+  function isRead(kind) {
+    if (kind === 'skip' || kind === 'note') return true;
+    if (NOREAD.indexOf(kind) >= 0) return false;
+    var dl = $('dialog'); if (!dl) return false;
+    if (kind === 'yearEnd') return !dl.querySelector('.kc');
+    return dl.querySelectorAll('[data-choice]').length <= 1;
+  }
+  /* 고르는 창(선택지 둘 이상)은 읽기 창과 다른 테두리와 머리표를 단다 */
+  function markChoose(q) {
+    var dl = $('dialog'); if (!dl || !dl.classList.contains('dlg')) return;
+    if (['cards', 'assign', 'shop', 'yearEnd'].indexOf(q.kind) >= 0) return;
+    if (dl.querySelectorAll('[data-choice]').length < 2) return;
+    dl.classList.add('choose');
+    var tg = dl.querySelector('.tags'); if (!tg) { var hd = dl.querySelector('.hd, h2, .title'); if (hd) { hd.insertAdjacentHTML('afterend', '<div class="tags"></div>'); tg = dl.querySelector('.tags'); } }
+    if (tg) tg.insertAdjacentHTML('afterbegin', '<span class="tag pick">' + esc(E.pickTag) + '</span>');
+  }
+  /* 읽기 창이 cap 자를 넘으면 data-trim 이 붙은 줄을 큰 번호부터 하나씩 뺀다 */
+  function trimRead(box) {
+    if (!box) return;
+    function n() { return (box.textContent || '').replace(/\s+/g, '').length; }
+    var list = [].slice.call(box.querySelectorAll('[data-trim]')).sort(function (a, b) { return +b.dataset.trim - +a.dataset.trim; });
+    while (n() > READ.cap && list.length) list.shift().remove();
+  }
   function autoArm(kind) {
     autoClear();
-    if (!S || !S.auto || kind === 'ending') return;
-    autoDue = performance.now() + AUTO_WAIT; autoKind = kind;
+    if (!S || kind === 'ending') return;
+    var ro = isRead(kind);
+    if (!S.auto && !ro) return;
+    readMode = ro; readHold = 0;
     var box = $('full').className.indexOf('on') >= 0 ? $('full').querySelector('.panel, .skipbox') : $('dialog');
-    if (box) box.insertAdjacentHTML('beforeend', '<div class="autocd" id="autocd"><i></i><span><b>5</b>' + esc(E.autoIn) + '</span><button class="btn dark" data-autostop="1">' + esc(E.autoStop) + '</button></div>');
+    if (ro) trimRead(box);
+    AUTO_WAIT = waitMs(box, !ro);
+    autoDue = performance.now() + AUTO_WAIT; autoKind = kind;
+    if (!box) return;
+    var n0 = Math.ceil(AUTO_WAIT / 1000);
+    if (ro) box.insertAdjacentHTML('beforeend', '<div class="autocd readcd" id="autocd"><i></i><span><b>' + n0 + '</b>' + esc(E.readIn) + '</span></div>');
+    else box.insertAdjacentHTML('beforeend', '<div class="autocd" id="autocd"><i></i><span><b>' + n0 + '</b>' + esc(E.autoIn) + '</span><button class="btn dark" data-autostop="1">' + esc(E.autoStop) + '</button></div>');
   }
   function autoTick(now) { var b = document.querySelector('#autocd b'); if (b) { var n = Math.max(1, Math.ceil((autoDue - now) / 1000)); if (b.textContent !== String(n)) b.textContent = n; } var i = document.querySelector('#autocd i'); if (i) i.style.width = Math.max(0, (autoDue - now) / AUTO_WAIT * 100) + '%'; }
-  function autoClear() { autoDue = 0; autoKind = null; var c = $('autocd'); if (c) c.remove(); }
+  function autoClear() { autoDue = 0; autoKind = null; readMode = false; readHold = 0; var c = $('autocd'); if (c) c.remove(); }
   function autoDecide() {
-    var kind = autoKind; autoClear();
+    var kind = autoKind, ro = readMode; autoClear();
+    if (ro && kind !== 'skip') { var b1 = $('dialog') && $('dialog').querySelector('[data-choice], [data-know]'); if (b1) { shownAt = 0; b1.click(); } return; }
     if (kind === 'skip') { if ($('full').className.indexOf('on') >= 0) { $('full').className = ''; $('full').innerHTML = ''; openKind = null; render(); } return; }
     var q = C.head(S); if (!q || sheet) return;
     var a = C.autoAnswer(P, S, q);
@@ -637,8 +683,8 @@
     var y = C.yearEndInfo(P, S), st = P.STAGES[S.si], yt = yTitle(st);
     var head = yt + eul(yt) + ' ' + E.done;
     if (y.goal) y.rows = [[E.goalHead, y.goal.text + ' · ' + (y.goal.ok ? E.goalOk : E.goalFail)]].concat(y.rows);
-    var rows = '<div class="rows">' + y.rows.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div>';
-    var letter = y.letter && y.letter.text ? '<div class="letter"><small>' + esc(y.letter.head) + '</small>' + esc(y.letter.text) + '</div>' : '';
+    var rows = '<div class="rows">' + y.rows.map(function (r, i) { return '<div' + (i >= 3 ? ' data-trim="' + (10 + i) + '"' : '') + '><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div>';
+    var letter = y.letter && y.letter.text ? '<div class="letter" data-trim="5"><small>' + esc(y.letter.head) + '</small>' + esc(y.letter.text) + '</div>' : '';
     var know = y.offer.length ? '<div class="kh"><b>' + esc(T('knowHead')) + '</b><span>' + esc(T('knowBody')) + '</span></div><div class="kgrid">' + y.offer.map(function (id) {
       var k = C.find(P.KNOWHOW, id); return '<button class="kc" data-know="' + id + '">' + icon(k.icon) + '<b>' + esc(k.name) + '</b><span>' + esc(k.text) + '</span></button>';
     }).join('') + '</div>' : '<div class="foot"><button class="btn pri" data-know="">' + esc(T('next')) + '</button></div>';
@@ -651,7 +697,6 @@
     var r = C.answer(P, S, null);
     openKind = null;
     var lines = (r && r.lines) || [];
-    if (!S.auto) speed = 1; // 자동을 켜 두면 빨리 감기를 그대로 둔다
     var pages = [], a = info.from.year || 0, b = info.to.year || 0;
     for (var y = a + 1; y <= b; y++) pages.push(y);
     if (pages.length > 8) pages = pages.slice(0, 3).concat(pages.slice(-5));
@@ -659,7 +704,7 @@
     $('full').innerHTML = '<div class="skipbox"><div class="cal"><div class="ring"></div><div class="pg" id="calpg">' + esc(yLabel(a, info.from)) + '</div></div>' +
       '<div class="sk"><div class="arrow">' + esc(yTitle(info.from)) + E.from + '<br><b>' + esc(yTitle(info.to)) + '</b>' + josa(yTitle(info.to), '로').slice(yTitle(info.to).length) + '</div>' +
       (info.text ? '<p>' + esc(info.text) + '</p>' : '') +
-      (lines.length ? '<div class="rows">' + lines.slice(0, 5).map(function (l) { return '<div><span>' + esc(l[0]) + '</span><b>' + esc(l[1]) + '</b></div>'; }).join('') + '</div>' : '') +
+      (lines.length ? '<div class="rows">' + lines.slice(0, 5).map(function (l, i) { return '<div data-trim="' + (10 + i) + '"><span>' + esc(l[0]) + '</span><b>' + esc(l[1]) + '</b></div>'; }).join('') + '</div>' : '') +
       '<p class="goal">' + esc(info.to.goal || '') + '</p><button class="btn pri" data-skip="go">' + esc(T('skipGo') || T('next')) + '</button></div></div>';
     autoArm('skip');
     var pg = $('calpg'), i = 0, labels = pages.map(function (y) { return yLabel(y, y === b ? info.to : null); });
@@ -796,11 +841,12 @@
       var d = t.dataset;
       if (t.tagName === 'BUTTON') SFX.play('tap');
       if (d.autostop) { autoClear(); return; }
+      if (d.term && readMode) autoClear(); // 낱말 뜻을 보기 시작하면 읽기 창은 스스로 넘어가지 않는다
       if (d.dl !== undefined) { downloadShot(+d.dl); return; }
       if (d.term) { termShow(d.term, t); return; }
       if (autoDue && (d.card || d.g || d.path || d.buy)) autoClear(); // 사람이 고르기 시작하면 셈을 멈춘다
       if (d.go) return begin(d.go === 'cont');
-      if (d.speed !== undefined) { if (speed > 0) lastSp = speed; speed = +d.speed; if (speed > 0) lastSp = speed; acc = 0; top(); return; } // 멈추기 전 속도를 기억
+      if (d.speed !== undefined) { limBack = 0; if (speed > 0) lastSp = speed; speed = +d.speed; if (speed > 0) lastSp = speed; acc = 0; top(); return; } // 멈추기 전 속도를 기억
       if (d.auto) return toggleAuto();
       if (d.nav) return openSheet(d.nav);
       if (d.sheet) { sheet = null; UI.dialog(null); top(); return; }
@@ -832,12 +878,20 @@
       if (d.cross && sel) return answer(sel);
       if (d.end === 'new') { S = null; $('full').className = ''; return begin(false); }
     });
+    /* 읽기 창: 누르고 있으면 멈추고, 짧게 누르면 바로 넘어간다(단추·낱말을 누른 것은 제외) */
+    function holdOn(e) { if (!autoDue) return; readHold = 1; holdAt = performance.now(); }
+    function holdOff(e) {
+      if (!readHold) return; readHold = 0;
+      if (!readMode) return;
+      if (e.type === 'pointerup' && performance.now() - holdAt < 350 && !(e.target.closest && e.target.closest('button, a, .term, [data-term]'))) { autoDue = performance.now(); }
+    }
+    ['dialog', 'full'].forEach(function (id) { var el = $(id); if (!el) return; el.addEventListener('pointerdown', holdOn); el.addEventListener('pointerup', holdOff); el.addEventListener('pointercancel', holdOff); el.addEventListener('pointerleave', holdOff); });
     $('pan').addEventListener('click', function () { host.resetPan(); userPan = 0; centerHero(); });
     $('cam').addEventListener('click', takeShot);
     $('scene').addEventListener('pointerdown', function () { userPan = performance.now(); });
     document.addEventListener('keydown', function (e) {
       if (e.target.tagName === 'INPUT') return;
-      if (e.key === ' ') { e.preventDefault(); speed = speed ? 0 : 1; top(); }
+      if (e.key === ' ') { e.preventDefault(); if (speed) { lastSp = speed; speed = 0; } else speed = lastSp || 1; acc = 0; top(); }
       if ((e.key === 'a' || e.key === 'A') && !e.ctrlKey && !e.metaKey && !e.altKey) toggleAuto();
       if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey) takeShot();
       if (S && C.head(S) && /^[1-4]$/.test(e.key)) { var b = document.querySelector('#dialog [data-choice="' + (+e.key - 1) + '"]'); if (b && !b.disabled) b.click(); }
