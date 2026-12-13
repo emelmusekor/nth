@@ -1093,6 +1093,61 @@
   }
   function kidCap(i) { return DRESS === 'sports' ? (i % 2 ? 'b' : 'r') : DRESS === 'trip' ? 'y' : DRESS === 'grad' ? 'g' : undefined; }
 
+  /* ---------- 재미 소품: 해바라기 화단(단계), 칠판 지우개·종, 계절 눈사람·낙엽·연 ---------- */
+  function sunflowerSpr(lv) {
+    var M = { k: C.night0, g: C.leaf1, G: C.leaf2, H: C.leaf3, y: C.amb2, Y: C.amb3, b: C.wood1, B: C.wood0 };
+    if (lv === 0) return ISO.grid(['.kk...kk.', 'kHHk.kHHk', 'kHGgkgGHk', '.kkGgGgkk', '...kgGk..', '....kg k.'.replace(' ', ''), '....kgk..', '....kgk..', '....kkk..'], M, 4, 8);
+    if (lv === 1) return ISO.grid(['....kkk....', '...kYyYk...', '...kyBky...', '....kgk....', '.kk.kgk.kk.', 'kHGkkgkkGHk', '.kgGgkgGgk.', '..kkkgkkk..', '....kgk....', '....kgk....', '....kgk....', '....kkk....'], M, 5, 11);
+    return ISO.grid(['...kkkkk...', '..kYyYyYk..', '.kyYBBByYk.', 'kYyBbbbByYk', 'kyYBbbbBYyk', '.kYyBBByyk.', '..kyYyYyk..', '...kkgkk...', '..k..g..k..', '.kGk.g.kGk.', 'kgGgkgkgGgk', '.kgGgkgGgk.', '..kkgkgkk..', '.....g.....', '.....g.....', '.....k.....'], M, 5, 15);
+  }
+  function eraserSpr() {
+    return ISO.grid(['.kkkkkk.', 'ksSSSSsk', 'kwwwwwwk', 'kkkkkkkk'], { k: C.night0, s: C.slate2, S: C.slate3, w: C.wood2 }, 4, 3);
+  }
+  function handBellSpr() {
+    return ISO.grid(['...kk...', '..kAAk..', '.kAaAAk.', '.kAAAAk.', 'kAAAAAAk', 'kkkkkkkk', '...kk...'], { k: C.night0, a: C.amb3, A: C.amb2 }, 4, 6);
+  }
+  function snowmanSpr() {
+    return ISO.grid(['..kkkkk..', '..kKKKk..', '.kkkkkkk.', '..kwwwk..', '.kwkwkwk.', '.kwwawwk.', '..kwwwk..', '.kwrrrwk.', 'kwwkwwwwk', 'kwwwwwwwk', 'kwwkwwwwk', 'kwwwwwwwk', '.kwwwwwk.', '..kkkkk..'],
+      { k: C.night0, K: C.slate2, w: C.white, a: C.amb1, r: C.red1 }, 4, 13);
+  }
+  function leafPileSpr() {
+    return ISO.grid(['....kkkk.....', '..kkarOrakk..', '.karOaraOrak.', 'kaOraOarOraOk', '.kkkkkkkkkkk.'],
+      { k: C.wood0, a: C.amb1, O: C.amb2, r: C.red2 }, 6, 4);
+  }
+  function kiteSpr() {
+    return ISO.grid(['...k...', '..kak..', '.kaAak.', 'kaAAAak', '.krRrk.', '..krk..', '...k...', '....k..', '...r...', '....k..', '.....r.'],
+      { k: C.night0, a: C.amb1, A: C.amb3, r: C.red1, R: C.red2 }, 3, 10);
+  }
+  var CHAT = ['heart', 'star', 'ask', 'book', 'laugh', 'note', 'idea'];
+  function chatKid(me, host) { if (window.SFX) SFX.play('pop'); host.bubble(me, CHAT[Math.floor(Math.random() * CHAT.length)], 1400); }
+  /* 이미 있는 물건에 누르기 반응 달기: id → [소리, 말풍선] */
+  var TAPS = {
+    plantA: ['pop', 'leaf'], plantB: ['pop', 'leaf'], plantC: ['pop', 'leaf'], room_plant: ['pop', 'leaf'],
+    bin: ['drop', 'sweat'], broom: ['soft', 'note'], lockers: ['tap', 'ask'], shelf: ['page', 'book'], shelf2: ['page', 'book'],
+    mailbox: ['page', 'mail'], letterbox: ['page', 'mail'], cab: ['tap', 'sweat'],
+    flag: ['pop', 'star'], swing: ['pop', 'laugh'], slide: ['pop', 'laugh'], sandbox: ['soft', 'laugh'], barsA: ['tap', 'laugh'],
+    deco_fish: ['drop', 'heart'], deco_bear: ['soft', 'heart'], deco_pot: ['pop', 'leaf'], deco_kettle: ['soft', 'heart'],
+    deco_books: ['page', 'book'], deco_games: ['pop', 'star'], deco_printer: ['page', 'doc']
+  };
+  function funObjects(st, o) {
+    var Pk = function (id, spr, X, Y, Z, key, extra) { var x = { id: id, spr: spr, X: X, Y: Y, Z: Z, key: key, quiet: true }; if (extra) Object.keys(extra).forEach(function (k) { x[k] = extra[k]; }); o.push(x); };
+    // 칠판 아래 홈: 지우개(먼지가 인다)와 손종
+    Pk('fun_eraser', once('eraser', eraserSpr), 2, 40, 15, 2 + 40 + 5, { tap: CRITTERS.poke('soft', 'dots', function (me, host) { host.puff(me.X, me.Y); }) });
+    Pk('fun_bell', once('handbell', handBellSpr), 2, 25, 15, 2 + 25 + 5, { tap: CRITTERS.poke('bell', 'ring') });
+    // 앞 화단 해바라기: 단계가 오르면 싹 → 봉오리 → 꽃
+    var lv = (st.stage || 0) <= 2 ? 0 : (st.stage || 0) <= 4 ? 1 : 2;
+    [30, 46, 62, 78].forEach(function (X, i) {
+      Pk('fun_sun' + i, once('sun' + lv, function () { return sunflowerSpr(lv); }), X, 121, GZ + 4, 151 + i * 0.1, { tap: CRITTERS.poke('pop', lv === 2 ? 'heart' : 'leaf') });
+    });
+    // 계절 소품(운동장 오른쪽)
+    if (SEASON === 'winter') Pk('fun_snowman', once('snowman', snowmanSpr), 158, 72, GZ, 300 + 158 + 72, { shadow: [4, 2], tap: CRITTERS.poke('pop', 'heart') });
+    if (SEASON === 'fall') Pk('fun_leafpile', once('leafpile', leafPileSpr), 158, 72, GZ, 300 + 158 + 72, { tap: CRITTERS.poke('pop', 'leaf', function (me, host) { host.puff(me.X, me.Y); }) });
+    if (SEASON === 'spring') Pk('fun_kite', once('kite', kiteSpr), 150, 64, GZ + 44, 300 + 150 + 64, { bob: function (now) { return Math.round(Math.sin(now / 500) * 2); }, tap: CRITTERS.poke('pop', 'star') });
+  }
+  function addTaps(o) {
+    o.forEach(function (x) { var t = TAPS[x.id]; if (t && !x.tap) x.tap = CRITTERS.poke(t[0], t[1]); });
+  }
+
   /* st: { desks, rule, prep, lesson, board, eval, guide, parent, neis, stage(1~6), art } */
   function objects(st) {
     var o = [];
@@ -1127,7 +1182,7 @@
     var tdk = 'tdesk' + (st.prep ? 1 : 0) + (st.eval ? 1 : 0) + (st.neis ? 1 : 0) + (st.parent ? 1 : 0);
     o.push({ id: 'tdesk', spr: once(tdk, function () { return teacherDesk(st); }), X: 4, Y: 88, key: 4 + 9 + 88 + 7, quiet: true, shadow: [12, 4, 1, 0] });
     if (st.stage >= 2) {
-      o.push({ id: 'plantA', spr: once('plantA', function () { return plant(0); }), X: 22, Y: 2, Z: 16, key: 60 });
+      var pgk = st.stage >= 6 ? 3 : st.stage >= 4 ? 0 : 2; o.push({ id: 'plantA', spr: once('plantA' + pgk, function () { return plant(pgk); }), X: 22, Y: 2, Z: 16, key: 60 });
       o.push({ id: 'plantB', spr: once('plantB', function () { return plant(1); }), X: 52, Y: 2, Z: 16, key: 62 });
     }
     if (st.stage >= 4) o.push({ id: 'plantC', spr: once('plantC', function () { return plant(3); }), X: 37, Y: 2, Z: 16, key: 61 });
@@ -1162,6 +1217,8 @@
     }
     decoObjects(st, o);
     dressObjects(st, o);
+    funObjects(st, o);
+    addTaps(o);
     return o.filter(function (x) { return !x.hidden; });
   }
   function signature(st) { return JSON.stringify(st) + (SEASON || '') + (DRESS || ''); }
@@ -1215,7 +1272,7 @@
     o = o || {};
     host.actors = [];
     var T = new Walker({ X: o.tx || 12, Y: o.ty || 66, pose: o.tpose || 'front0', speed: 0.035, look: function (p) { return PEOPLE.teacher(p); } });
-    T.role = 'teacher'; host.actors.push(T); host.teacher = T;
+    T.role = 'teacher'; T.tap = function (me, host) { if (window.SFX) SFX.play('pop'); host.bubble(me, ['note', 'idea', 'doc', 'heart'][Math.floor(Math.random() * 4)], 1400); }; host.actors.push(T); host.teacher = T;
     host.kids = [];
     var n = o.kids === undefined ? SEATS.length : o.kids;
     for (var i = 0; i < n; i++) (function (i) {
@@ -1229,7 +1286,7 @@
           k.go(sp.X + 4, DEF.door.Y - 4 - j * 2, function () { k.go(sp.X, sp.Y, function () { k.Z = sp.Z; k.pose = 'sit'; k.updKey(); }); });
         }, (o.enterDelay || 300) + j * 900);
       }
-      k.updKey();
+      k.updKey(); k.tap = chatKid;
       k.bob = function (now) { return k.pose === 'sit' && ((Math.floor(now / 260) + i * 7) % 23 === 0) ? -1 : 0; };
       host.actors.push(k); host.kids.push(k);
     })(i);
@@ -1289,8 +1346,15 @@
   /* 행사 날 볼거리 자리: 사진과 휴대폰 화면이 이쪽을 본다 */
   var FOCUS = { sports: { X: 10, Y: 10, Z: 40 }, trip: { X: 60, Y: RD - 20, Z: 0 }, fest: { X: 12, Y: 30, Z: 10 }, grad: { X: 10, Y: 50, Z: 26 } };
   DEF.focus = function () { return DRESS ? FOCUS[DRESS] || null : null; };
+  /* 돌아다니는 동물: 운동장 오른쪽 고양이, 교실 앞쪽 바닥을 도는 얼룩 고양이, 길가 참새 셋 */
+  DEF.critters = function () {
+    var K = function (o) { return 300 + o.X + o.Y + 0.5; };
+    return [{ kind: 'cat', X: 156, Y: 108, Z: GZ, area: [140, 96, 176, 128], color: 'amber', key: K },
+      { kind: 'cat', X: 100, Y: 104, Z: 0, area: [56, 99, 122, 109], color: 'gray', key: function (o) { return o.X + o.Y + 0.5; } }]
+      .concat([[40, 134], [48, 137], [58, 133]].map(function (p) { return { kind: 'bird', X: p[0], Y: p[1], Z: GZ, area: [24, 131, 84, 140], key: K }; }));
+  };
   DEF.life = function (host, now, dt) {
-    host.actors.forEach(function (a) { a.step(dt); });
+    host.actors.forEach(function (a) { if (a.step) a.step(dt); });
     if (host._nextVisit && now > host._nextVisit && host.walkIn) { // 가끔 선배나 교감이 들렀다 간다
       host._nextVisit = now + 50000 + Math.random() * 40000;
       var r = Math.random() < 0.6 ? 'senior' : 'vice', v = host.actor(r);
