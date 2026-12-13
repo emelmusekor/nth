@@ -46,7 +46,7 @@
     knowHead: '올해 얻은 노하우',
     knowBody: '한 장을 고릅니다.',
     assignHead: '올해 학년과 업무를 정합니다',
-    assignBody: '새 학년도 첫 주입니다. 고른 것에 따라 올해 오는 일이 달라집니다.',
+    assignBody: '새 학년도 첫 주입니다.',
     grade: '학년', duty: '업무',
     fixedDuty: '이미 정해졌습니다',
     assignGo: '이렇게 정합니다',

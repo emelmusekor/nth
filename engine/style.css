@@ -343,6 +343,30 @@ a.btn { text-decoration: none; }
   #dialog.choose .choices { gap: 6px; padding: 2px 8px 8px; }
   #dialog.choose .choice { min-height: 44px; padding: 6px 10px; font-size: 18px; line-height: 1.3; }
   #dialog.choose .choice .pv { margin-top: 2px; font-size: 13px; line-height: 1.35; }
+  /* 고르는 창(반기 카드·올해 계획·가게·해 끝)도 화면 높이를 거의 다 쓰고 촘촘히 */
+  #dialog.dlg.cardsdlg, #dialog.dlg.wide.cardsdlg, #dialog.dlg.yend, #dialog.dlg.wide.yend, #dialog.dlg.shopdlg, #dialog.dlg.wide.shopdlg, #dialog.dlg:has(.opts), #dialog.dlg.wide:has(.opts) { max-height: calc(var(--appH, 100dvh) - 40px); }
+  #dialog.yend .rows { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6px; }
+  #dialog.yend .rows > div { padding: 2px 6px; flex-direction: column; align-items: flex-start; gap: 0; }
+  #dialog.yend .rows > div:first-child { grid-column: 1 / -1; }
+  #dialog.yend .rows span { font-size: 12px; } #dialog.yend .rows b { font-size: 15px; }
+  #dialog.cardsdlg .tags { display: none; }
+  #dialog.cardsdlg .body > .foot { margin-bottom: 0; }
+  #dialog.cardsdlg .cgrid { margin-bottom: 4px; gap: 4px; } #dialog.cardsdlg .cc { line-height: 1.2; } #dialog.cardsdlg .cc b { font-size: 16px; } #dialog.cardsdlg .cc .ef, #dialog.cardsdlg .cc .co { font-size: 12px; }
+  #dialog:has(.opts) .opt:not(.on) span { display: none; } /* 올해 계획: 고른 것만 설명을 보인다 */
+  #dialog:has(.opts) .tags { display: none; }
+  #dialog.shopdlg .shop { margin-bottom: 8px; gap: 5px; } #dialog.shopdlg .si em { display: none; } #dialog.shopdlg .si .ph { width: 36px !important; height: 36px !important; }
+  #dialog.cardsdlg .body > p { font-size: 13px; line-height: 1.3; margin-bottom: 2px; } #dialog.cardsdlg .cc { padding: 3px 8px; } #dialog.cardsdlg .hd { padding: 6px 10px; }
+  #dialog.shopdlg .si { padding: 3px 8px; } #dialog.shopdlg .body > p { font-size: 13px; line-height: 1.3; margin-bottom: 2px; } #dialog.shopdlg .hd { padding: 6px 10px; } #dialog.shopdlg .si b { font-size: 15px; } #dialog.shopdlg .si span span { font-size: 12px; }
+  #dialog.yend .kc { display: grid; grid-template-columns: 24px 1fr; column-gap: 8px; align-items: center; padding: 4px 8px; }
+  #dialog.yend .kc img { grid-row: 1 / 3; } #dialog.yend .kc b { font-size: 16px; } #dialog.yend .kc span { font-size: 12px; grid-column: 2; }
+  #dialog.yend .letter { padding: 4px 8px; margin: 4px 0 6px; font-size: 15px; line-height: 1.35; }
+  #dialog.yend .kgrid { gap: 6px; margin-bottom: 8px; }
+  #dialog .cc { padding: 4px 8px; }
+  #dialog .cc { padding: 5px 8px; } #dialog .cc .rk { display: none; }
+  #dialog .cgrid { gap: 6px; }
+  #dialog .opts { gap: 6px; } #dialog .opt { padding: 6px 10px; } #dialog .opt span { font-size: 13px; line-height: 1.3; }
+  #dialog .grp .gl { margin: 4px 0 2px; }
+  #dialog.cardsdlg .body > p, #dialog:has(.opts) .body > p { margin-bottom: 4px; }
   #dialog .foot .btn { flex: 1; }
   #dialog.sheet .foot .btn { flex: none; min-width: 140px; }
   .opts, .cgrid, .kgrid, .pgrid, .shop { grid-template-columns: 1fr; }

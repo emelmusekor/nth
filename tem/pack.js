@@ -141,7 +141,7 @@
       view: function (S, data) {
         var c = find(D.CERTS, data.cert);
         return { title: T.examHead, tag: c.name, text: c.need, real: c.real || D.CERT_REAL,
-          choices: [{ label: T.examGo, fx: { hp: -4 }, note: Math.round(passP(S, c) * 100) + '%' }, { label: T.examSkip, fx: {} }] };
+          choices: [{ label: T.examGo, fx: { hp: -4 }, note: T.examGoNote.replace('{p}', Math.round(passP(S, c) * 100)) }, { label: T.examSkip, fx: {}, note: T.examSkipNote }] };
       },
       choose: function (S, data, a, A) {
         var c = find(D.CERTS, data.cert);

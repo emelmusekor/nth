@@ -130,6 +130,7 @@
   var urgent = -1, openKind = null, shownAt = 0, shook = {}, hpFlash = 0, limUntil = 0;
   function step() {
     var hp0 = S.res[C.hpId(P)], n0 = S.news.length && S.news[0], tid0 = S.tid, coin0 = S.coin || 0;
+    S.spdK = S.auto ? 1 : speed; // 빨리 감기 중 마감 여유(core 마감 셈)
     C.tick(P, S);
     // '일이 오면 1×로'를 켠 사람만: 빨리 감기 중에 새 일이 오면 1×로. 창은 떠 있는 동안 시간이 멈추므로 속도를 건드리지 않는다(닫으면 고른 배속 그대로)
     if (speed > 1 && slowOn() && !S.auto && S.tid !== tid0) { lastSp = speed; speed = 1; acc = 0; }
@@ -296,7 +297,7 @@
     shown.forEach(function (t) {
       var K = P.TASKS[t.k];
       var node = UI.task({ id: t.id, icon: ic(K.icon), kind: (t.big ? T('bigTag') + ' · ' : '') + K.name, title: t.title, left: Math.max(0, (t.left + 1) / (t.due + 1)),
-        weeks: t.over ? T('overdue') : Math.max(1, t.left + 1) + T('weeksLeft'), good: T('taskGood'), quick: T('taskQuick'),
+        weeks: t.over ? T('overdue') : Math.max(1, Math.ceil(t.left + 1)) + T('weeksLeft'), good: T('taskGood'), quick: T('taskQuick'),
         goodCost: '−' + Math.abs(C.taskCost(P, S, t, 'good')), quickCost: '−' + Math.abs(C.taskCost(P, S, t, 'quick')) });
       if (t.big) node.classList.add('big');
       if (t.over) { node.classList.add('over'); if (!shook[t.id]) { shook[t.id] = 1; node.classList.add('shake'); } }
@@ -637,7 +638,7 @@
       { label: T('sick'), pv: esc(S.sickUsed ? T('sickUsed') : T('sickNote')), off: S.sickUsed },
       { label: ct.leave || T('leave'), pv: esc(ct.leaveNote || T('leaveNote')) }
     ];
-    var cbs = P.T.collapseBodies, cb = cbs && cbs.length ? cbs[Math.min(cbs.length - 1, S.collapses || 0)] : T('collapseBody'); // 쓰러질 때마다 다른 글
+    var cbs = P.T.collapseBodies, cb = cbs && cbs.length ? cbs[(function (n, L) { return n < L || L < 3 ? Math.min(n, L - 1) : 1 + (n - L) % (L - 1); })(S.collapses || 0, cbs.length)] : T('collapseBody'); // 쓰러질 때마다 다른 글
     UI.dialog({ title: T('collapseHead'), body: '<p>' + esc(fill(cb)) + '</p>' });
     $('dialog').insertAdjacentHTML('beforeend', choicesHtml(ch).replace('class="choices"', 'class="choices" data-kind="collapse"'));
     $('dialog').className = 'panel dlg fall';

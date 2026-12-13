@@ -342,7 +342,9 @@
     Object.keys(ps).forEach(function (k) { if ((S.spw === S.w && B.rateCap) || S.w < (S.calm || 0)) return; if (rnd(S) < ps[k] * sc) { spawn(P, S, k); S.spw = S.w; if (S.dbg) S.dbg.spawn++; } });
     // 마감
     runLater(P, S);
-    S.tasks.forEach(function (t) { t.left--; });
+    // 빨리 감기(최대 3×)에서는 마감 주가 그만큼 천천히 줄어 실제 시간으로는 1×와 같은 여유가 있다. 8×는 3×만큼만 늘려 준다
+    var dec = 1 / Math.min(3, Math.max(1, S.spdK || 1));
+    S.tasks.forEach(function (t) { t.left = Math.round((t.left - dec) * 1000) / 1000; });
     var keep = [];
     S.tasks.forEach(function (t) {
       if (t.over) { if (t.left > -(B.overKeep || 8)) keep.push(t); return; }

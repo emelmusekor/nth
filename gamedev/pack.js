@@ -184,6 +184,7 @@
     });
     // 낮 직장을 다니며 한 해에 두 번 쓰러지면 팀장 면담
     if ((!p || p.id === 'company') && S.assign.job !== 'full' && S.yr.col >= 2 && !S.yr.boss && !S.sick) { S.yr.boss = 1; A.queue({ kind: 'dilemma', id: 'bossTalk' }); }
+    if (S.relLate && (S.dev || 0) >= S.relLate.need && S.w >= K.w0(S.relLate.week) && !D.RELEASE.some(function (r) { return r.stage === id; })) { var rl = S.relLate; S.relLate = null; release(S, A, rl); }
     if (S.si >= 1 && !A.vac() && active(S)) S.cnt.wish = Math.round((S.cnt.wish || 0) + WISH.base + S.res.fans * WISH.fans);
   };
   function relNow(S) { var id = ST[S.si].id; return D.RELEASE.filter(function (r) { return r.stage === id; })[0]; }
@@ -197,7 +198,7 @@
       if (r.stage !== id || S.fired['rel:' + id]) return;
       S.fired['rel:' + id] = 1;
       if ((S.dev || 0) >= r.need) release(S, A, r);
-      else { S.relMiss = (S.relMiss || 0) + 1; A.news(fill(T.releaseMiss, { name: r.name }), 'bad'); }
+      else { S.relMiss = (S.relMiss || 0) + 1; S.relLate = r; A.news(fill(T.releaseMiss, { name: r.name }), 'bad'); } // 다음 해에 마저 만들면 낸다
     });
     if (S.yr.rest === true) return;
     var r = B.buildsPerYear, l = A.level(), add = Math.round((r[0] + (r[1] - r[0]) * Math.min(1, (l - 1) / 5)) * Math.min(1, (S.yrBuilds || 0) / 12)); // 손으로 만든 빌드가 적은 해는 덜 쌓인다
@@ -251,6 +252,7 @@
   function pathEnd(S) { var p = curPath(S); return p ? { title: D.TITLES[p.id] || '', text: p.ending } : null; }
   H.title = function (S) {
     var TT = D.TITLES;
+    if (!(S.cnt.games > 0)) return TT.none; // 결말 칭호도 실제 출시 기록에 맞춘다
     if (S.rests.length >= 3) return TT.rest;
     var pe = pathEnd(S); if (pe && pe.title) return pe.title;
     if (S.rests.length >= 2) return TT.rest; if (S.res.fans >= 70) return TT.fans; if (S.res.code >= 70) return TT.code; if (!S.minusYears && S.coin >= 500) return TT.coin; if (S.res.skill >= 300) return TT.skill; return TT.even;
@@ -260,7 +262,9 @@
     if (!S.minusYears) L.push(T.endCoinHigh); else if (S.minusYears >= 3) L.push(T.endCoinLow);
     if (S.rests.length === 1) L.push(T.endRest1); else if (S.rests.length >= 2) L.push(T.endRestN.replace('{n}', S.rests.length));
     if (g >= n * 0.7) L.push(T.endGoalsHigh); else if (g < n * 0.35) L.push(T.endGoalsLow);
-    return { head: T.endHead, text: pe ? pe.text : '', lines: L.slice(0, 2),
+    var gn = S.cnt.games || 0, rel1 = D.RELEASE[0], p = curPath(S); // 결말 글의 출시 줄은 실제 기록에서
+    var gl = p && p.id === 'company' && gn ? fill(T.endGamesCo, { n: gn }) : gn === 0 ? T.endGames0 : gn === 1 ? fill(T.endGames1, { name: rel1.name }) : fill(T.endGamesN, { n: gn });
+    return { head: T.endHead, text: ((pe ? pe.text + ' ' : '') + gl).trim(), lines: L.slice(0, 2),
       rows: [[T.games, (S.cnt.games || 0) + '개'], [T.buildsSum, S.cnt.builds + '개'], [T.salesSum, Math.round(S.salesSum || 0) + T.bankUnit], [T.bank, Math.round(S.coin) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번'], [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']] };
   };
   P.actorsShown = function (S) { return { mate: !!((S.scene || {}).playtest || S.si > 0) }; }; // 도현은 같이 해 보기 안내부터 방에 온다
