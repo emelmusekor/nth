@@ -1187,6 +1187,7 @@
       if (d.wall) { var w = d.wall, it = once('dwi' + id, function () { return ISO.wallItem('deco_' + id, w[0], w[1], w[2], w[3], w[4], w[5]); }); var c = Object.assign({}, it); c.quiet = true; o.push(c); return; }
       var x = { id: 'deco_' + id, spr: mDecoSpr(id), X: d.X, Y: d.Y, Z: d.Z || 0, key: d.key, quiet: true };
       if (d.Z === GZ || !d.Z) x.shadow = id === 'vending' ? [6, 3, 0, 1] : [4, 2];
+      if (DECO_TAP[id]) x.tap = CRITTERS.poke(DECO_TAP[id][0], DECO_TAP[id][1]);
       if (id === 'radio') { x.quiet = false; x.after = function (b, p, now) { if (Math.floor(now / 400) % 3 === 0) return; var k = Math.floor(now / 400) % 2; b.px(p.x + 6 + k, p.y - 14 - k, C.blue3); b.px(p.x + 8 + k, p.y - 16 - k * 2, C.amb3); }; }
       o.push(x);
     });
@@ -1340,6 +1341,75 @@
     [[230, -20, 1], [RW + 100, 100, 0], [-200, y0 + 110, 1], [-120, y0 + 104, 0]].forEach(function (t, k) { Q('rtree' + k, function () { return t[2] ? tree(OO, true) : pine(OO); }, t[0], t[1], t[0] + t[1] + 2, t[2] ? [12, 4] : [5, 2]); });
   }
   var busObj = { X: -300 };
+
+  /* ---------- 재미 에셋: 방 앞 설비 줄(질소 통·시료 상자·상태 램프), 계절 소품, 누르면 반응 ---------- */
+  var FUN = { lamp: 0, prev: 0, t0: -1e9, vap: -1e9 };
+  function dewarSpr() {
+    return ISO.grid(['...kk...', '..kssk..', '.kkkkkk.', 'kSwwwsdk', 'kSwwwsdk', 'kSbbbsdk', 'kSBBBsdk', 'kSbbbsdk', 'kSwwwsdk', 'kSwwwsdk', 'kSwwsddk', 'kSwsdddk', '.kkkkkk.', '.k....k.'],
+      { k: C.night0, S: C.slate6, w: C.white, s: C.slate5, d: C.slate4, b: C.blue2, B: C.blue3 }, 4, 12);
+  }
+  function towerSpr(lit) {
+    var m = { k: C.night0, d: C.slate4, D: C.slate3,
+      R: lit === 2 ? C.red2 : C.red0, r: lit === 2 ? C.pink : C.red1,
+      Y: lit === 1 ? C.amb2 : C.amb0, y: lit === 1 ? C.amb3 : C.amb1,
+      G: lit === 0 ? C.leaf3 : C.leaf0, g: lit === 0 ? C.mint : C.leaf1 };
+    return ISO.grid(['..kk..', '.kRRk.', 'kRrRRk', 'kRRRRk', '.kkkk.', 'kYyYYk', 'kYYYYk', '.kkkk.', 'kGgGGk', 'kGGGGk', '.kkkk.', '..kd..', '..kd..', '..kd..', '.kddD.', 'kddDDk'], m, 3, 14);
+  }
+  function crateSpr(n) {
+    var P = new ISO.Painter(40), CB = MM(C.sand3, C.sand2, C.sand1, C.sand0, C.wood0);
+    var pos = [[0, 0, 0], [7, 0, 0], [0, 7, 0], [7, 7, 0], [0, 0, 5], [7, 0, 5], [0, 7, 5]];
+    for (var i = 0; i < n && i < pos.length; i++) P.box(pos[i][0], pos[i][1], pos[i][2], 6, 6, 5, CB);
+    return P.sprite();
+  }
+  function snowPileSpr() {
+    return ISO.grid(['...............hh.', '................h.', '................h.', '..kkkkkkk.......h.', '.kwwwwwwwkk.....h.', 'kwwwWwwwwwwk....h.', 'kwwwwwwwWwwwk..kk.', 'kwWwwwwwwwwwk.krrk', '.kbwwwwwwwbk..krrk', '..kkbbbbbkk...kkk.'],
+      { k: C.night0, w: C.white, W: C.slate6, b: C.blue3, h: C.wood2, r: C.red1 }, 7, 9);
+  }
+  function leafPileSpr() {
+    return ISO.grid(['................h.', '................h.', '................h.', '..kkkkkk........h.', '.kaAaaAakk......h.', 'kaaOaaaaAak....hh.', 'kAaaaOaaaaak..kkkk', 'kaaAaaaAaaak..kkkk', '.kaaaaaaaakk..kh.k', '..kkkkkkkk........'],
+      { k: C.night0, a: C.amb1, A: C.amb2, O: C.red1, h: C.wood2 }, 7, 9);
+  }
+  function lampState(now) {
+    if (now - FUN.t0 > 9000) return 0;
+    if (now - FUN.t0 < 1800) return Math.floor(now / 140) % 2 ? FUN.lamp : FUN.prev;
+    return FUN.lamp;
+  }
+  var FUN_TAP = {
+    carA: ['honk', 'bang'], carB: ['honk', null], carC: ['honk', 'angry'], guard: ['bell', 'ring'], stop: ['pop', 'dots'],
+    shelf: ['page', 'doc'], restchair: ['soft', 'zzz'], lecturewall: ['page', 'book'],
+    gas: ['pop', 'sweat'], bin: ['drop', 'can'], cart: ['soft', 'dots']
+  };
+  var DECO_TAP = {
+    vending: ['coin', 'can'], bike: ['bell', 'ring'], radio: ['pop', 'music'], succulent: ['pop', 'leaf'], mini: ['cam', 'star'],
+    snack: ['soft', 'heart'], massager: ['soft', 'zzz'], pillow: ['soft', 'zzz'], boots: ['pop', 'sweat'], bearsuit: ['pop', 'laugh']
+  };
+  function funObjects(st, o, n) {
+    var FY = RD + 7, stg = Math.max(1, Math.min(6, st.stage || 1));
+    var mk = function (id, spr, X, Y, key, sh, extra) { var x = { id: id, spr: spr, X: X, Y: Y, Z: GZ, key: key, quiet: true, shadow: sh }; for (var k in extra) x[k] = extra[k]; o.push(x); };
+    mk('fun_dewar', once('dewar' + n, function () { return dim(dewarSpr(), 0.3); }), 92, FY, 92 + FY + 4, [4, 2, 0, 1], {
+      tap: CRITTERS.poke('pop', 'cam', function () { FUN.vap = performance.now() + 2800; }),
+      after: function (b, p, now) { if (now < FUN.vap) { vapor(b, p, 0, 0, 13, now); vapor(b, p, 1, 0, 11, now + 500); } else if (Math.floor(now / 900) % 4 === 0) vapor(b, p, 0, 0, 13, now * 0.4); } });
+    mk('fun_crates', once('crate' + stg + n, function () { return dim(crateSpr(Math.min(7, stg + 1)), 0.3); }), 113, FY - 2, 113 + FY + 4, [8, 3, 3, 2], { tap: CRITTERS.poke('page', 'doc') });
+    mk('fun_tower', null, 126, FY, 126 + FY + 4, [3, 1, 0, 1], {
+      sprite: function (now) { var l = lampState(now); return once('tower' + l + n, function () { return dim(towerSpr(l), 0.3); }); },
+      tap: function (me, host) {
+        var now = performance.now(); FUN.prev = lampState(now); FUN.lamp = (FUN.lamp + 1) % 3; if (FUN.lamp === FUN.prev) FUN.lamp = (FUN.lamp + 1) % 3; FUN.t0 = now;
+        if (window.SFX) SFX.play(FUN.lamp === 2 ? 'bell' : 'pop'); host.bubble(me, FUN.lamp === 2 ? 'bang' : FUN.lamp === 1 ? 'sweat' : 'star', 1300);
+      } });
+    if (SEASON === 'winter') mk('fun_snow', once('snowp' + n, function () { return dim(snowPileSpr(), 0.3); }), 66, FY + 4, 66 + FY + 8, [7, 2, 0, 1], { tap: CRITTERS.poke('pop', 'heart', function (me, host) { host.puff(me.X, me.Y); }) });
+    if (SEASON === 'fall') mk('fun_leaf', once('leafp' + n, function () { return dim(leafPileSpr(), 0.3); }), 66, FY + 4, 66 + FY + 8, [7, 2, 0, 1], { tap: CRITTERS.poke('pop', 'leaf', function (me, host) { host.puff(me.X, me.Y); }) });
+  }
+  var CHAT = { crew: ['laugh', 'idea', 'star', 'dots'], leader: ['sweat', 'doc', 'ask', 'bang'], junior: ['ask', 'sweat', 'star', 'idea'], requester: ['ask', 'phone', 'bang', 'dots'] };
+  function chatTap(role) {
+    return function (me, host) { var k = CHAT[role], i = (me._ci = ((me._ci || 0) + 1) % k.length); if (window.SFX) SFX.play('soft'); host.bubble(me, k[i], 1500); };
+  }
+  DEF.critters = function () {
+    var k = function (o) { return o.X + o.Y + 0.5; };
+    return [
+      { kind: 'cat', X: 36, Y: RD + 17, Z: GZ, area: [18, RD + 12, 56, RD + 24], color: 'amber', key: k },
+      { kind: 'cat', X: -94, Y: 30, Z: GZ, area: [-100, 4, -84, 52], color: 'gray', key: function (o) { return -700 + o.Y; } }
+    ].concat([[-14, RD + 17], [-8, RD + 20], [-2, RD + 18]].map(function (p) { return { kind: 'bird', X: p[0], Y: p[1], Z: GZ, area: [-20, RD + 14, 4, RD + 22], key: k }; }));
+  };
   function objects(st) {
     var o = [], n = DEF._night ? 'n' : 'd', OO = O();
     var rkey = 'room' + ['logboard', 'certframe', 'plaque', 'teamboard', 'scope2', 'autoMetro'].map(function (k) { return st[k] ? 1 : 0; }).join('');
@@ -1371,7 +1441,7 @@
     Q('stop', function () { return dim(busStop(OO), 0.3); }, -30, RD + 16, 120, [10, 3]);
     // 방 뒤·왼쪽(X<−4 이면서 앞길보다 뒤)에 선 것은 방보다 먼저 그린다
     LAMPS.forEach(function (l, i) { Q('lamp' + i, function () { return lampPost(OO); }, l[0], l[1], (l[0] < -4 && l[1] < RD) || l[1] < -4 ? -1100 : l[0] + l[1] + 2, [3, 1]); });
-    o.push({ id: 'bus', X: -300, Y: ROAD.y0 + 2, Z: GZ, key: 0, quiet: true, shadow: [16, 4, 4, 2],
+    o.push({ id: 'bus', X: -300, Y: ROAD.y0 + 2, Z: GZ, key: 0, quiet: true, shadow: [16, 4, 4, 2], tap: CRITTERS.poke('honk', 'bang'),
       sprite: function (now) {
         var per = 26000, t = (now % per) / per, X = Math.round(-420 + t * 760);
         this.X = X; this.key = X + ROAD.y0 + 30;
@@ -1419,6 +1489,11 @@
     if (st.lecturewall) o.push({ id: 'lecturewall', spr: once('lecture', lectureBoard), X: 70, Y: 82, key: 70 + 11 + 82 + 4, shadow: [10, 2, 2, 1] });
     mDecoObjects(st, o);
     mDressObjects(st, o);
+    funObjects(st, o, n);
+    o.forEach(function (x) {
+      var t = FUN_TAP[x.id] || (/^pcar/.test(x.id) ? ['honk', 'bang'] : null);
+      if (t && !x.tap) x.tap = CRITTERS.poke(t[0], t[1]);
+    });
     return o;
   }
   /* 액체질소 김 */
@@ -1530,17 +1605,17 @@
     H.role = 'hero'; H.updKey(); host.actors.push(H); host.hero = H;
     if (st.fib) {
       var Cw = new Walker({ X: S.fibFront.X, Y: S.fibFront.Y, pose: 'back0', speed: 0.028, look: suitLook('crew') });
-      Cw.role = 'crew'; Cw.flip = false; Cw.plan = 0; Cw.wait = 1500; host.actors.push(Cw); host.crew = Cw;
+      Cw.role = 'crew'; Cw.tap = chatTap('crew'); Cw.flip = false; Cw.plan = 0; Cw.wait = 1500; host.actors.push(Cw); host.crew = Cw;
     }
     var Ld = new Walker({ X: st.metro ? S.metro.X : S.counterIn.X, Y: st.metro ? S.metro.Y : S.counterIn.Y, pose: st.metro ? 'back0' : 'front0', speed: 0.03, look: suitLook('leader') });
-    Ld.role = 'leader'; Ld.flip = !st.metro ? false : true; host.actors.push(Ld); host.leader = Ld;
+    Ld.role = 'leader'; Ld.tap = chatTap('leader'); Ld.flip = !st.metro ? false : true; host.actors.push(Ld); host.leader = Ld;
     if (st.juniorDesk) {
       var J = new Walker({ X: S.juniorSeat.X, Y: S.juniorSeat.Y, pose: 'sit', speed: 0.03, look: suitLook('junior') });
-      J.Z = S.juniorSeat.Z; J.role = 'junior'; J.flip = true; J.keyBias = 0.6; J.updKey(); host.actors.push(J); host.junior = J;
+      J.Z = S.juniorSeat.Z; J.role = 'junior'; J.tap = chatTap('junior'); J.flip = true; J.keyBias = 0.6; J.updKey(); host.actors.push(J); host.junior = J;
     }
     if (st.intake) {
       var Rq = new Walker({ X: S.counterOut.X, Y: S.counterOut.Y, pose: 'back0', speed: 0.025, look: adultLook(CLOTHES.requester) });
-      Rq.Z = GZ; Rq.flip = true; Rq.shadow = [5, 2]; Rq.role = 'requester'; host.actors.push(Rq); host.requester = Rq;
+      Rq.Z = GZ; Rq.flip = true; Rq.shadow = [5, 2]; Rq.role = 'requester'; Rq.tap = chatTap('requester'); host.actors.push(Rq); host.requester = Rq;
     }
     var Cm = new Walker({ X: -150, Y: RD + 20, pose: 'front0', speed: 0.03, look: adultLook(CLOTHES.commuter) });
     host._strollers = [[-160, ROAD.y1 + 40, 40, ROAD.y1 + 30, CLOTHES.commuter], [150, ROAD.y1 + 20, 260, ROAD.y1 + 70, CLOTHES.requester], [RW + 120, 20, RW + 230, 10, { hair: C.night1, Hair: C.night0, cloth: C.blue2, Cloth: C.blue1, pants: C.slate3, Pants: C.slate2 }]].map(function (r, i) {
@@ -1557,7 +1632,7 @@
   ];
   DEF.life = function (host, now, dt) {
     var S = DEF.spots, st = host.state || {};
-    host.actors.forEach(function (a) { if (a.wait > 0 && !a.target) a.wait -= dt; a.step(dt); });
+    host.actors.forEach(function (a) { if (!a.step || a.crit) return; if (a.wait > 0 && !a.target) a.wait -= dt; a.step(dt); });
     var cw = host.crew;
     if (cw && !cw.target && cw.wait <= 0) {
       cw.plan = (cw.plan + 1) % CREW_PLAN.length;
