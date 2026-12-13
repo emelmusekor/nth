@@ -1542,9 +1542,21 @@
     if (st.plant) I('plant', once('plant', plantSpr), 120, 18, 0, 140, { shadow: [5, 2] });
     if (st.offprints) I('offprints', once('off' + st.offprints, function () { return offprintsSpr(st.offprints); }), 16, 70, 0, 84, { shadow: [6, 2, 3, 3] });
     if (st.nameplate) I('nameplate', once('nameplate', nameplate), 44, 19, 14, 89.5);
+    seasonProps(o, I);
     rDecoObjects(st, o);
     rDressObjects(st, o);
     return o;
+  }
+  /* 계절마다 방에 하나: 겨울 난로(깜빡임), 여름 선풍기(돎), 봄 꽃병, 가을 감 접시 */
+  function dbl(rows) { var r = []; rows.forEach(function (x) { var y = x.replace(/./g, '$&$&'); r.push(y, y); }); return r; }
+  function seasonProps(o, I) {
+    if (SEASON === 'winter') I('heater', null, 76, 40, 0, 117, { shadow: [5, 2], sprite: function (now) { var f = Math.floor(now / 600) % 2; return once('heat' + f, function () {
+      var s = ISO.grid(dbl(['.kkkkk.', 'kRrRrRk', 'kryryrk', 'kRrRrRk', 'kryryrk', 'kRrRrRk', 'kkkkkkk', '.k...k.']), { k: C.slate2, R: C.red1, r: C.red2, y: f ? C.amb3 : C.amb2 }); s.ax = 7; s.ay = 15; return s; }); } });
+    if (SEASON === 'summer') I('fan', null, 76, 40, 0, 117, { shadow: [4, 2], sprite: function (now) { var f = Math.floor(now / 140) % 2; return once('fan' + f, function () {
+      var r = f ? ['..kkk..', '.kbwbk.', 'kbw.wbk', 'kw.k.wk', 'kbw.wbk', '.kbwbk.', '..kkk..'] : ['..kkk..', '.kwbwk.', 'kwb.bwk', 'kb.k.bk', 'kwb.bwk', '.kwbwk.', '..kkk..'];
+      var s = ISO.grid(dbl(r.concat(['...k...', '...k...', '..kkk..'])), { k: C.slate2, b: C.blue1, w: C.white }); s.ax = 7; s.ay = 19; return s; }); } });
+    if (SEASON === 'spring') I('vase', once('vase', function () { var s = ISO.grid(dbl(['.p.p.', 'pgpgp', '.gpg.', '..g..', '.bbb.', '.bbb.']), { p: C.pink, g: C.leaf1, b: C.blue2 }); s.ax = 5; s.ay = 11; return s; }), 106, 4, 30, 110);
+    if (SEASON === 'fall') I('persim', once('persim', function () { var s = ISO.grid(dbl(['.g...g.', 'ooo.ooo', 'oOo.oOo', 'kkkkkkk', '.kkkkk.']), { g: C.leaf1, o: C.amb1, O: C.amb2, k: C.cream }); s.ax = 7; s.ay = 9; return s; }), 106, 4, 30, 110);
   }
   function signature(st) { return JSON.stringify(st) + (SEASON || '') + (DRESS || ''); }
 

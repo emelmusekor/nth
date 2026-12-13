@@ -32,7 +32,7 @@
     walk: { regen: 0.4, gain: { job: 0.05 } }
   };
   var CMOD = { group: { cost: { all: 0.85 } }, class: { rate: { seminar: 1.4 } }, conf: { rate: { abstract: 2.2 } }, reviewer: {}, teach: { rate: { mail: 1.2 } } };
-  var FLAGS = { weakJournal: { rate: { reply: 1.2 } }, dataFlag: { rate: { survey: 1.2 } }, graduated: { rate: { mail: 0 } } };
+  var FLAGS = { weakJournal: { rate: { reply: 1.2 } }, dataFlag: { rate: { survey: 1.2 } }, graduated: { rate: { mail: 0 } }, noIrb: { rate: { survey: 1.1 } }, ceded: {}, noNote: { rate: { report: 1.1 } } };
 
   var WALL = { _m: null, master: function () {
     if (this._m) return this._m;
@@ -83,7 +83,7 @@
       weekMs: B.weekMs, regen: B.schoolRegen, vacRegen: 7, stageRegen: B.stageRegen, taskDue: 6,
       pendingStress: B.pendingStress * 1.5, rates: B.rates, monthBusy: B.monthBusy, overlapFrom: 4, overlapRate: 0.15,
       sickWeeks: 3, sickHp: 50, sickRegen: 12, leaveHp: B.leaveHp, leaveTo: 'sem', yearHp: 75, firstBusy: 1.4,
-      rateMul: 0.4, rateCap: 0.32, pileAt: 2, overStress: 0, overSteps: [4, 8, 14, 22], autoWait: 1, autoGood: 50, drift: { ids: ['job', 'adv'], to: 60, rate: 0.03 },
+      termGain: 3, rateMul: 0.4, rateCap: 0.32, pileAt: 2, overStress: 0, overSteps: [4, 8, 14, 22], autoWait: 1, autoGood: 50, drift: { ids: ['job', 'adv'], to: 60, rate: 0.03 },
       missMul: 1.5, cardMul: 0.9, slots: 3, tutFx: { hp: -3, rs: 1.5 },
       low: [{ res: 'job', below: B.chaosAt, task: 'report', add: B.chaosRate }, { res: 'adv', below: B.complainAt, task: 'mail', add: B.chaosRate }]
     },
@@ -101,6 +101,7 @@
     EVENTS: K.timed(ST, D.EVENTS),
     CROSS: { stage: CR.stage, week: K.w0(CR.week), head: T.crossHead, body: K.clean(T.crossBody), paths: paths },
     KNOWHOW: D.KNOWHOW.map(function (k) { var x = Object.assign({}, k); x.mod = KMOD[k.id] || {}; return x; }).concat([K.slotKnow('plan4', '연구 계획표', '학기 카드를 네 장까지 고를 수 있습니다.')]),
+    TERMS: D.TERMS,
     BOOK: D.BOOK,
     hooks: {}
   };
