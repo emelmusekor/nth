@@ -1039,7 +1039,7 @@
     if (DRESS === 'sports') {
       Q('tent', once('tent', tentSpr), RW + 30, 82, GZ, 300, { shadow: [16, 5, 2, 4] });
     }
-    if (DRESS === 'trip') Q('bus', once('bus', busSpr), -70, RD + 18, GZ, 120, { shadow: [26, 6, 4, 3] });
+    if (DRESS === 'trip') { if (NARROW) Q('bus', once('bus', busSpr), RW + 2, RD - 84, GZ, 400, { shadow: [26, 6, 4, 3] }); else Q('bus', once('bus', busSpr), -70, RD + 18, GZ, 120, { shadow: [26, 6, 4, 3] }); } // 휴대폰은 방 오른쪽 길에 세워 화면에 들어오게
     if (DRESS === 'fest') {
       Q('stage', once('stage', stageSpr), 0, 14, 0, 30, { quiet: true });
       [[2, 4, 0], [3, 70, 2], [124, 4, 1], [124, 106, 3]].forEach(function (q, i) {
@@ -1074,6 +1074,7 @@
     flagLine(b, host, [0, 0, WH + 6], [RW, 0, WH + 2], 8);
     flagLine(b, host, [0, 0, WH + 6], [0, RD, WH + 2], 8);
     flagLine(b, host, [-40, 30, GZ + 58], [-38, RD + 8, GZ + 27], 5);
+    if (NARROW) { flagLine(b, host, [0, 30, WH - 6], [RW, 30, WH - 8], 7); flagLine(b, host, [30, 0, WH - 4], [30, RD, WH - 10], 7); } // 휴대폰: 방 안에도 한 줄씩
   }
   /* 학예회 날: 아이 셋이 무대에 선다 */
   var STAGE_SPOT = [{ X: 8, Y: 24 }, { X: 8, Y: 34 }, { X: 8, Y: 44 }];
@@ -1280,10 +1281,14 @@
     SEASON = name || null;
     if (host) { host.ground = new ISO.Buf(host.W, host.H); ground(host.ground, host.cx, host.cy); host.sig = ''; host.setState(host.state || {}); }
   };
+  var NARROW = false;
   DEF.setDress = function (id, host) {
-    DRESS = id || null;
+    DRESS = id || null; NARROW = !!(host && host.W < 300);
     if (host) { host.sig = ''; host.setState(host.state || {}); dressPeople(host); }
   };
+  /* 행사 날 볼거리 자리: 사진과 휴대폰 화면이 이쪽을 본다 */
+  var FOCUS = { sports: { X: 10, Y: 10, Z: 40 }, trip: { X: 60, Y: RD - 20, Z: 0 }, fest: { X: 12, Y: 30, Z: 10 }, grad: { X: 10, Y: 50, Z: 26 } };
+  DEF.focus = function () { return DRESS ? FOCUS[DRESS] || null : null; };
   DEF.life = function (host, now, dt) {
     host.actors.forEach(function (a) { a.step(dt); });
     if (host._nextVisit && now > host._nextVisit && host.walkIn) { // 가끔 선배나 교감이 들렀다 간다

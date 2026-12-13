@@ -64,7 +64,7 @@
   var userPan = 0;
   function centerHero() {
     if (!phone() || !host || !host.canPan() || performance.now() - userPan < 8000) return;
-    var me = host.teacher || host.hero || host.me; if (!me) return;
+    var me = (DEF.focus && DEF.focus(host)) || host.teacher || host.hero || host.me; if (!me) return; // 행사 날에는 볼거리 쪽으로
     var lim = DEF.panLimit(host.W), p0 = host.pan || 0;
     var want = Math.max(-lim, Math.min(lim, Math.round(host.W / 2 + p0 - host.screen(me.X, me.Y, 0).x)));
     if (want !== (host.pan || 0)) { host.pan = want; host.resize(); }
@@ -458,7 +458,7 @@
     if (r && r.bubble) bub(hero(), r.bubble, 1800);
     if (q && q.kind === 'weekend') SFX.play('weekend');
     syncScene(); render(); floats(b); save(); goalHit();
-    if (r && r.dayEnd && DEF.setDress) { try { DEF.setDress(null, host); } catch (e) {} }
+    if (r && r.dayEnd && DEF.setDress) { try { DEF.setDress(null, host); } catch (e) {} userPan = 0; centerHero(); }
     if (after) after(r);
   }
   function choicesHtml(list) {
@@ -483,7 +483,7 @@
   /* 행사 날: 장면이 그날 모습으로 바뀌고 두세 번 고른다 */
   VIEWS.day = function (q) {
     var d = C.lookup(P, S, q);
-    if (d.step === 0 && DEF.setDress) { try { DEF.setDress(d.day.dress, host); } catch (e) {} }
+    if (d.step === 0 && DEF.setDress) { try { DEF.setDress(d.day.dress, host); } catch (e) {} userPan = 0; centerHero(); }
     var ch = d.choices.map(function (c) { return { label: c.label, pv: UI.pv(C.choicePreview(P, c)) }; });
     UI.dialog({ title: d.title, tags: [{ t: (d.step + 1) + ' / ' + d.day.steps.length, cls: 'kind' }], body: '<p>' + esc(fill(d.text)) + '</p>', choices: ch });
     $('dialog').className = 'panel dlg day';

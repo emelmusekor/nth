@@ -121,7 +121,9 @@
     w = w || 96; h = h || 72;
     this.frame();
     var b = this.buf, a = this.teacher || this.hero || this.me, p;
-    if (a && !a.hidden) { p = this.screen(a.X, a.Y, a.Z || 0); p.y -= 8; }
+    var f = this.def.focus && this.def.focus(this); // 행사 날처럼 모드가 정한 볼거리가 있으면 그쪽을 찍는다
+    if (f) p = this.screen(f.X, f.Y, f.Z || 0);
+    else if (a && !a.hidden) { p = this.screen(a.X, a.Y, a.Z || 0); p.y -= 8; }
     else p = this.screen(64, 56, 0);
     var k = 1; while (w * k > b.w * 1.6 && k > 1) k--;
     var cw = w * k, ch = h * k, x0 = Math.max(0, Math.min(b.w - cw, p.x - (cw >> 1))), y0 = Math.max(0, Math.min(b.h - ch, p.y - (ch >> 1)));

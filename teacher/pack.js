@@ -19,7 +19,7 @@
     lessonbank: { cost: { prep: 0.6 } }, weekendoff: { regen: 0.8 }, yearphoto: { start: { kid: 5 } }
   };
   var CMOD = { team: { cost: { all: 0.85 } }, rschool: { rate: { doc: 1.3 } }, head: { rate: { doc: 1.3 } }, mentor: { regen: -0.2 } };
-  var FLAGS = { recordHabit: { risk: 0.8 }, nightCalls: { rate: { parent: 1.15 } }, farSchool: { regen: -0.4 }, near: { regen: 0.3 } };
+  var FLAGS = { recordHabit: { risk: 0.8 }, nightCalls: { rate: { parent: 1.15 } }, farSchool: { regen: -0.4 }, near: { regen: 0.3 }, owedFav: {}, sapanRep: {}, sapanQuiet: { rate: { guide: 1.1 } } };
 
   var cards = D.CARDS.map(function (c) {
     var x = Object.assign({}, c);
@@ -89,7 +89,7 @@
       pendingStress: B.pendingStress * 1.2, rates: B.rates, monthBusy: B.monthBusy, overlapFrom: 4, overlapRate: 0.15,
       sickWeeks: 3, sickHp: 50, sickRegen: 12, leaveHp: B.leaveHp, leaveTo: 'year', yearHp: 75, firstBusy: 1.4,
       // 사람 속도(1× 한 주 2.5초)에 맞춘 값: 일은 한 주 0.32개 안팎, 한 주에 하나까지, 마감 지난 일은 처리할 때까지 매주 무겁다
-      rateMul: 0.4, rateCap: 0.32, pileAt: 2, overStress: 0, overSteps: [4, 8, 14, 22], autoWait: 3, autoGood: 80, drift: { ids: ['kid', 'par', 'staff'], to: 60, rate: 0.03 },
+      rateMul: 0.4, termGain: 1, rateCap: 0.32, pileAt: 2, overStress: 0, overSteps: [4, 8, 14, 22], autoWait: 3, autoGood: 80, drift: { ids: ['kid', 'par', 'staff'], to: 60, rate: 0.03 },
       missMul: 1.5, cardMul: 0.9, slots: 3, tutFx: { hp: -3, skill: 2 },
       low: [{ res: 'kid', below: B.chaosAt, task: 'guide', add: B.chaosRate }, { res: 'par', below: B.complainAt, task: 'parent', add: B.chaosRate }]
     },
@@ -113,6 +113,7 @@
     CROSS: paths.length ? { stage: PA.stage, week: K.w0(PA.week), head: T.crossHead || '', paths: paths } : null,
     KNOWHOW: D.KNOWHOW.map(function (k) { var x = Object.assign({}, k); x.mod = KMOD[k.id] || {}; return x; }).concat([K.slotKnow('plan4', '한 학기 계획표', '학기 카드를 네 장까지 고를 수 있습니다.')]),
     BOOK: D.BOOK,
+    TERMS: D.TERMS,
     hooks: {}
   };
 
