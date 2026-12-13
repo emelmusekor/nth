@@ -1543,8 +1543,10 @@
     if (st.offprints) I('offprints', once('off' + st.offprints, function () { return offprintsSpr(st.offprints); }), 16, 70, 0, 84, { shadow: [6, 2, 3, 3] });
     if (st.nameplate) I('nameplate', once('nameplate', nameplate), 44, 19, 14, 89.5);
     seasonProps(o, I);
+    funProps(o, I, st);
     rDecoObjects(st, o);
     rDressObjects(st, o);
+    funTaps(o);
     return o;
   }
   /* 계절마다 방에 하나: 겨울 난로(깜빡임), 여름 선풍기(돎), 봄 꽃병, 가을 감 접시 */
@@ -1557,6 +1559,56 @@
       var s = ISO.grid(dbl(r.concat(['...k...', '...k...', '..kkk..'])), { k: C.slate2, b: C.blue1, w: C.white }); s.ax = 7; s.ay = 19; return s; }); } });
     if (SEASON === 'spring') I('vase', once('vase', function () { var s = ISO.grid(dbl(['.p.p.', 'pgpgp', '.gpg.', '..g..', '.bbb.', '.bbb.']), { p: C.pink, g: C.leaf1, b: C.blue2 }); s.ax = 5; s.ay = 11; return s; }), 106, 4, 30, 110);
     if (SEASON === 'fall') I('persim', once('persim', function () { var s = ISO.grid(dbl(['.g...g.', 'ooo.ooo', 'oOo.oOo', 'kkkkkkk', '.kkkkk.']), { g: C.leaf1, o: C.amb1, O: C.amb2, k: C.cream }); s.ax = 7; s.ay = 9; return s; }), 106, 4, 30, 110);
+  }
+  /* ============ 재미 소품: 단계 따라 자라는 화분·쌓이는 캔, 마당 계절 소품, 누르면 반응하는 물건 ============ */
+  function sproutSpr(n) {
+    var m = { k: C.night0, g: C.leaf2, G: C.leaf3, r: C.pink, y: C.amb2, b: C.red2, B: C.red1 };
+    var rows = [
+      ['..g.g..', '.gGgGg.', '..kgk..', 'kbbbbbk', '.kBBBk.', '.kBBBk.', '..kkk..'],
+      ['...g.....', '.g.gGg.g.', 'gGgGgGgGg', '.gGgGgGg.', '..gGgGg..', '...kgk...', '.kbbbbbk.', '..kBBBk..', '..kBBBk..', '...kkk...'],
+      ['.....r.....', '...g.rGg...', '..gGgkgGg..', '.gGgGgGgGg.', 'gGgrGgGgyGg', '.gGgGgGgGg.', '..gGgkgGg..', '...gGkGg...', '....gkg....', '....kgk....', '..kbbbbbk..', '...kBBBk...', '...kBBBk...', '....kkk....']
+    ][n];
+    var s = ISO.grid(rows, m); s.ax = s.w >> 1; s.ay = s.h - 1; return s;
+  }
+  function cansSpr(n) {
+    var can = [['kSSk', 'kbBk', 'kbwk', 'kbBk', 'kkkk'], ['kSSk', 'krRk', 'krwk', 'krRk', 'kkkk'], ['kSSk', 'kgGk', 'kgwk', 'kgGk', 'kkkk']];
+    var at = [[5, 6], [1, 6], [9, 6], [3, 1], [7, 1]].slice(0, n);
+    if (n === 2) at = [[3, 6], [8, 6]];
+    var W = 14, H = 11, g = []; for (var y = 0; y < H; y++) g.push(new Array(W + 1).join('.').split(''));
+    var map = { k: C.night0, S: C.slate5, b: C.blue2, B: C.blue1, w: C.white, r: C.red2, R: C.red1, g: C.leaf2, G: C.leaf1 };
+    at.forEach(function (p, i) { can[i % 3].forEach(function (row, dy) { for (var dx = 0; dx < 4; dx++) { var ch = row[dx]; if (p[1] + dy < H && p[0] + dx < W) g[p[1] + dy][p[0] + dx] = ch; } }); });
+    var s = ISO.grid(g.map(function (r) { return r.join(''); }), map); s.ax = 7; s.ay = H - 1; return s;
+  }
+  function snowman2Spr() {
+    return ISO.grid(['..kkkkk..', '.kRrRrRk.', '.kkkkkkk.', '.kwwwwwk.', '.kwkwkwk.', '.kwwawwk.', '..kBBBk..', 'k.kBBBwk.', 'kkkwwwwkk', 'k.kwwwwwk.', '..kwwwwwk.', '..kwwwwwk.', '...kkkkk..'],
+      { k: C.night0, w: C.white, a: C.amb2, R: C.red1, r: C.red2, B: C.blue2 }, 4, 12);
+  }
+  function leafHeapSpr() {
+    return ISO.grid(['.....kk.....', '...kkaOkk...', '..karOaOrak.', '.kaOraOarOak', 'kaOrOaOraOrk', '.kkkkkkkkkk.'],
+      { k: C.wood0, a: C.amb1, O: C.amb2, r: C.red2 }, 6, 5);
+  }
+  function funProps(o, I, st) {
+    var g = st.stage || 1, tier = g <= 3 ? 0 : g <= 6 ? 1 : 2;
+    I('sapling', once('sapl' + tier, function () { return sproutSpr(tier); }), 122, 46, 0, 164, { shadow: [5, 2] });
+    I('cans', once('cans' + Math.min(5, 1 + (g >> 1)), function () { return cansSpr(Math.min(5, 1 + (g >> 1))); }), 106, 38, 0, 144, { shadow: [6, 2] });
+    var Y = function (id, fn, X, Yy, key) { o.push({ id: id, spr: once(id + (SEASON || ''), fn), X: X, Y: Yy, Z: GZ, key: key, quiet: true, shadow: [4, 2] }); };
+    if (SEASON === 'winter') Y('snowman', snowman2Spr, 142, 88, okey(142, 88) + 1);
+    if (SEASON === 'fall') Y('leafheap', leafHeapSpr, 142, 88, okey(142, 88) + 1);
+  }
+  function funTaps(o) {
+    var P = CRITTERS.poke;
+    var T = {
+      coat: P('soft', 'sweat'), bag: P('page', 'book'), shelf: P('page', 'book'), bed: P('soft', 'zzz'), cushion: P('soft', 'zzz'),
+      fridge: P('pop', 'can'), bin: P('drop', 'dots'), shoes: P('soft', 'sweat'), rack: P('soft', 'heart'), mug: P('soft', 'heart'),
+      phone: P('bell', 'phone'), lamp: P('pop', 'idea'), laptop: P('pop', 'doc'), stats: P('pop', 'star'), ms: P('page', 'doc'),
+      review: P('drop', 'sweat'), envelope: P('page', 'mail'), offprints: P('page', 'star'), plant: P('pop', 'leaf'), sapling: P('pop', 'leaf'),
+      cans: P('drop', 'can'), ball0: P('pop', 'bang'), ball1: P('pop', 'bang'), ball2: P('pop', 'bang'), ball3: P('pop', 'bang'),
+      cab: P('pop', 'dots', function (x, host) { host._kettleT = performance.now(); }),
+      deco_cat: P('meow', 'heart'), deco_catbed: P('meow', 'paw'), deco_coffee: P('pop', 'heart'), deco_monstera: P('pop', 'leaf'),
+      deco_blanket: P('soft', 'zzz'), deco_headphone: P('pop', 'music'), deco_pot: P('pop', 'heart'),
+      postbox: P('page', 'mail'), vending: P('coin', 'can'), bike: P('bell', 'ring'), snowman: P('pop', 'heart'), leafheap: P('pop', 'leaf', function (x, host) { host.puff(x.X, x.Y); })
+    };
+    o.forEach(function (x) { if (T[x.id] && !x.tap) x.tap = T[x.id]; });
   }
   function signature(st) { return JSON.stringify(st) + (SEASON || '') + (DRESS || ''); }
 
@@ -1609,6 +1661,14 @@
       var t2 = (now / 700 + k2 * 0.25) % 1, yy = Math.round(mp.y - t2 * 9), xx = Math.round(mp.x + Math.sin(t2 * 6 + k2) * 1.5);
       if (t2 < 0.85) b.px(xx, yy, t2 < 0.4 ? C.slate5 : C.slate4);
     }
+    // 포트 김(누르면 잠깐)
+    if (host._kettleT && now - host._kettleT < 3200) {
+      var kp2 = host.screen(124, 8, 24);
+      for (var k3 = 0; k3 < 5; k3++) {
+        var t3 = ((now - host._kettleT) / 600 + k3 * 0.2) % 1, y3 = Math.round(kp2.y - t3 * 12), x3 = Math.round(kp2.x + Math.sin(t3 * 7 + k3 * 2) * 2);
+        if (t3 < 0.9) b.px(x3, y3, t3 < 0.5 ? C.white : C.slate5);
+      }
+    }
     // 포트 빨간 불 깜빡임
     if (Math.floor(now / 900) % 4 === 0) { var kp = host.screen(98 + 24, 8, 14); b.px(kp.x, kp.y, C.red0); }
   }
@@ -1659,6 +1719,14 @@
     me: me, advisor: advisor, courier: courier
   };
   root.RESEARCHER_SCENE = DEF;
+  DEF.critters = function () {
+    var cy = function (o) { return o.X + o.Y + 300.5; };
+    return [
+      { kind: 'cat', X: 148, Y: 80, Z: GZ, area: [134, 58, 152, 100], color: 'white', key: cy },
+      { kind: 'bird', X: 62, Y: -3, Z: 28, area: [58, -4, 68, -2], key: function () { return 20; } },
+      { kind: 'bird', X: 140, Y: 30, Z: GZ, area: [134, 26, 148, 38], key: cy }
+    ];
+  };
 
   /* ============ 장면 속 생활 ============ */
   DEF.populate = function (host, o) {
@@ -1696,7 +1764,7 @@
   };
   DEF.setDress = function (id, host) { DRESS = id || null; if (host) { host.sig = ''; host.setState(host.state || {}); host._lm = null; } };
   DEF.life = function (host, now, dt) {
-    host.actors.forEach(function (a) { if (!a.hidden) a.step(dt); });
+    host.actors.forEach(function (a) { if (!a.hidden && !a.crit && a.step) a.step(dt); });
     if (host._nextVisit && now > host._nextVisit && host.walkIn) { // 가끔 동기가 들르고, 드물게 어머니가 반찬을 두고 간다
       host._nextVisit = now + 70000 + Math.random() * 50000;
       var r = Math.random() < 0.7 ? 'peer' : 'family', v = host.actor(r);
