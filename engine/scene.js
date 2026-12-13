@@ -334,6 +334,15 @@
      CRITTERS.tick 이 사람 목록에 넣고(없어졌으면 다시) 돌아다니게 한다. 물건은 objects 에서 tap: CRITTERS.poke('bell', 'ring') 처럼 단다. */
   var CR = {};
   function crSpr(key, rows, map, ax, ay) { return CR[key] || (CR[key] = ISO.grid(rows, map, ax, ay)); }
+  /* 휴대폰(화면 가로 500px 이하)에서는 동물을 2배(정수)로 키워 잘 보이게 */
+  function big(s) {
+    if (s._x2) return s._x2;
+    var w = s.w * 2, h = s.h * 2, d = new Uint32Array(w * h);
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) d[y * w + x] = s.d[(y >> 1) * s.w + (x >> 1)];
+    return (s._x2 = { w: w, h: h, d: d, ax: s.ax * 2 + 1, ay: s.ay * 2 + 1 });
+  }
+  function narrow() { return (root.innerWidth || 1000) <= 500; }
+  function critSprite(o, now, host) { var s = o._spr0(now, host); return s && narrow() ? big(s) : s; }
   function catMap(col) {
     var c = col === 'gray' ? [PAL.C.slate3, PAL.C.slate4] : col === 'black' ? [PAL.C.night1, PAL.C.night2] : col === 'white' ? [PAL.C.slate5, PAL.C.white] : [PAL.C.amb1, PAL.C.amb2];
     return { k: PAL.C.night0, o: c[0], O: c[1], e: PAL.C.leaf3, p: PAL.C.pink };
@@ -353,7 +362,7 @@
   var BMAP = { k: PAL.C.night0, s: PAL.C.slate4, S: PAL.C.slate5, a: PAL.C.amb1 };
   function makeCritter(spec) {
     var o = { crit: spec.kind, X: spec.X, Y: spec.Y, Z: spec.Z || 0, Z0: spec.Z || 0, area: spec.area, keyFn: spec.key, col: spec.color || 'amber', mode: 'sit', t: 0, speed: spec.kind === 'cat' ? 0.018 : 0.03, flip: false, home: { X: spec.X, Y: spec.Y }, noShadow: true };
-    o.shadow = spec.kind === 'cat' ? [4, 1] : [2, 1];
+    o.shadow = spec.kind === 'cat' ? [4, 1] : [2, 1]; o._sh0 = o.shadow;
     o.updKey = function () { this.key = this.keyFn ? this.keyFn(this) : this.X + this.Y + 0.5; };
     o.sprite = function (now) {
       if (this.crit === 'cat') {
@@ -365,6 +374,7 @@
       if (this.mode === 'fly' || this.mode === 'back') { var g = Math.floor(now / 90) % 2; return crSpr('bf' + g, BIRD['fly' + g], BMAP, 4, 3); }
       var p = ((now + this.ph) % 1400) < 220 ? 1 : 0; return crSpr('bp' + p, BIRD['peck' + p], BMAP, 4, 6);
     };
+    o._spr0 = o.sprite; o.sprite = function (now, host) { return critSprite(this, now, host); };
     o.ph = Math.random() * 2000 | 0;
     o.tap = function (me, host) {
       if (me.crit === 'cat') { if (root.SFX) SFX.play('meow'); host.bubble(me, me.mode === 'sleep' ? 'bang' : Math.random() < 0.5 ? 'heart' : 'paw', 1300); me.mode = 'sit'; me.target = null; me.t = performance.now() + 2500; }
@@ -382,10 +392,15 @@
   function critTick(host, now, dt) {
     var def = host.def; if (!def.critters) return;
     var has = host.actors.some(function (a) { return a.crit; });
-    if (!has) { (def.critters(host) || []).forEach(function (sp) { host.actors.push(makeCritter(sp)); }); }
+    if (!has) {
+      var specs = def.critters(host) || [], birds = specs.filter(function (sp) { return sp.kind === 'bird'; });
+      if (narrow()) birds.forEach(function (sp, i) { var a = sp.area, cx = (a[0] + a[2]) / 2, cy = (a[1] + a[3]) / 2; sp.X = Math.max(a[0], Math.min(a[2], cx + (i - (birds.length - 1) / 2) * 13)); sp.Y = Math.max(a[1], Math.min(a[3], cy + (i % 2 ? 4 : -4))); });
+      specs.forEach(function (sp) { host.actors.push(makeCritter(sp)); });
+    }
     var hero = host.hero;
     host.actors.forEach(function (o) {
       if (!o.crit) return;
+      o.shadow = narrow() ? [o._sh0[0] * 2, o._sh0[1] * 2] : o._sh0;
       if (o.crit === 'cat') {
         if (o.target) {
           var dx = o.target.X - o.X, dy = o.target.Y - o.Y, d = Math.sqrt(dx * dx + dy * dy), mv = o.speed * dt;
@@ -413,13 +428,14 @@
         return;
       }
       if (hero && !hero.hidden && Math.abs(hero.X - o.X) + Math.abs(hero.Y - o.Y) < 10 && Math.abs((hero.Z || 0) - o.Z0) < 6) { flyAway(o, host); return; }
-      if (now > o.t) { o.t = now + 1500 + Math.random() * 3000; var nx = o.X + (Math.random() * 6 - 3), ny = o.Y + (Math.random() * 4 - 2); if (inside(o.area, nx, ny)) { o.flip = nx < o.X; o.X = nx; o.Y = ny; o.home = { X: nx, Y: ny }; o.updKey(); } }
+      if (now > o.t) { o.t = now + 1500 + Math.random() * 3000; var nx = o.X + (Math.random() * 6 - 3), ny = o.Y + (Math.random() * 4 - 2); var far = !narrow() || host.actors.every(function (q) { return q === o || q.crit !== 'bird' || Math.abs((q.X - q.Y) - (nx - ny)) >= 14 || Math.abs((q.X + q.Y) - (nx + ny)) >= 14; }); // 휴대폰에선 크게 그리니 서로 떨어져 앉게
+        if (far && inside(o.area, nx, ny)) { o.flip = nx < o.X; o.X = nx; o.Y = ny; o.home = { X: nx, Y: ny }; o.updKey(); } }
     });
   }
   /* 물건을 누르면: 소리 + 말풍선(+ 할 일) */
   function poke(sound, bub, fn) {
     return function (o, host) { if (sound && root.SFX) SFX.play(sound); if (bub) host.bubble(o, bub, 1300); if (fn) fn(o, host); };
   }
-  root.CRITTERS = { tick: critTick, poke: poke, make: makeCritter, catRows: CAT, birdRows: BIRD, sprite: crSpr };
+  root.CRITTERS = { tick: critTick, poke: poke, make: makeCritter, big: big, narrow: narrow, catRows: CAT, birdRows: BIRD, sprite: crSpr };
   root.SceneHost = SceneHost; root.Walker = Walker;
 })(typeof window !== 'undefined' ? window : globalThis);

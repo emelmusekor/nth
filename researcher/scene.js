@@ -1166,6 +1166,7 @@
       if (k >= 1) { pl.mode = 'sit'; pl.t0 = now; c.flip = false; }
       return catSpr(Math.floor(now / 160) % 2 ? 'walkA' : 'walkB');
     };
+    var raw = c.sprite; c.sprite = function (now) { var s = raw(now); return s && CRITTERS.narrow() ? CRITTERS.big(s) : s; }; // 휴대폰은 2배
     c.shadow = [4, 1];
     return c;
   }
