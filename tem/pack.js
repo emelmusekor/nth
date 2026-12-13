@@ -24,7 +24,7 @@
     lunch: { gain: { crew: 0.2 } }
   };
   var CMOD = { sport: { shiftRegen: { night: 0.5 } }, mentor: { rate: { safety: 1.1 } } };
-  var FLAGS = { studyLag: {}, sleepFixed: { shiftRegen: { night: 0.5 } }, lecturer: { gain: { crew: 0.1 } } };
+  var FLAGS = { studyLag: {}, sleepFixed: { shiftRegen: { night: 0.5 } }, lecturer: { gain: { crew: 0.1 } }, gaNote: {}, skipMaint: {}, cutLine: {} };
 
   var cards = D.CARDS.map(function (c) {
     var x = Object.assign({}, c);
@@ -67,7 +67,7 @@
       weekMs: B.weekMs, regen: 2.4, vacRegen: 0, stageRegen: B.stageRegen, taskDue: 6,
       pendingStress: B.pendingStress * 1.5, rates: (function () { var r = {}; Object.keys(B.rates).forEach(function (k) { r[k] = B.rates[k] * 0.8; }); return r; })(), monthBusy: B.monthBusy, overlapFrom: 4, overlapRate: 0.15,
       sickWeeks: 3, sickHp: 50, sickRegen: 14, leaveHp: B.leaveHp, leaveTo: 'year', yearHp: 75, firstBusy: 1.4,
-      rateMul: 0.45, rateCap: 0.3, pileAt: 2, overStress: 0, overSteps: [4, 8, 14, 22], autoWait: 3, autoGood: 70, drift: { ids: ['req', 'crew'], to: 60, rate: 0.03 },
+      rateMul: 0.45, rateCap: 0.3, termGain: 1, pileAt: 2, overStress: 0, overSteps: [4, 8, 14, 22], autoWait: 3, autoGood: 70, autoRestBelow: 95, drift: { ids: ['req', 'crew'], to: 60, rate: 0.03 },
       missMul: 1.5, cardMul: 1.05, slots: 3, tutFx: { hp: -3, skill: 2 },
       low: [{ res: 'req', below: B.lowReqAt, task: 'redo', add: B.lowReqRate }, { res: 'crew', below: B.lowCrewAt, task: 'handover', add: B.lowReqRate }]
     },
@@ -81,6 +81,7 @@
     ] },
     FLAGS: FLAGS,
     WARN_EVENTS: K.warn(D.WARN_EVENTS, ['role', 'crew']),
+    TERMS: D.TERMS,
     DILEMMAS: K.timed(ST, D.DILEMMAS),
     EVENTS: K.timed(ST, D.EVENTS),
     CROSS: { stage: K.stageByYear(ST, D.FORK.year), week: 4, head: T.forkHead, body: T.forkBody, paths: paths },
