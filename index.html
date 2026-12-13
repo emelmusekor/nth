@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>잡 타이쿤</title>
-<meta name="description" content="교사, 직장 병행 연구자, 반도체 분석실 사원, 프리랜서 강사의 첫해부터 마지막 해까지 걸어 보는 도트 경영 게임입니다.">
+<meta name="description" content="교사, 직장 병행 연구자, 반도체 분석실 사원, 프리랜서 강사의 첫해부터 마지막 해까지 일해 보는 도트 경영 게임입니다.">
 <meta property="og:title" content="잡 타이쿤">
-<meta property="og:description" content="교사, 직장 병행 연구자, 반도체 분석실 사원, 프리랜서 강사의 첫해부터 마지막 해까지 걸어 보는 도트 경영 게임입니다.">
+<meta property="og:description" content="교사, 직장 병행 연구자, 반도체 분석실 사원, 프리랜서 강사의 첫해부터 마지막 해까지 일해 보는 도트 경영 게임입니다.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://emelmusekor.github.io/job-tycoon/og.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -35,7 +35,7 @@
   var TP = TEACHER_SCENE.parts(), RP = RESEARCHER_SCENE.parts();
   PICKER.draw(document.getElementById('root'), {
     title: '잡 타이쿤',
-    question: '어떤 일의 첫해부터 걸어 볼까요?',
+    question: '어떤 일부터 시작해 볼까요?',
     recordsHead: '지난 기록',
     records: recs.slice(-4).reverse().map(function (r) { return (r.modeName || '') + ' · ' + r.title + (r.date ? ' · ' + r.date : ''); }),
     tree: TP['큰 나무'], lamp: RP['가로등'],
@@ -49,7 +49,7 @@
       { id: 'tem', def: TEM_SCENE, href: 'tem/', name: TEM_DATA.T.title, sub: TEM_DATA.T.sub,
         state: { intake: 1, airshower: 1, fib: 1, holder: 1, column: 1, console: 1, metro: 1, report: 1, logboard: 1, restchair: 1, shelf: 1, certframe: 1, teamboard: 1, scope2: 1 } }
     ].concat(window.LECTURER_SCENE ? [
-      { id: 'lecturer', def: LECTURER_SCENE, href: 'lecturer/', name: LECTURER_DATA.T.title, sub: '프리랜서 강사, 첫 수업부터 스무 해까지',
+      { id: 'lecturer', def: LECTURER_SCENE, href: 'lecturer/', name: LECTURER_DATA.T.title, sub: '프리랜서 강사 1~20년차',
         state: { notice: 1, apply: 1, interview: 1, plan: 1, pack: 1, teach: 1, bill: 1, renew: 1, busstop: 1, planboard: 1, cartrack: 1, namewall: 1, shelf: 1, groupboard: 1, stage: 2 } }
     ] : [])
   });

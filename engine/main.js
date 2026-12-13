@@ -4,7 +4,7 @@
   'use strict';
   var E = { otherJob: '다른 직업 해 보기', home: '잡 타이쿤', more: '더보기', sound: '소리', on: '켜짐', off: '꺼짐', close: '닫기',
     restart: '새로 시작', toTitle: '처음 화면', week: '주', confirmNew: '지금 판을 지우고 새로 시작합니다', sickNow: '쉬는 중', more2: '그 밖에',
-    timeline: '걸어온 길', records: '쌓인 기록', skipYears: '해가 지났습니다', perWeek: '주마다', none: '없음',
+    timeline: '연차별 기록', shot: '사진', shotDone: '사진첩에 넣었습니다', shotName: '내가 찍은 사진', download: '내려받기', records: '쌓인 기록', skipYears: '해가 지났습니다', perWeek: '주마다', none: '없음',
     goalHead: '올해 목표', goalOk: '이룸', goalFail: '못 이룸', slots: '고른 칸', locked: '잠김', need: '필요', now: '지금', grade: '목표 달성',
     done: '마쳤습니다', from: '에서', to: '로', slow: '일이 오면 1×로', auto: '자동', autoOn: '자동 켬', autoIn: '초 뒤 자동으로 고릅니다', autoStop: '내가 고르기', terms: '용어 도감', termNew: '새 용어', termLocked: '아직 못 본 용어', nearLimit: '한계가 가깝습니다',
     navDeep: '기록', navBook: '도감', album: '사진첩', albumEmpty: '아직 찍은 사진이 없습니다.', shopHead: '가게', shopDone: '다 봤습니다',
@@ -41,7 +41,7 @@
     UI.build(o.mount);
     var app = $('app');
     app.insertAdjacentHTML('beforeend', '<div id="full"></div>');
-    $('stage').insertAdjacentHTML('beforeend', '<button id="pan" class="btn dark" title="◎">◎</button>');
+    $('stage').insertAdjacentHTML('beforeend', '<button id="pan" class="btn dark" title="◎">◎</button><button id="cam" class="btn dark" title="' + E.shot + ' (P)">' + icon('focus') + '<span>' + E.shot + '</span></button>');
     var so = o.sceneOpt || {}; sizeClass(so);
     document.body.classList.toggle('coinMain', !!P.coinMain); // 통장이 핵심인 모드는 휴대폰 위 띠에도 통장을 보인다
     host = new SceneHost($('scene'), DEF, so);
@@ -364,6 +364,31 @@
     });
     if (any) { SFX.play('cam'); bub(hero(), 'cam', 1200); }
   }
+  /* 아무 때나 찍는 사진: 지금 장면을 사진첩에 넣는다(내려받기는 사진첩에서) */
+  function takeShot() {
+    if (!S || !host || !host.snap) return;
+    S.album.push({ t: E.shotName, d: C.dateText(P, S), mine: 1 });
+    var a = S.album[S.album.length - 1];
+    try { a.img = host.snap(Math.min(host.W, 240), Math.min(host.H, 180)).toDataURL('image/png'); } catch (e) {}
+    var withImg = S.album.filter(function (x) { return x.img; }); // 사진은 30장까지(오래된 것부터 그림만 지움)
+    for (var i = 0; withImg.length > 30 && i < S.album.length; i++) if (S.album[i].img) { delete S.album[i].img; withImg.shift(); }
+    S.albumNew = 1; save();
+    SFX.play('cam'); bub(hero(), 'cam', 1200); UI.toast(E.shotDone, 2200);
+    var st = $('stage'); st.classList.add('flash'); setTimeout(function () { st.classList.remove('flash'); }, 180);
+    render();
+  }
+  /* 사진 내려받기: 도트가 뭉개지지 않게 4배로 키운 PNG */
+  function downloadShot(i) {
+    var a = (S.album || [])[i]; if (!a || !a.img) return;
+    var im = new Image();
+    im.onload = function () {
+      var k = 4, c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k;
+      var g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, c.width, c.height);
+      var l = document.createElement('a'); l.download = 'job-tycoon-' + P.id + '-' + (a.d || '').replace(/[^0-9가-힣]+/g, '-') + '.png'; l.href = c.toDataURL('image/png');
+      document.body.appendChild(l); l.click(); l.remove();
+    };
+    im.src = a.img;
+  }
   /* 계절: 달에 맞춰 장면에 알린다 */
   function seasonOf(m) { return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'fall' : 'winter'; }
   function doTask(id, mode, soft) {
@@ -684,7 +709,7 @@
 
   /* ---------- 사진첩 ---------- */
   var flipAt = 0;
-  function pola(a) { return '<div class="pola">' + (a.img ? '<img alt="" src="' + a.img + '">' : '<div class="blank"></div>') + '<b>' + esc(a.t) + '</b><small>' + esc(a.d || '') + '</small></div>'; }
+  function pola(a) { var i = (S && S.album || []).indexOf(a); return '<div class="pola">' + (a.img ? '<img alt="" src="' + a.img + '">' : '<div class="blank"></div>') + '<b>' + esc(a.t) + '</b><small>' + esc(a.d || '') + '</small>' + (a.img && i >= 0 ? '<button class="btn dark dl" data-dl="' + i + '">' + E.download + '</button>' : '') + '</div>'; }
   function albumHtml() { var al = (S && S.album) || []; return al.length ? '<div class="album">' + al.slice().reverse().map(pola).join('') + '</div>' : '<p class="album-empty">' + esc(E.albumEmpty) + '</p>'; }
   function flipper() {
     var al = (S && S.album) || []; if (!al.length) return '<div id="flipbox"></div>';
@@ -753,6 +778,7 @@
       var d = t.dataset;
       if (t.tagName === 'BUTTON') SFX.play('tap');
       if (d.autostop) { autoClear(); return; }
+      if (d.dl !== undefined) { downloadShot(+d.dl); return; }
       if (d.term) { termShow(d.term, t); return; }
       if (autoDue && (d.card || d.g || d.path || d.buy)) autoClear(); // 사람이 고르기 시작하면 셈을 멈춘다
       if (d.go) return begin(d.go === 'cont');
@@ -788,11 +814,13 @@
       if (d.end === 'new') { S = null; $('full').className = ''; return begin(false); }
     });
     $('pan').addEventListener('click', function () { host.resetPan(); userPan = 0; centerHero(); });
+    $('cam').addEventListener('click', takeShot);
     $('scene').addEventListener('pointerdown', function () { userPan = performance.now(); });
     document.addEventListener('keydown', function (e) {
       if (e.target.tagName === 'INPUT') return;
       if (e.key === ' ') { e.preventDefault(); speed = speed ? 0 : 1; top(); }
       if ((e.key === 'a' || e.key === 'A') && !e.ctrlKey && !e.metaKey && !e.altKey) toggleAuto();
+      if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey) takeShot();
       if (S && C.head(S) && /^[1-4]$/.test(e.key)) { var b = document.querySelector('#dialog [data-choice="' + (+e.key - 1) + '"]'); if (b && !b.disabled) b.click(); }
     });
   }

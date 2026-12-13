@@ -9,7 +9,14 @@
     this.shown = {};
     this.resize();
     var self = this, sx = null, p0 = 0;
-    canvas.addEventListener('pointerdown', function (e) { sx = e.clientX; p0 = self.pan || 0; });
+    var tx0 = 0, ty0 = 0;
+    canvas.addEventListener('pointerdown', function (e) { sx = e.clientX; p0 = self.pan || 0; tx0 = e.clientX; ty0 = e.clientY; });
+    // 누르면 반응하는 물건(o.tap): 끌지 않고 톡 누른 곳에 그런 물건이 있으면 살짝 뛰고 o.tap(o, host) 를 부른다
+    canvas.addEventListener('click', function (e) {
+      if (Math.abs(e.clientX - tx0) > 6 || Math.abs(e.clientY - ty0) > 6) return;
+      var r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / self.scale, y = (e.clientY - r.top) / self.scale;
+      self.tapAt(x, y);
+    });
     addEventListener('pointerup', function () { sx = null; });
     addEventListener('pointermove', function (e) {
       if (sx === null) return;
@@ -60,9 +67,24 @@
       next[o.id] = o;
       if (self.sigReady && !self.shown[o.id] && !o.quiet) { o.drop = now; }
       else if (self.objs[o.id] && self.objs[o.id].drop) o.drop = self.objs[o.id].drop;
+      if (self.objs[o.id] && self.objs[o.id].tapN) o.tapN = self.objs[o.id].tapN;
       self.shown[o.id] = true;
     });
     this.objs = next; this.sigReady = true;
+  };
+  SceneHost.prototype.tapAt = function (x, y) {
+    var self = this, now = performance.now(), best = null;
+    var all = Object.keys(this.objs).map(function (k) { return self.objs[k]; }).concat(this.actors.filter(function (a) { return !a.hidden; }));
+    all.forEach(function (o) {
+      if (!o.tap) return;
+      var spr = o.sprite ? o.sprite(now, self) : o.spr; if (!spr) return;
+      var p = self.screen(o.X, o.Y, o.Z || 0), L = p.x - spr.ax - 3, T = p.y - spr.ay - 3;
+      if (x >= L && x <= L + spr.w + 6 && y >= T && y <= T + spr.h + 6 && (!best || o.key > best.key)) best = o;
+    });
+    if (!best) return false;
+    best.tapT = now;
+    try { best.tap(best, this); } catch (e) {}
+    return true;
   };
   SceneHost.prototype.screen = function (X, Y, Z) { var p = ISO.proj(X, Y, Z || 0); return { x: this.cx + p.x, y: this.cy + p.y }; };
   SceneHost.prototype.bubble = function (actor, kind, ms) {
@@ -155,6 +177,7 @@
         if (f > 3) o.drop = 0;
       }
       if (o.bob) dy += o.bob(now);
+      if (o.tapT) { var tt = now - o.tapT; if (tt < 360) dy -= [3, 5, 4, 2, 1, 0][Math.floor(tt / 60)] || 0; else o.tapT = 0; }
       if (o.shadow && !o.drop) shadow(b, p.x + (o.shadow[2] || 0), p.y + (o.shadow[3] || 0), o.shadow[0], o.shadow[1]);
       else if (o.walker && (o.Z || 0) <= 0 && !o.noShadow) shadow(b, p.x, p.y, 5, 2);
       b.blit(spr, p.x - spr.ax, p.y - spr.ay + dy, o.flip);
