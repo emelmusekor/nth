@@ -4,7 +4,7 @@
   'use strict';
   var E = { otherJob: '다른 직업 해 보기', home: '잡 타이쿤', more: '더보기', sound: '소리', on: '켜짐', off: '꺼짐', close: '닫기',
     restart: '새로 시작', toTitle: '처음 화면', week: '주', confirmNew: '지금 판을 지우고 새로 시작합니다', sickNow: '쉬는 중', more2: '그 밖에',
-    timeline: '연차별 기록', shot: '사진', shotDone: '사진첩에 넣었습니다', shotName: '내가 찍은 사진', download: '내려받기', records: '쌓인 기록', skipYears: '해가 지났습니다', perWeek: '주마다', none: '없음',
+    timeline: '연차별 기록', feedback: '의견 보내기', shot: '사진', shotDone: '사진첩에 넣었습니다', shotName: '내가 찍은 사진', download: '내려받기', records: '쌓인 기록', skipYears: '해가 지났습니다', perWeek: '주마다', none: '없음',
     goalHead: '올해 목표', goalOk: '이룸', goalFail: '못 이룸', slots: '고른 칸', locked: '잠김', need: '필요', now: '지금', grade: '목표 달성',
     done: '마쳤습니다', from: '에서', to: '로', slow: '일이 오면 1×로', auto: '자동', autoOn: '자동 켬', autoIn: '초 뒤 자동으로 고릅니다', autoStop: '내가 고르기', terms: '용어 도감', termNew: '새 용어', termLocked: '아직 못 본 용어', nearLimit: '한계가 가깝습니다',
     navDeep: '기록', navBook: '도감', album: '사진첩', albumEmpty: '아직 찍은 사진이 없습니다.', shopHead: '가게', shopDone: '다 봤습니다',
@@ -377,6 +377,22 @@
     SFX.play('cam'); bub(hero(), 'cam', 1200); UI.toast(E.shotDone, 2200);
     var st = $('stage'); st.classList.add('flash'); setTimeout(function () { st.classList.remove('flash'); }, 180);
     render();
+  }
+  /* 의견 보내기: 창 스크립트는 처음 누를 때 불러온다. 지금 장면을 2배로 키운 PNG 를 붙일 수 있다. */
+  var FB_SRC = 'https://jt-feedback.pages.dev/feedback.js';
+  function feedbackShot() {
+    var c = document.createElement('canvas'), w = host.cv.width, h = host.cv.height, k = w * h > 120000 ? 1 : 2;
+    c.width = w * k; c.height = h * k;
+    var g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(host.cv, 0, 0, c.width, c.height);
+    return c.toDataURL('image/png');
+  }
+  function openFeedback() {
+    if (S && speed > 0) { lastSp = speed; speed = 0; top(); } // 쓰는 동안 멈춤
+    var go = function () { root.JTFeedback.open({ mode: P.id, when: S ? C.dateText(P, S) : '', getShot: host ? feedbackShot : undefined }); };
+    if (root.JTFeedback) return go();
+    var sc = document.createElement('script'); sc.src = FB_SRC; sc.onload = go;
+    sc.onerror = function () { UI.toast('의견 창을 불러오지 못했습니다', 2500); };
+    document.head.appendChild(sc);
   }
   /* 사진 내려받기: 도트가 뭉개지지 않게 4배로 키운 PNG */
   function downloadShot(i) {
@@ -757,6 +773,7 @@
     } else if (id === 'more') {
       html = '<div class="morebox"><button class="btn dark" data-more="sound">' + E.sound + ' · ' + (SFX.on ? E.on : E.off) + '</button>' +
         '<button class="btn dark" data-more="slow">' + E.slow + ' · ' + (slowOn() ? E.on : E.off) + '</button>' +
+        '<button class="btn dark" data-more="feedback">' + E.feedback + '</button>' +
         '<button class="btn dark" data-more="title">' + E.toTitle + '</button>' +
         '<a class="btn dark" href="' + (opts.home || '../index.html') + '">' + E.home + '</a></div>';
     }
@@ -789,6 +806,7 @@
       if (d.sheet) { sheet = null; UI.dialog(null); top(); return; }
       if (d.more === 'sound') { SFX.set(!SFX.on); sheet = null; openSheet('more'); return; }
       if (d.more === 'slow') { try { localStorage.setItem('jobtycoon.slow', slowOn() ? '0' : '1'); } catch (e) {} sheet = null; openSheet('more'); return; }
+      if (d.more === 'feedback') { sheet = null; UI.dialog(null); openFeedback(); return; }
       if (d.more === 'title') { sheet = null; UI.dialog(null); save(); title(); return; }
       if (d.act === 'tut') return doTut();
       if (d.task) return doTask(+d.task, d.mode);

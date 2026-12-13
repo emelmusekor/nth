@@ -442,3 +442,7 @@ body.autoOn #stage::after { content: '자동 진행 중'; position: absolute; le
 #stage.flash::after { content: ''; position: absolute; inset: 0; background: #fff; opacity: .55; z-index: 5; pointer-events: none; }
 .pola .dl { margin-top: 4px; min-height: 32px; padding: 0 8px; font-family: 'Galmuri14'; font-size: var(--fs2); }
 body.ui15 #cam { zoom: 1.5; } body.ui2 #cam { zoom: 2; }
+/* 의견 보내기 창(jt-feedback)을 게임 색에 맞춤 */
+:root { --jtfb-bg: #2b313a; --jtfb-fg: #f1ecdd; --jtfb-accent: #f5b21a; --jtfb-accent-fg: #3e2226; --jtfb-field: #22262f; --jtfb-line: #6b7688; --jtfb-sub: #a9b4c2; --jtfb-fs: 17px; }
+.jtfb { font-family: 'Galmuri11', 'Galmuri14', sans-serif !important; border: 3px solid #6b7688; box-shadow: 0 0 0 3px #16162a; }
+.jtfb h2 { font-family: 'Galmuri14', 'Galmuri11', sans-serif; color: #f5b21a; }
