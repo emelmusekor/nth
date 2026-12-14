@@ -14,6 +14,8 @@
   function pick(S, a) { return a[Math.floor(rnd(S) * a.length)]; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function r1(v) { return Math.round(v * 10) / 10; }
+  function rI(v) { return v < 0 ? -Math.round(-v) : Math.round(v); } // v18: 화면에 보이는 수치는 정수(−1.5 → −2)
+  function intFx(P, fx) { if (!fx) return fx; var o = {}; Object.keys(fx).forEach(function (k) { var v = fx[k]; o[k] = (typeof v === 'number' && k !== 'coin' && isRes(P, k)) ? rI(v) : v; }); return o; } // v18: 선택지 수치를 보이는 대로 적용
   function find(arr, id) { for (var i = 0; arr && i < arr.length; i++) if (arr[i].id === id) return arr[i]; return null; }
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
   function hpId(P) { for (var i = 0; i < P.RES.length; i++) if (P.RES[i].hp) return P.RES[i].id; return 'hp'; }
@@ -609,7 +611,7 @@
     var T = P.TASKS[t.k], m = mods(P, S), sh = shiftOf(P, S);
     var c = (T[mode].hp || 0) * (m.cost[t.k] || 1) * (m.cost.all || 1) * (t.big ? 1.5 : 1);
     if (sh) c *= Math.max(0.5, sh.cost);
-    return r1(c);
+    return rI(c); // v18: 단추에 보이는 값과 같게 정수
   }
   /* 9차: 올해 목표에 닿는 할 일. 목표 수치(자원)를 올리는 할 일이면 그 수치 id 목록, 아니면 빈 목록. 해마다 한 번 셈(S.yr.gk). */
   function goalKeys(P, S) {
@@ -751,8 +753,8 @@
     if (!fx) return fx; var hp = hpId(P), o = {};
     Object.keys(fx).forEach(function (k) {
       var v = fx[k];
-      if (typeof v === 'number' && k === hp && v < 0) v = r1(v * hm);
-      else if (typeof v === 'number' && k !== hp && isRes(P, k)) v = r1(v * mul);
+      if (typeof v === 'number' && k === hp && v < 0) v = rI(v * hm);
+      else if (typeof v === 'number' && k !== hp && isRes(P, k)) v = rI(v * mul);
       o[k] = v;
     });
     return o;
@@ -820,12 +822,17 @@
   }
   /* 결말 칭호: 성향 앞말 + 묶음의 칭호 */
   function endTitle(P, S) {
-    var t = P.hooks.title ? P.hooks.title(S) : '';
-    var L = LEAN(P) && LEAN(P)[leanTop(P, S)];
-    return L && L.pre ? L.pre + ' · ' + t : t;
+    var t = P.hooks.title ? P.hooks.title(S) : '', pre = leanPre(P, S, t);
+    return pre ? pre + ' · ' + t : t;
+  }
+  /* v18: 성향 앞말. 칭호와 뜻이 부딪치거나 겹치는 조합은 묶음이 LEAN.fix['성향|칭호'] 로 따로 준다('' 면 앞말 없음) */
+  function leanPre(P, S, t) {
+    var Lx = LEAN(P), k = leanTop(P, S), L = Lx && Lx[k]; if (!L) return '';
+    if (Lx.fix && Object.prototype.hasOwnProperty.call(Lx.fix, k + '|' + t)) return Lx.fix[k + '|' + t];
+    return L.pre || '';
   }
   /* 결말 화면: 성향 앞말과 한 줄 */
-  function leanEnd(P, S) { var L = LEAN(P) && LEAN(P)[leanTop(P, S)]; return L ? { pre: L.pre || '', line: L.line || '' } : null; }
+  function leanEnd(P, S) { var L = LEAN(P) && LEAN(P)[leanTop(P, S)]; return L ? { pre: leanPre(P, S, P.hooks.title ? P.hooks.title(S) : ''), line: L.line || '' } : null; }
   /* 해 끝 줄: 올해 가장 많이 고른 쪽 */
   function leanYear(P, S) {
     var Lx = LEAN(P), y = S.yr && S.yr.lean; if (!Lx || !y) return null;
@@ -847,15 +854,15 @@
   }
   function resolveOut(P, S, c) {
     var lines = [], res = [];
-    applyFx(P, S, c.fx, false, res);
+    applyFx(P, S, intFx(P, c.fx), false, res);
     if (c.flag) S.flags[c.flag] = true;
     if (c.spawn) spawnList(P, S, c.spawn);
     if (c.out) {
       var r = rnd(S), acc = 0, o = c.out[c.out.length - 1];
       for (var i = 0; i < c.out.length; i++) { acc += c.out[i].p; if (r < acc) { o = c.out[i]; break; } }
-      if (o.delay) { S.later.push({ at: S.w + o.delay, fx: o.fx, flag: o.flag, news: o.news }); }
+      if (o.delay) { S.later.push({ at: S.w + o.delay, fx: intFx(P, o.fx), flag: o.flag, news: o.news }); }
       else {
-        applyFx(P, S, o.fx, false, res);
+        applyFx(P, S, intFx(P, o.fx), false, res);
         if (o.flag) S.flags[o.flag] = true;
         if (o.spawn) spawnList(P, S, o.spawn);
         if (o.news) lines.push(o.news);
@@ -866,6 +873,7 @@
   /* 대기열 맨 앞 창에 답한다. a 는 창마다 다르다(고른 번호, 카드 목록, 배정 묶음 등). */
   function answer(P, S, a) {
     var q = S.queue.shift(); if (!q) return null;
+    if (q.id !== undefined && ['dilemma', 'event', 'pathEvent', 'arc', 'low', 'custom'].indexOf(q.kind) >= 0) { S.seenN = S.seenN || {}; S.seenN[q.kind + ':' + q.id] = (S.seenN[q.kind + ':' + q.id] || 0) + 1; } // v18: 같은 창에 답한 횟수(묶음이 두 번째부터 글을 바꿀 때)
     var A = api(P, S), r = { fx: [], lines: [] };
     if (q.kind === 'dilemma' || q.kind === 'event' || q.kind === 'pathEvent' || q.kind === 'low') {
       var d = lookup(P, S, q), c = (d.choices || [{ fx: d.fx, out: d.out }])[a || 0];
@@ -898,7 +906,7 @@
       else { news(P, S, dv.day.news, 'good'); photo(P, S, dv.day.photo, true); r.dayEnd = dv.day.id; }
     } else if (q.kind === 'weekend') {
       var WK = P.MORE.WEEKEND, wo = find(WK.opts, q.opts[a || 0]);
-      r = { fx: applyFx(P, S, wo.fx), lines: [] };
+      r = { fx: applyFx(P, S, intFx(P, wo.fx)), lines: [] };
       S.track[wo.track] = (S.track[wo.track] || 0) + 1;
       var ln = wo.lines && wo.lines.length ? wo.lines[Math.floor(rnd(S) * wo.lines.length)] : wo.name;
       news(P, S, ln, 'info'); r.lines = [ln]; r.bubble = wo.bubble; r.weekend = wo.id;
@@ -1025,8 +1033,9 @@
   function resName(P, k) { var r = find(P.RES, k); if (r) return r.name; var c = find(P.CNT || [], k); if (c) return c.name; if (k === 'coin' && P.MORE && P.MORE.WALLET) return P.MORE.WALLET.name || ''; return (P.T.names && P.T.names[k]) || ''; }
   function fxText(P, fx, sep) {
     if (!fx) return '';
-    return Object.keys(fx).filter(function (k) { return typeof fx[k] === 'number' && fx[k] && resName(P, k); }).map(function (k) {
-      var v = fx[k]; return resName(P, k) + ' ' + (v > 0 ? '+' : '−') + Math.abs(r1(v)) + (k === 'coin' && P.MORE && P.MORE.WALLET ? P.MORE.WALLET.unit || '' : '');
+    function sh(k) { var v = fx[k]; return (k !== 'coin' && isRes(P, k)) ? rI(v) : r1(v); } // v18: 수치(체력·신뢰 등)는 정수, 쌓이는 점수·통장은 소수 한 자리
+    return Object.keys(fx).filter(function (k) { return typeof fx[k] === 'number' && sh(k) && resName(P, k); }).map(function (k) {
+      var v = sh(k); return resName(P, k) + ' ' + (v > 0 ? '+' : '−') + Math.abs(v) + (k === 'coin' && P.MORE && P.MORE.WALLET ? P.MORE.WALLET.unit || '' : '');
     }).join(sep || ' · ');
   }
   /* 선택지 아래 한 줄: 지금 받는 것 · 나중에 올 수 있는 것(확률). 같은 자원이 한 묶음 안에서 겹치지 않는다. */
@@ -1079,7 +1088,7 @@
     WPY: WPY, r1: r1, clamp: clamp, rnd: rnd, groupOpen: groupOpen, stageOf: stageOf, resName: resName,
     slots: slots, tutOn: tutOn, goalNow: goalNow, goalCount: goalCount, goalCheck: goalCheck,
     fix: fix, buy: buy, shopList: shopList, photo: photo, hold: hold, sidx: sidx, person: person,
-    lightPick: lightPick, lightSec: lightSec, leansOf: leansOf, leanTop: leanTop, endTitle: endTitle, leanEnd: leanEnd, goalTask: goalTask, quickRisk: quickRisk
+    lightPick: lightPick, lightSec: lightSec, rI: rI, intFx: intFx, leanPre: leanPre, leansOf: leansOf, leanTop: leanTop, endTitle: endTitle, leanEnd: leanEnd, goalTask: goalTask, quickRisk: quickRisk
   };
   root.FPCore = FPCore;
   if (typeof module !== 'undefined' && module.exports) module.exports = FPCore;

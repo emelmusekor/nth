@@ -430,7 +430,7 @@
     if (P.SPOT && P.SPOT[r.task.k] && host.teacher) walkTo(P.SPOT[r.task.k], kind);
     else bub(hero(), kind, 1300);
     var best = 0; (r.fx || []).forEach(function (f) { if (f[0] !== C.hpId(P) && f[0] !== 'coin' && f[1] > best) best = f[1]; });
-    if (mode === 'good' && best >= 0.5) pop(hero(), '+' + C.r1(best), 'good');
+    if (mode === 'good' && best >= 0.5) pop(hero(), '+' + Math.max(1, Math.round(best)), 'good');
     syncScene(); render(); floats(b); save(); goalHit();
   }
 

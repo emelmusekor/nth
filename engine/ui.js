@@ -4,7 +4,7 @@
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
   function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
   function icon(name) { return '<img class="px" alt="" src="' + ICONS.url(name, 1) + '">'; }
-  function sign(v) { return (v > 0 ? '+' : '−') + Math.abs(Math.round(v * 10) / 10); }
+  function sign(v) { return (v > 0 ? '+' : '−') + Math.max(1, Math.round(Math.abs(v))); } // v18: 튀어오르는 수치도 정수
 
   var UI = { el: el, esc: esc, icon: icon, sign: sign };
 
