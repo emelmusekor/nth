@@ -226,27 +226,30 @@
   P.LOW = [
     { res: 'job', below: 20, title: '팀장님 면담',
       text: '팀장님이 따로 불렀습니다. 요즘 본업 일정이 자주 밀린다는 이야기가 나왔다고 합니다. 앞으로 어떻게 할지 정해 달라고 합니다.',
-      choices: [{ label: '연구는 한 달 미루고 본업 일정부터 맞춘다', fx: { hp: -6, job: 20, rs: -3 } }, { label: '주간 보고를 직접 챙긴다', fx: { hp: -4, job: 10 } }] },
+      choices: [{ label: '연구는 한 달 미루고 본업 일정부터 맞춘다', fx: { hp: -2, job: 18, adv: -4 } }, { label: '주간 보고를 직접 챙긴다', fx: { hp: -8, job: 12 } }] },
     { res: 'adv', below: 20, title: '지도교수님 면담',
       text: '지도교수님이 연구실로 오라고 하셨습니다. 연락이 뜸하다는 말씀입니다. 다음 학기 계획을 들고 오라고 하십니다.',
-      choices: [{ label: '계획서를 새로 써서 찾아간다', fx: { hp: -6, adv: 20 } }, { label: '다음 주 세미나부터 빠지지 않는다', fx: { hp: -3, adv: 10 } }] }
+      choices: [{ label: '계획서를 새로 써서 찾아간다', fx: { hp: -7, adv: 18 } }, { label: '다음 주 세미나부터 빠지지 않는다', fx: { hp: -1, adv: 11, job: -4 } }] }
   ];
   P.GOALS = {
-    m1: gl(T.adv + ' 60', function (S) { return S.res.adv; }, 60),
-    m2: gl(T.job + ' 62', function (S) { return S.res.job; }, 62),
-    d1: gl(T.rs + ' 3' + (T.stage || '단계'), lv, 3),
+    m1: gl(T.adv + ' 63', function (S) { return S.res.adv; }, 63),
+    m2: gl(T.job + ' 78', function (S) { return S.res.job; }, 78),
+    d1: gl(T.rs + ' 200', function (S) { return S.res.rs; }, 200),
     d2: gl(T.goalPub, pubY, 1),
-    comp: gl(T.job + ' 60', function (S) { return S.res.job; }, 60),
-    thesis: gl(T.rs + ' 4' + (T.stage || '단계'), lv, 4),
-    a1: gl(T.adv + ' 68', function (S) { return S.res.adv; }, 68),
-    a3: gl(T.job + ' 72', function (S) { return S.res.job; }, 72),
-    a5: gl(T.rs + ' 5' + (T.stage || '단계'), lv, 5),
-    a10: gl(T.job + ' 76', function (S) { return S.res.job; }, 76)
+    comp: gl(T.job + ' 79', function (S) { return S.res.job; }, 79),
+    thesis: gl(T.rs + ' 394', function (S) { return S.res.rs; }, 394),
+    a1: gl(T.adv + ' 74', function (S) { return S.res.adv; }, 74),
+    a3: gl(T.job + ' 73', function (S) { return S.res.job; }, 73),
+    a5: gl(T.rs + ' 671', function (S) { return S.res.rs; }, 671),
+    a10: gl(T.job + ' 70', function (S) { return S.res.job; }, 70)
   };
   P.yearTitle = function (st) { return st.name; };
   P.yearLabel = function (y) { return y <= 6 ? (SHORT[ST.filter(function (s) { return s.year === y; }).map(function (s) { return s.id; })[0]] || '') : '+' + (y - 6); };
   // 4차: 지갑·가게·사람·주말·행사 날·사진첩(내용은 RESEARCHER_MORE, 없으면 꺼짐)
   P.MORE = root.RESEARCHER_MORE || null;
+  // 9차: 딜레마 손익 배율(체력 밖 수치 ×dlgMul, 체력 손실 ×dlgHp), 뒤 해일수록 신뢰가 가운데로 빨리 돌아옴. 목표 문턱은 v13 측정으로 맞춤
+  P.BAL.dlgMul = 2; P.BAL.dlgHp = [[P.STAGES[4].id, 1.4]];
+  if (P.BAL.drift) P.BAL.drift.late = [[P.STAGES[Math.floor(P.STAGES.length / 2)].id, 0.05]];
   root.RESEARCHER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -263,7 +263,7 @@
     return { text: g.text, cur: cur, target: g.target, atEnd: g.kind === 'coin' };
   }
   /* 시험기로 맞춘 목표 수치(문구의 숫자도 함께 바꿈). 평범하게 하면 열에 일곱여덟 번 이루는 높이 */
-  var GOAL_FIX = (function () { try { return JSON.parse(ENV.LEC_GOALS || 'null'); } catch (e) { return null; } })() || { y1: 62, y3: 75, y4: 12, y7: 72, y10: 100, y20: 82 };
+  var GOAL_FIX = (function () { try { return JSON.parse(ENV.LEC_GOALS || 'null'); } catch (e) { return null; } })() || { y1: 77, y3: 75, y4: 13, y7: 78, y10: 100, y20: 90, y2: 69, y15: 349 };
   P.GOALS = {}; Object.keys(D.GOALS).forEach(function (k) {
     var g = Object.assign({}, D.GOALS[k]), t = GOAL_FIX[k];
     if (t !== undefined && t !== g.target) { g.text = g.text.replace(String(g.target), String(t)); g.target = t; }
@@ -280,6 +280,9 @@
   var MO = root.LECTURER_MORE || (isNode && (function () { try { return require('./more.js'); } catch (e) { return null; } })()) || null;
   if (MO && MO.PEOPLE) MO = Object.assign({}, MO, { PEOPLE: MO.PEOPLE.map(function (p) { return Object.assign({}, p, { role: ROLE[p.role] || p.role }); }) });
   P.MORE = MO;
+  // 9차: 딜레마 손익 배율(체력 밖 수치 ×dlgMul, 체력 손실 ×dlgHp), 뒤 해일수록 신뢰가 가운데로 빨리 돌아옴. 목표 문턱은 v13 측정으로 맞춤
+  P.BAL.dlgMul = 2.4; P.BAL.dlgHp = [[P.STAGES[4].id, 1.4]];
+  if (P.BAL.drift) P.BAL.drift.late = [[P.STAGES[Math.floor(P.STAGES.length / 2)].id, 0.05]];
   root.LECTURER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

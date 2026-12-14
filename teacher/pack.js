@@ -109,7 +109,7 @@
       if (w.path) return function (S) { return S.path === w.path; };
     }),
     DILEMMAS: K.timed(ST, D.DILEMMAS).map(function (d) { if (d.path) d.cond = function (S) { return S.path === d.path; }; return d; }),
-    EVENTS: [],
+    EVENTS: K.timed(ST, D.EVENTS || []),
     CROSS: paths.length ? { stage: PA.stage, week: K.w0(PA.week), head: T.crossHead || '', paths: paths } : null,
     KNOWHOW: D.KNOWHOW.map(function (k) { var x = Object.assign({}, k); x.mod = KMOD[k.id] || {}; return x; }).concat([K.slotKnow('plan4', '한 학기 계획표', '학기 카드를 네 장까지 고를 수 있습니다.')]),
     BOOK: D.BOOK,
@@ -301,24 +301,24 @@
   P.LOW = [
     { res: 'kid', below: 20, tag: T.kid, title: '아이들과 멀어진 교실',
       text: '요즘 아이들이 먼저 말을 걸지 않습니다. 쉬는 시간에도 교실이 조용합니다. 학년 부장님이 한번 이야기해 보자고 합니다.',
-      choices: [{ label: '방과 후에 아이들과 한 명씩 이야기를 나눈다', fx: { hp: -8, kid: 18 } }, { label: '이번 주에 학급 놀이 시간을 하루 만든다', fx: { hp: -4, kid: 10 } }] },
+      choices: [{ label: '방과 후에 아이들과 한 명씩 이야기를 나눈다', fx: { hp: -8, kid: 18 } }, { label: '이번 주에 학급 놀이 시간을 하루 만든다', fx: { kid: 10, skill: -2 }, note: '진도가 하루 밀림' }] },
     { res: 'par', below: 20, tag: T.par, title: '학부모 상담을 따로 잡자는 연락',
       text: '교감 선생님이 학부모 민원이 이어진다고 알려 주셨습니다. 상담 주간을 따로 잡아 보자고 하십니다.',
-      choices: [{ label: '저녁 상담 주간을 연다', fx: { hp: -8, par: 18 } }, { label: '알림장에 한 주 소식을 꼬박꼬박 적는다', fx: { hp: -3, par: 9 } }] }
+      choices: [{ label: '저녁 상담 주간을 연다', fx: { hp: -8, par: 18 } }, { label: '알림장에 한 주 소식을 꼬박꼬박 적는다', fx: { hp: -1, par: 9, skill: -2 }, note: '수업 준비 시간이 알림장에 쓰임' }] }
   ];
   P.GOALS = {
-    y1: gl(T.kid + ' 58', function (S) { return S.res.kid; }, 58),
-    y2: gl(T.par + ' 60', function (S) { return S.res.par; }, 60),
-    y3: gl(T.goalGood.replace('{n}', 10), good, 10),
-    y4: gl(T.par + ' 62', function (S) { return S.res.par; }, 62),
-    y5: gl(T.kid + ' 70', function (S) { return S.res.kid; }, 70),
-    y8: gl((T.staff || '교직원 신뢰') + ' 70', function (S) { return S.res.staff; }, 70),
-    y11: gl(T.skill + ' 4' + T.stage, lv, 4),
-    y15: gl(T.par + ' 64', function (S) { return S.res.par; }, 64),
+    y1: gl(T.kid + ' 66', function (S) { return S.res.kid; }, 66),
+    y2: gl(T.par + ' 75', function (S) { return S.res.par; }, 75),
+    y3: gl(T.goalGood.replace('{n}', 11), good, 11),
+    y4: gl(T.par + ' 71', function (S) { return S.res.par; }, 71),
+    y5: gl(T.kid + ' 77', function (S) { return S.res.kid; }, 77),
+    y8: gl((T.staff || '교직원 신뢰') + ' 71', function (S) { return S.res.staff; }, 71),
+    y11: gl(T.skill + ' 202', function (S) { return S.res.skill; }, 202),
+    y15: gl(T.par + ' 67', function (S) { return S.res.par; }, 67),
     y20: gl(T.goalGood.replace('{n}', 11), good, 11),
-    y25: gl(T.par + ' 72', function (S) { return S.res.par; }, 72),
-    y30: gl(T.kid + ' 72', function (S) { return S.res.kid; }, 72),
-    last: gl(T.skill + ' 6' + T.stage, lv, 6)
+    y25: gl(T.par + ' 70', function (S) { return S.res.par; }, 70),
+    y30: gl(T.kid + ' 78', function (S) { return S.res.kid; }, 78),
+    last: gl(T.skill + ' 495', function (S) { return S.res.skill; }, 495)
   };
   P.yearTitle = function (st) { return st.year + T.year; };
   P.yearLabel = function (y) { return y + T.year; };
@@ -329,6 +329,9 @@
   // 4차: 지갑·가게·사람·주말·행사 날·사진첩(내용은 TEACHER_MORE, 없으면 꺼짐)
   P.MORE = root.TEACHER_MORE || null;
   H.dayOk = function (S, d) { return d.dress !== 'grad' || S.assign.grade === 'g6'; }; // 졸업식은 6학년 담임인 해에만
+  // 9차: 딜레마 손익 배율(체력 밖 수치 ×dlgMul, 체력 손실 ×dlgHp), 뒤 해일수록 신뢰가 가운데로 빨리 돌아옴. 목표 문턱은 v13 측정으로 맞춤
+  P.BAL.dlgMul = 2; P.BAL.dlgHp = [[P.STAGES[4].id, 1.8]];
+  if (P.BAL.drift) P.BAL.drift.late = [[P.STAGES[Math.floor(P.STAGES.length / 2)].id, 0.05]];
   root.TEACHER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

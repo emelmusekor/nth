@@ -374,20 +374,23 @@
     bizLate: {}, bizOK: {}, cut: {}, bigScope: {}, early: {}, dateClash: {}, dateMove: {}, priceLow: {}, priceHigh: {},
     pub: {}, selfPub: {}, mobile: {}, granted: {}, sequel: {}, aiHidden: {}, aiOpen: { gain: { fans: 0.05 } }, copyFix: {},
     shareRev: { gain: { coin: -1 } }, hiredDohyun: { gain: { coin: -8, skill: 0.1 } }, borrowed: { gain: { coin: -2 } },
-    taxPro: {}, keepKey: {}, awarded: {}
+    taxPro: {}, keepKey: {}, awarded: {},
+    askedFeedback: {}, nightGrind: {}, soundPro: {}, cleanMusic: {}, waitFest: {}, editSelf: {}, restNotice: {}, ratedWell: {}, patchNotes: {}, keptRecords: {},
+    promiseKept: {}, toolRule: {}, newGenre: {}, crunched: {}, hasTranslator: {}, soldIP: {}, keptIP: {}, taught: {}, handCode: {}, cleanedStrings: {},
+    jamClean: {}, coreRewritten: {}, consolePort: {}
   };
 
   /* ---------- 올해 목표(판정은 pack) ----------
      kind: res(자원 값) | stage(개발력 단계) | coin(통장 잔액, 해 끝 판정) | good(올해 제대로 마친 일 수) | cnt(기록 값) */
   D.GOALS = {
     y1: { text: '코드 상태 62', kind: 'res', id: 'code', target: 62 },
-    y2: { text: '개발력 2단계', kind: 'stage', target: 2 },
+    y2: { text: '개발력 70', kind: 'res', id: 'skill', target: 70 },
     y3: { text: '위시리스트 2800명', kind: 'cnt', id: 'wish', target: 2800 },
     y4: { text: '제대로 마친 일 12건', kind: 'good', target: 12 },
     y5: { text: '플레이어 반응 75', kind: 'res', id: 'fans', target: 75 },
     y6: { text: '코드 상태 74', kind: 'res', id: 'code', target: 74 },
     y8: { text: '제대로 마친 일 14건', kind: 'good', target: 14 },
-    y10: { text: '개발력 4단계', kind: 'stage', target: 4 },
+    y10: { text: '개발력 310', kind: 'res', id: 'skill', target: 310 },
     y12: { text: '코드 상태 76', kind: 'res', id: 'code', target: 76 }
   };
 
@@ -410,7 +413,7 @@
       text: '도현이 고양이 캐릭터를 그려 주겠다고 합니다. 지금 쓰는 네모 상자보다 훨씬 낫습니다. 돈 이야기는 아직 안 했습니다.',
       choices: [
         { label: '고맙다며 그냥 받는다', fx: { fans: 3 }, flag: 'freeArt', note: '그림을 누가 어디까지 쓸지는 정하지 않음' },
-        { label: '작게라도 값을 치른다', fx: { coin: -20, fans: 3 }, flag: 'paidArt', note: '쓰는 범위를 한 줄로 적어 둠' },
+        { label: '작게라도 값을 치른다', fx: { coin: -15, fans: 3, hp: 1 }, flag: 'paidArt', lean: 'rule', note: '쓰는 범위를 한 줄로 적어 둠' },
         { label: 'AI로 그림을 만든다', fx: { hp: -2, fans: 1 }, flag: 'aiArt', note: '스토어에 낼 때 AI 사용을 밝혀야 할 수 있음' }
       ] },
     { id: 'bossTalk', year: 99, week: 1, tag: '낮 직장',
@@ -425,15 +428,15 @@
       title: '소리가 하나도 없는 게임',
       text: '게임에 효과음도 음악도 없습니다. 기획, 그림, 코드에 이어 소리도 혼자 마련해야 합니다.',
       choices: [
-        { label: '직접 녹음하고 다듬는다', fx: { hp: -4, skill: 1, fans: 2 }, note: '주말 두 번이 들어감' },
-        { label: '작곡가에게 외주를 준다', fx: { coin: -40, fans: 4 }, note: '쓰는 범위를 계약서에 적음' },
+        { label: '직접 녹음하고 다듬는다', fx: { hp: -4, skill: 2, fans: 2 }, note: '주말 두 번이 들어감' },
+        { label: '작곡가에게 외주를 준다', fx: { coin: -40, fans: 4 }, flag: 'soundPro', note: '쓰는 범위를 계약서에 적음' },
         { label: '무료 소리 묶음을 쓴다', fx: { fans: 1 }, note: '라이선스 조건을 읽어야 함' }
       ] },
     { id: 'trailer', year: 4, week: 14, tag: '홍보',
       title: '출시 영상은 누가 만드나',
       text: '출시 예정 페이지에 올릴 영상이 필요합니다. 스토어 첫 화면에서 사람들이 가장 먼저 보는 것이 이 영상입니다.',
       choices: [
-        { label: '밤마다 직접 편집한다', fx: { hp: -5, wish: 250 }, note: '편집 프로그램부터 배움' },
+        { label: '밤마다 직접 편집한다', fx: { hp: -5, wish: 250 }, flag: 'editSelf', lean: 'craft', note: '편집 프로그램부터 배움' },
         { label: '영상 외주를 맡긴다', fx: { coin: -60, wish: 400 } },
         { label: '플레이 화면 녹화만 올린다', fx: { wish: 80 } }
       ] },
@@ -441,7 +444,7 @@
       title: '나 말고는 아무도 없는 주',
       text: '독감으로 사흘째 누워 있습니다. 혼자 만드는 게임이라 내가 멈추면 업데이트도 댓글 답장도 같이 멈춥니다. 약속한 업데이트는 모레입니다.',
       choices: [
-        { label: '공지를 올리고 쉰다', fx: { hp: 6, fans: -1 }, note: '업데이트를 일주일 미룸' },
+        { label: '공지를 올리고 쉰다', fx: { hp: 6, fans: -2 }, flag: 'restNotice', note: '업데이트를 일주일 미룸' },
         { label: '누워서 노트북으로 고친다', fx: { hp: -6, fans: 2 } },
         { label: '날짜는 지키고 작게 낸다', fx: { hp: -2, code: -3, fans: 1 } }
       ] },
@@ -449,7 +452,7 @@
       title: '이게 게임이냐는 댓글',
       text: '놀이판에 올린 게임에 "이게 게임이냐"는 댓글이 달렸습니다. 아래에 좋아요가 일곱 개 붙었습니다.',
       choices: [
-        { label: '무엇이 아쉬웠는지 묻는다', fx: { hp: -2 },
+        { label: '무엇이 아쉬웠는지 묻는다', fx: { hp: -2 }, flag: 'askedFeedback',
           out: [{ p: 0.6, fx: { fans: 3, skill: 0.5 }, news: '"처음 10초에 뭘 할지 모르겠다"는 답이 왔습니다. 고칠 곳이 생겼습니다.' },
                 { p: 0.4, fx: { fans: -1 }, news: '답은 오지 않았고 좋아요만 하나 늘었습니다.' }] },
         { label: '답하지 않는다', fx: {},
@@ -460,7 +463,7 @@
       title: '새벽 두 시의 버그',
       text: '내일 출근인데 새벽 두 시입니다. 버그 하나만 잡으면 새 빌드를 올릴 수 있습니다.',
       choices: [
-        { label: '끝까지 잡는다', fx: { hp: -8, code: 3 } },
+        { label: '끝까지 잡는다', fx: { hp: -8, code: 3 }, flag: 'nightGrind' },
         { label: '자고 내일 본다', fx: { hp: 2, fans: -1 } },
         { label: 'AI에게 맡기고 잔다', fx: { hp: 1 },
           out: [{ p: 0.5, fx: { code: 2 }, news: '아침에 보니 버그가 깔끔하게 고쳐져 있었습니다.' },
@@ -482,16 +485,16 @@
         { label: '지금은 무료니 그대로 둔다', fx: {},
           out: [{ p: 0.5, fx: {}, news: '아직은 아무 일도 없습니다.' },
                 { p: 0.5, delay: 24, fx: { fans: -5, coin: -40 }, news: '출시 준비 중에 음악 주인에게 연락이 와 곡을 빼고 사용료를 냈습니다.' }], note: '팔기 시작하면 상업적 이용이 됨' },
-        { label: '상업용 음악을 산다', fx: { coin: -15 } },
-        { label: '직접 만든다', fx: { hp: -5, skill: 1 } }
+        { label: '상업용 음악을 산다', fx: { coin: -15 }, flag: 'cleanMusic', lean: 'rule' },
+        { label: '직접 만든다', fx: { hp: -5, skill: 1 }, flag: 'cleanMusic', lean: 'rule' }
       ] },
     { id: 'boss', year: 2, week: 38, tag: '겸업',
       title: '점심시간의 노트북',
       text: '윤 팀장이 점심시간에 게임 화면을 띄운 내 노트북을 봤습니다. "회사 규정에 겸업 신고가 있던데" 하고 지나갑니다.',
       choices: [
-        { label: '겸업 신고서를 낸다', fx: { hp: -2 }, flag: 'declared',
+        { label: '겸업 신고서를 낸다', fx: { hp: -2, skill: 1 }, flag: 'declared', lean: 'rule',
           out: [{ p: 0.7, fx: {}, news: '회사 일에 지장이 없으면 괜찮다는 답을 받았습니다.' }, { p: 0.3, fx: { hp: -2 }, news: '인사팀 면담을 한 번 더 했습니다. 결과는 허락이었습니다.' }] },
-        { label: '말없이 계속한다', fx: { skill: 0.5 }, flag: 'hidden', note: '나중에 출시하면 알려질 수 있음' },
+        { label: '말없이 계속한다', fx: { hp: -2, skill: 0.5 }, flag: 'hidden', note: '나중에 출시하면 알려질 수 있음' },
         { label: '회사에서는 손을 뗀다', fx: { hp: -1, skill: -1 } }
       ] },
     /* 3년차: 스토어 페이지와 위시리스트 */
@@ -499,18 +502,18 @@
       title: '사업자등록',
       text: '스토어에서 판매 수익을 받으려면 계좌와 세금 정보를 넣어야 합니다. 사업자등록을 먼저 할지 출시 뒤로 미룰지 정해야 합니다.',
       choices: [
-        { label: '지금 등록한다', fx: { hp: -3 }, flag: 'bizOK' },
+        { label: '지금 등록한다', fx: { hp: -3, wish: 120 }, flag: 'bizOK', lean: 'rule', note: '결제 준비 표시가 붙어 위시리스트가 늘어남' },
         { label: '출시 뒤로 미룬다', fx: { hp: 1 }, flag: 'bizLate', note: '첫 정산이 늦어질 수 있음' },
-        { label: '세무사에게 묻고 한다', fx: { coin: -10, hp: -1 }, flag: 'bizOK' }
+        { label: '세무사에게 묻고 한다', fx: { coin: -10, hp: -1, wish: 120 }, flag: 'bizOK', lean: 'rule' }
       ] },
     { id: 'scopeCut', year: 3, week: 18, tag: '범위',
       title: '스테이지 서른 개',
       text: '계획한 스테이지는 서른 개인데 지금 열두 개입니다. 이 속도면 출시가 1년 넘게 밀립니다.',
       choices: [
-        { label: '열두 개로 줄여 낸다', fx: { code: 2, fans: -1 }, flag: 'cut' },
-        { label: '서른 개를 다 만든다', fx: { hp: -6 }, flag: 'bigScope',
+        { label: '열두 개로 줄여 낸다', fx: { code: 2, fans: -1 }, flag: 'cut', lean: 'self' },
+        { label: '서른 개를 다 만든다', fx: { hp: -6 }, flag: 'bigScope', lean: 'craft',
           out: [{ p: 0.5, fx: { fans: 3 }, news: '새 스테이지 영상에 반응이 좋았습니다.' }, { p: 0.5, fx: { code: -4 }, news: '스테이지가 늘수록 버그도 같이 늘었습니다.' }] },
-        { label: '얼리 액세스로 먼저 낸다', fx: { fans: 1 }, flag: 'early', note: '출시 뒤에도 업데이트 약속을 지켜야 함' }
+        { label: '얼리 액세스로 먼저 낸다', fx: { fans: 1 }, flag: 'early', lean: 'people', note: '출시 뒤에도 업데이트 약속을 지켜야 함' }
       ] },
     { id: 'demofest', year: 3, week: 30, tag: '체험판',
       title: '체험판 축제',
@@ -519,7 +522,7 @@
         { label: '무리해서 낸다', fx: { hp: -6 },
           out: [{ p: 0.5, fx: { wish: 400, fans: 2 }, news: '축제 주간에 위시리스트가 크게 늘었습니다.' },
                 { p: 0.5, fx: { fans: -4, code: -3 }, news: '체험판이 일부 컴퓨터에서 켜지지 않았습니다. 첫인상이 나빠졌습니다.' }] },
-        { label: '다음 회차를 노린다', fx: { hp: 1, code: 2 }, note: '이번 축제 노출은 놓침' },
+        { label: '다음 회차를 노린다', fx: { hp: 1, code: 2 }, flag: 'waitFest', note: '이번 축제 노출은 놓침' },
         { label: '영상만 올리고 쉰다', fx: { hp: 4, wish: 80 } }
       ] },
     { id: 'copycat', year: 3, week: 40, tag: '모작',
@@ -527,26 +530,28 @@
       text: '커뮤니티에 내 게임이 유명한 퍼즐 게임을 베꼈다는 글이 올라왔습니다. 상자를 미는 규칙이 같다는 이유입니다.',
       choices: [
         { label: '닮은 부분을 고친다', fx: { hp: -5, code: -1, fans: 2 }, flag: 'copyFix' },
-        { label: '참고한 게임을 밝힌다', fx: { hp: -1 },
+        { label: '참고한 게임을 밝힌다', fx: { hp: -1 }, lean: 'rule',
           out: [{ p: 0.6, fx: { fans: 2 }, news: '규칙은 같아도 퍼즐은 다르다는 댓글이 많았습니다.' }, { p: 0.4, fx: { fans: -3 }, news: '인정했다는 말만 퍼졌습니다.' }] },
         { label: '대응하지 않는다', fx: {},
           out: [{ p: 0.5, fx: {}, news: '글은 며칠 뒤 조용해졌습니다.' }, { p: 0.5, delay: 6, fx: { fans: -6 }, news: '그 글이 다른 커뮤니티로 퍼져 스토어 페이지에 같은 댓글이 달렸습니다.' }] }
       ] },
     /* 4년차: 첫 출시 */
     { id: 'artRights', year: 4, week: 4, tag: '그림',
-      cond: function (S) { return !!S.flags.freeArt; },
+      cond: function (S) { return !!S.flags.freeArt || !!S.flags.paidArt; },
+      alt: [{ when: function (S) { return !!S.flags.paidArt; }, text: '출시 소식을 들은 도현이 "팔 거면 그림 이야기는 어떻게 하지" 하고 묻습니다. 3년 전 그림을 쓰는 범위를 한 줄로 적어 둔 종이가 있습니다.' }],
       title: '판매 게임의 그림',
       text: '출시 소식을 들은 도현이 "팔 거면 이야기가 좀 다르지 않나" 하고 묻습니다. 3년 전 그림 값은 정하지 않았습니다.',
       choices: [
-        { label: '판매 수익을 나눈다', fx: { fans: 1 }, flag: 'shareRev', note: '달마다 통장에서 조금씩 나감' },
-        { label: '한 번에 값을 치른다', fx: { coin: -60 } },
-        { label: '그림을 새로 바꾼다', fx: { hp: -6, fans: -3 } }
+        { label: '판매 수익을 나눈다', fx: { fans: 1 }, flag: 'shareRev', note: '달마다 통장에서 조금씩 나감', when: function (S) { return !S.flags.paidArt; } },
+        { label: '한 번에 값을 치른다', fx: { coin: -60 }, lean: 'rule', when: function (S) { return !S.flags.paidArt; } },
+        { label: '그림을 새로 바꾼다', fx: { hp: -6, fans: -3 }, when: function (S) { return !S.flags.paidArt; } },
+        { label: '적어 둔 범위대로 쓴다', fx: { fans: 1 }, lean: 'rule', when: function (S) { return !!S.flags.paidArt; } }
       ] },
     { id: 'rating', year: 4, week: 9, tag: '등급분류',
       title: '등급분류 설문',
       text: '스토어에서 출시하려면 등급분류를 받아야 합니다. 스토어의 자체등급분류 설문에 폭력 표현을 묻는 칸이 있습니다. 고양이가 상자로 적을 밀어 떨어뜨립니다.',
       choices: [
-        { label: '꼼꼼히 답한다', fx: { hp: -3 } },
+        { label: '꼼꼼히 답한다', fx: { hp: -3 }, flag: 'ratedWell', lean: 'rule' },
         { label: '빨리 답한다', fx: {},
           out: [{ p: 0.7, fx: {}, news: '전체 이용가로 나왔습니다.' }, { p: 0.3, delay: 4, fx: { fans: -3, hp: -3 }, news: '등급이 실제 내용과 다르다는 신고가 들어와 다시 받았습니다.' }] },
         { label: '떨어뜨리는 장면을 뺀다', fx: { hp: -2, fans: -2 } }
@@ -556,7 +561,7 @@
       title: 'AI 사용을 묻는 칸',
       text: '스토어 심사 양식에 생성형 AI로 만든 콘텐츠가 있는지 묻는 칸이 있습니다. 캐릭터 그림은 AI로 만들었습니다.',
       choices: [
-        { label: '그대로 밝힌다', fx: { fans: -1 }, flag: 'aiOpen', note: 'AI를 쓴 게임은 사지 않는다는 사람도 있음' },
+        { label: '그대로 밝힌다', fx: { fans: -1, wish: -120 }, flag: 'aiOpen', lean: 'rule', note: 'AI를 쓴 게임은 사지 않는다는 사람도 있음' },
         { label: '밝히지 않는다', fx: {}, flag: 'aiHidden',
           out: [{ p: 0.6, fx: {}, news: '심사는 그대로 넘어갔습니다.' }, { p: 0.4, delay: 16, fx: { fans: -6 }, news: '출시 뒤 그림이 AI로 만든 것 같다는 글이 올라와 해명했습니다.' }] },
         { label: '그림을 사람이 다시 그린다', fx: { coin: -50, hp: -2, fans: 1 } }
@@ -583,7 +588,7 @@
         { label: '밤새 핫픽스를 낸다', fx: { hp: -6 },
           out: [{ p: 0.6, fx: { fans: 4, code: 2 }, news: '핫픽스 뒤 평가가 다시 올라가기 시작했습니다.' },
                 { p: 0.4, fx: { fans: -3, code: -4 }, news: '급하게 올린 핫픽스가 저장 파일을 깨뜨렸습니다.' }] },
-        { label: '패치노트로 일정을 알린다', fx: { hp: -2, fans: 1 }, spawn: ['bug'] },
+        { label: '패치노트로 일정을 알린다', fx: { hp: -2, fans: 1 }, flag: 'patchNotes', spawn: ['bug'] },
         { label: '세일로 분위기를 바꾼다', fx: { fans: -2, coin: 10 } }
       ] },
     { id: 'sideBiz', year: 4, week: 32, tag: '겸업',
@@ -591,7 +596,7 @@
       title: '기사에 나온 이름',
       text: '작은 게임 기사에 내 이름이 나왔습니다. 윤 팀장이 기사를 출력해 책상에 올려 두었습니다. 겸업 신고는 하지 않았습니다.',
       choices: [
-        { label: '지금 신고하고 사과한다', fx: { hp: -4, fans: 1 }, flag: 'declared' },
+        { label: '지금 신고하고 사과한다', fx: { hp: -5, fans: 1 }, flag: 'declared', lean: 'rule' },
         { label: '취미라고 말한다', fx: { hp: -1 },
           out: [{ p: 0.5, fx: {}, news: '윤 팀장은 웃고 넘어갔습니다.' }, { p: 0.5, fx: { hp: -5, coin: -30 }, news: '인사팀 면담 뒤 경고를 받고 성과급이 깎였습니다.' }] }
       ] },
@@ -610,19 +615,22 @@
       title: '보류된 정산',
       text: '한 나라에서 결제 취소가 몰려 이번 달 정산이 보류되었다는 메일이 왔습니다. 확인이 끝날 때까지 기다려야 합니다.',
       choices: [
-        { label: '판매 기록을 정리해 보낸다', fx: { hp: -4 },
+        { label: '판매 기록을 정리해 보낸다', fx: { hp: -4 }, flag: 'keptRecords',
           out: [{ p: 0.7, delay: 6, fx: { coin: 30 }, news: '확인이 끝나 보류된 정산금이 들어왔습니다.' }, { p: 0.3, delay: 6, fx: { coin: 10 }, news: '일부는 부정 결제로 확인되어 빠지고 나머지가 들어왔습니다.' }] },
         { label: '그동안 외주를 받는다', fx: { hp: -5, coin: 35, code: -2 } }
       ] },
     { id: 'incomeTax', year: 5, week: 10, tag: '세금',
       title: '5월 종합소득세',
       text: '판매 수익이 생긴 뒤 처음 맞는 5월입니다. 월급과 판매 수익을 합쳐 종합소득세를 신고해야 합니다.',
+      alt: [{ when: function (S) { return !!S.flags.keptRecords; }, text: '판매 수익이 생긴 뒤 처음 맞는 5월입니다. 보류된 정산 때 정리해 둔 판매 기록이 있습니다. 월급과 판매 수익을 합쳐 종합소득세를 신고해야 합니다.' }],
       choices: [
-        { label: '직접 신고한다', fx: { hp: -5 },
+        { label: '직접 신고한다', fx: { hp: -5 }, lean: 'rule', when: function (S) { return !S.flags.keptRecords; },
           out: [{ p: 0.6, fx: { coin: 10 }, news: '경비로 넣을 수 있는 것을 찾아 조금 돌려받았습니다.' }, { p: 0.4, fx: { coin: -20 }, news: '계산을 잘못해 더 낼 세금이 나왔습니다.' }] },
-        { label: '세무사에게 맡긴다', fx: { coin: -30 }, flag: 'taxPro' },
+        { label: '세무사에게 맡긴다', fx: { coin: -30 }, flag: 'taxPro', lean: 'rule' },
         { label: '마감까지 미룬다', fx: {},
-          out: [{ p: 0.5, fx: { hp: -4 }, news: '마지막 날 밤에 겨우 신고했습니다.' }, { p: 0.5, fx: { coin: -40, hp: -2 }, news: '기한을 넘겨 가산세 안내문이 왔습니다.' }] }
+          out: [{ p: 0.5, fx: { hp: -4 }, news: '마지막 날 밤에 겨우 신고했습니다.' }, { p: 0.5, fx: { coin: -40, hp: -2 }, news: '기한을 넘겨 가산세 안내문이 왔습니다.' }] },
+        { label: '정리한 기록으로 신고한다', fx: { hp: -3 }, lean: 'rule', when: function (S) { return !!S.flags.keptRecords; },
+          out: [{ p: 0.8, fx: { coin: 10 }, news: '정리해 둔 판매 기록으로 경비를 빠짐없이 넣어 조금 돌려받았습니다.' }, { p: 0.2, fx: {}, news: '기록과 신고서 숫자가 맞아 그대로 끝났습니다.' }] }
       ] },
     { id: 'earlyPromise', year: 5, week: 20, tag: '얼리 액세스',
       cond: function (S) { return !!S.flags.early; },
@@ -630,16 +638,16 @@
       text: '얼리 액세스로 낼 때 "여름에 새 스테이지 열 개"라고 적었습니다. 지금 다섯 개입니다. 평가에 약속 이야기가 늘고 있습니다.',
       choices: [
         { label: '다섯 개라도 낸다', fx: { hp: -3, fans: -1 } },
-        { label: '열 개를 맞춘다', fx: { hp: -9, fans: 3 } },
+        { label: '열 개를 맞춘다', fx: { hp: -9, fans: 3 }, flag: 'promiseKept', lean: 'rule' },
         { label: '일정을 다시 공지한다', fx: { fans: -4 } }
       ] },
     { id: 'publisher', year: 5, week: 26, tag: '퍼블리셔',
       title: '서 PD의 제안',
       text: '바람개비 게임즈의 서 PD가 다음 게임 계약을 제안합니다. 선급금 3천만 원과 홍보를 맡는 대신 수익의 절반을 나눕니다.',
       choices: [
-        { label: '계약한다', fx: { coin: 300 }, flag: 'pub', note: '다음 게임 판매 수익 −40%, 위시리스트 +1500명' },
-        { label: '혼자 낸다', fx: { fans: 1 }, flag: 'selfPub', note: '판매 수익을 모두 가짐' },
-        { label: '조건을 다시 이야기한다', fx: { hp: -4 },
+        { label: '계약한다', fx: { coin: 300, fans: -2 }, flag: 'pub', note: '다음 게임 판매 수익 −40%, 위시리스트 +1500명' },
+        { label: '혼자 낸다', fx: { hp: -3, skill: 3, fans: 1 }, flag: 'selfPub', note: '판매 수익을 모두 가짐' },
+        { label: '조건을 다시 이야기한다', fx: { hp: -4, skill: 1 },
           out: [{ p: 0.5, fx: { coin: 150 }, flag: 'pub', news: '선급금은 줄이고 수익 배분을 조금 올렸습니다.' }, { p: 0.5, fx: {}, flag: 'selfPub', news: '이야기가 멈췄습니다. 서 PD는 다음에 보자고 했습니다.' }] }
       ] },
     { id: 'mobilePort', year: 5, week: 36, tag: '이식',
@@ -653,10 +661,14 @@
     { id: 'burnout', year: 5, week: 40, tag: '번아웃',
       title: '두 달째 새벽',
       text: '두 달째 새벽 두 시에 잡니다. 아침에 노트북을 열면 무엇부터 할지 생각이 나지 않습니다.',
+      alt: [
+        { when: function (S) { return !!S.flags.restNotice; }, text: '두 달째 새벽 두 시에 잡니다. 독감 때 공지 한 장으로 일주일을 쉬었던 기억이 납니다. 아침에 노트북을 열면 무엇부터 할지 생각이 나지 않습니다.' },
+        { when: function (S) { return !!S.flags.nightGrind; }, text: '두 달째 새벽 두 시에 잡니다. 1년차에 새벽 두 시까지 버그를 잡던 때와 같은 시간입니다. 아침에 노트북을 열면 무엇부터 할지 생각이 나지 않습니다.' }
+      ],
       choices: [
         { label: '한 달 개발을 멈춘다', fx: { hp: 14, fans: -3 }, note: '업데이트가 한 달 멈춤' },
         { label: '할 일을 반으로 줄인다', fx: { hp: 6, skill: -1 } },
-        { label: '그대로 버틴다', fx: { hp: -4, skill: 2 },
+        { label: '그대로 버틴다', fx: { hp: -4, skill: 2, fans: 1 },
           out: [{ p: 0.6, fx: {}, news: '겨울 세일까지 버텼습니다.' }, { p: 0.4, fx: { hp: -10, code: -3 }, news: '결국 몸살이 났고 그 주에 올린 빌드는 오류투성이였습니다.' }] }
       ] },
     /* 6년차: 갈림길 뒤, 두 번째 게임 시작 */
@@ -668,7 +680,7 @@
         { label: '두 곳에 같은 기획서를 낸다', fx: { hp: -4 },
           out: [{ p: 0.4, fx: { coin: 120 }, news: '한 곳에 붙었고 다른 곳은 떨어졌습니다.' },
                 { p: 0.6, fx: { fans: -2 }, news: '중복 신청으로 확인되어 두 곳 모두에서 반려되었습니다.' }] },
-        { label: '한 곳에 제대로 낸다', fx: { hp: -6 },
+        { label: '한 곳에 제대로 낸다', fx: { hp: -6 }, lean: 'rule',
           out: [{ p: 0.5, fx: { coin: 200 }, flag: 'granted', news: '1단계에 선정되어 개발장려금을 받았습니다.' }, { p: 0.5, fx: { skill: 1 }, news: '1단계에서 떨어졌습니다. 심사평은 꼼꼼했습니다.' }] },
         { label: '이번에는 쉰다', fx: { hp: 2 } }
       ] },
@@ -677,18 +689,18 @@
       title: '회사의 AI 도구 규칙',
       text: '입사한 게임 회사는 외부 AI 도구에 회사 코드를 붙여 넣지 못하게 합니다. 지금까지 쓰던 방식이 막혔습니다.',
       choices: [
-        { label: '규칙대로 회사 도구를 익힌다', fx: { hp: -4, skill: 2, code: 2 } },
-        { label: '작은 코드만 몰래 쓴다', fx: { hp: 1 },
+        { label: '규칙대로 회사 도구를 익힌다', fx: { hp: -4, skill: 2, code: 2 }, flag: 'toolRule', lean: 'rule' },
+        { label: '작은 코드만 몰래 쓴다', fx: { hp: 1, code: -2 },
           out: [{ p: 0.6, fx: {}, news: '아무도 몰랐습니다.' }, { p: 0.4, fx: { hp: -6, fans: -3 }, news: '보안 점검에 걸려 경위서를 썼습니다.' }] },
-        { label: '팀장에게 허용 범위를 묻는다', fx: { hp: -2, code: 1 } }
+        { label: '팀장에게 허용 범위를 묻는다', fx: { hp: -2, code: 1 }, flag: 'toolRule', lean: 'rule' }
       ] },
     { id: 'sequel', year: 6, week: 26, tag: '다음 게임',
       title: '후속작이냐 새 게임이냐',
       text: '첫 게임 플레이어들은 후속작을 기다립니다. 나는 전혀 다른 게임을 만들어 보고 싶습니다.',
       cond: function (S) { return S.path !== 'company'; },
       choices: [
-        { label: '후속작을 만든다', fx: { fans: 3, skill: 0.5 }, flag: 'sequel' },
-        { label: '새 장르에 도전한다', fx: { hp: -4, skill: 3, fans: -2 } },
+        { label: '후속작을 만든다', fx: { fans: 3, skill: 0.5, code: 3 }, flag: 'sequel' },
+        { label: '새 장르에 도전한다', fx: { hp: -4, skill: 3, fans: -2, code: -2 }, flag: 'newGenre' },
         { label: '첫 게임 추가 콘텐츠부터', fx: { hp: -3 },
           out: [{ p: 1, delay: 8, fx: { coin: 40, fans: 2 }, news: '추가 콘텐츠가 나와 판매가 다시 조금 늘었습니다.' }], note: '8주 뒤 판매 수익' }
       ] },
@@ -696,7 +708,7 @@
       title: '저장소에 올라간 키',
       text: 'AI가 짠 서버 코드에 결제 서버 비밀 키가 그대로 적혀 있었습니다. 그 코드가 공개 저장소에 한 달째 올라가 있습니다.',
       choices: [
-        { label: '키를 바꾸고 기록을 지운다', fx: { hp: -6, code: 4 } },
+        { label: '키를 바꾸고 기록을 지운다', fx: { hp: -6, code: 4 }, lean: 'rule' },
         { label: '저장소만 비공개로 돌린다', fx: { hp: -1 }, flag: 'keepKey',
           out: [{ p: 0.7, fx: {}, news: '별일 없이 지나갔습니다.' }, { p: 0.3, delay: 3, fx: { coin: -60 }, news: '누군가 그 키로 서버를 써서 요금이 청구되었습니다.' }] }
       ] },
@@ -713,16 +725,18 @@
     { id: 'crunch', year: 8, week: 14, tag: '마감',
       title: '출시 전 마지막 한 달',
       text: '출시 한 달 전, 할 일 목록이 쉰 개 남았습니다. 이대로면 매일 밤 열두 시까지 해야 합니다.',
+      alt: [{ when: function (S) { return !!S.flags.pub; }, text: '출시 한 달 전, 할 일 목록이 쉰 개 남았습니다. 퍼블리셔 일정표에 출시일이 적혀 있어 날짜를 옮기기 어렵습니다.' }],
       choices: [
-        { label: '밤까지 다 한다', fx: { hp: -10, code: 2, fans: 2 } },
+        { label: '밤까지 다 한다', fx: { hp: -10, code: 2, fans: 2 }, flag: 'crunched' },
         { label: '목록을 반으로 자른다', fx: { hp: -2, fans: -1 } },
-        { label: '출시를 한 달 미룬다', fx: { hp: 2, fans: -3, coin: -20 } }
+        { label: '출시를 한 달 미룬다', fx: { hp: 2, fans: -3, coin: -20 }, when: function (S) { return !S.flags.pub; } }
       ] },
     { id: 'translate', year: 8, week: 30, tag: '평가',
       title: '번역 때문에 내려간 별점',
       text: '해외 플레이어들이 기계 번역이 엉망이라며 낮은 평가를 연달아 남겼습니다. 영어권 판매가 절반입니다.',
+      alt: [{ when: function (S) { return !!S.flags.crunched; }, text: '해외 플레이어들이 기계 번역이 엉망이라며 낮은 평가를 연달아 남겼습니다. 출시 전 마지막 한 달에 번역은 점검하지 못했습니다. 영어권 판매가 절반입니다.' }],
       choices: [
-        { label: '번역가에게 맡긴다', fx: { coin: -40, fans: 4 } },
+        { label: '번역가에게 맡긴다', fx: { coin: -40, fans: 4 }, flag: 'hasTranslator' },
         { label: 'AI 번역을 손으로 고친다', fx: { hp: -6, fans: 2 } },
         { label: '패치노트로 사과만 한다', fx: { fans: -2 } }
       ] },
@@ -740,7 +754,7 @@
       title: '콘솔 이식 제안',
       text: '콘솔 이식 전문 회사가 첫 게임을 콘솔로 옮기자고 합니다. 콘솔판은 등급분류를 다시 받아야 하고 비용 일부를 내가 냅니다.',
       choices: [
-        { label: '이식한다', fx: { coin: -80, hp: -3 },
+        { label: '이식한다', fx: { coin: -80, hp: -4, skill: 1 }, flag: 'consolePort',
           out: [{ p: 0.6, delay: 20, fx: { coin: 180, fans: 3 }, news: '콘솔판이 나와 판매 수익이 들어왔습니다.' }, { p: 0.4, delay: 20, fx: { coin: 40 }, news: '콘솔판은 조용히 팔렸습니다. 비용을 겨우 넘겼습니다.' }], note: '20주 뒤 판매 수익' },
         { label: '수익 배분으로만 한다', fx: { hp: -1 },
           out: [{ p: 0.5, delay: 20, fx: { coin: 60 }, news: '이식 회사가 콘솔판을 내고 배분 몫을 보내왔습니다.' }, { p: 0.5, fx: {}, news: '이식 회사가 비용 분담 없이는 어렵다고 했습니다.' }] },
@@ -750,7 +764,7 @@
       title: 'AI로 만들었냐는 질문',
       text: '커뮤니티에 "이 게임 코드도 AI가 짰냐"는 글이 올라왔습니다. 플레이어들 사이에 의견이 갈립니다.',
       choices: [
-        { label: '쓰는 방식을 글로 밝힌다', fx: { hp: -3 }, flag: 'aiOpen',
+        { label: '쓰는 방식을 글로 밝힌다', fx: { hp: -3 }, flag: 'aiOpen', lean: 'rule', lean: 'rule',
           out: [{ p: 0.7, fx: { fans: 3 }, news: '어떻게 쓰는지 알게 되어 좋았다는 댓글이 많았습니다.' }, { p: 0.3, fx: { fans: -3 }, news: 'AI를 썼다는 말만 잘려 퍼졌습니다.' }] },
         { label: '답하지 않는다', fx: {},
           out: [{ p: 0.6, fx: {}, news: '논쟁은 며칠 뒤 가라앉았습니다.' }, { p: 0.4, fx: { fans: -4 }, news: '답이 없다는 것이 다시 이야깃거리가 되었습니다.' }] }
@@ -760,8 +774,8 @@
       text: '큰 게임 회사가 첫 게임의 IP를 사겠다고 합니다. 금액은 지금까지 판매 수익을 다 합친 만큼입니다. 팔면 캐릭터를 더는 쓸 수 없습니다.',
       cond: function (S) { return S.path !== 'company'; },
       choices: [
-        { label: '판다', fx: { coin: 400, fans: -4 } },
-        { label: '팔지 않는다', fx: { fans: 2 } },
+        { label: '판다', fx: { coin: 400, fans: -4 }, flag: 'soldIP' },
+        { label: '팔지 않는다', fx: { fans: 2 }, flag: 'keptIP' },
         { label: '쓰는 권리만 빌려준다', fx: { hp: -4 },
           out: [{ p: 0.5, fx: { coin: 150 }, news: '사용료를 받고 캐릭터는 지켰습니다.' }, { p: 0.5, fx: {}, news: '회사는 완전한 인수만 원한다며 물러났습니다.' }] }
       ] },
@@ -769,40 +783,43 @@
     { id: 'serverEnd', year: 12, week: 10, tag: '서버',
       title: '첫 게임의 순위표 서버',
       text: '첫 게임의 온라인 순위표 서버 비용이 판매 수익보다 많아졌습니다. 아직 하루 쉰 명이 들어옵니다.',
+      alt: [{ when: function (S) { return !!S.flags.consolePort; }, text: '첫 게임의 온라인 순위표 서버 비용이 판매 수익보다 많아졌습니다. 콘솔판도 같은 서버를 씁니다. 아직 하루 쉰 명이 들어옵니다.' }],
       choices: [
         { label: '서버를 계속 켠다', fx: { coin: -30, fans: 2 } },
         { label: '순위표를 내리고 공지한다', fx: { fans: -2, hp: -1 } },
-        { label: '오프라인 순위표로 바꾼다', fx: { hp: -6, code: 2 } }
+        { label: '오프라인 순위표로 바꾼다', fx: { hp: -6, code: 4 } }
       ] },
     { id: 'lecture', year: 12, week: 26, tag: '강의',
       title: '바이브 코딩 강의 요청',
       text: '한 대학에서 AI로 게임을 만드는 법을 한 학기 강의해 달라고 합니다. 두 번째 게임 업데이트가 한창입니다.',
       choices: [
-        { label: '맡는다', fx: { hp: -6, coin: 60, fans: 2 } },
-        { label: '특강 한 번만 한다', fx: { hp: -2, coin: 10, fans: 1 } },
+        { label: '맡는다', fx: { hp: -6, coin: 60, fans: 2, code: -3 }, flag: 'taught' },
+        { label: '특강 한 번만 한다', fx: { hp: -2, coin: 10, fans: 1, code: -1 } },
         { label: '거절한다', fx: { code: 1 } }
       ] },
     { id: 'nextTen', year: 12, week: 38, tag: '앞날',
       title: '다음 게임',
       text: '12년 동안 쓴 프로젝트 폴더가 수백 개입니다. 다음 게임 기획 문서를 열었습니다. 첫 줄을 아직 못 썼습니다.',
+      alt: [{ when: function (S) { return !!S.flags.soldIP; }, text: '12년 동안 쓴 프로젝트 폴더가 수백 개입니다. 고양이 게임은 팔았고 폴더만 남았습니다. 다음 게임 기획 문서를 열었습니다. 첫 줄을 아직 못 썼습니다.' }],
       choices: [
         { label: '작은 게임부터 다시', fx: { hp: 3, skill: 1 } },
         { label: '가장 큰 게임을 기획한다', fx: { hp: -4, skill: 3 } },
-        { label: '한 해 쉬기로 한다', fx: { hp: 8, fans: -1 } }
+        { label: '한 해 쉬기로 한다', fx: { hp: 8, fans: -1 } },
+        { label: '수강생 질문에서 시작한다', fx: { hp: 1, skill: 2, fans: 1 }, when: function (S) { return !!S.flags.taught; } }
       ] },
     { id: 'aiPlan', year: 2, week: 30, tag: 'AI 도구',
       title: '바닥난 무료 사용량',
       text: '코다 무료 사용량이 이번 달 열흘 만에 바닥났습니다. 윗 요금제는 한 달에 3만 원입니다. 다른 무료 도구도 있습니다.',
       choices: [
         { label: '윗 요금제로 올린다', fx: { coin: -30, hp: 1, skill: 1 } },
-        { label: '남은 달은 손으로 짠다', fx: { hp: -4, skill: 1.5 } },
+        { label: '남은 달은 손으로 짠다', fx: { hp: -4, skill: 2.5 }, flag: 'handCode' },
         { label: '다른 무료 도구로 옮긴다', fx: { hp: -3, code: -2, skill: 0.5 } }
       ] },
     { id: 'oldCode', year: 10, week: 6, tag: '리팩터링',
       title: '8년 된 코드',
       text: '첫 게임에 새 언어를 넣어 달라는 요청이 많습니다. 8년 전 코드를 열어 보니 글자가 화면 곳곳에 하드코딩되어 있습니다.',
       choices: [
-        { label: '글자를 한곳으로 모아 정리한다', fx: { hp: -6, code: 5, fans: 2 } },
+        { label: '글자를 한곳으로 모아 정리한다', fx: { hp: -6, code: 5, fans: 2, skill: 1 }, flag: 'cleanedStrings' },
         { label: 'AI에게 한 번에 바꾸게 한다', fx: { hp: -1 },
           out: [{ p: 0.5, fx: { fans: 2 }, news: '새 언어판이 하루 만에 나왔습니다.' }, { p: 0.5, fx: { fans: -2, code: -3 }, news: '바꾼 글자 몇 개가 화면 밖으로 넘쳤다는 제보가 왔습니다.' }] },
         { label: '새 언어는 넣지 않는다', fx: { fans: -2 } }
@@ -810,8 +827,9 @@
     { id: 'openSource', year: 12, week: 44, tag: '공개',
       title: '첫 게임의 소스 코드',
       text: '첫 게임 소스 코드를 공개해 달라는 요청이 왔습니다. 배우는 사람에게 도움이 된다고 합니다. 코드 곳곳에 1년차 때 남긴 주석이 있습니다.',
+      alt: [{ when: function (S) { return !!S.flags.cleanedStrings; }, text: '첫 게임 소스 코드를 공개해 달라는 요청이 왔습니다. 화면 글자를 한곳으로 모아 둔 뒤라 읽기 쉬운 편입니다. 코드 곳곳에 1년차 때 남긴 주석이 있습니다.' }],
       choices: [
-        { label: '정리해서 공개한다', fx: { hp: -5, fans: 4, code: 2 } },
+        { label: '정리해서 공개한다', fx: { hp: -5, fans: 4, code: 4 } },
         { label: '그대로 공개한다', fx: { hp: -1 },
           out: [{ p: 0.6, fx: { fans: 3 }, news: '주석까지 재미있다는 반응이 많았습니다.' }, { p: 0.4, fx: { fans: -1 }, news: '코드가 엉망이라는 말이 먼저 퍼졌습니다.' }] },
         { label: '공개하지 않는다', fx: { hp: 1 } }
@@ -822,7 +840,7 @@
       title: '2년 전의 충돌 코드',
       text: '상자를 두 개 겹쳐 밀면 고양이가 벽을 뚫습니다. 원인은 1년차에 그대로 둔 충돌 처리 코드입니다. 아직도 어떻게 도는지 모릅니다.',
       choices: [
-        { label: '처음부터 다시 짠다', fx: { hp: -7, code: 5, skill: 2 } },
+        { label: '처음부터 다시 짠다', fx: { hp: -7, code: 5, skill: 2 }, flag: 'coreRewritten' },
         { label: 'AI에게 고치라고만 한다', fx: { hp: -1 },
           out: [{ p: 0.5, fx: { code: 1 }, news: '고쳐졌습니다. 이번에도 이유는 모릅니다.' }, { p: 0.5, fx: { code: -4, fans: -2 }, news: '고친 뒤 상자가 바닥에 빠지기 시작했습니다.' }] },
         { label: '겹쳐 밀기를 막는다', fx: { fans: -2, code: 1 } }
@@ -832,7 +850,7 @@
       title: '48시간짜리 뼈대',
       text: '잼에서 시작한 게임이 커지면서 48시간 동안 급히 짠 코드가 발목을 잡습니다. 새 기능 하나 붙일 때마다 두 군데가 깨집니다.',
       choices: [
-        { label: '리팩터링에 한 달 쓴다', fx: { hp: -6, code: 6 }, note: '한 달 동안 새 기능은 없음' },
+        { label: '리팩터링에 한 달 쓴다', fx: { hp: -6, code: 6 }, flag: 'jamClean', note: '한 달 동안 새 기능은 없음' },
         { label: '그대로 쌓아 올린다', fx: { fans: 1, code: -4 } }
       ] },
     { id: 'keyBack', year: 8, week: 22, tag: '하드코딩',
@@ -840,7 +858,7 @@
       title: '옛 저장소를 본 사람',
       text: '보안 연구자라는 사람이 2년 전 공개 저장소에 있던 키가 아직 살아 있다고 메일을 보냈습니다.',
       choices: [
-        { label: '고맙다고 하고 바로 바꾼다', fx: { hp: -4, code: 3, fans: 1 } },
+        { label: '고맙다고 하고 바로 바꾼다', fx: { hp: -4, code: 3, fans: 1 }, lean: 'rule' },
         { label: '나중에 바꾼다', fx: {},
           out: [{ p: 0.5, fx: {}, news: '다행히 아무 일도 없었습니다.' }, { p: 0.5, delay: 2, fx: { coin: -80, fans: -3 }, news: '그 키로 결제 서버가 쓰여 요금이 나오고 공지를 올렸습니다.' }] }
       ] }
@@ -884,7 +902,27 @@
     { id: 'firstPlays', year: 1, week: 8, text: '놀이판에 올린 게임을 열두 명이 해 봤습니다. 평균 플레이 시간은 2분입니다.', fx: {}, spawn: ['reply'] },
     { id: 'storeFee', year: 3, week: 3, text: '플레이포트 개발자 등록을 마쳤습니다. 제품 등록비 100달러를 냈습니다.', fx: { coin: -14 }, spawn: ['paper', 'post'] },
     { id: 'firstMonth', year: 5, week: 3, text: '출시 반년, 판매 수익 보고서를 처음부터 끝까지 읽어 봤습니다. 환불 비율도 적혀 있습니다.', fx: {}, spawn: ['paper', 'reply'] },
-    { id: 'secondStart', year: 8, week: 3, text: '두 번째 게임 「별빛 정비소」의 출시 예정 페이지를 열었습니다. 첫 게임 플레이어 몇 명이 바로 찜했습니다.', fx: {}, spawn: ['post', 'make'] }
+    { id: 'secondStart', year: 8, week: 3, text: '두 번째 게임 「별빛 정비소」의 출시 예정 페이지를 열었습니다. 첫 게임 플레이어 몇 명이 바로 찜했습니다.', fx: {}, spawn: ['post', 'make'] },
+    /* 앞 선택이 돌아오는 소식(읽기 창) */
+    { id: 'soundProBack', year: 5, week: 3, echo: true, cond: function (S) { return !!S.flags.soundPro; }, title: '작곡가의 메일', text: '3년 전 외주를 맡겼던 작곡가가 업데이트에 쓰라며 짧은 곡을 하나 더 보내 왔습니다.', fx: { fans: 2 } },
+    { id: 'cleanMusicBack', year: 4, week: 7, echo: true, cond: function (S) { return !!S.flags.cleanMusic; }, title: '음악 출처 서류', text: '심사에서 음악 출처 서류를 요구했습니다. 영수증과 사용 허락이 있어 바로 넘어갔습니다.', fx: { hp: 2 } },
+    { id: 'waitFestBack', year: 4, week: 11, echo: true, cond: function (S) { return !!S.flags.waitFest; }, title: '체험판 축제 신청', text: '지난 축제를 넘기며 다듬어 둔 체험판으로 이번 신청을 냈습니다. 바로 선정되었습니다.', fx: { wish: 200 } },
+    { id: 'coreFixBack', year: 3, week: 44, echo: true, cond: function (S) { return !!S.flags.coreRewritten || !!S.flags.jamClean; }, title: '체험판 점검', text: '충돌 처리와 뼈대를 다시 짜 둔 덕에 점검에서 막힌 곳이 없었습니다.', fx: { code: 2 } },
+    { id: 'handCodeBack', year: 3, week: 8, echo: true, cond: function (S) { return !!S.flags.handCode; }, title: '손으로 짠 코드', text: '손으로 짠 코드가 쌓이니 AI가 낸 오류가 눈에 먼저 들어옵니다.', fx: { code: 2 } },
+    { id: 'declaredBack', year: 4, week: 33, echo: true, cond: function (S) { return !!S.flags.declared && !S.flags.hidden; }, title: '겸업 신고 기록', text: '기사를 본 윤 팀장이 신고서 사본을 확인하고는 잘 되고 있느냐고만 물었습니다.', fx: { hp: 2, fans: 1 } },
+    { id: 'bizOKBack', year: 4, week: 37, echo: true, cond: function (S) { return !!S.flags.bizOK; }, title: '첫 정산', text: '등록 서류를 미리 낸 덕에 첫 정산금이 제날짜에 들어왔습니다.', fx: { coin: 15 } },
+    { id: 'patchTrustBack', year: 5, week: 4, echo: true, cond: function (S) { return !!S.flags.patchNotes; }, title: '환불 문의', text: '패치노트를 꾸준히 올려 온 덕에 환불 문의에 링크 하나로 답했습니다.', fx: { hp: 1, fans: 2 } },
+    { id: 'taxProBack', year: 6, week: 11, echo: true, cond: function (S) { return !!S.flags.taxPro; }, title: '두 번째 5월', text: '세무사가 지난해 자료를 이어 받아 신고를 하루 만에 끝냈습니다.', fx: { hp: 3 } },
+    { id: 'selfPubBack', year: 8, week: 5, echo: true, cond: function (S) { return !!S.flags.selfPub; }, title: '출시일을 내가 정한다', text: '퍼블리셔 일정표가 없어 두 번째 게임의 출시일과 가격을 내가 정했습니다.', fx: { hp: 2, skill: 1 } },
+    { id: 'promiseKeptBack', year: 8, week: 4, echo: true, cond: function (S) { return !!S.flags.promiseKept; }, title: '약속을 지킨 개발자', text: '얼리 액세스 약속을 지킨 개발자라는 말이 두 번째 게임 페이지 댓글에 달렸습니다.', fx: { wish: 200, fans: 1 } },
+    { id: 'sequelBack', year: 8, week: 10, echo: true, cond: function (S) { return !!S.flags.sequel; }, title: '후속작을 기다린 사람들', text: '첫 게임 플레이어들이 두 번째 게임 페이지를 바로 찜했습니다.', fx: { wish: 300 } },
+    { id: 'editSelfBack', year: 8, week: 7, echo: true, cond: function (S) { return !!S.flags.editSelf; }, title: '출시 영상', text: '4년 전에 배운 편집으로 두 번째 게임 영상을 직접 짧게 끝냈습니다.', fx: { wish: 150, hp: 1 } },
+    { id: 'ratedWellBack', year: 8, week: 8, echo: true, cond: function (S) { return !!S.flags.ratedWell; }, title: '등급분류 설문', text: '첫 게임 때 정리해 둔 답안이 있어 두 번째 게임 설문을 반나절에 끝냈습니다.', fx: { hp: 3 } },
+    { id: 'newGenreBack', year: 10, week: 7, echo: true, cond: function (S) { return !!S.flags.newGenre; }, title: '새 장르의 기억', text: '새 장르 시제품에서 배운 조작 방식이 이번 업데이트에 들어갔습니다.', fx: { skill: 1, fans: 1 } },
+    { id: 'toolRuleBack', year: 10, week: 8, echo: true, cond: function (S) { return !!S.flags.toolRule && S.path === 'company'; }, title: '보안 점검', text: '회사 도구 규칙을 처음부터 지켜 온 덕에 올해 보안 점검이 조용히 끝났습니다.', fx: { hp: 2 } },
+    { id: 'translatorBack', year: 10, week: 14, echo: true, cond: function (S) { return !!S.flags.hasTranslator; }, title: '번역가의 제안', text: '번역가가 새 언어판 문구 점검도 맡겠다고 해 준비가 빨라졌습니다.', fx: { hp: 2 } },
+    { id: 'keptIPBack', year: 12, week: 6, echo: true, cond: function (S) { return !!S.flags.keptIP; }, title: '캐릭터 굿즈 문의', text: '캐릭터를 팔지 않은 덕에 굿즈를 만들고 싶다는 문의가 왔습니다.', fx: { coin: 30, fans: 1 } },
+    { id: 'awardMail', year: 12, week: 42, echo: true, cond: function (S) { return !!S.flags.awarded; }, title: '수상 소식', text: '수상 소식을 본 사람들이 첫 게임을 다시 찾아와 평가를 남기기 시작했습니다.', fx: { fans: 2 } }
   ];
 
   /* ---------- 6년차 갈림길 ---------- */
@@ -942,13 +980,13 @@
   D.LOW = [
     { res: 'code', below: 20, title: '쌓인 버그 목록',
       text: '버그 목록이 마흔 줄을 넘었습니다. 하나를 고치면 다른 하나가 깨집니다. 개발자 모임 선배가 코드를 같이 보자고 합니다.',
-      choices: [{ label: '한 주를 통째로 정리에 쓴다', fx: { hp: -6, code: 18 } }, { label: '급한 것만 같이 본다', fx: { hp: -3, code: 10 } }] },
+      choices: [{ label: '한 주를 통째로 정리에 쓴다', fx: { hp: -6, code: 18 }, lean: 'craft' }, { label: '급한 것만 같이 본다', fx: { hp: -3, code: 10, fans: -3 }, lean: 'self' }] },
     { res: 'fans', below: 20, title: '바닥에 닿은 평가',
       text: '최근 평가가 "대체로 부정적"이 되었습니다. 스토어 페이지 첫 줄에 그 글자가 보입니다.',
-      choices: [{ label: '평가를 하나씩 읽고 답한다', fx: { hp: -5, fans: 18 } }, { label: '큰 업데이트를 약속한다', fx: { hp: -3, fans: 10 } }] },
+      choices: [{ label: '평가를 하나씩 읽고 답한다', fx: { hp: -6, fans: 16 } }, { label: '큰 업데이트를 약속한다', fx: { hp: -1, fans: 14, code: -6 }, lean: 'craft' }] },
     { res: 'coin', below: 0, title: '통장 잔액이 마이너스',
       text: '월말 정산 알림에 잔액이 마이너스로 찍혔습니다. 다음 달 월세 날짜가 다가옵니다.',
-      choices: [{ label: '외주를 늘린다', fx: { hp: -8, coin: 150 } }, { label: '가족에게 빌린다', fx: { hp: -2, coin: 200 }, flag: 'borrowed' }, { label: '단기 계약직을 구한다', fx: { hp: -6, coin: 180, skill: -2 } }] }
+      choices: [{ label: '외주를 늘린다', fx: { hp: -8, coin: 150 } }, { label: '가족에게 빌린다', fx: { hp: -2, coin: 120 }, flag: 'borrowed', lean: 'people' }, { label: '단기 계약직을 구한다', fx: { hp: -6, coin: 180, skill: -2 } }] }
   ];
 
   /* ---------- 한 해 정리에 뜨는 한 줄 ---------- */

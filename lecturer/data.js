@@ -385,20 +385,22 @@
     peerHelp: { gain: { stu: 0.05 } },
     awarded: {},
     lowRate: { gain: { coin: 0.2 } },
-    gaveRights: {}, keepRights: {}, bailed: {}
+    gaveRights: {}, keepRights: {}, bailed: {},
+    hadSub: {}, metKid: {}, feeTalk: {}, earlyPitch: {}, mentored: {}, codingCert: {}, lastLetters: {}, showedWork: {}, ownArt: {}, ownPlan: {},
+    ohKeep: {}, ohMail: {}, hanTrain: {}, hanLead: {}, harinPaper: {}, seoBoard: {}
   };
 
   /* ---------- 올해 목표(판정은 pack) ----------
      kind: res(자원 값) | stage(강의력 단계) | coin(통장 잔액) | good(올해 제대로 마친 일 수) | cnt(기록 값) */
   D.GOALS = {
     y1: { text: '담당자 신뢰 60', kind: 'res', id: 'req', target: 60 },
-    y2: { text: '강의력 2단계', kind: 'stage', target: 2 },
+    y2: { text: '강의력 70', kind: 'res', id: 'skill', target: 70 },
     y3: { text: '통장 40만 원 이상으로 해 넘기기', kind: 'coin', target: 40 },
     y4: { text: '제대로 마친 일 18건', kind: 'good', target: 18 },
     y5: { text: '출강한 곳 3곳', kind: 'cnt', id: 'venues', target: 3 },
     y7: { text: '수강생 반응 65', kind: 'res', id: 'stu', target: 65 },
     y10: { text: '통장 60만 원 이상으로 해 넘기기', kind: 'coin', target: 60 },
-    y15: { text: '강의력 4단계', kind: 'stage', target: 4 },
+    y15: { text: '강의력 345', kind: 'res', id: 'skill', target: 345 },
     y20: { text: '담당자 신뢰 70', kind: 'res', id: 'req', target: 70 }
   };
 
@@ -421,7 +423,7 @@
       title: '무거운 교구 가방',
       text: '두 학교를 오가는 날, 교구 가방이 어깨를 누릅니다. 택시를 타면 오늘 강사료의 절반이 날아갑니다.',
       choices: [
-        { label: '택시를 탄다', fx: { coin: -3, hp: 2 } },
+        { label: '택시를 탄다', fx: { coin: -10, hp: 2 } },
         { label: '지하철로 간다', fx: { hp: -6 },
           out: [{ p: 0.8, fx: { skill: 0.5 }, news: '짐을 끌고도 시간에 맞췄습니다.' }, { p: 0.2, fx: { req: -3 }, news: '환승을 놓쳐 수업이 오 분 늦게 시작했습니다.' }] },
         { label: '교구를 반으로 줄인다', fx: { hp: -3 },
@@ -431,7 +433,7 @@
       title: '목이 잠긴 아침',
       text: '수업 한 시간 전, 목소리가 나오지 않습니다. 계약서에는 못 나올 때 강사가 대신할 사람을 구한다고 적혀 있습니다.',
       choices: [
-        { label: '대체 강사를 구한다', fx: { coin: -4, hp: 3 },
+        { label: '대체 강사를 구한다', fx: { coin: -12, hp: 3 }, flag: 'hadSub',
           out: [{ p: 0.7, fx: { req: 1 }, news: '동료 강사가 수업을 맡아 주었습니다. 저녁에 커피를 사기로 했습니다.' }, { p: 0.3, fx: { req: -3 }, news: '연락이 닿는 사람이 없어 휴강 문자를 보냈습니다.' }] },
         { label: '쉰 목으로 나간다', fx: { hp: -8 },
           out: [{ p: 0.5, fx: { stu: 2 }, news: '손짓으로 하는 수업이 뜻밖에 웃겼습니다.' }, { p: 0.5, fx: { stu: -4, hp: -4 }, news: '뒷자리까지 목소리가 닿지 않았습니다.' }] },
@@ -445,7 +447,7 @@
       choices: [
         { label: '전단을 돌린다', fx: { hp: -6 },
           out: [{ p: 0.5, fx: { coin: 5, stu: 1 }, news: '신청이 두 명 늘어 반이 유지되었습니다.' }, { p: 0.5, fx: { coin: -2 }, news: '전단은 교실 바닥에서 발견되었습니다.' }] },
-        { label: '여덟 명으로 연다', fx: { coin: -3, stu: 2 }, note: '인원이 적어 한 명 한 명 챙기기는 쉬움' },
+        { label: '여덟 명으로 연다', fx: { coin: -12, stu: 2 }, note: '한 명 한 명 챙기기는 쉽지만 수강료가 적음' },
         { label: '다른 반과 합친다', fx: { hp: -2 },
           out: [{ p: 0.6, fx: { req: 1 }, news: '학년이 다른 아이들이 섞여 뜻밖에 잘 어울렸습니다.' }, { p: 0.4, fx: { stu: -3 }, news: '수준 차이가 커서 수업 진행이 어려웠습니다.' }] }
       ] },
@@ -457,7 +459,7 @@
           out: [{ p: 0.6, fx: { stu: 2 }, news: '학부모가 고맙다며 이모티콘을 보냈습니다.' }, { p: 0.4, fx: { hp: -4 }, news: '답장에 답장이 이어져 자정을 넘겼습니다.' }] },
         { label: '아침에 정중히 답한다', fx: { hp: -1 },
           out: [{ p: 0.7, fx: { stu: 1 }, news: '아침 답장에 학부모가 사과까지 했습니다.' }, { p: 0.3, fx: { stu: -2, req: -1 }, news: '학부모가 담당 선생님께 먼저 전화했습니다.' }] },
-        { label: '아이를 먼저 만난다', fx: { hp: -4, skill: 1 },
+        { label: '아이를 먼저 만난다', fx: { hp: -5, skill: 2 }, flag: 'metKid',
           out: [{ p: 0.7, fx: { stu: 3 }, news: '아이는 친구 자리가 멀어서 그랬다고 했습니다. 자리를 바꿨습니다.' }, { p: 0.3, fx: {}, news: '아이는 별말 없이 웃기만 했습니다.' }] }
       ] },
     { id: 'renewal', year: 2, week: 38, tag: '재계약',
@@ -477,9 +479,9 @@
       title: '5월의 신고 기간',
       text: '5월은 종합소득세 신고 기간입니다. 작년 강사료에서 원천징수로 미리 뗀 세금을 정산합니다. 영수증과 입금 내역이 휴대폰 사진첩에 흩어져 있습니다.',
       choices: [
-        { label: '직접 신고한다', fx: { hp: -6 },
+        { label: '직접 신고한다', fx: { hp: -6 }, lean: 'rule',
           out: [{ p: 0.6, fx: { coin: 3, skill: 0.3 }, news: '환급이 조금 돌아왔습니다. 숫자 공부도 되었습니다.' }, { p: 0.4, fx: { hp: -3, coin: -1 }, news: '비용 항목을 빠뜨려 한 번 더 고쳤습니다.' }] },
-        { label: '세무사에게 맡긴다', fx: { coin: -4, hp: -1 },
+        { label: '세무사에게 맡긴다', fx: { coin: -6, hp: -1 },
           out: [{ p: 0.8, fx: { coin: 2 }, news: '세무사가 놓칠 뻔한 항목을 찾아 주었습니다.' }, { p: 0.2, fx: {}, news: '환급액이 수수료와 비슷했습니다.' }] },
         { label: '다음 주로 미룬다', fx: {},
           out: [{ p: 0.5, fx: {}, news: '다음 주에 겨우 시간을 냈습니다.' }, { p: 0.5, fx: { coin: -5, hp: -3 }, news: '가산세 안내문이 우편함에 들어 있었습니다.', flag: 'taxLate' }] }
@@ -490,7 +492,7 @@
       choices: [
         { label: '시간 조정 부탁', fx: { hp: -3 },
           out: [{ p: 0.5, fx: { req: 2 }, news: '담당 선생님이 시간표를 한 칸 옮겨 주었습니다.' }, { p: 0.5, fx: { req: -3 }, news: '시간표 바꾸기가 어렵다는 답이 돌아왔습니다.' }] },
-        { label: '빠듯하게 맞춘다', fx: { hp: -8 },
+        { label: '빠듯하게 맞춘다', fx: { hp: -8, coin: 6 },
           out: [{ p: 0.6, fx: { req: 1 }, news: '첫 수업을 오 분 일찍 끝내고 달려 시간에 맞췄습니다.' }, { p: 0.4, fx: { req: -3, stu: -3 }, news: '둘째 학교에서 십 분 늦게 시작했습니다.' }] },
         { label: '한 곳을 내려놓는다', fx: { coin: -8, hp: 2 }, note: '다음 학기 그 학교와는 연락이 뜸해질 수 있음' }
       ] },
@@ -499,7 +501,7 @@
       title: '건강보험 고지서',
       text: '우편함에 지역가입자 건강보험료 고지서가 왔습니다. 지난달보다 두 칸 올랐습니다. 소득 신고가 늘었기 때문이라고 합니다.',
       choices: [
-        { label: '그대로 납부한다', fx: { coin: -2 }, flag: 'insUp', note: '이달부터 고정 지출이 조금 늘어남' },
+        { label: '그대로 납부한다', fx: { coin: -2 }, flag: 'insUp', lean: 'rule', note: '이달부터 고정 지출이 조금 늘어남' },
         { label: '공단에 묻는다', fx: { hp: -3 },
           out: [{ p: 0.5, fx: {}, news: '상담원이 계산 방법을 차근차근 설명해 주었습니다. 이유는 이해했습니다.' }, { p: 0.5, fx: { hp: -2, coin: -2 }, news: '통화 대기가 길었고 결과는 같았습니다.', flag: 'insUp' }] },
         { label: '나눠 낼 방법 찾기', fx: { hp: -1 },
@@ -513,7 +515,7 @@
       choices: [
         { label: '받고 새 학교를 맡는다', fx: { coin: -3, hp: -4 },
           out: [{ p: 0.6, fx: { req: 2 }, news: '새 학교는 교실이 넓고 담당 선생님이 친절했습니다.' }, { p: 0.4, fx: { hp: -3 }, news: '새 학교는 버스를 두 번 갈아타야 했습니다.' }] },
-        { label: '수수료 조정을 부탁한다', fx: { hp: -2 },
+        { label: '수수료 조정을 부탁한다', fx: { hp: -2 }, flag: 'feeTalk',
           out: [{ p: 0.4, fx: { coin: 3 }, news: '비율을 조금 깎아 주었습니다.' }, { p: 0.6, fx: { req: -3 }, news: '다른 강사들은 말이 없다더라는 답이 돌아왔습니다.' }] },
         { label: '직접 계약을 찾는다', fx: { hp: -6 },
           out: [{ p: 0.5, fx: { coin: 4, req: 2 }, news: '학교 한 곳과 직접 계약을 맺었습니다.' }, { p: 0.5, fx: { coin: -4 }, news: '일감이 비어 한 달 수입이 줄었습니다.' }] }
@@ -522,8 +524,8 @@
       title: '교안을 통째로',
       text: '기관 담당자가 다음 학기 강사에게 넘기겠다며 교안 파일을 통째로 공유해 달라고 합니다. 만드는 데 두 달이 걸렸습니다.',
       choices: [
-        { label: '파일을 준다', fx: { req: 3 },
-          out: [{ p: 0.5, fx: {}, news: '교안은 새 강사의 첫 수업에 그대로 쓰였습니다.', flag: 'sharedPlan' }, { p: 0.5, fx: { req: 1 }, news: '새 강사가 고맙다는 인사를 보내왔습니다.' }] },
+        { label: '파일을 준다', fx: { req: 3, coin: -5 }, lean: 'people', note: '자료 이용료를 받을 길이 없어짐',
+          out: [{ p: 0.5, fx: {}, news: '교안이 새 강사의 첫 수업에 그대로 쓰였습니다.', flag: 'sharedPlan' }, { p: 0.5, fx: { req: 1 }, news: '새 강사가 고맙다는 인사를 보내왔습니다.' }] },
         { label: '요약본만 준다', fx: { hp: -2 },
           out: [{ p: 0.6, fx: { req: 1 }, news: '요약본으로도 충분하다는 답을 받았습니다.' }, { p: 0.4, fx: { req: -2 }, news: '전체가 필요하다며 다시 연락이 왔습니다.' }] },
         { label: '따로 계약하자 한다', fx: { hp: -3 },
@@ -533,7 +535,8 @@
       title: '공개 수업 날의 목소리',
       text: '한 학부모가 공개 수업 중에 아이들이 보는 앞에서 목소리를 높였습니다. 수업 내용이 아이에게 맞지 않는다고 합니다.',
       choices: [
-        { label: '멈추고 들어 본다', fx: { hp: -5 },
+        { label: '아이 이야기부터 꺼낸다', when: function (S) { return S.flags.metKid; }, fx: { hp: -2 }, out: [{ p: 0.8, fx: { stu: 2, req: 2 }, news: '아이를 먼저 만나 보는 방식을 이야기하자 학부모의 목소리가 낮아졌습니다.' }, { p: 0.2, fx: { hp: -3, stu: -1 }, news: '이야기가 길어져 수업 시간이 줄었습니다.' }] },
+        { label: '멈추고 들어 본다', when: function (S) { return !S.flags.metKid; }, fx: { hp: -5 },
           out: [{ p: 0.6, fx: { stu: 2, req: 2 }, news: '끝까지 듣자 학부모의 목소리가 낮아졌습니다.' }, { p: 0.4, fx: { hp: -4, stu: -2 }, news: '이야기가 길어져 수업 시간이 절반이 되었습니다.' }] },
         { label: '담당 선생님을 부른다', fx: { hp: -1, req: -1 },
           out: [{ p: 0.7, fx: {}, news: '담당 선생님이 학부모를 밖으로 모셨습니다.' }, { p: 0.3, fx: { req: -2 }, news: '담당 선생님이 곤란한 표정을 지었습니다.' }] },
@@ -557,37 +560,39 @@
       choices: [
         { label: '단기 부업을 잡는다', fx: { hp: -6, coin: 6 } },
         { label: '모아 둔 돈으로 버틴다', fx: { coin: -5, hp: 3 } },
-        { label: '가을 제안서 미리 쓰기', fx: { hp: -4 },
+        { label: '가을 제안서 미리 쓰기', fx: { hp: -4 }, flag: 'earlyPitch',
           out: [{ p: 0.6, fx: { coin: 2, req: 2 }, news: '가을 학기 수업 자리 하나가 일찍 확정되었습니다.' }, { p: 0.4, fx: {}, news: '쓴 제안서는 서랍에 들어갔습니다.' }] }
       ] },
     { id: 'sub', year: 5, week: 34, tag: '아픈 날',
       title: '대신 맡아 줄 사람',
       text: '수업이 세 개 겹친 주에 열이 납니다. 대체 강사를 구할 수 있는 사람은 한 명뿐인데 그 사람도 바쁩니다.',
       choices: [
-        { label: '부탁한다', fx: { coin: -5, hp: 4 },
+        { label: '지난번 동료에게 다시 부탁한다', when: function (S) { return S.flags.hadSub; }, fx: { coin: -5, hp: 4 }, out: [{ p: 0.85, fx: { req: 1 }, news: '지난번에 맡아 준 동료가 사정을 알고 바로 수업을 이어받았습니다.', flag: 'peerHelp' }, { p: 0.15, fx: { req: -2 }, news: '동료의 일정이 겹쳐 한 수업이 휴강되었습니다.' }] },
+        { label: '부탁한다', when: function (S) { return !S.flags.hadSub; }, fx: { coin: -12, hp: 4 },
           out: [{ p: 0.7, fx: { req: 1 }, news: '동료가 하루 일정을 비워 수업을 맡아 주었습니다.', flag: 'peerHelp' }, { p: 0.3, fx: { req: -2 }, news: '동료가 거절해 한 수업이 휴강되었습니다.' }] },
         { label: '이틀 쉬고 보강한다', fx: { hp: -3 },
           out: [{ p: 0.6, fx: {}, news: '보강 날짜는 학교와 잘 맞았습니다.' }, { p: 0.4, fx: { stu: -3, req: -2 }, news: '보강이 맞지 않아 두 수업이 줄었습니다.' }] },
         { label: '열을 안고 나간다', fx: { hp: -10 },
-          out: [{ p: 0.4, fx: { stu: 1 }, news: '마스크 뒤로 웃어 보이며 수업을 마쳤습니다.' }, { p: 0.6, fx: { hp: -6, stu: -3 }, news: '수업 도중 어지러워 앉아서 진행했습니다.' }] }
+          out: [{ p: 0.4, fx: { stu: 1, req: 2 }, news: '마스크 뒤로 웃으며 수업을 마쳤고, 빠지지 않는 강사라는 말이 돌았습니다.' }, { p: 0.6, fx: { hp: -6, stu: -3 }, news: '수업 도중 어지러워 앉아서 진행했습니다.' }] }
       ] },
     /* 7년차 */
     { id: 'newfield', year: 7, week: 14, tag: '새 분야',
       title: '새 수업 분야',
       text: '코딩 수업 강사가 부족하다는 말이 돌고 있습니다. 연수 신청비는 12만 원이고 석 달이 걸립니다. 내 분야와는 거리가 있습니다.',
       choices: [
-        { label: '연수를 듣는다', fx: { coin: -12, hp: -5 },
-          out: [{ p: 0.7, fx: { skill: 3, req: 1 }, news: '새 분야 수업을 맡을 자격이 생겼습니다.' }, { p: 0.3, fx: { skill: 1 }, news: '연수가 생각보다 입문 수준이었습니다.' }] },
+        { label: '연수를 듣는다', fx: { coin: -12, hp: -5 }, flag: 'codingCert',
+          out: [{ p: 0.7, fx: { skill: 3, req: 1, stu: 3 }, news: '새 분야 수업을 맡을 자격이 생겼고 새 반에 아이들이 몰렸습니다.' }, { p: 0.3, fx: { skill: 1, stu: 1 }, news: '연수가 생각보다 입문 수준이었습니다.' }] },
         { label: '무료 영상으로 맛본다', fx: { hp: -3 },
           out: [{ p: 0.5, fx: { skill: 1 }, news: '영상 몇 개로 감을 잡았습니다.' }, { p: 0.5, fx: {}, news: '재미는 있었지만 수업 수준은 아니었습니다.' }] },
-        { label: '지금 분야를 더 판다', fx: { hp: -2, skill: 1 } }
+        { label: '지금 분야를 더 판다', fx: { hp: -2, skill: 1, stu: -2 }, note: '코딩 수업 신청이 다른 강사에게 감' }
       ] },
     { id: 'insurance', year: 7, week: 30, tag: '보험',
+      alt: [{ when: function (S) { return S.flags.insUp; }, text: '동료가 보험 이야기를 꺼냅니다. 건강보험 고지서가 올랐던 일이 떠오릅니다. 가입하면 달마다 얼마씩 나가지만 일이 끊기거나 다쳤을 때 기댈 곳이 생긴다고 합니다.' }],
       real: '방과후학교 강사는 2021년 7월부터 시행된 노무제공자 고용보험 적용 직종에 들어갔고 산재보험도 적용됩니다. 월 보수가 80만 원 미만이면 적용에서 빠지고 계약이 둘 이상이면 합산해 신청할 수 있습니다(2022년 1월부터).',
       title: '고용보험 안내문',
       text: '동료가 보험 이야기를 꺼냅니다. 가입하면 달마다 얼마씩 나가지만 일이 끊기거나 다쳤을 때 기댈 곳이 생긴다고 합니다.',
       choices: [
-        { label: '가입 신청을 한다', fx: { coin: -2, hp: -2 }, flag: 'insured', note: '고정 지출이 조금 늘고 아플 때의 부담이 줄어듦' },
+        { label: '가입 신청을 한다', fx: { coin: -2, hp: -2 }, flag: 'insured', lean: 'rule', note: '고정 지출이 조금 늘고 아플 때의 부담이 줄어듦' },
         { label: '다음 학기에 본다', fx: { hp: 1 } },
         { label: '동료와 같이 알아본다', fx: { hp: -2 },
           out: [{ p: 0.6, fx: { req: 1 }, news: '모임 동료와 서류를 같이 챙겼습니다.', flag: 'insured' }, { p: 0.4, fx: {}, news: '내 월 보수는 기준에 못 미쳐 신청 대상이 되지 않았습니다.' }] }
@@ -598,16 +603,19 @@
       choices: [
         { label: '이유를 정중히 묻는다', fx: { hp: -3 },
           out: [{ p: 0.5, fx: { req: 1, skill: 1 }, news: '새 과목 구성 때문이라는 설명과 함께 다음 기회를 약속받았습니다.' }, { p: 0.5, fx: { hp: -3 }, news: '학교 사정이라는 말만 돌아왔습니다.' }] },
-        { label: '다른 학교 찾기', fx: { hp: -5, coin: -1 },
-          out: [{ p: 0.6, fx: { coin: 4, req: 1 }, news: '이웃 학교 한 곳에서 면접 연락이 왔습니다.' }, { p: 0.4, fx: {}, news: '모집이 모두 끝난 학교뿐이었습니다.' }] },
-        { label: '이번 학기는 쉬어 간다', fx: { hp: 8, coin: -10 } }
+        { label: '미리 쓴 제안서를 낸다', when: function (S) { return S.flags.earlyPitch; }, fx: { hp: -2 }, out: [{ p: 0.7, fx: { coin: 4, req: 1, stu: 1 }, news: '여름에 써 둔 제안서를 이웃 학교에 냈고 한 곳에서 면접 연락이 왔습니다.' }, { p: 0.3, fx: {}, news: '제안서를 냈지만 모집이 이미 끝난 학교였습니다.' }] },
+        { label: '다른 학교 찾기', when: function (S) { return !S.flags.earlyPitch; }, fx: { hp: -5, coin: -1 },
+          out: [{ p: 0.6, fx: { coin: 4, req: 1, stu: 1 }, news: '이웃 학교 한 곳에서 면접 연락이 왔습니다.' }, { p: 0.4, fx: {}, news: '모집이 모두 끝난 학교뿐이었습니다.' }] },
+        { label: '이번 학기는 쉬어 간다', fx: { hp: 8, coin: -10, stu: -3 }, note: '쉬는 동안 반 아이들이 다른 강사에게 감' }
       ] },
     /* 10년차 */
     { id: 'bookoffer', year: 10, week: 12, tag: '출판',
       title: '교재 원고 제안',
       text: '출판사에서 수업 교안을 교재로 엮어 보지 않겠느냐고 연락이 왔습니다. 인세는 적지만 이름이 남습니다.',
       choices: [
-        { label: '써 보겠다고 한다', fx: { hp: -7 },
+        { label: '모아 둔 자료로 쓴다', when: function (S) { return S.flags.ownArt || S.flags.ownPlan; }, fx: { hp: -3, coin: -6 }, note: '원고를 쓰는 달에는 수업을 줄여 수입이 줄어듦',
+          out: [{ p: 0.7, fx: { skill: 2, stu: 1 }, news: '모아 둔 자료로 목차를 짜자 원고가 빨리 모양을 갖췄습니다.', flag: 'bookIdea' }, { p: 0.3, fx: { hp: -2 }, news: '원고 일정이 수업과 겹쳐 밤샘이 늘었습니다.', flag: 'bookIdea' }] },
+        { label: '써 보겠다고 한다', when: function (S) { return !S.flags.ownArt && !S.flags.ownPlan; }, fx: { hp: -7, coin: -6 }, note: '원고를 쓰는 달에는 수업을 줄여 수입이 줄어듦',
           out: [{ p: 0.6, fx: { skill: 2, stu: 1 }, news: '목차를 짜자 오래 한 수업이 한눈에 보였습니다.', flag: 'bookIdea' }, { p: 0.4, fx: { hp: -3 }, news: '원고 일정이 수업과 겹쳐 밤샘이 늘었습니다.', flag: 'bookIdea' }] },
         { label: '조건부터 듣는다', fx: { hp: -2 },
           out: [{ p: 0.5, fx: { skill: 1 }, news: '출판 일정과 분량을 정확히 알게 되었습니다.' }, { p: 0.5, fx: {}, news: '조건이 나와 있는 것이 거의 없었습니다.' }] },
@@ -617,7 +625,7 @@
       title: '강사 지망생의 부탁',
       text: '같은 모임의 지망생이 수업을 한 번만 따라다니며 배우게 해 달라고 합니다. 따라다니는 날은 내 준비 시간도 더 듭니다.',
       choices: [
-        { label: '흔쾌히 승낙한다', fx: { hp: -5 },
+        { label: '흔쾌히 승낙한다', fx: { hp: -5, coin: -3 }, flag: 'mentored',
           out: [{ p: 0.7, fx: { req: 2, stu: 1 }, news: '지망생이 수업 뒤 정리한 노트를 보내왔습니다. 내 수업이 정리된 느낌이었습니다.' }, { p: 0.3, fx: { stu: -2 }, news: '지망생이 수업 중 아이들에게 말을 걸어 흐름이 끊겼습니다.' }] },
         { label: '교안만 공유한다', fx: { hp: -1 },
           out: [{ p: 0.6, fx: { req: 1 }, news: '교안을 받아 간 지망생이 고맙다는 인사를 했습니다.' }, { p: 0.4, fx: {}, news: '교안만으로는 어렵다는 답이 돌아왔습니다.' }] },
@@ -629,7 +637,8 @@
       choices: [
         { label: '전속 계약을 한다', fx: { coin: 4, hp: -3 },
           out: [{ p: 0.6, fx: { req: 2 }, news: '달마다 들어오는 돈이 일정해져 마음이 편해졌습니다.' }, { p: 0.4, fx: { stu: -3 }, news: '업체 교재만 쓰게 되어 내 방식은 접어 두어야 했습니다.' }] },
-        { label: '조건을 바꿔 달라 한다', fx: { hp: -3 },
+        { label: '지난 수수료표를 보이며 요구', when: function (S) { return S.flags.feeTalk; }, fx: { hp: -1 }, out: [{ p: 0.7, fx: { coin: 3, req: 2 }, news: '예전에 수수료를 따져 본 표를 보여 주자 다른 곳 수업을 두 곳까지 허락받았습니다.' }, { p: 0.3, fx: { req: -1 }, news: '전속이 아니면 어렵다는 답이 왔습니다.' }] },
+        { label: '조건을 바꿔 달라 한다', when: function (S) { return !S.flags.feeTalk; }, fx: { hp: -3 },
           out: [{ p: 0.4, fx: { coin: 3, req: 2 }, news: '다른 곳 수업을 두 곳까지 허락받았습니다.' }, { p: 0.6, fx: { req: -1 }, news: '전속이 아니면 어렵다는 답이 왔습니다.' }] },
         { label: '정중히 거절한다', fx: {},
           out: [{ p: 0.7, fx: {}, news: '업체와 인사 정도는 이어 가기로 했습니다.' }, { p: 0.3, fx: { req: -2 }, news: '업체 쪽에서 더는 연락이 오지 않았습니다.' }] }
@@ -642,23 +651,23 @@
         { label: '이유를 묻는다', fx: { hp: -3 },
           out: [{ p: 0.4, fx: { req: 1 }, news: '새 사람에게 기회를 주는 방침이라는 설명을 들었습니다.' }, { p: 0.6, fx: { hp: -3 }, news: '평가 내용은 공개할 수 없다는 답이 돌아왔습니다.' }] },
         { label: '다른 학교 찾기', fx: { hp: -6 },
-          out: [{ p: 0.7, fx: { coin: 4, req: 1 }, news: '이웃 학교에서 경력을 높이 보며 면접에 불렀습니다.' }, { p: 0.3, fx: { coin: -3 }, news: '이번 학기 공고가 모두 끝나 있었습니다.' }] },
-        { label: '인사로 마무리한다', fx: { hp: -2, stu: 2 }, note: '마지막 수업에서 아이들이 편지를 줌' }
+          out: [{ p: 0.7, fx: { coin: 4, req: 1, skill: 2.5 }, news: '이웃 학교에서 경력을 높이 보며 면접에 불렀고, 새 과목 연수 자리도 열렸습니다.' }, { p: 0.3, fx: { coin: -3 }, news: '이번 학기 공고가 모두 끝나 있었습니다.' }] },
+        { label: '인사로 마무리한다', fx: { hp: -2, stu: 2, coin: -4 }, flag: 'lastLetters', note: '마지막 수업에서 아이들이 편지를 줌' }
       ] },
     { id: 'pricewar', year: 15, week: 26, tag: '단가',
       title: '더 낮은 단가',
       text: '젊은 강사가 같은 수업을 더 낮은 단가로 제안했다는 소문이 돕니다. 담당 선생님이 곤란한 얼굴로 단가 이야기를 꺼냅니다.',
       choices: [
         { label: '단가를 맞춘다', fx: { coin: -6, req: 2 } },
-        { label: '차이를 보여 준다', fx: { hp: -5 },
-          out: [{ p: 0.6, fx: { req: 3, stu: 2 }, news: '지난 학기 수업 자료를 보여 주자 담당 선생님이 설득되었습니다.' }, { p: 0.4, fx: { req: -3 }, news: '차이를 알아보기엔 단가가 너무 컸습니다.' }] },
+        { label: '차이를 보여 준다', fx: { hp: -5 }, flag: 'showedWork',
+          out: [{ p: 0.6, fx: { req: 3, stu: 2, skill: 2.5 }, news: '지난 학기 수업 자료를 보여 주자 담당 선생님이 설득되었습니다.' }, { p: 0.4, fx: { req: -3 }, news: '차이를 알아보기엔 단가가 너무 컸습니다.' }] },
         { label: '그 학교는 내려놓는다', fx: { coin: -8, hp: 3 } }
       ] },
     { id: 'schoolday', year: 15, week: 34, tag: '가족',
       title: '아이 학교 행사 날',
       text: '아이의 학교 공개 수업 날과 내 수업이 겹칩니다. 소속이 없으니 쉬겠다고 해도 눈치 볼 사람은 없습니다. 그런데 그날 수업은 재계약 평가 날입니다.',
       choices: [
-        { label: '수업에 간다', fx: { req: 3, hp: -4 },
+        { label: '수업에 간다', fx: { req: 3, hp: -4 }, lean: 'rule',
           out: [{ p: 0.6, fx: {}, news: '아이는 저녁에 사진을 보내 달라고만 했습니다.' }, { p: 0.4, fx: { hp: -3 }, news: '아이가 말없이 문을 닫고 들어갔습니다.' }] },
         { label: '아이 학교에 간다', fx: { hp: 4, req: -2 },
           out: [{ p: 0.7, fx: { stu: 1 }, news: '아이가 손을 흔드는 모습이 오래 남았습니다.' }, { p: 0.3, fx: { req: -2 }, news: '수업 평가 날 대신 온 동료가 내 이름을 말하지 못했습니다.' }] },
@@ -670,26 +679,28 @@
       title: '새 학기 공고의 이름',
       text: '새 학기 공고에서 낯선 이름이 눈에 들어옵니다. 지난 학기 보조 강사였던 사람입니다. 내 자리를 이을 사람입니다.',
       choices: [
-        { label: '추천서를 써 준다', fx: { hp: -3, req: 2 },
+        { label: '정리한 자료로 추천서를 쓴다', when: function (S) { return S.flags.showedWork; }, fx: { hp: -1, req: 4 }, out: [{ p: 0.8, fx: { stu: 2 }, news: '후배가 합격했다고 전화를 걸어 왔습니다.' }, { p: 0.2, fx: {}, news: '결과는 아쉬웠지만 후배가 다시 도전하기로 했습니다.' }] },
+        { label: '추천서를 써 준다', when: function (S) { return !S.flags.showedWork; }, fx: { hp: -3, req: 4 },
           out: [{ p: 0.8, fx: { stu: 2 }, news: '후배가 합격했다고 전화를 걸어 왔습니다.' }, { p: 0.2, fx: {}, news: '결과는 아쉬웠지만 후배가 다시 도전하기로 했습니다.' }] },
         { label: '나도 지원한다', fx: { hp: -5 },
           out: [{ p: 0.5, fx: { req: 2, coin: 3 }, news: '면접관이 경력을 먼저 알아보았습니다.' }, { p: 0.5, fx: { hp: -3 }, news: '결과는 다음 달에 나온다고 합니다.' }] },
-        { label: '이번에는 지켜본다', fx: { hp: 1 } }
+        { label: '이번에는 지켜본다', fx: { hp: 1, req: -2 }, note: '후임 추천을 기다리던 담당자들이 섭섭해할 수 있음' }
       ] },
     { id: 'thankyou', year: 20, week: 26, tag: '인사',
       title: '졸업생이 보낸 상자',
-      text: '택배 상자가 도착했습니다. 처음 맡았던 반 아이가 성인이 되어 보낸 편지와 작은 상자입니다.',
+      text: '택배 상자가 도착했습니다. 처음 맡았던 반 아이가 성인이 되어 보낸 편지와 작은 상자입니다. 수업 시작 십 분 전입니다.',
+      alt: [{ when: function (S) { return S.flags.lastLetters; }, text: '택배 상자가 도착했습니다. 마지막 수업 날 편지를 건네던 아이 가운데 한 명이 성인이 되어 보낸 편지와 작은 상자입니다. 수업 시작 십 분 전입니다.' }],
       choices: [
-        { label: '그 자리에서 연다', fx: { hp: 3, stu: 3 } },
-        { label: '수업을 마치고 연다', fx: { hp: 1, stu: 2 } },
+        { label: '그 자리에서 연다', fx: { hp: 3, stu: 3, req: -2 }, note: '수업 시작이 늦어질 수 있음' },
+        { label: '수업을 마치고 연다', fx: { hp: 1, stu: 2, req: 1 } },
         { label: '답장을 먼저 쓴다', fx: { hp: -2, stu: 4 } }
       ] },
     { id: 'howlong', year: 20, week: 38, tag: '앞날',
       title: '몇 학기를 더 할까',
       text: '무릎이 시큰거리는 날이 늘었습니다. 새 학기 시간표는 그대로 오고 몇 년을 더 할지는 내가 정할 수 있습니다.',
       choices: [
-        { label: '줄여서 오래 간다', fx: { coin: -4, hp: 5 } },
-        { label: '지금 속도로 간다', fx: { hp: -4, coin: 3 } },
+        { label: '줄여서 오래 간다', fx: { coin: -8, hp: 5, req: -2 }, note: '맡는 수업이 줄어 학교 몇 곳과 멀어짐' },
+        { label: '지금 속도로 간다', fx: { hp: -5, coin: 3, req: 3 } },
         { label: '수업 요일을 정한다', fx: { hp: -1 },
           out: [{ p: 0.6, fx: { req: 2 }, news: '요일을 정해 두자 담당 선생님들이 시간표를 맞춰 주었습니다.' }, { p: 0.4, fx: { req: -1 }, news: '요일을 정하자 맡을 수 있는 수업이 줄었습니다.' }] }
       ] },
@@ -698,8 +709,8 @@
       title: '계약서의 한 줄',
       text: '위탁 계약서 끝에 "수업 자료의 저작권은 기관에 귀속한다"는 줄이 있습니다. 밤새 만든 교안도 여기에 들어갑니다.',
       choices: [
-        { label: '그대로 서명한다', fx: { req: 2 }, flag: 'gaveRights', note: '교안을 기관이 다른 데 써도 막기 어려움' },
-        { label: '그 줄을 고쳐 달라 한다', fx: { hp: -2 },
+        { label: '그대로 서명한다', fx: { req: 2 }, flag: 'gaveRights', lean: 'people', note: '교안을 기관이 다른 데 써도 막기 어려움' },
+        { label: '그 줄을 고쳐 달라 한다', fx: { hp: -2, skill: 0.5 }, lean: 'rule',
           out: [{ p: 0.5, fx: { req: -1 }, news: '담당자가 위에 물어보고 "강사가 만든 자료는 강사 것"으로 고쳐 주었습니다.', flag: 'keepRights' },
                 { p: 0.5, fx: { req: -3 }, news: '양식이라 고칠 수 없다는 답을 들었습니다. 첫 학기부터 깐깐한 강사로 기억됩니다.', flag: 'gaveRights' }] }
       ] },
@@ -719,7 +730,7 @@
       title: '빠진 서명 한 칸',
       text: '이번 달 출강 확인서에 담당 선생님 서명이 한 칸 빠졌습니다. 이대로 내면 그 달 강사료가 다음 달로 밀립니다.',
       choices: [
-        { label: '오늘 다시 학교에 간다', fx: { hp: -2, req: 1 } },
+        { label: '오늘 다시 학교에 간다', fx: { hp: -2, req: 1 }, lean: 'rule' },
         { label: '밀리는 대로 둔다', fx: { coin: -5 },
           out: [{ p: 1, delay: 5, fx: { coin: 5 }, news: '밀렸던 강사료가 이제야 들어왔습니다.' }], note: '5주 뒤 들어옴' },
         { label: '사진으로 받아도 되는지 묻는다', fx: { hp: 0 },
@@ -731,7 +742,7 @@
       text: '다음 주 토요일은 정규 수업 보강을 약속한 날입니다. 그날 기업 연수 특강 제의가 왔습니다. 특강 강사료는 보강 세 번 몫입니다.',
       choices: [
         { label: '특강에 간다', fx: { coin: 8, req: -4, stu: -2 }, flag: 'bailed', note: '보강을 미룬 학교가 기억할 수 있음' },
-        { label: '보강을 지킨다', fx: { hp: -1, req: 2 },
+        { label: '보강을 지킨다', fx: { hp: -1, req: 2 }, lean: 'rule',
           out: [{ p: 0.4, delay: 10, fx: { coin: 5 }, news: '그때 거절했던 회사에서 다음 연수를 맡아 달라고 다시 연락했습니다.' },
                 { p: 0.6, fx: {}, news: '연수 담당자는 다른 강사를 찾았습니다.' }] },
         { label: '동료에게 특강을 넘긴다', fx: { hp: 0 },
@@ -756,7 +767,7 @@
       text: '다른 학교 담당자가 "업체에서는 3만 5천 원에 하신다면서요" 하며 같은 강사료를 말합니다. 그 학교 강사료 기준은 더 높습니다.',
       choices: [
         { label: '그 금액에 맡는다', fx: { coin: 2, hp: -1 }, note: '일감은 지키고 단가는 더 굳어짐' },
-        { label: '강사료 기준표를 보여 달라 한다', fx: { hp: -2 },
+        { label: '강사료 기준표를 보여 달라 한다', fx: { hp: -2 }, lean: 'rule',
           out: [{ p: 0.6, fx: { coin: 4 }, news: '기준표대로 경력 등급을 다시 매겨 주었습니다.' },
                 { p: 0.4, fx: { req: -3 }, news: '예산이 정해져 있다는 답과 함께 분위기가 식었습니다.' }] }
       ] },
@@ -768,7 +779,7 @@
         { label: '연수 강사로 나서겠다 한다', fx: { hp: -4 },
           out: [{ p: 0.6, fx: { coin: 6, req: 2 }, news: '연수 강사료를 받고 내 교안을 직접 설명했습니다.' },
                 { p: 0.4, fx: { req: -1 }, news: '연수 강사는 이미 정해져 있었습니다.' }] },
-        { label: '새 교안을 따로 만든다', fx: { hp: -4, skill: 2 }, note: '앞으로 쓸 자료는 내 이름으로 남김' },
+        { label: '새 교안을 따로 만든다', fx: { hp: -4, skill: 2 }, flag: 'ownPlan', note: '앞으로 쓸 자료는 내 이름으로 남김' },
         { label: '조용히 넘긴다', fx: { req: 1, stu: -1 } }
       ] },
     { id: 'rightsSell', year: 4, week: 32, tag: '저작권',
@@ -789,13 +800,13 @@
         { label: '공고에 다시 지원한다', fx: { hp: -4 },
           out: [{ p: 0.5, fx: { req: 4 }, news: '면접에서 그때 일을 먼저 사과했고 다시 뽑혔습니다.' },
                 { p: 0.5, fx: { req: -2, coin: -4 }, news: '다른 강사가 뽑혔습니다.' }] },
-        { label: '그 학교는 접는다', fx: { coin: -6, hp: 2 } }
+        { label: '그 학교는 접는다', fx: { coin: -10, hp: 2, stu: 1 } }
       ] },
     { id: 'copyright', year: 5, week: 26, tag: '저작권',
       title: '인터넷에서 가져온 그림',
       text: '활동지에 인터넷에서 찾은 캐릭터 그림을 넣었습니다. 기관이 그 활동지를 누리집에 올리겠다고 합니다. 그림의 저작권은 아직 확인하지 않았습니다.',
       choices: [
-        { label: '그림을 직접 다시 그린다', fx: { hp: -4, skill: 1 } },
+        { label: '그림을 직접 다시 그린다', fx: { hp: -4, skill: 1 }, lean: 'rule', flag: 'ownArt' },
         { label: '출처만 적어 보낸다', fx: { hp: 0 },
           out: [{ p: 0.6, fx: {}, news: '활동지가 그대로 올라갔습니다.' },
                 { p: 0.4, delay: 6, fx: { req: -5, coin: -3 }, news: '그림 주인 쪽에서 연락이 와 활동지를 내리고 사과문을 보냈습니다.' }], note: '출처를 적어도 허락을 받은 것은 아님' },
@@ -806,7 +817,7 @@
       text: '학교 담당자가 남은 여섯 번을 대회 대비 문제 풀이로 바꿔 달라고 합니다. 강의계획서에는 만들기 활동이 적혀 있습니다.',
       choices: [
         { label: '문제 풀이로 바꾼다', fx: { req: 3, stu: -4, hp: -1 } },
-        { label: '강의계획서대로 간다', fx: { req: -4, stu: 2 } },
+        { label: '강의계획서대로 간다', fx: { req: -4, stu: 2 }, lean: 'rule' },
         { label: '반씩 섞자고 한다', fx: { hp: -4 },
           out: [{ p: 0.6, fx: { req: 1, stu: 1 }, news: '앞 세 번은 만들기, 뒤 세 번은 문제 풀이로 정했습니다.' },
                 { p: 0.4, fx: { req: -1, stu: -1 }, news: '두 가지를 다 하느라 어느 쪽도 끝까지 못 했습니다.' }] }
@@ -843,7 +854,16 @@
     { id: 'firstPay', year: 1, week: 8, text: '첫 강사료가 통장에 들어왔습니다. 3.3%가 떼인 금액입니다. 생각보다 작은 숫자가 따뜻합니다.', fx: {}, spawn: ['bill'] },
     { id: 'secondSchool', year: 3, week: 3, text: '두 번째 학교에서 연락이 왔습니다. 첫 학교의 수요일 수업과 시간표를 맞춰 봐야 합니다.', fx: { hp: -3 }, spawn: ['contact', 'gear'] },
     { id: 'agencyIn', year: 5, week: 3, text: '한 실장님이 새 학기 명단을 보냅니다. 내 이름 옆에 학교 두 곳이 적혀 있습니다. 한 곳은 이름이 낯섭니다.', fx: {}, spawn: ['contact', 'pitch'] },
-    { id: 'monthlyPeak', year: 7, week: 12, text: '새 분야 수업이 열린 뒤 처음으로 한 달에 수업이 스무 번을 넘었습니다.', fx: { hp: -4, skill: 1 }, spawn: ['prep', 'prep', 'bill'] }
+    { id: 'monthlyPeak', year: 7, week: 12, text: '새 분야 수업이 열린 뒤 처음으로 한 달에 수업이 스무 번을 넘었습니다.', fx: { hp: -4, skill: 1 }, spawn: ['prep', 'prep', 'bill'] },
+    { id: 'echoFavor', year: 2, week: 6, echo: true, cond: function (S) { return S.flags.freeFavor; }, title: '지난 특강', text: '지난해 공개 수업 날 특강을 기억한 교장 선생님이 올해 외부 강사 명단에 내 이름을 먼저 올렸습니다.', fx: { req: 2 } },
+    { id: 'echoPlan', year: 5, week: 14, echo: true, cond: function (S) { return S.flags.sharedPlan; }, title: '넘긴 교안', text: '교안을 넘겨받은 강사가 모임에서 그 교안 이야기를 했습니다. 몇 학교에서 내 이름을 알아보았습니다.', fx: { req: 1.5 } },
+    { id: 'echoHourly', year: 7, week: 8, echo: true, cond: function (S) { return S.flags.hourlyIn; }, title: '일정한 정산일', text: '시급제로 바뀐 뒤 달마다 들어오는 돈이 일정해져 월세 날짜 걱정이 줄었습니다.', fx: { hp: 3 } },
+    { id: 'echoPeer', year: 7, week: 21, echo: true, cond: function (S) { return S.flags.peerHelp; }, title: '동료 연락처', text: '서로 도와주던 동료들이 대체 강사 연락처를 돌려 보는 모임을 만들었습니다. 내 번호도 들어 있습니다.', fx: { req: 1, hp: 2 } },
+    { id: 'echoCoding', year: 10, week: 18, echo: true, cond: function (S) { return S.flags.codingCert; }, title: '코딩반 문의', text: '새 분야 연수 수료증을 본 학교에서 코딩반을 열 수 있느냐고 문의했습니다.', fx: { coin: 4, stu: 1 } },
+    { id: 'echoInsured', year: 10, week: 6, echo: true, cond: function (S) { return S.flags.insured; }, title: '다친 손목', text: '넘어져 손목을 다쳤는데 보험 안내를 받아 쉬는 동안 수입 걱정이 줄었습니다.', fx: { hp: 2, coin: 3 } },
+    { id: 'echoBorrowed', year: 10, week: 30, echo: true, cond: function (S) { return S.flags.borrowed; }, title: '갚을 날짜', text: '가족에게 빌린 돈을 갚을 날짜를 달력에 적어 두었습니다. 통장 걱정이 조금 덜합니다.', fx: { hp: 1 } },
+    { id: 'echoBook', year: 15, week: 6, echo: true, cond: function (S) { return S.flags.bookIdea; }, title: '교재 목차', text: '예전에 잡아 둔 교재 목차를 본 출판사가 계약금을 보내왔습니다.', fx: { coin: 6 } },
+    { id: 'echoMentor', year: 15, week: 7, echo: true, cond: function (S) { return S.flags.mentored; }, title: '따라다니던 지망생', text: '예전에 수업을 따라다니던 지망생이 학교 한 곳에 자리를 잡았다며 인사를 왔습니다.', fx: { req: 2, stu: 1 } }
   ];
 
   /* ---------- 10년차 갈림길 ---------- */
@@ -913,13 +933,13 @@
   D.LOW = [
     { res: 'req', below: 20, title: '담당 선생님의 전화',
       text: '담당 선생님이 시간표 확인 연락이 계속 늦는다며 전화를 했습니다. 교장 선생님도 알고 계신다고 합니다.',
-      choices: [{ label: '직접 찾아가 사과한다', fx: { hp: -6, req: 18 } }, { label: '다음 달 일정표를 보낸다', fx: { hp: -3, req: 10 } }] },
+      choices: [{ label: '직접 찾아가 사과한다', fx: { hp: -6, req: 18 } }, { label: '다음 달 일정표를 보낸다', fx: { req: 13, stu: -3 }, note: '수강생 쪽 연락이 늦어질 수 있음' }] },
     { res: 'stu', below: 20, title: '학부모 설명회',
       text: '수업 시간이 지루하다는 말이 여러 학부모에게서 나왔습니다. 담당 선생님이 설명회 자리를 만들어 줍니다.',
-      choices: [{ label: '수업 영상을 보여 준다', fx: { hp: -5, stu: 18 } }, { label: '방식을 새로 바꾼다', fx: { hp: -3, stu: 10 } }] },
+      choices: [{ label: '수업 영상을 보여 준다', fx: { hp: -5, stu: 18 } }, { label: '방식을 새로 바꾼다', fx: { stu: 14, coin: -6 }, note: '새 교구를 사야 함' }] },
     { res: 'coin', below: 0, title: '통장 잔액이 마이너스',
       text: '월말 정산 알림에 잔액이 마이너스로 찍혔습니다. 다음 달 월세 날짜가 다가옵니다.',
-      choices: [{ label: '부업을 늘린다', fx: { hp: -8, coin: 12 } }, { label: '가족에게 빌린다', fx: { hp: -2, coin: 15 }, flag: 'borrowed' }, { label: '일감을 급히 받는다', fx: { hp: -6, coin: 10, req: -3, stu: -2 } }] }
+      choices: [{ label: '부업을 늘린다', fx: { hp: -8, coin: 12 } }, { label: '가족에게 빌린다', fx: { hp: -2, coin: 14 }, flag: 'borrowed', note: '주마다 갚는 돈이 나가 통장이 천천히 줄어듦' }, { label: '일감을 급히 받는다', fx: { hp: -6, coin: 10, req: -3, stu: -2 } }] }
   ];
 
   /* ---------- 한 해 정리에 뜨는 한 줄 ---------- */

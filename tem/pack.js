@@ -244,22 +244,22 @@
   P.LOW = [
     { res: 'req', below: 20, title: '의뢰 부서의 항의 메일',
       text: '의뢰 부서 파트장이 분석 일정이 계속 밀린다고 메일을 보냈습니다. 그룹장님도 참조로 들어가 있습니다.',
-      choices: [{ label: '밀린 시료를 야간에 몰아서 찍는다', fx: { hp: -8, req: 20 } }, { label: '일정표를 공유하고 우선순위를 다시 정한다', fx: { hp: -3, req: 10 } }] },
+      choices: [{ label: '밀린 시료를 야간에 몰아서 찍는다', fx: { hp: -8, req: 20 } }, { label: '일정표를 공유하고 우선순위를 다시 정한다', fx: { crew: -3, req: 14 }, lean: 'rule' }] },
     { res: 'crew', below: 20, title: '조원들과의 면담',
       text: '조장님이 조원들과 한번 이야기해 보라고 합니다. 인수인계가 자꾸 빠진다는 말이 나왔습니다.',
-      choices: [{ label: '퇴근 뒤 조원들과 밥을 먹으며 이야기한다', fx: { hp: -5, crew: 18 } }, { label: '인수인계 양식을 같이 고친다', fx: { hp: -3, crew: 10 } }] }
+      choices: [{ label: '퇴근 뒤 조원들과 밥을 먹으며 이야기한다', fx: { hp: -5, coin: -2, crew: 18 } }, { label: '인수인계 양식을 같이 고친다', fx: { req: -3, crew: 12 }, lean: 'rule' }] }
   ];
   P.GOALS = {
-    y1: gl(T.req + ' 60', function (S) { return S.res.req; }, 60),
-    y2: gl(T.skill + ' 2' + T.stage, lv, 2),
-    y3: gl(T.crew + ' 72', function (S) { return S.res.crew; }, 72),
+    y1: gl(T.req + ' 75', function (S) { return S.res.req; }, 75),
+    y2: gl(T.skill + ' 122', function (S) { return S.res.skill; }, 122),
+    y3: gl(T.crew + ' 75', function (S) { return S.res.crew; }, 75),
     y4: gl(T.goalGood.replace('{n}', 15), good, 15),
     y5: gl(T.goalCert, function (S) { return (S.certs || []).length - (S.yr.cnt0.certs || 0); }, 1),
-    y7: gl(T.skill + ' 4' + T.stage, lv, 4),
-    y10: gl(T.req + ' 78', function (S) { return S.res.req; }, 78),
+    y7: gl(T.skill + ' 357', function (S) { return S.res.skill; }, 357),
+    y10: gl(T.req + ' 80', function (S) { return S.res.req; }, 80),
     y15: gl(T.goalGood.replace('{n}', 15), good, 15),
-    y20: gl(T.crew + ' 86', function (S) { return S.res.crew; }, 86),
-    y25: gl(T.req + ' 86', function (S) { return S.res.req; }, 86)
+    y20: gl(T.crew + ' 89', function (S) { return S.res.crew; }, 89),
+    y25: gl(T.req + ' 80', function (S) { return S.res.req; }, 80)
   };
   P.yearTitle = function (st) { return st.year + T.year; };
   P.yearLabel = function (y) { return y + T.year; };
@@ -268,6 +268,9 @@
 
   // 4차: 지갑·가게·사람·주말·행사 날·사진첩(내용은 TEM_MORE, 없으면 꺼짐)
   P.MORE = root.TEM_MORE || null;
+  // 9차: 딜레마 손익 배율(체력 밖 수치 ×dlgMul, 체력 손실 ×dlgHp), 뒤 해일수록 신뢰가 가운데로 빨리 돌아옴. 목표 문턱은 v13 측정으로 맞춤
+  P.BAL.dlgMul = 2.4; P.BAL.dlgHp = [[P.STAGES[4].id, 1.4]];
+  if (P.BAL.drift) P.BAL.drift.late = [[P.STAGES[Math.floor(P.STAGES.length / 2)].id, 0.05]];
   root.TEM_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);
