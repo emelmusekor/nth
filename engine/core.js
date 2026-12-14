@@ -435,7 +435,7 @@
       S.fired['e:' + e.id] = 1;
       if (e.choices) S.queue.push({ kind: 'event', id: e.id });
       else {
-        var efx = applyFx(P, S, e.fx); if (e.spawn) spawnList(P, S, e.spawn); if (e.flag) S.flags[e.flag] = true; news(P, S, e.text, 'event');
+        var efx = applyFx(P, S, e.echo ? intFx(P, e.fx) : e.fx); if (e.spawn) spawnList(P, S, e.spawn); if (e.flag) S.flags[e.flag] = true; news(P, S, e.text, 'event');
         // echo: 앞 선택이 돌아오는 소식은 읽기 창으로 보인다(고를 것 없이 몇 초 뒤 넘어감)
         if (e.echo) S.queue.push({ kind: 'note', head: e.title || '', text: e.text + (efx.length ? ' (' + efx.map(function (x) { var o = {}; o[x[0]] = x[1]; return fxText(P, o); }).filter(Boolean).join(', ') + ')' : ''), echo: 1 });
       }
