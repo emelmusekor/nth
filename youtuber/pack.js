@@ -24,7 +24,8 @@
   function find(a, id) { for (var i = 0; a && i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
   function r1(v) { return Math.round(v * 10) / 10; }
   function J(w, j) { return K.josa(w, j).slice(String(w).length); }
-  function fill(t, o) { return String(t).replace(/\{(\w+)\}\{(\S)\}/g, function (m, k, j) { return o[k] + J(o[k], j); }).replace(/\{(\w+)\}/g, function (m, k) { return o[k] !== undefined ? o[k] : m; }); }
+  /* {title}{을} 처럼 붙은 조사, 「{title}」{을} 처럼 닫는 괄호를 사이에 둔 조사를 모두 값에 맞춘다 */
+  function fill(t, o) { return String(t).replace(/\{(\w+)\}([」』"')\]]*)\{([^{}\s]{1,2})\}/g, function (m, k, q, j) { return o[k] === undefined ? m : o[k] + q + J(o[k], j); }).replace(/\{(\w+)\}/g, function (m, k) { return o[k] !== undefined ? o[k] : m; }); }
   function num(n) { n = Math.round(n); return n >= 10000 ? (Math.round(n / 1000) / 10 + '만').replace('.0만', '만') : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function numFull(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
@@ -131,7 +132,7 @@
   function salary(S) { return r1(stageKey(PAY.salary, S) * jobOf(S).salMul); }
   function fixed(S) { var p = curPath(S); return r1(stageKey(PAY.fixed, S) + (p ? p.fixedAdd : 0) - (jobOf(S).fixedCut || 0)); }
   function hours12(S) { var now = absW(S); S.hw = (S.hw || []).filter(function (x) { return now - x[0] < 48; }); return S.hw.reduce(function (a, x) { return a + x[1]; }, 0); }
-  function addHours(S, h) { S.hw = S.hw || []; var now = absW(S), last = S.hw[S.hw.length - 1]; if (last && last[0] === now) last[1] += h; else S.hw.push([now, h]); }
+  function addHours(S, h) { h *= (B.hoursMul || 1); S.hw = S.hw || []; var now = absW(S), last = S.hw[S.hw.length - 1]; if (last && last[0] === now) last[1] += h; else S.hw.push([now, h]); }
   function strikeOn(S) { return S.strikeTo && absW(S) < S.strikeTo; }
   function trustK(S) { return 0.55 + S.res.trust / 100 * 0.9; }
   function sponsored(S) { return S.res.subs >= B.sponsorFrom && S.res.trust >= 50; }
@@ -153,9 +154,9 @@
     return Math.max(10, Math.round(m));
   }
   function upload(S, A) {
-    var F = fld(S), v = views(S, F, A), s = Math.round(v * F.sub * trustK(S)), c = cost(S);
+    var F = fld(S), v = views(S, F, A), s = Math.round(v * F.sub * trustK(S) * (B.subMul || 1)), c = cost(S);
     S.cnt.videos++; S.yv = (S.yv || 0) + 1; S.res.subs += s; S.lastUp = absW(S);
-    addHours(S, v * F.watch / 60); S.mv = (S.mv || 0) + v;
+    addHours(S, v * F.watch / 60 * (S.hit ? (B.hitWatch || 1) : 1)); S.mv = (S.mv || 0) + v; // 크게 뜬 영상은 지나가다 본 사람이 많아 한 사람이 보는 시간이 짧다
     S.yr.subs = (S.yr.subs || 0) + s; S.yr.views = (S.yr.views || 0) + v;
     S.mix = Math.max(0, (S.mix || 0) - 1.5);
     S.thumbAt = undefined;
@@ -217,63 +218,76 @@
   function hopCost(t, k) { return Math.max(1, Math.round(FD[t].cost * k)); }
   function isSub(S) { var st = styleOf(S); return !!(st && st.id === 'sub'); }
   function mixAdd(S, ok) { var st = styleOf(S), a = HOP.mixAdd[st ? st.id : 'focus']; if (S.res.chara >= 55) a *= 0.5; return r1(a * (ok ? 0.5 : 1)); }
+  /* 그 분야를 지난번에 어떻게 했는지(S.hopLast[분야]): 'ok' 자리 잡음, 'no' 안 나옴, 'collab' 합방, 'prep' 공부만 */
+  function hopState(S, t) {
+    var last = (S.hopLast || {})[t];
+    if (last === 'collab') return 'collab';
+    if (S.res.subs >= 10000 && !last) return 'ask';
+    return last || 'new';
+  }
   function hopView(S, d) {
-    var t = d.t, TF = FD[t], F = fld(S), p = hopP(S, t), pc = collabP(S), sub = isSub(S), g = hopGain(S, t), l = hopLoss(S), o = { t: TF.name, partner: TF.partner, hook: d.hook };
+    var t = d.t, TF = FD[t], st = hopState(S, t), sub = isSub(S), g = hopGain(S, t), l = hopLoss(S);
+    var pc = Math.min(0.92, collabP(S) + (HOP.collabBonus[st] || 0)), p = hopP(S, t);
+    var o = { t: TF.name, partner: TF.partner, hook: d.hook, f: Math.round(S.fam[t] || 0), s: numFull(S.res.subs) };
+    var txt = { new: HOP.text, prep: o.f >= 30 ? HOP.textPrep2 : HOP.textPrep, no: HOP.textNo, ok: HOP.textOk, collab: HOP.textCollab, ask: HOP.textAsk }[st] || HOP.text;
     var okFx = sub ? { subs2: Math.round(g * 0.7) } : { subs: g, chara: 2 }, noFx = sub ? { subs2: 5 } : { subs: -l };
-    return { title: fill(HOP.head, o), tag: '다른 분야', text: fill(HOP.text, o), choices: [
-      { label: sub ? HOP.jamSub : HOP.jam, fx: { hp: sub ? -5 : -3, coin: -hopCost(t, 0.8) }, out: [{ p: p, fx: okFx }, { p: Math.round((1 - p) * 100) / 100, fx: noFx }], note: fill(HOP.jamNote, { c: Math.round(S.res.chara), t: TF.name, f: Math.round(S.fam[t] || 0) }) },
-      { label: fill(HOP.collab, o), fx: { hp: -2, coin: -hopCost(t, 0.4) }, out: [{ p: pc, fx: { subs: Math.round(g * 1.6 + S.res.subs * 0.04), net: 4 } }, { p: Math.round((1 - pc) * 100) / 100, fx: { net: 1 } }], note: fill(HOP.collabNote, { n: Math.round(S.res.net), s: numFull(S.res.subs) }) },
+    return { title: fill(HOP.head, o), tag: '다른 분야', text: fill(txt, o), pc: pc, choices: [
+      { label: sub ? HOP.jamSub : HOP.jam, fx: { hp: sub ? -5 : -3, coin: -hopCost(t, 0.8) }, out: [{ p: p, fx: okFx }, { p: Math.round((1 - p) * 100) / 100, fx: noFx }], note: fill(HOP.jamNote, { c: Math.round(S.res.chara), t: TF.name, f: o.f }) },
+      { label: fill(st === 'collab' || st === 'ask' ? HOP.collabYes : HOP.collab, o), fx: { hp: -2, coin: -hopCost(t, 0.4) }, out: [{ p: pc, fx: { subs: Math.round(g * 1.6 + S.res.subs * 0.04), net: 4 } }, { p: Math.round((1 - pc) * 100) / 100, fx: { net: 1 } }], note: fill(HOP.collabNote, { n: Math.round(S.res.net), s: numFull(S.res.subs) }) },
       { label: fill(HOP.prep, o), fx: { hp: -2, skill: 0.5 }, note: fill(HOP.prepNote, o) }
     ] };
   }
   function roll(A, p) { return A.rnd() < p; }
-  function applyAll(S, A, fx, res) { var r = A.fx(fx); (res || []).push.apply(res || [], r); return r; }
   function hopChoose(S, d, a, A) {
     var v = hopView(S, d), c = v.choices[a || 0], t = d.t, TF = FD[t], o = { t: TF.name, partner: TF.partner }, res = [], lines = [];
+    S.hopLast = S.hopLast || {}; S.hopUp = S.hopUp || {};
     A.fx(c.fx).forEach(function (x) { res.push(x); });
     if (a === 0 || a === undefined) {
-      var title = fill((S.fam[t] || 0) >= 6 && HOP.flopTitle2 ? HOP.flopTitle2 : HOP.flopTitle, o);
-      S.cnt.videos++; S.yv = (S.yv || 0) + 1;
+      var title = fill((S.hopUp[t] || 0) > 0 ? HOP.flopTitle2 : HOP.flopTitle, o);
+      S.cnt.videos++; S.yv = (S.yv || 0) + 1; S.hopUp[t] = (S.hopUp[t] || 0) + 1;
       if (roll(A, c.out[0].p)) {
         A.fx(c.out[0].fx).forEach(function (x) { res.push(x); });
-        S.fam[t] = (S.fam[t] || 0) + 8; S.mix = (S.mix || 0) + mixAdd(S, true); S.hopOk = (S.hopOk || 0) + 1;
+        S.fam[t] = (S.fam[t] || 0) + 8; S.mix = (S.mix || 0) + mixAdd(S, true); S.hopOk = (S.hopOk || 0) + 1; S.hopLast[t] = 'ok';
         var vv = Math.round(hopGain(S, t) / TF.sub); addHours(S, vv * TF.watch / 60 * 0.6); S.mv = (S.mv || 0) + vv;
         lines.push(fill(HOP.okNews, { title: title, t: TF.name }));
       } else {
         A.fx(c.out[1].fx).forEach(function (x) { res.push(x); });
-        var ma = mixAdd(S, false); S.fam[t] = (S.fam[t] || 0) + 6; S.mix = (S.mix || 0) + ma; S.hopNo = (S.hopNo || 0) + 1;
-        A.queue({ kind: 'custom', id: 'flop', data: { t: t, title: title, n: isSub(S) ? 0 : hopLoss(S), mix: ma } }, true);
+        var ma = mixAdd(S, false); S.fam[t] = (S.fam[t] || 0) + 6; S.mix = (S.mix || 0) + ma; S.hopNo = (S.hopNo || 0) + 1; S.hopLast[t] = 'no';
+        A.queue({ kind: 'custom', id: 'flop', data: { t: t, title: title, n: isSub(S) ? 0 : hopLoss(S), mix: ma, k: S.hopNo } }, true);
       }
     } else if (a === 1) {
       if (roll(A, c.out[0].p)) {
         A.fx(c.out[0].fx).forEach(function (x) { res.push(x); });
-        S.fam[t] = (S.fam[t] || 0) + 6; S.collabs = (S.collabs || 0) + 1; S.res.chara = Math.min(100, S.res.chara + 1);
+        S.fam[t] = (S.fam[t] || 0) + 6; S.collabs = (S.collabs || 0) + 1; S.res.chara = Math.min(100, S.res.chara + 1); S.hopLast[t] = 'collab';
         if (!S.scandalAt && A.rnd() < (S.fam[t] >= 20 ? 0.15 : 0.25)) S.scandalAt = absW(S) + 10 + Math.floor(A.rnd() * 8);
         lines.push(fill(HOP.collabNews, o));
-      } else { A.fx(c.out[1].fx).forEach(function (x) { res.push(x); }); lines.push(fill(HOP.noNews, o)); }
+      } else { A.fx(c.out[1].fx).forEach(function (x) { res.push(x); }); if (S.hopLast[t] === 'collab') S.hopLast[t] = 'ok'; lines.push(fill(HOP.noNews, o)); }
     } else {
-      S.fam[t] = (S.fam[t] || 0) + 12; lines.push(fill(HOP.prepNews, o));
+      S.fam[t] = (S.fam[t] || 0) + 12; if (!S.hopLast[t]) S.hopLast[t] = 'prep'; lines.push(fill(HOP.prepNews, o));
     }
     lines.forEach(function (l) { A.news(l, 'event'); });
     return { fx: res, lines: lines };
   }
+  /* 안 나온 영상: 내리면 흐림이 줄고 신뢰가 조금 오르지만 회복할 길이 없다 / 두면 30%로 조금 돌아오지만 흐림이 남고 나머지는 신뢰가 깎인다 /
+     다시 찍으면 체력·돈이 들고, 한 번 안 나온 분야라 성공률은 처음 셈의 retryK 배, 안 나오면 더 많이 빠지고 흐림이 쌓인다 */
   function flopView(S, d) {
-    var TF = FD[d.t], o = { t: TF.name, title: d.title, n: numFull(d.n || 0) }, p = Math.min(0.92, hopP(S, d.t) + 0.1), g = hopGain(S, d.t), sub = isSub(S);
-    return { title: HOP.flopHead, tag: '다른 분야', text: fill(HOP.flopText, o), choices: [
+    var TF = FD[d.t], o = { t: TF.name, title: d.title, n: numFull(d.n || 0), k: d.k || 1, f: Math.round(S.fam[d.t] || 0) }, p = Math.round(hopP(S, d.t) * HOP.retryK * 100) / 100, g = hopGain(S, d.t), sub = isSub(S);
+    return { title: HOP.flopHead, tag: '다른 분야', text: fill((d.k || 1) >= 2 && HOP.flopTextN ? HOP.flopTextN : HOP.flopText, o), choices: [
       { label: HOP.flopDel, fx: { trust: 1 }, note: HOP.flopDelNote },
-      { label: HOP.flopKeep, fx: {}, out: [{ p: 0.3, fx: sub ? { subs2: Math.round(g * 0.3) } : { subs: Math.round(g * 0.3) } }, { p: 0.7, fx: {} }], note: HOP.flopKeepNote },
-      { label: HOP.flopRetry, fx: { hp: -4, coin: -hopCost(d.t, 0.8) }, out: [{ p: p, fx: sub ? { subs2: Math.round(g * 0.9) } : { subs: Math.round(g * 1.3), chara: 2 } }, { p: Math.round((1 - p) * 100) / 100, fx: sub ? {} : { subs: -hopLoss(S) } }] }
+      { label: HOP.flopKeep, fx: {}, out: [{ p: 0.3, fx: sub ? { subs2: Math.round(g * 0.4) } : { subs: Math.round(g * 0.4) } }, { p: 0.7, fx: { trust: -1 } }], note: HOP.flopKeepNote },
+      { label: HOP.flopRetry, fx: { hp: -6, coin: -hopCost(d.t, 1) }, out: [{ p: p, fx: sub ? { subs2: Math.round(g * 0.8) } : { subs: Math.round(g * 1.1), chara: 2 } }, { p: Math.round((1 - p) * 100) / 100, fx: sub ? { hp: -2 } : { subs: -Math.round(hopLoss(S) * 1.5) } }], note: fill(HOP.flopRetryNote, o) }
     ] };
   }
   function flopChoose(S, d, a, A) {
     var v = flopView(S, d), c = v.choices[a || 0], res = [], lines = [], TF = FD[d.t];
+    S.hopLast = S.hopLast || {}; S.hopUp = S.hopUp || {};
     A.fx(c.fx).forEach(function (x) { res.push(x); });
     if (a === 0 || a === undefined) S.mix = Math.max(0, (S.mix || 0) - (d.mix || 0) / 2);
-    else if (a === 1) { if (roll(A, 0.3)) A.fx(c.out[0].fx).forEach(function (x) { res.push(x); }); }
+    else if (a === 1) { if (roll(A, 0.3)) A.fx(c.out[0].fx).forEach(function (x) { res.push(x); }); else A.fx(c.out[1].fx).forEach(function (x) { res.push(x); }); }
     else {
-      S.cnt.videos++; S.yv = (S.yv || 0) + 1; S.fam[d.t] = (S.fam[d.t] || 0) + 6;
-      if (roll(A, c.out[0].p)) { A.fx(c.out[0].fx).forEach(function (x) { res.push(x); }); S.hopOk = (S.hopOk || 0) + 1; S.hopNo = Math.max(0, (S.hopNo || 0) - 1); lines.push(fill(HOP.retryOk, { t: TF.name })); }
-      else { A.fx(c.out[1].fx).forEach(function (x) { res.push(x); }); S.mix = (S.mix || 0) + mixAdd(S, false) * 0.5; lines.push(fill(HOP.retryNo, { t: TF.name })); }
+      S.cnt.videos++; S.yv = (S.yv || 0) + 1; S.fam[d.t] = (S.fam[d.t] || 0) + 6; S.hopUp[d.t] = (S.hopUp[d.t] || 0) + 1;
+      if (roll(A, c.out[0].p)) { A.fx(c.out[0].fx).forEach(function (x) { res.push(x); }); S.mix = (S.mix || 0) + mixAdd(S, true); S.hopOk = (S.hopOk || 0) + 1; S.hopNo = Math.max(0, (S.hopNo || 0) - 1); S.hopLast[d.t] = 'ok'; lines.push(fill(HOP.retryOk, { t: TF.name })); }
+      else { A.fx(c.out[1].fx).forEach(function (x) { res.push(x); }); S.mix = (S.mix || 0) + mixAdd(S, false); lines.push(fill(HOP.retryNo, { t: TF.name })); }
     }
     lines.forEach(function (l) { A.news(l, 'event'); });
     return { fx: res, lines: lines };
@@ -286,7 +300,7 @@
   H.custom = {
     field: { view: function () { return fieldView(); }, choose: function (S, d, a, A) { setField(S, FO[a || 0]); A.news(FD[S.field].name + ' 채널을 열었습니다.', 'year'); return { fx: [], lines: [] }; }, auto: function () { return 0; } },
     hop: { view: function (S, d) { bind(S); return hopView(S, d); }, choose: hopChoose,
-      auto: function (S, d) { return hopP(S, d.t) >= 0.6 ? 0 : collabP(S) >= 0.55 && S.res.hp >= 40 ? 1 : 2; } },
+      auto: function (S, d) { return hopP(S, d.t) >= 0.6 ? 0 : hopView(S, d).pc >= 0.55 && S.res.hp >= 40 ? 1 : 2; } },
     flop: { view: function (S, d) { return flopView(S, d); }, choose: flopChoose, auto: function () { return 0; } }
   };
 
@@ -344,7 +358,7 @@
     if (S.si >= 0 && lastUpOk(S) && !A.vac()) {
       var tv = Math.round((S.cnt.videos || 0) * B.tail * (1 + (lv(S) - 1) * 0.3) * trustK(S) * (1 + (growK(S) - 1) / 4) * (1 - Math.min(0.5, (S.mix || 0) / 200)));
       addHours(S, tv * F.watch / 60 * 0.7); S.mv = (S.mv || 0) + tv;
-      var ts = Math.round(tv * F.sub * 0.25); S.res.subs += ts; S.yr.subs = (S.yr.subs || 0) + ts; S.yr.views = (S.yr.views || 0) + tv;
+      var ts = Math.round(tv * F.sub * 0.25 * (B.subMul || 1)); S.res.subs += ts; S.yr.subs = (S.yr.subs || 0) + ts; S.yr.views = (S.yr.views || 0) + tv;
       S.quietSaid = 0;
     } else if (S.lastUp !== undefined && !S.quietSaid && absW(S) - S.lastUp > 10 && !S.sick) { S.quietSaid = 1; A.news(T.quietNews, 'warn'); }
     // 채널 성격이 흐려지면 구독 취소
@@ -368,9 +382,12 @@
     // 다른 분야 창: 해마다 두 번
     if (S.si >= K.fromYear(ST, HOP.from) && HOP.weeks.some(function (w) { return K.w0(w) === S.w; }) && !S.fired['hop:' + S.si + ':' + S.w]) {
       S.fired['hop:' + S.si + ':' + S.w] = 1;
-      var pr = F.pairs[(S.hopN || 0) % F.pairs.length]; S.hopN = (S.hopN || 0) + 1;
+      var hn = S.hopN || 0, L = F.pairs.length, pr = F.pairs[(hn + Math.floor(hn / L)) % L]; S.hopN = hn + 1; // 한 바퀴 돌 때마다 한 칸씩 밀어 해마다 다른 짝이 오게
       A.queue({ kind: 'custom', id: 'hop', data: { t: pr.t, hook: pr.hook } });
     }
+    if (S.cards.indexOf('live') >= 0 && !S.sick) S.liveUsed = 1;
+    // 지친 해(3년차부터, 체력 40 아래)에만 한 번 오는 번아웃
+    if (!S.fired['d:burnout'] && ST[S.si].year >= 3 && S.res.hp < 40 && !S.sick && !S.queue.length) { S.fired['d:burnout'] = 1; A.queue({ kind: 'dilemma', id: 'burnout' }); }
     if (S.scandalAt && absW(S) >= S.scandalAt && !S.sick) { S.scandalAt = 0; A.queue({ kind: 'dilemma', id: 'collabScandal' }); }
     if (S.assign.job !== 'full' && S.yr.col >= 2 && !S.yr.boss && !S.sick) { S.yr.boss = 1; A.queue({ kind: 'dilemma', id: 'bossTalk' }); }
   };
@@ -381,12 +398,14 @@
     if (d.id === 'firstFace' && a === 0) S.scene.face = 1;
   };
   H.yearClose = function (S) { if (S.yr.minus || S.yr.minCoin < 0) S.minusYears = (S.minusYears || 0) + 1; };
-  /* 건너뛴 해: 바로 앞 대표 해에 늘어난 만큼을 바탕으로(그해 손을 놓았으면 늘지 않음) */
+  /* 건너뛴 해(6→8, 8→10, 10→12 사이의 한 해)에만: 바로 앞 대표 해에 늘어난 만큼보다 조금 덜(그해 손을 놓았으면 늘지 않음).
+     이어진 해(1→2 …) 사이에는 엔진이 n=0 으로 부르므로 아무것도 더하지 않는다. */
   H.skip = function (S, n, info, lines, habit, A) {
+    if (!n) return;
     var s = D.SKIPS.filter(function (x) { return x.from === info.from.year && x.to === info.to.year; })[0];
-    var gain = Math.max(0, Math.round((S.yr.subs || 0) * 0.9)), net = Math.round(((S.yr.in || 0) - (S.yr.out || 0)) * 0.8);
-    S.res.subs += gain; S.cnt.videos += S.yv || 0; S.coin = r1(S.coin + net);
-    if (S.ypp) S.incSum = r1((S.incSum || 0) + (S.yr.inc || 0) * 0.9);
+    var gain = Math.max(0, Math.round((S.yr.subs || 0) * B.skipSubs * n)), net = Math.round(((S.yr.in || 0) - (S.yr.out || 0)) * B.skipCoin * n);
+    S.res.subs += gain; S.cnt.videos += Math.round((S.yv || 0) * B.skipSubs * n); S.coin = r1(S.coin + net);
+    if (S.ypp) S.incSum = r1((S.incSum || 0) + (S.yr.inc || 0) * B.skipCoin * n);
     if (s && s.fx && s.fx.skill) S.res.skill += Math.round(s.fx.skill * (0.3 + (habit.care || 0.5) * 0.9));
     lines.push([T.subs, '+' + numFull(gain) + '명'], [T.bank, (net >= 0 ? '+' : '') + net + T.bankUnit]);
   };
@@ -415,7 +434,8 @@
   });
   H.letter = function (S, A) { return { head: T.letter, text: K.letter(S, A, LET) }; };
   H.yearRows = function (S) {
-    return [[T.yearSubs, ((S.yr.subs || 0) >= 0 ? '+' : '') + numFull(S.yr.subs || 0) + '명 · 지금 ' + numFull(S.res.subs) + '명'], [T.yearVideos, (S.yr.rest === true ? 0 : S.yv || 0) + '편'], [T.yearInc, r1(S.yr.inc || 0) + T.bankUnit], [T.skill, lv(S) + T.stage], [T.yearIn, r1(S.yr.in || 0) + T.bankUnit], [T.yearOut, r1(S.yr.out || 0) + T.bankUnit], [T.yearBank, r1(S.coin) + T.bankUnit]];
+    // 휴대폰 한 화면에 노하우 세 장까지 들어가게 네 줄만(지금 구독자 수는 위 띠에 있음)
+    return [[T.yearSubs, ((S.yr.subs || 0) >= 0 ? '+' : '') + numFull(S.yr.subs || 0) + '명'], [T.yearVideos, (S.yr.rest === true ? 0 : S.yv || 0) + '편'], [T.yearInc, r1(S.yr.inc || 0) + T.bankUnit], [T.yearBank, r1(S.coin) + T.bankUnit]];
   };
   H.yearLine = function (S) {
     var p = curPath(S), st = styleOf(S), j = jobOf(S);

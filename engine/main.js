@@ -111,7 +111,7 @@
       if (q) { if (!sheet && $('full').className.indexOf('on') < 0 && (!openKind || openKind !== q.kind + (q.id || '') + S.queue.length)) showQueue(); }
       else if (!S.ended && !sheet && speed > 0 && !C.tutOn(P, S) && $('full').className.indexOf('on') < 0 && !fbBusy()) { // 창이 떠 있는 동안은 주가 흐르지 않는다
         acc += dt;
-        var ms = (WEEK_MS[speed] || WEEK_MS[1]) * (C.isVac(P, S.w) && !S.tasks.length ? 0.7 : 1); // 일이 없는 방학 주는 조금 빨리 지나간다
+        var ms = (WEEK_MS[paceSp()] || WEEK_MS[1]) * (C.isVac(P, S.w) && !S.tasks.length ? 0.7 : 1); // 일이 없는 방학 주는 조금 빨리 지나간다
         if (acc >= ms) { acc = 0; step(); }
       }
     }
@@ -128,9 +128,12 @@
   var fbOpen = 0, limBack = 0;
   function fbBusy() { if (fbOpen && !document.querySelector('.jtfb-bg, #jtfb, [data-jtfb]')) fbOpen = 0; return fbOpen; }
   var urgent = -1, openKind = null, shownAt = 0, shook = {}, hpFlash = 0, limUntil = 0;
+  /* 빨리 감기(3×·8×)는 손으로 할 일이 없는 주만 빠르게 넘긴다. 자동이 꺼져 있고 일 카드(마감 지난 것 포함)가 남아 있으면 그 주는 1× 길이로 흐른다.
+     그래서 배속을 올려도 한 해에 손으로 처리할 수 있는 일의 수가 1×와 같다(배속이 결과를 바꾸지 않음). 자동을 켜면 늘 고른 배속. */
+  function paceSp() { return speed > 1 && S && !S.auto && S.tasks && S.tasks.length ? 1 : speed; }
   function step() {
     var hp0 = S.res[C.hpId(P)], n0 = S.news.length && S.news[0], tid0 = S.tid, coin0 = S.coin || 0;
-    S.spdK = S.auto ? 1 : (WEEK_MS[1] / (WEEK_MS[speed] || WEEK_MS[1])); // 자동이 꺼져 있으면 어떤 배속에서도 일 카드 마감까지 실제 초가 1×와 같다(core 마감 셈)
+    S.spdK = S.auto ? 1 : (WEEK_MS[1] / (WEEK_MS[paceSp()] || WEEK_MS[1])); // 자동이 꺼져 있으면 어떤 배속에서도 일 카드 마감까지 실제 초가 1×와 같다(core 마감 셈)
     C.tick(P, S);
     // '일이 오면 1×로'를 켠 사람만: 빨리 감기 중에 새 일이 오면 1×로. 창은 떠 있는 동안 시간이 멈추므로 속도를 건드리지 않는다(닫으면 고른 배속 그대로)
     if (speed > 1 && slowOn() && !S.auto && S.tid !== tid0) { lastSp = speed; speed = 1; acc = 0; }
@@ -248,6 +251,7 @@
     var tutNow = !S || C.tutOn(P, S);
     if (S && !tutNow && S.tasks.length && !S.fired.autoHint) { S.fired.autoHint = 1; autoBlink = performance.now() + 1700; } // 안내 뒤 첫 할 일이 오면 한 번 반짝
     document.body.classList.toggle('autoOn', !!(S && S.auto && !tutNow));
+    document.body.classList.toggle('paceHeld', !!(S && speed > 1 && paceSp() === 1)); // 일 카드가 남아 1× 길이로 흐르는 중
     UI.top(when, stats, speed, lastSp, { on: !!(S && S.auto), off: tutNow, blink: performance.now() < autoBlink, text: E.auto, onText: E.autoOn });
     var hpEl = document.querySelector('#stats .stat.hp');
     if (hpEl && performance.now() < hpFlash) hpEl.classList.add('flash');

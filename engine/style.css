@@ -55,6 +55,7 @@ body, #dialog, #left, .crossbox, .endbox, .skipbox, .titlebox { word-break: keep
 #speed { display: flex; gap: 6px; flex: none; }
 #speed .btn { min-width: var(--tap); padding: 4px 8px; }
 #speed .btn.on { background: #2b6249; box-shadow: inset 2px 2px 0 #4a8a5c, inset -2px -2px 0 #1b4638; }
+body.paceHeld #speed .btn.on:not(.pause):not(.auto) { opacity: .6; } /* 빨리 감기 중 일 카드가 남아 1× 길이로 흐를 때 */
 #speed .btn.pause.on { background: var(--amber); color: var(--amber-ink); box-shadow: inset 2px 2px 0 var(--amber-hi), inset -2px -2px 0 var(--amber-lo); }
 #speed .cyc { display: none; }
 /* 자동 진행 단추: 꺼지면 청회색 "자동", 켜지면 호박색 "자동 켬". 안내 중에는 흐리게 */
@@ -391,6 +392,10 @@ a.btn { text-decoration: none; }
   .sk { min-width: 0; width: 100%; }
   .tl .tc span { font-size: 0; }
   .crossbox .foot .btn, .endbox .foot .btn { flex: 1; }
+  /* 갈림길: 휴대폰에서는 고른 길만 설명을 펼친다(세 길과 단추가 한 화면에) */
+  .crossbox .pc:not(.on) .ef, .crossbox .pc:not(.on) .rk { display: none; }
+  .crossbox > p { margin: 6px 12px; } .crossbox .pgrid { padding: 0 10px; gap: 6px; } .crossbox .pc { padding: 6px 10px; }
+  .crossbox .pc .need { margin-top: 2px; }
 }
 @keyframes sheetup { 0% { transform: translateY(40%); } 100% { transform: none; } }
 

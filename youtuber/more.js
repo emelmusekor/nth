@@ -54,7 +54,7 @@
         C('취미라고만 말한다', { hp: 1 }),
         C('채널 주소를 알려 준다', { net: 1, subs: 8, hp: -1 })
       ] },
-    { id: 'park2', who: 'park', stage: 'y5', week: 14, tag: '낮 직장', title: '겸직 확인', bubble: 'sweat',
+    { id: 'park2', who: 'park', stage: 'y5', week: 14, tag: '낮 직장', title: '겸직 확인', bubble: 'sweat', cond: function (S) { return (S.assign || {}).job !== 'full'; },
       text: '인사팀에서 겸직 신고서를 내라는 메일이 왔습니다. 박 과장이 먼저 서류 작성법을 알려 주겠다고 합니다.',
       choices: [
         C('서류를 바로 낸다', { hp: -2, trust: 1 }),
@@ -106,7 +106,7 @@
         C('분량을 줄여 맞춘다', { hp: -1, skill: -0.5, trust: 1 }),
         C('지금 방식대로 간다', { hp: 1, trust: -1 })
       ] },
-    { id: 'han3', who: 'han', stage: 'y12', week: 8, tag: '소속사', title: '재계약 면담', bubble: 'ask',
+    { id: 'han3', who: 'han', stage: 'y12', week: 8, tag: '소속사', title: '재계약 면담', bubble: 'ask', cond: function (S) { return S.path === 'mcn'; },
       text: '계약 만료를 앞두고 한 매니저와 면담합니다. 다음 계약에서는 수익 배분 비율을 다시 정하자고 합니다.',
       choices: [
         C('조건을 꼼꼼히 따진다', { hp: -3, coin: 6 }),
