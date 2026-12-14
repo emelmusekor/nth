@@ -415,7 +415,7 @@
     if (S.yr.rest) return;
     (P.LOW || []).forEach(function (l) {
       var v = l.res === 'coin' ? (S.coin || 0) : S.res[l.res];
-      if (v >= l.below || S.yr['low:' + l.res]) return;
+      if (v >= l.below || S.yr['low:' + l.res] || (l.cond && !l.cond(S))) return; // v18: 묶음이 cond 로 끌 수 있다
       S.yr['low:' + l.res] = 1;
       S.queue.push({ kind: 'low', id: l.res });
     });

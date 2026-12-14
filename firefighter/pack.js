@@ -138,6 +138,7 @@
       rateMul: 1.0, rateCap: 0.62, pileAt: 2, termGain: 1, overStress: 0, overSteps: [2, 5, 12, 24], autoWait: 1, autoGood: 78, autoCards: 1, autoGoalW: 1.5,
       drift: { ids: ['team', 'eval', 'cit'], to: 55, rate: 0.02, late: [['y16', 0.03]] },
       dlgMul: [['y9', 1.2], ['y16', 1.4], ['y24', 1.5]],
+      weekK: B.weekK || [['y2', 1.2]], // v18: 2년차부터 한 주를 조금 길게(1× 2.7초). 첫 해는 그대로라 손 뗀 사람의 쓰러지는 초는 같다
       missMul: 1.35, cardMul: 1.0, overlapFrom: 4, overlapRate: 0.15, cardSems: [['y9', [0]]], slots: 3, tutFx: { hp: -1, skill: 2 }, low: []
     },
     TASKS: TASKS,
