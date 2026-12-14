@@ -155,6 +155,8 @@
   }
   function cardsOpen(P, S, sem) {
     if (S.si === 0 && P.UNLOCK.cardsFirstSem === false && sem === 0) return false;
+    var cs = P.BAL.cardSems; // 9차: [[해 id, [학기 번호...]]] 그 해부터는 적힌 학기에만 노하우 창(뒤 해의 창 수 줄이기)
+    if (cs && cs.length) { var only = null; cs.forEach(function (x) { if (sidx(P, x[0]) <= S.si) only = x[1]; }); if (only && only.indexOf(sem) < 0) return false; }
     return availableCards(P, S, sem).length > 0;
   }
   function slots(P, S) { return (P.BAL.slots || 3) + mods(P, S).slots; }

@@ -310,15 +310,15 @@
     y1: gl(T.kid + ' 66', function (S) { return S.res.kid; }, 66),
     y2: gl(T.par + ' 75', function (S) { return S.res.par; }, 75),
     y3: gl(T.goalGood.replace('{n}', 11), good, 11),
-    y4: gl(T.par + ' 71', function (S) { return S.res.par; }, 71),
-    y5: gl(T.kid + ' 77', function (S) { return S.res.kid; }, 77),
-    y8: gl((T.staff || '교직원 신뢰') + ' 71', function (S) { return S.res.staff; }, 71),
-    y11: gl(T.skill + ' 202', function (S) { return S.res.skill; }, 202),
+    y4: gl(T.par + ' 72', function (S) { return S.res.par; }, 72),
+    y5: gl(T.kid + ' 78', function (S) { return S.res.kid; }, 78),
+    y8: gl((T.staff || '교직원 신뢰') + ' 72', function (S) { return S.res.staff; }, 72),
+    y11: gl(T.skill + ' 198', function (S) { return S.res.skill; }, 198),
     y15: gl(T.par + ' 67', function (S) { return S.res.par; }, 67),
     y20: gl(T.goalGood.replace('{n}', 11), good, 11),
-    y25: gl(T.par + ' 70', function (S) { return S.res.par; }, 70),
-    y30: gl(T.kid + ' 78', function (S) { return S.res.kid; }, 78),
-    last: gl(T.skill + ' 495', function (S) { return S.res.skill; }, 495)
+    y25: gl(T.par + ' 73', function (S) { return S.res.par; }, 73),
+    y30: gl(T.kid + ' 85', function (S) { return S.res.kid; }, 85),
+    last: gl(T.skill + ' 498', function (S) { return S.res.skill; }, 498)
   };
   P.yearTitle = function (st) { return st.year + T.year; };
   P.yearLabel = function (y) { return y + T.year; };
@@ -330,6 +330,7 @@
   P.MORE = root.TEACHER_MORE || null;
   H.dayOk = function (S, d) { return d.dress !== 'grad' || S.assign.grade === 'g6'; }; // 졸업식은 6학년 담임인 해에만
   // 9차: 딜레마 손익 배율(체력 밖 수치 ×dlgMul, 체력 손실 ×dlgHp), 뒤 해일수록 신뢰가 가운데로 빨리 돌아옴. 목표 문턱은 v13 측정으로 맞춤
+  P.BAL.cardSems = [['y20', [0]]]; // 20년차부터 노하우 창은 1학기에만(한 판 길이)
   P.BAL.dlgMul = 2; P.BAL.dlgHp = [[P.STAGES[4].id, 1.8]];
   if (P.BAL.drift) P.BAL.drift.late = [[P.STAGES[Math.floor(P.STAGES.length / 2)].id, 0.05]];
   root.TEACHER_PACK = P;
