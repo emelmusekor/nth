@@ -233,15 +233,15 @@
   ];
   P.GOALS = {
     m1: gl(T.adv + ' 63', function (S) { return S.res.adv; }, 63),
-    m2: gl(T.job + ' 78', function (S) { return S.res.job; }, 78),
-    d1: gl(T.rs + ' 200', function (S) { return S.res.rs; }, 200),
+    m2: gl(T.job + ' 77', function (S) { return S.res.job; }, 77),
+    d1: gl(T.rs + ' 199', function (S) { return S.res.rs; }, 199),
     d2: gl(T.goalPub, pubY, 1),
     comp: gl(T.job + ' 79', function (S) { return S.res.job; }, 79),
     thesis: gl(T.rs + ' 394', function (S) { return S.res.rs; }, 394),
-    a1: gl(T.adv + ' 74', function (S) { return S.res.adv; }, 74),
+    a1: gl(T.adv + ' 73', function (S) { return S.res.adv; }, 73),
     a3: gl(T.job + ' 73', function (S) { return S.res.job; }, 73),
-    a5: gl(T.rs + ' 671', function (S) { return S.res.rs; }, 671),
-    a10: gl(T.job + ' 70', function (S) { return S.res.job; }, 70)
+    a5: gl(T.rs + ' 686', function (S) { return S.res.rs; }, 686),
+    a10: gl(T.job + ' 77', function (S) { return S.res.job; }, 77)
   };
   P.yearTitle = function (st) { return st.name; };
   P.yearLabel = function (y) { return y <= 6 ? (SHORT[ST.filter(function (s) { return s.year === y; }).map(function (s) { return s.id; })[0]] || '') : '+' + (y - 6); };

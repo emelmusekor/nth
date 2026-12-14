@@ -256,9 +256,9 @@
     y4: gl(T.goalGood.replace('{n}', 15), good, 15),
     y5: gl(T.goalCert, function (S) { return (S.certs || []).length - (S.yr.cnt0.certs || 0); }, 1),
     y7: gl(T.skill + ' 357', function (S) { return S.res.skill; }, 357),
-    y10: gl(T.req + ' 80', function (S) { return S.res.req; }, 80),
+    y10: gl(T.req + ' 81', function (S) { return S.res.req; }, 81),
     y15: gl(T.goalGood.replace('{n}', 15), good, 15),
-    y20: gl(T.crew + ' 89', function (S) { return S.res.crew; }, 89),
+    y20: gl(T.crew + ' 93', function (S) { return S.res.crew; }, 93),
     y25: gl(T.req + ' 80', function (S) { return S.res.req; }, 80)
   };
   P.yearTitle = function (st) { return st.year + T.year; };
