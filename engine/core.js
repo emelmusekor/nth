@@ -609,10 +609,27 @@
     if (sh) c *= Math.max(0.5, sh.cost);
     return r1(c);
   }
+  /* 9차: 올해 목표에 닿는 할 일. 목표 수치(자원)를 올리는 할 일이면 그 수치 id 목록, 아니면 빈 목록. 해마다 한 번 셈(S.yr.gk). */
+  function goalKeys(P, S) {
+    if (S.yr.gk && S.yr.gkSi === S.si) return S.yr.gk;
+    var g = goalOf(P, S), out = [];
+    if (g && g.cur) { var A = api(P, S), b; try { b = g.cur(S, A); } catch (e) { b = null; }
+      if (b !== null) Object.keys(S.res).forEach(function (k) { if (k === hpId(P)) return; var S2 = {}; Object.keys(S).forEach(function (x) { S2[x] = S[x]; }); S2.res = {}; Object.keys(S.res).forEach(function (x) { S2.res[x] = S.res[x]; }); S2.res[k] += 30; try { if (g.cur(S2, A) > b) out.push(k); } catch (e) {} }); }
+    S.yr.gk = out; S.yr.gkSi = S.si; return out;
+  }
+  function goalTask(P, S, t) { if (P.BAL.goalTask === false || !S.yr || S.yr.goal) return false; var T = P.TASKS[t.k], gk = goalKeys(P, S); return gk.some(function (k) { return T.good && typeof T.good[k] === 'number' && T.good[k] > 0; }); }
+  /* 빨리 처리 위험 배율: 올해 목표에 닿는 일은 더 크게(goalTask.risk), 손에 일이 없을 때 대충 하면 더 크게(pileRisk.calm), 일이 몰렸을 때는 덜(pileRisk.busy) */
+  function quickRisk(P, S, t) {
+    var B = P.BAL, gt = B.goalTask || { good: 1.5, risk: 1.3 }, pr = B.pileRisk || { calm: 1.3, busy: 0.75 }, k = 1;
+    if (goalTask(P, S, t)) k *= gt.risk || 1;
+    if (B.pileRisk !== false) { var n = S.tasks.filter(function (x) { return x.id !== t.id && !x.over; }).length; if (n === 0) k *= pr.calm || 1; else if (n >= 2) k *= pr.busy || 1; }
+    return k;
+  }
   function doTask(P, S, id, mode) {
     var t = null, i;
     for (i = 0; i < S.tasks.length; i++) if (S.tasks[i].id === id) { t = S.tasks[i]; break; }
     if (!t) return null;
+    var qk = mode === 'quick' ? quickRisk(P, S, t) : 1, gt = goalTask(P, S, t); // 빼기 전에 셈(손에 남은 일 수)
     S.tasks.splice(i, 1);
     if (P.TERMS) learn(P, S, (t.title || '') + ' ' + (P.TASKS[t.k].name || ''));
     var T = P.TASKS[t.k], fx = copy(T[mode]), m = mods(P, S), res = [];
@@ -620,11 +637,12 @@
     if (t.over) { Object.keys(fx).forEach(function (k) { if (typeof fx[k] === 'number' && fx[k] > 0) delete fx[k]; }); risk = null; }
     fx.hp = taskCost(P, S, t, mode);
     if (hpId(P) !== 'hp') { fx[hpId(P)] = fx.hp; delete fx.hp; }
+    if (mode === 'good' && gt) { var gm = (P.BAL.goalTask || {}).good || 1.5; goalKeys(P, S).forEach(function (k) { if (typeof fx[k] === 'number' && fx[k] > 0) fx[k] = r1(fx[k] * gm); }); } // 올해 목표에 닿는 일을 제대로 하면 목표 수치가 더 오른다
     if (mode === 'good' && m.goodBonus[t.k]) Object.keys(m.goodBonus[t.k]).forEach(function (k) { fx[k] = (fx[k] || 0) + m.goodBonus[t.k][k]; });
     res = applyFx(P, S, fx); if (S.dbg) { S.dbg.task += -(fx[hpId(P)] || 0); S.dbg.n++; if (t.big) S.dbg.big++; }
     S.yr[mode === 'good' ? 'good' : 'quick']++;
     var bad = null;
-    if (risk && rnd(S) < risk.p * m.risk) {
+    if (risk && rnd(S) < risk.p * m.risk * qk) {
       var rf = copy(risk); delete rf.p; delete rf.news;
       var sp = rf.spawn; delete rf.spawn;
       applyFx(P, S, rf, false, res);
@@ -1059,7 +1077,7 @@
     WPY: WPY, r1: r1, clamp: clamp, rnd: rnd, groupOpen: groupOpen, stageOf: stageOf, resName: resName,
     slots: slots, tutOn: tutOn, goalNow: goalNow, goalCount: goalCount, goalCheck: goalCheck,
     fix: fix, buy: buy, shopList: shopList, photo: photo, hold: hold, sidx: sidx, person: person,
-    lightPick: lightPick, lightSec: lightSec, leansOf: leansOf, leanTop: leanTop, endTitle: endTitle, leanEnd: leanEnd
+    lightPick: lightPick, lightSec: lightSec, leansOf: leansOf, leanTop: leanTop, endTitle: endTitle, leanEnd: leanEnd, goalTask: goalTask, quickRisk: quickRisk
   };
   root.FPCore = FPCore;
   if (typeof module !== 'undefined' && module.exports) module.exports = FPCore;
