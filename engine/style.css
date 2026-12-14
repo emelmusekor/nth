@@ -467,6 +467,7 @@ body.ui15 #cam { zoom: 1.5; } body.ui2 #cam { zoom: 2; }
 /* 9차: 가벼운 창(엔진이 고를 쪽을 정해 두고 몇 초 뒤 넘김, 다른 것을 누르면 그것을 고름) */
 #dialog.light .choice { opacity: .72; }
 #dialog.light .choice.lsel { opacity: 1; background: #3d4a3a; box-shadow: inset 0 0 0 2px var(--amber); }
+#dialog.light .choice .ltag { display: inline-block; margin: 0 6px 2px 0; padding: 1px 6px; font-size: 11px; line-height: 16px; color: #1e2630; background: var(--amber); border-radius: 3px; vertical-align: middle; }
 .endbox .ttl small.lean { display: block; font-size: 17px; color: var(--amber); margin-bottom: 4px; }
 /* 9차: 갈림길 길이 다섯 개여도 휴대폰에서 "이 길로" 단추가 늘 보이게(아래에 붙임) */
 @media (max-width: 719px) {

@@ -6,7 +6,7 @@
     restart: '새로 시작', toTitle: '처음 화면', week: '주', confirmNew: '지금 판을 지우고 새로 시작합니다', sickNow: '쉬는 중', more2: '그 밖에',
     timeline: '연차별 기록', feedback: '의견 보내기', shot: '사진', shotDone: '사진첩에 넣었습니다', shotName: '내가 찍은 사진', download: '내려받기', records: '쌓인 기록', skipYears: '해가 지났습니다', perWeek: '주마다', none: '없음',
     goalHead: '올해 목표', goalOk: '이룸', goalFail: '못 이룸', slots: '고른 칸', locked: '잠김', need: '필요', now: '지금', grade: '목표 달성',
-    done: '마쳤습니다', from: '에서', to: '로', slow: '일이 오면 1×로', auto: '자동', autoOn: '자동 켬', autoIn: '초 뒤 자동으로 고릅니다', readIn: '초 뒤 넘어갑니다 · 누르면 바로', pickTag: '고르기', goalTag: '목표', autoStop: '내가 고르기', terms: '용어 도감', termNew: '새 용어', termLocked: '아직 못 본 용어', nearLimit: '한계가 가깝습니다',
+    done: '마쳤습니다', from: '에서', to: '로', slow: '일이 오면 1×로', auto: '자동', autoOn: '자동 켬', autoIn: '초 뒤 자동으로 고릅니다', readIn: '초 뒤 넘어갑니다 · 누르면 바로', pickTag: '고르기', lightTag: '자동으로 고름', goalTag: '목표', autoStop: '내가 고르기', terms: '용어 도감', termNew: '새 용어', termLocked: '아직 못 본 용어', nearLimit: '한계가 가깝습니다',
     navDeep: '기록', navBook: '도감', album: '사진첩', albumEmpty: '아직 찍은 사진이 없습니다.', shopHead: '가게', shopDone: '다 봤습니다',
     owned: '들임', locked2: '아직', relUp: '사이가 가까워졌습니다', relDown: '사이가 조금 멀어졌습니다', rel: '관계', people: '함께한 사람들',
     prev: '앞', next: '뒤', deco: '방에 들인 것', wallet: '지갑' };
@@ -493,7 +493,7 @@
   function markLight() {
     var dl = $('dialog'); if (lightIdx < 0 || !dl) return;
     dl.classList.add('light');
-    var b = dl.querySelector('[data-choice="' + lightIdx + '"]'); if (b) b.classList.add('lsel');
+    var b = dl.querySelector('[data-choice="' + lightIdx + '"]'); if (b) { b.classList.add('lsel'); if (!b.querySelector('.ltag')) b.insertAdjacentHTML('afterbegin', '<span class="ltag">' + esc(E.lightTag) + '</span>'); } // v18: 엔진이 고른 쪽임을 적는다
   }
   var autoDue = 0, autoKind = null, AUTO_WAIT = 5000, readMode = false, readHold = 0, holdAt = 0;
   var NOREAD = ['cards', 'assign', 'shop', 'cross', 'collapse', 'ending', 'weekend', 'low'];
