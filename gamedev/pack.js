@@ -69,7 +69,7 @@
     STAGES: ST,
     SKIP: function (a, b) { var s = D.SKIPS.filter(function (x) { return x.from === a.year && x.to === b.year; })[0]; return s ? s.text : ''; },
     BAL: {
-      weekMs: B.weekMs, regen: B.regen, vacRegen: B.vacRegen, stageRegen: B.stageRegen, taskDue: 6,
+      weekMs: B.weekMs, regen: B.regen * 1.1, vacRegen: B.vacRegen, stageRegen: B.stageRegen, taskDue: 6,
       pendingStress: B.pendingStress * 1.2, rates: (function () { var r = {}; Object.keys(B.rates).forEach(function (k) { r[k] = B.rates[k] * 0.8; }); return r; })(), monthBusy: B.monthBusy,
       overlapFrom: 4, overlapRate: 0.15,
       sickWeeks: D.COLLAPSE.sickWeeks || 3, sickHp: B.sickHp, sickRegen: 14, sickCoin: D.COLLAPSE.sickCoin, leaveHp: B.leaveHp, leaveTo: 'sem', yearHp: 75, firstBusy: 1.4,
@@ -127,7 +127,7 @@
   }
   P.fixedNow = fixed;
   /* 출시: 그 해에 고른 것들이 판매 배율이 됨 */
-  var FLAGS_AT = { y4: ['cut', 'bigScope', 'early', 'dateClash', 'dateMove', 'priceLow', 'priceHigh', 'aiHidden', 'mobile'], y8: ['pub'], y12: [] };
+  var FLAGS_AT = { y4: ['cut', 'bigScope', 'early', 'dateClash', 'dateMove', 'dateEarly', 'priceLow', 'priceHigh', 'aiHidden', 'mobile'], y8: ['pub'], y12: [] };
   function release(S, A, rel) {
     var p = curPath(S);
     S.cnt.games = (S.cnt.games || 0) + 1; S.dev = 0; // 다음 게임 진척은 처음부터

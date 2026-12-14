@@ -140,7 +140,7 @@
     { stage: 'y8', week: 23, name: '별빛 정비소', need: Number(ENVD.GD_N2 || 12) },
     { stage: 'y12', week: 19, name: '별빛 정비소 2', need: Number(ENVD.GD_N3 || 10) }
   ];
-  D.SALES_FLAG = { cut: 1.0, bigScope: 1.12, early: 0.85, dateClash: 0.75, dateMove: 1.05, priceLow: 0.9, priceHigh: 1.1, pub: 0.6, mobile: 1.1, aiHidden: 0.9, copyFix: 1.0 };
+  D.SALES_FLAG = { cut: 1.0, bigScope: 1.12, early: 0.85, dateClash: 0.75, dateMove: 1.05, dateEarly: 0.95, priceLow: 0.9, priceHigh: 1.1, pub: 0.6, mobile: 1.1, aiHidden: 0.9, copyFix: 1.0 };
 
   /* ---------- 숫자 균형 ---------- */
   D.BAL = {
@@ -371,7 +371,7 @@
   /* 고른 선택이 남기는 지속 효과(판매 배율은 SALES_FLAG) */
   D.FLAGS = {
     blackbox: {}, freeArt: {}, paidArt: {}, aiArt: {}, hidden: {}, declared: {}, jamGame: {}, jamWin: {},
-    bizLate: {}, bizOK: {}, cut: {}, bigScope: {}, early: {}, dateClash: {}, dateMove: {}, priceLow: {}, priceHigh: {},
+    bizLate: {}, bizOK: {}, cut: {}, bigScope: {}, early: {}, dateClash: {}, dateMove: {}, dateEarly: {}, priceLow: {}, priceHigh: {},
     pub: {}, selfPub: {}, mobile: {}, granted: {}, sequel: {}, aiHidden: {}, aiOpen: { gain: { fans: 0.05 } }, copyFix: {},
     shareRev: { gain: { coin: -1 } }, hiredDohyun: { gain: { coin: -8, skill: 0.1 } }, borrowed: { gain: { coin: -2 } },
     taxPro: {}, keepKey: {}, awarded: {},
@@ -452,8 +452,8 @@
       title: '이게 게임이냐는 댓글',
       text: '놀이판에 올린 게임에 "이게 게임이냐"는 댓글이 달렸습니다. 아래에 좋아요가 일곱 개 붙었습니다.',
       choices: [
-        { label: '무엇이 아쉬웠는지 묻는다', fx: { hp: -2 }, flag: 'askedFeedback',
-          out: [{ p: 0.6, fx: { fans: 3, skill: 0.5 }, news: '"처음 10초에 뭘 할지 모르겠다"는 답이 왔습니다. 고칠 곳이 생겼습니다.' },
+        { label: '무엇이 아쉬웠는지 묻는다', fx: { hp: -2 },
+          out: [{ p: 0.6, fx: { fans: 3, skill: 0.5 }, news: '"처음 10초에 뭘 할지 모르겠다"는 답이 왔습니다. 고칠 곳이 생겼습니다.', flag: 'askedFeedback' },
                 { p: 0.4, fx: { fans: -1 }, news: '답은 오지 않았고 좋아요만 하나 늘었습니다.' }] },
         { label: '답하지 않는다', fx: {},
           out: [{ p: 0.7, fx: {}, news: '댓글은 아래로 밀려 내려갔습니다.' }, { p: 0.3, fx: { fans: -2 }, news: '비슷한 댓글이 두 개 더 달렸습니다.' }] },
@@ -538,14 +538,15 @@
     /* 4년차: 첫 출시 */
     { id: 'artRights', year: 4, week: 4, tag: '그림',
       cond: function (S) { return !!S.flags.freeArt || !!S.flags.paidArt; },
-      alt: [{ when: function (S) { return !!S.flags.paidArt; }, text: '출시 소식을 들은 도현이 "팔 거면 그림 이야기는 어떻게 하지" 하고 묻습니다. 3년 전 그림을 쓰는 범위를 한 줄로 적어 둔 종이가 있습니다.' }],
+      alt: [{ when: function (S) { return !!S.flags.paidArt; }, text: '출시 소식을 들은 도현이 "팔 거면 이야기가 좀 다르지 않나" 하고 묻습니다. 3년 전 그림 값을 치르며 쓰는 범위를 한 줄로 적어 둔 종이가 있는데, 게임을 판다는 말은 없습니다.' }],
       title: '판매 게임의 그림',
       text: '출시 소식을 들은 도현이 "팔 거면 이야기가 좀 다르지 않나" 하고 묻습니다. 3년 전 그림 값은 정하지 않았습니다.',
       choices: [
         { label: '판매 수익을 나눈다', fx: { fans: 1 }, flag: 'shareRev', note: '달마다 통장에서 조금씩 나감', when: function (S) { return !S.flags.paidArt; } },
         { label: '한 번에 값을 치른다', fx: { coin: -60 }, lean: 'rule', when: function (S) { return !S.flags.paidArt; } },
         { label: '그림을 새로 바꾼다', fx: { hp: -6, fans: -3 }, when: function (S) { return !S.flags.paidArt; } },
-        { label: '적어 둔 범위대로 쓴다', fx: { fans: 1 }, lean: 'rule', when: function (S) { return !!S.flags.paidArt; } }
+        { label: '적어 둔 범위대로 쓴다', fx: { fans: 1 }, lean: 'rule', when: function (S) { return !!S.flags.paidArt; } },
+        { label: '판매 기념으로 값을 더 치른다', fx: { coin: -25, fans: 3 }, lean: 'people', when: function (S) { return !!S.flags.paidArt; } }
       ] },
     { id: 'rating', year: 4, week: 9, tag: '등급분류',
       title: '등급분류 설문',
@@ -570,8 +571,9 @@
       title: '같은 주의 대작',
       text: '출시를 8주 앞두고 같은 주에 큰 회사의 신작이 나온다는 발표가 났습니다. 출시일을 공지한 지 한 달이 지났습니다.',
       choices: [
-        { label: '그대로 낸다', fx: {}, flag: 'dateClash', note: '판매 수익 −25%' },
-        { label: '2주 미룬다', fx: { hp: -3, fans: -1 }, flag: 'dateMove', note: '판매 수익 +5%' }
+        { label: '그대로 낸다', fx: { fans: 2 }, flag: 'dateClash', lean: 'rule', note: '판매 수익 −25%' },
+        { label: '2주 미룬다', fx: { hp: -3, fans: -2 }, flag: 'dateMove', note: '판매 수익 +5%' },
+        { label: '한 주 앞당겨 낸다', fx: { hp: -7, code: -2 }, flag: 'dateEarly', lean: 'self', note: '판매 수익 −5%, 마무리를 서두름' }
       ] },
     { id: 'price', year: 4, week: 19, tag: '가격',
       title: '얼마에 팔까',
@@ -598,7 +600,9 @@
       choices: [
         { label: '지금 신고하고 사과한다', fx: { hp: -5, fans: 1 }, flag: 'declared', lean: 'rule' },
         { label: '취미라고 말한다', fx: { hp: -1 },
-          out: [{ p: 0.5, fx: {}, news: '윤 팀장은 웃고 넘어갔습니다.' }, { p: 0.5, fx: { hp: -5, coin: -30 }, news: '인사팀 면담 뒤 경고를 받고 성과급이 깎였습니다.' }] }
+          out: [{ p: 0.5, fx: {}, news: '윤 팀장은 웃고 넘어갔습니다.' }, { p: 0.5, fx: { hp: -5, coin: -30 }, news: '인사팀 면담 뒤 경고를 받고 성과급이 깎였습니다.' }] },
+        { label: '인사팀에 먼저 물어본다', fx: { hp: -2 }, lean: 'rule',
+          out: [{ p: 0.6, fx: {}, news: '인사팀이 지금 신고하면 서면 주의로 끝난다고 알려 주어 신고서를 냈습니다.' }, { p: 0.4, fx: { hp: -4, coin: -15 }, news: '인사팀이 팀장에게 바로 알려 면담이 길어졌고 성과급이 조금 깎였습니다.' }] }
       ] },
     { id: 'payHold', year: 4, week: 36, tag: '정산',
       cond: function (S) { return !!S.flags.bizLate; },
@@ -617,7 +621,9 @@
       choices: [
         { label: '판매 기록을 정리해 보낸다', fx: { hp: -4 }, flag: 'keptRecords',
           out: [{ p: 0.7, delay: 6, fx: { coin: 30 }, news: '확인이 끝나 보류된 정산금이 들어왔습니다.' }, { p: 0.3, delay: 6, fx: { coin: 10 }, news: '일부는 부정 결제로 확인되어 빠지고 나머지가 들어왔습니다.' }] },
-        { label: '그동안 외주를 받는다', fx: { hp: -5, coin: 35, code: -2 } }
+        { label: '그동안 외주를 받는다', fx: { hp: -5, coin: 35, code: -2 } },
+        { label: '스토어 상담에 먼저 문의한다', fx: { hp: -2 }, lean: 'even',
+          out: [{ p: 0.5, delay: 4, fx: { coin: 25 }, news: '상담원이 보류 사유를 알려 주었고 서류 없이 확인이 끝나 정산금이 들어왔습니다.' }, { p: 0.5, delay: 8, fx: { coin: 15 }, news: '정해진 답만 반복되어 한참 기다린 뒤 일부만 먼저 들어왔습니다.' }] }
       ] },
     { id: 'incomeTax', year: 5, week: 10, tag: '세금',
       title: '5월 종합소득세',
@@ -656,7 +662,9 @@
       choices: [
         { label: '휴대폰판을 만든다', fx: { hp: -6, coin: -10 }, flag: 'mobile',
           out: [{ p: 0.6, delay: 10, fx: { coin: 50, fans: 2 }, news: '휴대폰판이 나와 첫 달 판매 수익이 들어왔습니다.' }, { p: 0.4, delay: 10, fx: { fans: -3 }, news: '작은 화면에서 조작이 불편하다는 평가가 붙었습니다.' }] },
-        { label: '컴퓨터판만 다듬는다', fx: { code: 2, fans: -1 } }
+        { label: '컴퓨터판만 다듬는다', fx: { code: 2, fans: -1 } },
+        { label: '조작 시안만 영상으로 올려 본다', fx: { hp: -2, coin: -3 }, lean: 'craft',
+          out: [{ p: 0.6, fx: { fans: 2, wish: 80 }, news: '시안 영상에 휴대폰으로 하고 싶다는 댓글이 더 붙었습니다.' }, { p: 0.4, fx: { fans: -1 }, news: '시안 조작이 어색하다는 댓글이 먼저 달렸습니다.' }] }
       ] },
     { id: 'burnout', year: 5, week: 40, tag: '번아웃',
       title: '두 달째 새벽',
@@ -710,7 +718,9 @@
       choices: [
         { label: '키를 바꾸고 기록을 지운다', fx: { hp: -6, code: 4 }, lean: 'rule' },
         { label: '저장소만 비공개로 돌린다', fx: { hp: -1 }, flag: 'keepKey',
-          out: [{ p: 0.7, fx: {}, news: '별일 없이 지나갔습니다.' }, { p: 0.3, delay: 3, fx: { coin: -60 }, news: '누군가 그 키로 서버를 써서 요금이 청구되었습니다.' }] }
+          out: [{ p: 0.7, fx: {}, news: '별일 없이 지나갔습니다.' }, { p: 0.3, delay: 3, fx: { coin: -60 }, news: '누군가 그 키로 서버를 써서 요금이 청구되었습니다.' }] },
+        { label: '결제 서버 쪽에 알려 키를 폐기시킨다', fx: { hp: -3, code: 2 }, lean: 'people',
+          out: [{ p: 0.8, fx: {}, news: '결제 서버 쪽에서 키를 폐기하고 새 키를 보내 주었습니다.' }, { p: 0.2, fx: { coin: -10 }, news: '키를 바꾸는 동안 하루 결제가 막혀 환불 문의가 들어왔습니다.' }] }
       ] },
     /* 8년차: 두 번째 게임 출시 */
     { id: 'grantUse', year: 8, week: 6, tag: '지원사업',
@@ -745,9 +755,9 @@
       title: '도현의 퇴사',
       text: '도현이 회사를 그만둔다며 같이 일하고 싶다고 합니다. 그림이 늘 모자랐습니다. 월급을 줄 수 있을지가 문제입니다.',
       choices: [
-        { label: '함께 일하자고 한다', fx: { fans: 2 }, flag: 'hiredDohyun', note: '달마다 통장에서 인건비가 나감' },
+        { label: '함께 일하자고 한다', fx: { fans: 2, hp: -2 }, flag: 'hiredDohyun', note: '달마다 통장에서 인건비가 나감' },
         { label: '외주로 일을 맡긴다', fx: { coin: -20, fans: 1 } },
-        { label: '지금은 어렵다고 한다', fx: { hp: -1 } }
+        { label: '지금은 어렵다고 한다', fx: { hp: 1, fans: -1 } }
       ] },
     /* 10년차 */
     { id: 'console', year: 10, week: 12, tag: '이식',
@@ -767,7 +777,9 @@
         { label: '쓰는 방식을 글로 밝힌다', fx: { hp: -3 }, flag: 'aiOpen', lean: 'rule', lean: 'rule',
           out: [{ p: 0.7, fx: { fans: 3 }, news: '어떻게 쓰는지 알게 되어 좋았다는 댓글이 많았습니다.' }, { p: 0.3, fx: { fans: -3 }, news: 'AI를 썼다는 말만 잘려 퍼졌습니다.' }] },
         { label: '답하지 않는다', fx: {},
-          out: [{ p: 0.6, fx: {}, news: '논쟁은 며칠 뒤 가라앉았습니다.' }, { p: 0.4, fx: { fans: -4 }, news: '답이 없다는 것이 다시 이야깃거리가 되었습니다.' }] }
+          out: [{ p: 0.6, fx: {}, news: '논쟁은 며칠 뒤 가라앉았습니다.' }, { p: 0.4, fx: { fans: -4 }, news: '답이 없다는 것이 다시 이야깃거리가 되었습니다.' }] },
+        { label: '다음 게임 소개에 함께 적겠다고 한다', fx: { hp: -1 }, lean: 'even',
+          out: [{ p: 0.5, fx: { fans: 1 }, news: '다음 소개 글에서 답하겠다고 하자 기다려 보겠다는 댓글이 달렸습니다.' }, { p: 0.5, fx: { fans: -2 }, news: '지금 답이 없다며 불만 글이 하나 더 올라왔습니다.' }] }
       ] },
     { id: 'buyout', year: 10, week: 38, tag: '인수',
       title: 'IP를 사겠다는 회사',
@@ -851,7 +863,9 @@
       text: '잼에서 시작한 게임이 커지면서 48시간 동안 급히 짠 코드가 발목을 잡습니다. 새 기능 하나 붙일 때마다 두 군데가 깨집니다.',
       choices: [
         { label: '리팩터링에 한 달 쓴다', fx: { hp: -6, code: 6 }, flag: 'jamClean', note: '한 달 동안 새 기능은 없음' },
-        { label: '그대로 쌓아 올린다', fx: { fans: 1, code: -4 } }
+        { label: '그대로 쌓아 올린다', fx: { fans: 1, code: -4 } },
+        { label: '깨지는 두 군데만 새로 짠다', fx: { hp: -3, code: 2 }, lean: 'craft',
+          out: [{ p: 0.6, fx: { code: 2 }, news: '두 군데를 새로 짜자 새 기능을 붙일 때 깨지는 곳이 하나로 줄었습니다.' }, { p: 0.4, fx: { code: -1 }, news: '고친 곳 옆의 다른 코드가 같이 깨졌습니다.' }] }
       ] },
     { id: 'keyBack', year: 8, week: 22, tag: '하드코딩',
       cond: function (S) { return !!S.flags.keepKey; },
@@ -905,11 +919,11 @@
     { id: 'secondStart', year: 8, week: 3, text: '두 번째 게임 「별빛 정비소」의 출시 예정 페이지를 열었습니다. 첫 게임 플레이어 몇 명이 바로 찜했습니다.', fx: {}, spawn: ['post', 'make'] },
     /* 앞 선택이 돌아오는 소식(읽기 창) */
     { id: 'soundProBack', year: 5, week: 3, echo: true, cond: function (S) { return !!S.flags.soundPro; }, title: '작곡가의 메일', text: '3년 전 외주를 맡겼던 작곡가가 업데이트에 쓰라며 짧은 곡을 하나 더 보내 왔습니다.', fx: { fans: 2 } },
-    { id: 'cleanMusicBack', year: 4, week: 7, echo: true, cond: function (S) { return !!S.flags.cleanMusic; }, title: '음악 출처 서류', text: '심사에서 음악 출처 서류를 요구했습니다. 영수증과 사용 허락이 있어 바로 넘어갔습니다.', fx: { hp: 2 } },
+    { id: 'cleanMusicBack', year: 4, week: 7, echo: true, cond: function (S) { return !!S.flags.cleanMusic; }, title: '음악 출처 서류', text: '심사에서 음악 출처 서류를 요구했습니다. 산 곡의 영수증이나 직접 만든 곡의 작업 기록이 있어 바로 넘어갔습니다.', fx: { hp: 2 } },
     { id: 'waitFestBack', year: 4, week: 11, echo: true, cond: function (S) { return !!S.flags.waitFest; }, title: '체험판 축제 신청', text: '지난 축제를 넘기며 다듬어 둔 체험판으로 이번 신청을 냈습니다. 바로 선정되었습니다.', fx: { wish: 200 } },
     { id: 'coreFixBack', year: 3, week: 44, echo: true, cond: function (S) { return !!S.flags.coreRewritten || !!S.flags.jamClean; }, title: '체험판 점검', text: '충돌 처리와 뼈대를 다시 짜 둔 덕에 점검에서 막힌 곳이 없었습니다.', fx: { code: 2 } },
     { id: 'handCodeBack', year: 3, week: 8, echo: true, cond: function (S) { return !!S.flags.handCode; }, title: '손으로 짠 코드', text: '손으로 짠 코드가 쌓이니 AI가 낸 오류가 눈에 먼저 들어옵니다.', fx: { code: 2 } },
-    { id: 'declaredBack', year: 4, week: 33, echo: true, cond: function (S) { return !!S.flags.declared && !S.flags.hidden; }, title: '겸업 신고 기록', text: '기사를 본 윤 팀장이 신고서 사본을 확인하고는 잘 되고 있느냐고만 물었습니다.', fx: { hp: 2, fans: 1 } },
+    { id: 'declaredBack', year: 4, week: 33, echo: true, cond: function (S) { return !!S.flags.declared && !S.flags.hidden; }, title: '겸업 신고 기록', text: '게임 출시 소식을 들은 윤 팀장이 신고서 사본을 확인하고는 잘 되고 있느냐고만 물었습니다.', fx: { hp: 2, fans: 1 } },
     { id: 'bizOKBack', year: 4, week: 37, echo: true, cond: function (S) { return !!S.flags.bizOK; }, title: '첫 정산', text: '등록 서류를 미리 낸 덕에 첫 정산금이 제날짜에 들어왔습니다.', fx: { coin: 15 } },
     { id: 'patchTrustBack', year: 5, week: 4, echo: true, cond: function (S) { return !!S.flags.patchNotes; }, title: '환불 문의', text: '패치노트를 꾸준히 올려 온 덕에 환불 문의에 링크 하나로 답했습니다.', fx: { hp: 1, fans: 2 } },
     { id: 'taxProBack', year: 6, week: 11, echo: true, cond: function (S) { return !!S.flags.taxPro; }, title: '두 번째 5월', text: '세무사가 지난해 자료를 이어 받아 신고를 하루 만에 끝냈습니다.', fx: { hp: 3 } },

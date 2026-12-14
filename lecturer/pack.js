@@ -69,10 +69,10 @@
     SKIP: function (a, b) { var s = D.SKIPS.filter(function (x) { return x.from === a.year && x.to === b.year; })[0]; return s ? s.text : ''; },
     BAL: {
       weekMs: B.weekMs, regen: B.regen, vacRegen: B.vacRegen, stageRegen: B.stageRegen, taskDue: 6,
-      pendingStress: B.pendingStress * 1.2, rates: (function () { var r = {}; Object.keys(B.rates).forEach(function (k) { r[k] = B.rates[k] * 0.8; }); return r; })(), monthBusy: B.monthBusy,
+      pendingStress: B.pendingStress * 1.3, rates: (function () { var r = {}; Object.keys(B.rates).forEach(function (k) { r[k] = B.rates[k] * 1.0; }); return r; })(), monthBusy: B.monthBusy,
       overlapFrom: 4, overlapRate: 0.15,
-      sickWeeks: D.COLLAPSE.sickWeeks || 3, sickHp: B.sickHp, sickRegen: 14, sickCoin: D.COLLAPSE.sickCoin, leaveHp: B.leaveHp, leaveTo: 'sem', yearHp: 75, firstBusy: 1.4,
-      rateMul: 0.45, rateCap: 0.3, pileAt: 2, termGain: 1, overStress: 0, overSteps: [3, 7, 13, 21], autoWait: 1, autoGood: 70, autoCards: 1, autoGoalW: 1.5, drift: { ids: ['req', 'stu'], to: 60, rate: 0.03 },
+      sickWeeks: D.COLLAPSE.sickWeeks || 3, sickHp: B.sickHp, sickRegen: 14, sickCoin: D.COLLAPSE.sickCoin, leaveHp: B.leaveHp, leaveTo: 'sem', yearHp: 75, firstBusy: 4,
+      rateMul: 0.45, rateCap: 0.5, pileAt: 1, termGain: 1, overStress: 0, overSteps: [3, 7, 13, 21], autoWait: 1, autoGood: 70, autoCards: 1, autoGoalW: 1.5, drift: { ids: ['req', 'stu'], to: 60, rate: 0.03 },
       missMul: 1.35, cardMul: 0.85, slots: 3, tutFx: { hp: -3, skill: 2 },
       low: [{ res: 'req', below: B.lowReqAt, task: 'contact', add: B.lowReqRate }, { res: 'stu', below: B.lowStuAt, task: 'ask', add: B.lowReqRate }]
     },
