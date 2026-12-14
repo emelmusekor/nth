@@ -251,7 +251,7 @@
       title: '쉬는 시간 다툼 뒤',
       text: '쉬는 시간에 지호와 서준이가 밀치다 지호 무릎이 까졌습니다. 둘 다 사과했고 보건실도 다녀왔습니다. 퇴근까지 30분 남았습니다.',
       choices: [
-        { label: '있었던 일을 날짜와 말 그대로 적고 두 집에 전화한다', fx: { hp: -6, par: 4, kid: 3 }, note: '이후 생활지도를 빨리 넘길 때 위험이 줄어듦', flag: 'recordHabit', lean: 'rule' },
+        { label: '있었던 일을 날짜와 말 그대로 적고 두 집에 전화한다', fx: { hp: -6, par: 4, kid: 3, skill: -2 }, note: '퇴근이 늦어져 수업 준비가 밀림, 이후 생활지도를 빨리 넘길 때 위험이 줄어듦', flag: 'recordHabit', lean: 'rule' },
         { label: '사과로 끝났으니 내일 알림장에 짧게 쓴다', fx: { hp: 3, kid: -2 },
           out: [{ p: 0.6, fx: {}, news: '별일 없이 지나갔습니다.' }, { p: 0.4, delay: 2, fx: { par: -8, hp: -6 }, news: '지호 어머니가 왜 그날 연락이 없었냐고 전화하셨습니다.' }] }
       ] },
@@ -262,7 +262,9 @@
       choices: [
         { label: '받는다', fx: { par: 6, hp: -8 }, note: '이후 밤 전화가 잦아짐', flag: 'nightCalls' },
         { label: '내일 아침 학교 전화로 다시 건다', fx: { hp: -2 },
-          out: [{ p: 0.7, fx: { par: 2 }, news: '아침 통화로 차분하게 이야기를 나눴습니다.' }, { p: 0.3, fx: { par: -5 }, news: '민수 어머니가 서운하다고 하셨습니다.' }] }
+          out: [{ p: 0.7, fx: { par: 2 }, news: '아침 통화로 차분하게 이야기를 나눴습니다.' }, { p: 0.3, fx: { par: -5 }, news: '민수 어머니가 서운하다고 하셨습니다.' }] },
+        { label: '받지 않고 다음 날 교감 선생님께 알려 학교 창구로 넘긴다', fx: { hp: -1, par: -2, staff: 1 }, lean: 'rule',
+          out: [{ p: 0.7, fx: { par: 1 }, flag: 'nightTeam', news: '민원대응팀이 민수 어머니와 낮 시간에 통화를 잡아 주었습니다.' }, { p: 0.3, fx: { par: -3 }, news: '민수 어머니가 담임에게 직접 말하고 싶었다며 서운해하셨습니다.' }] }
       ] },
     { id: 'duty', year: 1, week: 45, tag: '업무분장',
       title: '막내의 업무',
@@ -270,7 +272,9 @@
       choices: [
         { label: '맡는다', fx: { hp: -5, staff: 3 }, note: '내년 업무가 방송으로 정해짐, 행정 일감이 늘고 동료 도움이 쉬워짐, 행사 날 방송 사고 위험', flag: 'dutyBroad' },
         { label: '다른 업무를 먼저 제안한다', fx: { hp: -1, staff: -3 },
-          out: [{ p: 0.6, fx: {}, news: '제안이 받아들여졌습니다. 업무를 고를 수 있습니다.' }, { p: 0.4, fx: { hp: -3 }, news: '방송에 업무 하나가 더 붙었습니다.', flag: 'dutyBroadPlus' }] }
+          out: [{ p: 0.6, fx: {}, news: '제안이 받아들여졌습니다. 업무를 고를 수 있습니다.' }, { p: 0.4, fx: { hp: -3 }, news: '방송에 업무 하나가 더 붙었습니다.', flag: 'dutyBroadPlus' }] },
+        { label: '막내 한 사람이 맡지 말고 돌아가며 맡자고 제안한다', fx: { hp: -2, staff: -1 }, lean: 'rule',
+          out: [{ p: 0.5, fx: { staff: 2 }, flag: 'dutyRotate', news: '내년부터 돌아가며 맡기로 했습니다. 업무를 고를 수 있습니다.' }, { p: 0.5, fx: { hp: -3, staff: -1 }, flag: 'dutyBroad', news: '올해는 방송을 맡고 내년부터 돌아가며 정하기로 했습니다.' }] }
       ] },
     { id: 'fieldtrip', year: 2, week: 28, tag: '안전',
       title: '현장체험학습 인솔',
@@ -289,7 +293,9 @@
       choices: [
         { label: '맡는다', fx: { hp: -3 }, note: '내년부터 연구학교, 가산점이 쌓이고 공문이 늘어남, 연구학교 업무 카드가 열림', flag: 'research' },
         { label: '올해는 담임에 집중하겠다고 말씀드린다', fx: {},
-          out: [{ p: 0.7, fx: {}, news: '교감 선생님이 그러라고 하셨습니다.' }, { p: 0.3, fx: { perf: -3 }, news: '교감 선생님이 조금 서운해하셨습니다.' }] }
+          out: [{ p: 0.7, fx: {}, news: '교감 선생님이 그러라고 하셨습니다.' }, { p: 0.3, fx: { perf: -3 }, news: '교감 선생님이 조금 서운해하셨습니다.' }] },
+        { label: '공모 실무 대신 수업 공개 발표만 맡겠다고 말씀드린다', fx: { hp: -3, skill: 2 }, lean: 'craft',
+          out: [{ p: 0.6, fx: { staff: 1 }, news: '교감 선생님이 공개 발표를 중심으로 신청서를 써 보겠다고 하셨습니다.' }, { p: 0.4, fx: { perf: -2 }, news: '실무를 맡을 사람이 없어 교감 선생님이 신청을 접으셨습니다.' }] }
       ] },
     { id: 'sgrec', year: 3, week: 44, tag: '평가',
       title: '생활기록부 마감',
@@ -298,14 +304,16 @@
       choices: [
         { label: '관찰 기록을 다시 보며 한 명씩 쓴다', fx: { hp: -14, par: 3, perf: 2 }, flag: 'sgCareful', lean: 'rule' },
         { label: '예시 문장을 고쳐 빨리 채운다', fx: { hp: -4 },
-          out: [{ p: 0.6, fx: {}, news: '마감에 맞췄습니다.' }, { p: 0.4, fx: { par: -6, perf: -2 }, news: '다른 아이와 문장이 같다는 문의가 왔습니다. 고칠 수 없습니다.' }] }
+          out: [{ p: 0.6, fx: {}, news: '마감에 맞췄습니다.' }, { p: 0.4, fx: { par: -6, perf: -2 }, news: '다른 아이와 문장이 같다는 문의가 왔습니다. 고칠 수 없습니다.' }] },
+        { label: '동학년과 쓴 문장을 서로 바꿔 읽고 겹치는 것을 고친다', fx: { hp: -8, staff: 2 }, lean: 'people',
+          out: [{ p: 0.7, fx: { par: 2 }, flag: 'sgPeer', news: '바꿔 읽는 동안 겹치는 문장을 찾아 고쳤습니다.' }, { p: 0.3, fx: { hp: -3 }, news: '동학년도 마감 주라 읽어 줄 시간이 모자랐습니다.' }] }
       ] },
     { id: 'abuse', year: 3, week: 13, tag: '생활지도',
       title: '신고하겠다는 말',
       real: '2023년 9월 교권 관련 법 개정으로 정당한 생활지도는 아동학대로 보지 않습니다. 아동학대 신고가 들어오면 교육감이 의견을 냅니다.',
       text: '수업 중 친구를 계속 놀리는 도윤이를 교실 뒤로 불러 따로 이야기했습니다. 다음 날 도윤이 아버지가 아이를 망신 줬다며 신고하겠다고 합니다.',
       choices: [
-        { label: '지도한 내용과 시간을 정리해 교감 선생님께 보고한다', fx: { hp: -5 }, flag: 'abuseReport', lean: 'rule',
+        { label: '지도한 내용과 시간을 정리해 교감 선생님께 보고한다', fx: { hp: -5, skill: -1 }, flag: 'abuseReport', lean: 'rule', note: '기록을 쓰느라 수업 준비 시간이 줄어듦',
           out: [{ p: 0.8, fx: { kid: 2 }, news: '학교가 함께 대응하기로 했습니다.' }, { p: 0.2, fx: { par: -5 }, news: '도윤이 아버지가 한동안 불편해하셨습니다.' }] },
         { label: '직접 만나 사과부터 한다', fx: { hp: -10, kid: -4 }, note: '반 아이들이 지도가 흔들린다고 느낌',
           out: [{ p: 0.5, fx: { par: 6 }, news: '이야기가 잘 풀렸습니다.' }, { p: 0.5, fx: { par: -6 }, news: '사과가 잘못을 인정한 것처럼 받아들여졌습니다.' }] },
@@ -319,13 +327,13 @@
       alt: [{ when: function (S) { return S.flags.abuseReport; },
         text: '한 학생이 욕설을 하며 교과서를 던졌습니다. 다른 아이들이 보고 있습니다. 작년 보고 양식이 파일에 남아 있습니다.' }],
       choices: [
-        { label: '수업을 멈추고 아이들을 안정시킨 뒤 교권보호 절차를 밟는다', fx: { hp: -10, kid: 4 }, lean: 'rule',
+        { label: '수업을 멈추고 아이들을 안정시킨 뒤 교권보호 절차를 밟는다', fx: { hp: -10, kid: 4, skill: -2 }, lean: 'rule', note: '그날 진도가 밀림',
           out: [{ p: 0.7, fx: { par: 2 }, news: '학교가 절차대로 함께 대응했습니다.' }, { p: 0.3, fx: { par: -3 }, news: '해당 학생 보호자가 절차에 반발했습니다.' }] },
         { label: '그 자리에서 끝까지 지도한다', fx: { hp: -8 },
           out: [{ p: 0.5, fx: { kid: 3 }, news: '교실이 차츰 가라앉았습니다.' }, { p: 0.5, fx: { kid: -6, hp: -6 }, news: '말다툼이 길어졌습니다.' }] },
         { label: '수업을 그대로 이어 가고 오늘은 넘어간다', fx: { hp: 2 },
           out: [{ p: 0.5, fx: {}, news: '며칠 지나자 교실이 가라앉았습니다.' }, { p: 0.5, delay: 5, fx: { hp: -12, kid: -5 }, news: '그날 일이 마음에 남아 한동안 잠을 설쳤습니다. 아이들도 그 일을 기억합니다.' }] },
-        { label: '작년 양식대로 기록해 교권보호 절차를 밟는다', fx: { hp: -5, kid: 2 }, lean: 'rule', when: function (S) { return S.flags.abuseReport; },
+        { label: '작년 양식대로 기록해 교권보호 절차를 밟는다', fx: { hp: -7, kid: 2, skill: -1 }, lean: 'rule', note: '양식이 학생 상황에 딱 맞지 않을 수 있음', when: function (S) { return S.flags.abuseReport; },
           out: [{ p: 0.7, fx: { par: 2 }, news: '학교가 절차대로 함께 대응했습니다.' }, { p: 0.3, fx: { par: -3 }, news: '해당 학생 보호자가 절차에 반발했습니다.' }] }
       ] },
     { id: 'openclass', year: 2, week: 5, tag: '수업',
@@ -335,7 +343,9 @@
         { label: '평소 수업을 다듬어 보여 준다', fx: { hp: -4 },
           out: [{ p: 0.7, fx: { par: 4 }, news: '편안한 수업이었다는 이야기를 들었습니다.' }, { p: 0.3, fx: {}, news: '무난하게 끝났습니다.' }] },
         { label: '새 활동을 짜서 두 번 연습한다', fx: { hp: -12, skill: 6 },
-          out: [{ p: 0.6, fx: { par: 8, perf: 2 }, news: '아이들이 끝까지 몰입했습니다.' }, { p: 0.4, fx: { par: -2 }, news: '활동이 시간 안에 끝나지 않았습니다.' }] }
+          out: [{ p: 0.6, fx: { par: 8, perf: 2 }, news: '아이들이 끝까지 몰입했습니다.' }, { p: 0.4, fx: { par: -2 }, news: '활동이 시간 안에 끝나지 않았습니다.' }] },
+        { label: '동학년과 수업을 같이 짜서 같은 날 나란히 연다', fx: { hp: -8, staff: 3 }, lean: 'people',
+          out: [{ p: 0.6, fx: { par: 5 }, flag: 'openTogether', news: '학부모들이 학년이 함께 준비한 수업이라며 반겼습니다.' }, { p: 0.4, fx: { hp: -3, par: -1 }, news: '선생님마다 활동이 달라 조율에 시간이 많이 들었습니다.' }] }
       ] },
     { id: 'bonus', year: 5, week: 4, tag: '성과급',
       title: '성과상여금 등급 통지',
