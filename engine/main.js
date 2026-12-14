@@ -111,7 +111,7 @@
       if (q) { if (!sheet && $('full').className.indexOf('on') < 0 && (!openKind || openKind !== q.kind + (q.id || '') + S.queue.length)) showQueue(); }
       else if (!S.ended && !sheet && speed > 0 && !C.tutOn(P, S) && $('full').className.indexOf('on') < 0 && !fbBusy()) { // 창이 떠 있는 동안은 주가 흐르지 않는다
         acc += dt;
-        var ms = (WEEK_MS[paceSp()] || WEEK_MS[1]) * (C.isVac(P, S.w) && !S.tasks.length ? 0.7 : 1); // 일이 없는 방학 주는 조금 빨리 지나간다
+        var ms = (WEEK_MS[paceSp()] || WEEK_MS[1]) * C.weekK(P, S) * (C.isVac(P, S.w) && !S.tasks.length ? 0.7 : 1); // v18: 묶음이 한 주 길이 배율(BAL.weekK, 숫자 또는 단계별, 기본 1)을 줄 수 있다 // 일이 없는 방학 주는 조금 빨리 지나간다
         if (acc >= ms) { acc = 0; step(); }
       }
     }

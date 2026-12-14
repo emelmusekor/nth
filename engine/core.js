@@ -749,6 +749,8 @@
     if (typeof v === 'number') return v; if (!v || !v.length) return 1;
     var out = 1; v.forEach(function (x) { if (sidx(P, x[0]) <= S.si) out = x[1]; }); return out;
   }
+  /* v18: 한 주 길이 배율. BAL.weekK 가 숫자면 그대로, [[단계 id, 배율], …] 이면 그 단계부터. 없으면 1(전과 같음). 화면(main.js)과 sim 이 함께 쓴다 */
+  function weekK(P, S) { var v = P.BAL && P.BAL.weekK; if (!v) return 1; return S ? stageVal(P, S, v) : (typeof v === 'number' ? v : 1); }
   function scaleFx(P, fx, mul, hm) {
     if (!fx) return fx; var hp = hpId(P), o = {};
     Object.keys(fx).forEach(function (k) {
@@ -1088,7 +1090,7 @@
     WPY: WPY, r1: r1, clamp: clamp, rnd: rnd, groupOpen: groupOpen, stageOf: stageOf, resName: resName,
     slots: slots, tutOn: tutOn, goalNow: goalNow, goalCount: goalCount, goalCheck: goalCheck,
     fix: fix, buy: buy, shopList: shopList, photo: photo, hold: hold, sidx: sidx, person: person,
-    lightPick: lightPick, lightSec: lightSec, rI: rI, intFx: intFx, leanPre: leanPre, leansOf: leansOf, leanTop: leanTop, endTitle: endTitle, leanEnd: leanEnd, goalTask: goalTask, quickRisk: quickRisk
+    lightPick: lightPick, lightSec: lightSec, weekK: weekK, rI: rI, intFx: intFx, leanPre: leanPre, leansOf: leansOf, leanTop: leanTop, endTitle: endTitle, leanEnd: leanEnd, goalTask: goalTask, quickRisk: quickRisk
   };
   root.FPCore = FPCore;
   if (typeof module !== 'undefined' && module.exports) module.exports = FPCore;
