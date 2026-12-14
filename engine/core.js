@@ -324,7 +324,7 @@
       });
     }
     // 신뢰는 오래 두면 가운데로 조금씩 돌아온다(바닥이나 천장에 몇 해씩 붙지 않게)
-    if (B.drift) B.drift.ids.forEach(function (k) { S.res[k] = clampRes(P, k, S.res[k] + (B.drift.to - S.res[k]) * B.drift.rate); });
+    if (B.drift) { var drr = B.drift.rate; (B.drift.late || []).forEach(function (x) { if (sidx(P, x[0]) <= S.si) drr = x[1]; }); B.drift.ids.forEach(function (k) { S.res[k] = clampRes(P, k, S.res[k] + (B.drift.to - S.res[k]) * drr); }); } // drift.late [[대표 해, 비율]]: 뒤 해일수록 더 빨리 가운데로
     // 할 일 생김
     var busy = (B.monthBusy && B.monthBusy[month(P, w)]) || 1;
     if (S.si === 0) busy *= (B.firstBusy || 0.7); // 첫 해 둘째 반기는 천천히
@@ -430,7 +430,11 @@
       if (S.fired['e:' + e.id] || !weekMatch(P, S, e) || (e.cond && !e.cond(S))) return;
       S.fired['e:' + e.id] = 1;
       if (e.choices) S.queue.push({ kind: 'event', id: e.id });
-      else { applyFx(P, S, e.fx); if (e.spawn) spawnList(P, S, e.spawn); if (e.flag) S.flags[e.flag] = true; news(P, S, e.text, 'event'); }
+      else {
+        var efx = applyFx(P, S, e.fx); if (e.spawn) spawnList(P, S, e.spawn); if (e.flag) S.flags[e.flag] = true; news(P, S, e.text, 'event');
+        // echo: 앞 선택이 돌아오는 소식은 읽기 창으로 보인다(고를 것 없이 몇 초 뒤 넘어감)
+        if (e.echo) S.queue.push({ kind: 'note', head: e.title || '', text: e.text + (efx.length ? ' (' + efx.map(function (x) { var o = {}; o[x[0]] = x[1]; return fxText(P, o); }).filter(Boolean).join(', ') + ')' : ''), echo: 1 });
+      }
     });
     if (P.CROSS && st.id === P.CROSS.stage && !S.path && P.CROSS.week === S.w) S.queue.push({ kind: 'cross' });
     if (S.path && P.CROSS) {
@@ -480,7 +484,9 @@
     });
     (M.DAYS || []).forEach(function (d) {
       if (S.fired['y:' + d.id + ':' + S.si] || !moreMatch(P, S, d) || (d.cond && !d.cond(S)) || (P.hooks.dayOk && !P.hooks.dayOk(S, d))) return;
-      S.fired['y:' + d.id + ':' + S.si] = 1; put(S, { kind: 'day', id: d.id, step: 0 });
+      S.fired['y:' + d.id + ':' + S.si] = 1;
+      if (!S._tutNow && dayAgain(P, S, d)) return; // 이미 겪은 같은 행사 날은 한 줄 소식으로 지나간다
+      put(S, { kind: 'day', id: d.id, step: 0 });
     });
     var WK = M.WEEKEND;
     if (WK && (WK.weeks || []).indexOf(S.w) >= 0 && !S.fired['k:' + S.si + ':' + S.w]) {
@@ -491,6 +497,59 @@
       S.lastWk = pickd.slice();
       put(S, { kind: 'weekend', opts: pickd }, P);
     }
+  }
+  /* ---------- 9차: 가벼운 창 ----------
+     고를 것이 있어도 선택지 사이 손익 차이가 작고 뒤에 남는 것(깃발·나중 효과·할 일·관계)이 없는 창은 엔진이 고를 쪽을 정하고,
+     화면은 읽기 창처럼 몇 초 뒤 넘긴다(그 사이 다른 것을 누르면 그것을 고른다).
+     - 주말: 처음 한 번은 직접 고르고, 그 뒤로는 체력이 넉넉하면 가장 자주 고른 쪽, 모자라면 체력이 나은 쪽
+     - 행사 날 걸음: 모든 선택지가 흔적 없고 기대 효과 차이가 LIGHT_SPAN 이하
+     - 같은 글의 행사 날을 한 판에서 다시 만나면 창 없이 지난번 고른 대로 지나가고 한 줄 소식만 남는다(dayAgain)
+     묶음에서 WEEKEND.light / 행사 날·걸음의 light: false 로 끈다. */
+  var LIGHT_SPAN = 3;
+  function traceless(c) { return !c.flag && !c.spawn && typeof c.rel !== 'number' && !c.lean && !(c.out || []).some(function (o) { return o.flag || o.delay || o.spawn; }); }
+  function fxSpan(P, list) {
+    var es = list.map(expFx), keys = {}, span = 0;
+    es.forEach(function (e) { Object.keys(e).forEach(function (k) { keys[k] = 1; }); });
+    Object.keys(keys).forEach(function (k) {
+      var w = k === 'coin' ? 0.2 : isRes(P, k) ? 1 : 0; if (!w) return; // 통장 1만 원 = 0.2, 쌓이는 기록(위시리스트 같은 것)은 세지 않음
+      var v = es.map(function (e) { return e[k] || 0; });
+      span = Math.max(span, (Math.max.apply(0, v) - Math.min.apply(0, v)) * w);
+    });
+    return span;
+  }
+  function bestScore(P, S, list) { var best = 0, bs = -1e9; list.forEach(function (c, i) { if (c.off) return; var v = choiceScore(P, S, c); if (v > bs + 0.01) { bs = v; best = i; } }); return best; }
+  function lightPick(P, S, q) {
+    if (!q || S.ended || !P.MORE || tutOn(P, S)) return -1;
+    if (q.kind === 'weekend') {
+      var WK = P.MORE.WEEKEND; if (!WK || WK.light === false) return -1;
+      var ch = lookup(P, S, q).choices, tr = S.track || {};
+      if (!Object.keys(tr).length) return -1; // 첫 주말은 직접 고른다
+      var hp = S.res[hpId(P)];
+      if (hp < 50) return bestScore(P, S, ch.map(function (c) { return { fx: c.fx }; }));
+      var fav = -1, fn = 0;
+      ch.forEach(function (c, i) { var o = find(WK.opts, c.id), n = (o && tr[o.track]) || 0; if (n > fn) { fn = n; fav = i; } });
+      return fav >= 0 ? fav : bestScore(P, S, ch.map(function (c) { return { fx: c.fx }; }));
+    }
+    if (q.kind === 'day') {
+      var dy = find(P.MORE.DAYS, q.id); if (!dy || dy.light === false) return -1;
+      var sp = dy.steps[q.step || 0]; if (!sp || sp.light === false || !sp.choices || sp.choices.length < 2) return -1;
+      if (!sp.choices.every(traceless) || fxSpan(P, sp.choices) > LIGHT_SPAN) return -1;
+      return bestScore(P, S, sp.choices);
+    }
+    return -1;
+  }
+  /* 가벼운 창이 넘어가는 시간(초): 제목과 고른 선택지만 읽는 데 드는 시간, 3~5초(main.js READ 와 같은 식) */
+  function lightSec(P, S, q, i) {
+    var d = lookup(P, S, q) || {}, c = (d.choices || [])[i] || {}, n = String((d.title || '') + (c.label || '')).replace(/\s+/g, '').length;
+    return Math.max(3, Math.min(5, 2 + n * 0.08));
+  }
+  function daySig(d) { return d.name + '|' + ((d.steps[0] || {}).text || ''); }
+  function dayAgain(P, S, d) {
+    if (d.light === false) return false;
+    var done = S.dayDone && S.dayDone[daySig(d)]; if (!done) return false;
+    d.steps.forEach(function (sp, i) { var c = (sp.choices || [])[done[i] || 0]; if (c) resolveOut(P, S, c); });
+    news(P, S, d.name + ' · ' + (d.news || ''), 'good');
+    return true;
   }
   function relDelta(P, c) {
     if (typeof c.rel === 'number') return c.rel;
@@ -658,7 +717,103 @@
     return best;
   }
   function head(S) { return S.queue[0] || null; }
-  function lookup(P, S, q) {
+  /* 9차: 딜레마 모양 창(딜레마·사건·갈림길 뒤 사건·사람 이야기·면담)을 지금 상태에 맞춰 꾸민다.
+     - 선택지 when(S): 거짓이면 그 선택지는 보이지 않는다(앞 선택이 남긴 깃발로 열리는 선택지)
+     - 창 alt: [{when(S), text?, title?}] 처음 맞는 것의 글로 바꾼다(앞 선택이 글에 묻어남)
+     - BAL.dlgMul / BAL.dlgHp: 대표 해에 따라 체력 밖 수치 손익 배율, 체력 손실 배율. 숫자 또는 [[대표 해 id, 배율], ...]
+     화면 미리보기·자동 고르기·적용이 모두 이 값을 쓴다. */
+  var DLG_K = ['dilemma', 'event', 'pathEvent', 'arc', 'low'];
+  function stageVal(P, S, v) {
+    if (typeof v === 'number') return v; if (!v || !v.length) return 1;
+    var out = 1; v.forEach(function (x) { if (sidx(P, x[0]) <= S.si) out = x[1]; }); return out;
+  }
+  function scaleFx(P, fx, mul, hm) {
+    if (!fx) return fx; var hp = hpId(P), o = {};
+    Object.keys(fx).forEach(function (k) {
+      var v = fx[k];
+      if (typeof v === 'number' && k === hp && v < 0) v = r1(v * hm);
+      else if (typeof v === 'number' && k !== hp && isRes(P, k)) v = r1(v * mul);
+      o[k] = v;
+    });
+    return o;
+  }
+  function dress(P, S, q, d) {
+    if (!d || !d.choices || DLG_K.indexOf(q.kind) < 0) return d;
+    var alt = (d.alt || []).filter(function (a) { return !a.when || a.when(S); })[0];
+    var mul = stageVal(P, S, P.BAL.dlgMul), hm = stageVal(P, S, P.BAL.dlgHp);
+    if (!alt && mul === 1 && hm === 1 && !d.choices.some(function (c) { return c.when; })) return d;
+    var o = {}; Object.keys(d).forEach(function (k) { o[k] = d[k]; });
+    if (alt) { if (alt.text) o.text = alt.text; if (alt.title) o.title = alt.title; }
+    o.choices = d.choices.filter(function (c) { return !c.when || c.when(S); }).map(function (c) {
+      if (mul === 1 && hm === 1) return c;
+      var x = {}; Object.keys(c).forEach(function (k) { x[k] = c[k]; });
+      x.fx = scaleFx(P, c.fx, mul, hm);
+      if (c.out) x.out = c.out.map(function (u) { var y = {}; Object.keys(u).forEach(function (k) { y[k] = u[k]; }); y.fx = scaleFx(P, u.fx, mul, hm); return y; });
+      return x;
+    });
+    return o;
+  }
+  /* 9차: 성향. 딜레마 모양 창에서 고른 선택지가 어느 쪽인지 센다(결말의 둘째 축).
+     선택지 lean 이 있으면 그것, 없으면 같은 창의 다른 선택지와 견주어 가장 앞서는 쪽:
+     self(체력·돈을 아낌) / people(신뢰) / craft(성장 수치·쌓이는 기록). rule 같은 것은 묶음이 lean 으로 단다.
+     P.LEAN.axes{수치 id: 쪽} 로 묶음이 수치의 쪽을 바꿀 수 있다. */
+  function LEAN(P) { return P.LEAN || (P.MORE && P.MORE.LEAN) || null; }
+  function leanAxis(P, k) {
+    var ax = LEAN(P) && LEAN(P).axes; if (ax && ax[k]) return ax[k];
+    if (k === hpId(P) || k === 'coin') return 'self';
+    var lr = lvRes(P); if (lr && k === lr.id) return 'craft';
+    return isRes(P, k) ? 'people' : 'craft';
+  }
+  function leansOf(P, list) {
+    var vals = list.map(function (c) {
+      var e = expFx(c), v = { self: 0, people: 0, craft: 0 };
+      Object.keys(e).forEach(function (k) { var a = leanAxis(P, k); if (v[a] === undefined) v[a] = 0; v[a] += e[k] * (k === 'coin' ? 0.2 : 1); });
+      return v;
+    });
+    var axes = {}; vals.forEach(function (v) { Object.keys(v).forEach(function (a) { axes[a] = 1; }); });
+    return list.map(function (c, i) {
+      if (c.lean) return c.lean;
+      var best = null, bm = 0;
+      Object.keys(axes).forEach(function (a) {
+        var col = vals.map(function (v) { return v[a] || 0; }), mx = Math.max.apply(0, col), mn = Math.min.apply(0, col);
+        if (mx - mn < 1 || col[i] < mx) return; // 이 쪽에서 가장 앞서는 선택지만
+        var others = col.filter(function (x, j) { return j !== i; }), m = (col[i] - Math.max.apply(0, others)) / (mx - mn); // 다음으로 나은 것과의 차이(비율)
+        if (m > bm) { bm = m; best = a; }
+      });
+      return best;
+    });
+  }
+  function leanCount(P, S, d, a) {
+    if (!LEAN(P) || !d || !d.choices || d.choices.length < 2) return;
+    var ls = leansOf(P, d.choices), kinds = {};
+    ls.forEach(function (l) { if (l) kinds[l] = 1; });
+    if (Object.keys(kinds).length < 2) return; // 고를 쪽이 하나뿐인 창은 세지 않는다
+    S.lean = S.lean || {}; S.leanN = S.leanN || {};
+    Object.keys(kinds).forEach(function (l) { S.leanN[l] = (S.leanN[l] || 0) + 1; });
+    var my = ls[a || 0]; if (my) { S.lean[my] = (S.lean[my] || 0) + 1; S.yr.lean = S.yr.lean || {}; S.yr.lean[my] = (S.yr.lean[my] || 0) + 1; }
+  }
+  /* 가장 많이 고른 쪽: 그쪽을 고를 수 있었던 창 가운데 고른 비율이 가장 높은 쪽(4번 넘게 만난 쪽만). 0.45 아래면 'even'(두루) */
+  function leanTop(P, S) {
+    var L = S.lean || {}, N = S.leanN || {}, best = 'even', br = (LEAN(P) && LEAN(P).evenBelow) || 0.45;
+    Object.keys(N).forEach(function (l) { if (N[l] < 4) return; var r = (L[l] || 0) / N[l]; if (r > br) { br = r; best = l; } });
+    return best;
+  }
+  /* 결말 칭호: 성향 앞말 + 묶음의 칭호 */
+  function endTitle(P, S) {
+    var t = P.hooks.title ? P.hooks.title(S) : '';
+    var L = LEAN(P) && LEAN(P)[leanTop(P, S)];
+    return L && L.pre ? L.pre + ' · ' + t : t;
+  }
+  /* 결말 화면: 성향 앞말과 한 줄 */
+  function leanEnd(P, S) { var L = LEAN(P) && LEAN(P)[leanTop(P, S)]; return L ? { pre: L.pre || '', line: L.line || '' } : null; }
+  /* 해 끝 줄: 올해 가장 많이 고른 쪽 */
+  function leanYear(P, S) {
+    var Lx = LEAN(P), y = S.yr && S.yr.lean; if (!Lx || !y) return null;
+    var k = Object.keys(y).sort(function (a, b) { return y[b] - y[a]; })[0]; if (!k || !Lx[k]) return null;
+    return [Lx.row || '', Lx[k].name || k];
+  }
+  function lookup(P, S, q) { return dress(P, S, q, lookup0(P, S, q)); }
+  function lookup0(P, S, q) {
     if (q.kind === 'dilemma') return find(P.DILEMMAS, q.id);
     if (q.kind === 'event') return find(P.EVENTS, q.id);
     if (q.kind === 'pathEvent') return find(find(P.CROSS.paths, S.path).events, q.id);
@@ -696,6 +851,7 @@
       var d = lookup(P, S, q), c = (d.choices || [{ fx: d.fx, out: d.out }])[a || 0];
       if (P.TERMS) learn(P, S, [d.title, d.text, d.tag].concat((d.choices || []).map(function (x) { return x.label; })).join(' '));
       if (d.title && q.kind !== 'event') news(P, S, d.title, 'event');
+      if (d.choices) leanCount(P, S, d, a);
       r = resolveOut(P, S, c);
       r.lines.forEach(function (l) { news(P, S, l, 'event'); });
       if (P.hooks.dilemmaDone) P.hooks.dilemmaDone(S, d, a, A);
@@ -703,6 +859,7 @@
       var ar = lookup(P, S, q), ac = ar.choices[a || 0];
       if (P.TERMS) learn(P, S, [ar.title, ar.text].concat(ar.choices.map(function (x) { return x.label; })).join(' '));
       news(P, S, ar.title, 'event');
+      leanCount(P, S, ar, a);
       r = resolveOut(P, S, ac);
       r.lines.forEach(function (l) { news(P, S, l, 'event'); });
       if (ac.note) news(P, S, ac.note, 'info');
@@ -716,6 +873,7 @@
       if (P.TERMS) learn(P, S, dv.text + ' ' + dv.choices.map(function (x) { return x.label; }).join(' '));
       r = resolveOut(P, S, dc);
       r.lines.forEach(function (l) { news(P, S, l, 'event'); });
+      var sg = daySig(dv.day); S.dayDone = S.dayDone || {}; (S.dayDone[sg] = S.dayDone[sg] || [])[dv.step] = a || 0; // 같은 행사 날을 다시 만나면 이대로
       if (!dv.last) S.queue.unshift({ kind: 'day', id: q.id, step: dv.step + 1 });
       else { news(P, S, dv.day.news, 'good'); photo(P, S, dv.day.photo, true); r.dayEnd = dv.day.id; }
     } else if (q.kind === 'weekend') {
@@ -809,7 +967,7 @@
       S.yr.offer = offer;
     }
     S.yr.offer = S.yr.offer.filter(function (id) { return S.know.indexOf(id) < 0; });
-    var g = goalOf(P, S);
+    var g = goalOf(P, S), ly = leanYear(P, S); if (ly && ly[0]) rows = rows.concat([ly]);
     return { rows: rows, letter: letter, offer: S.yr.offer, last: lastY, goal: g ? { text: g.text, ok: S.yr.goal === 'ok' } : null };
   }
 
@@ -899,7 +1057,8 @@
     yearEndInfo: yearEndInfo, skipInfo: skipInfo, summary: summary, api: api, hpId: hpId, lvRes: lvRes, find: find,
     WPY: WPY, r1: r1, clamp: clamp, rnd: rnd, groupOpen: groupOpen, stageOf: stageOf, resName: resName,
     slots: slots, tutOn: tutOn, goalNow: goalNow, goalCount: goalCount, goalCheck: goalCheck,
-    fix: fix, buy: buy, shopList: shopList, photo: photo, hold: hold, sidx: sidx, person: person
+    fix: fix, buy: buy, shopList: shopList, photo: photo, hold: hold, sidx: sidx, person: person,
+    lightPick: lightPick, lightSec: lightSec, leansOf: leansOf, leanTop: leanTop, endTitle: endTitle, leanEnd: leanEnd
   };
   root.FPCore = FPCore;
   if (typeof module !== 'undefined' && module.exports) module.exports = FPCore;

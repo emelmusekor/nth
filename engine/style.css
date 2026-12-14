@@ -464,3 +464,7 @@ body.ui15 #cam { zoom: 1.5; } body.ui2 #cam { zoom: 2; }
 :root { --jtfb-bg: #2b313a; --jtfb-fg: #f1ecdd; --jtfb-accent: #f5b21a; --jtfb-accent-fg: #3e2226; --jtfb-field: #22262f; --jtfb-line: #6b7688; --jtfb-sub: #a9b4c2; --jtfb-fs: 17px; }
 .jtfb { font-family: 'Galmuri11', 'Galmuri14', sans-serif !important; border: 3px solid #6b7688; box-shadow: 0 0 0 3px #16162a; }
 .jtfb h2 { font-family: 'Galmuri14', 'Galmuri11', sans-serif; color: #f5b21a; }
+/* 9차: 가벼운 창(엔진이 고를 쪽을 정해 두고 몇 초 뒤 넘김, 다른 것을 누르면 그것을 고름) */
+#dialog.light .choice { opacity: .72; }
+#dialog.light .choice.lsel { opacity: 1; background: #3d4a3a; box-shadow: inset 0 0 0 2px var(--amber); }
+.endbox .ttl small.lean { display: block; font-size: 17px; color: var(--amber); margin-bottom: 4px; }

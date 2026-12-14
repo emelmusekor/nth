@@ -468,8 +468,10 @@
     var q = C.head(S); if (!q) return;
     openKind = q.kind + (q.id || '') + S.queue.length;
     sel = null; shownAt = performance.now();
+    lightIdx = C.lightPick ? C.lightPick(P, S, q) : -1; // 가벼운 창: 엔진이 고를 쪽을 정해 두고 읽기 창처럼 넘긴다
     var fn = VIEWS[q.kind] || VIEWS.choice;
     fn(q);
+    markLight();
     termChips(q);
     markChoose(q);
     glow();
@@ -484,10 +486,17 @@
     var t = box ? (box.textContent || '').replace(/\s+/g, '').length : 0, sec = READ.base + t * READ.perChar;
     return Math.round(Math.max(pick ? READ.pickMin : READ.min, Math.min(pick ? READ.pickMax : READ.max, sec)) * 1000);
   }
+  var lightIdx = -1;
+  /* 가벼운 창: 엔진이 고른 선택지에 표시를 달고, 넘어갈 때 그것을 누른다. 다른 것을 누르면 그것을 고른다. */
+  function markLight() {
+    var dl = $('dialog'); if (lightIdx < 0 || !dl) return;
+    dl.classList.add('light');
+    var b = dl.querySelector('[data-choice="' + lightIdx + '"]'); if (b) b.classList.add('lsel');
+  }
   var autoDue = 0, autoKind = null, AUTO_WAIT = 5000, readMode = false, readHold = 0, holdAt = 0;
   var NOREAD = ['cards', 'assign', 'shop', 'cross', 'collapse', 'ending', 'weekend', 'low'];
   function isRead(kind) {
-    if (kind === 'skip' || kind === 'note') return true;
+    if (kind === 'skip' || kind === 'note' || lightIdx >= 0) return true;
     if (NOREAD.indexOf(kind) >= 0) return false;
     var dl = $('dialog'); if (!dl) return false;
     if (kind === 'yearEnd') return !dl.querySelector('.kc');
@@ -496,7 +505,7 @@
   /* 고르는 창(선택지 둘 이상)은 읽기 창과 다른 테두리와 머리표를 단다 */
   function markChoose(q) {
     var dl = $('dialog'); if (!dl || !dl.classList.contains('dlg')) return;
-    if (['cards', 'assign', 'shop', 'yearEnd'].indexOf(q.kind) >= 0) return;
+    if (['cards', 'assign', 'shop', 'yearEnd'].indexOf(q.kind) >= 0 || lightIdx >= 0) return;
     if (dl.querySelectorAll('[data-choice]').length < 2) return;
     dl.classList.add('choose');
     var tg = dl.querySelector('.tags'); if (!tg) { var hd = dl.querySelector('.hd, h2, .title'); if (hd) { hd.insertAdjacentHTML('afterend', '<div class="tags"></div>'); tg = dl.querySelector('.tags'); } }
@@ -517,7 +526,7 @@
     readMode = ro; readHold = 0;
     var box = $('full').className.indexOf('on') >= 0 ? $('full').querySelector('.panel, .skipbox') : $('dialog');
     if (ro) trimRead(box);
-    AUTO_WAIT = waitMs(box, !ro);
+    AUTO_WAIT = lightIdx >= 0 ? Math.round(C.lightSec(P, S, C.head(S), lightIdx) * 1000) : waitMs(box, !ro);
     autoDue = performance.now() + AUTO_WAIT; autoKind = kind;
     if (!box) return;
     var n0 = Math.ceil(AUTO_WAIT / 1000);
@@ -528,14 +537,14 @@
   function autoClear() { autoDue = 0; autoKind = null; readMode = false; readHold = 0; var c = $('autocd'); if (c) c.remove(); }
   function autoDecide() {
     var kind = autoKind, ro = readMode; autoClear();
-    if (ro && kind !== 'skip') { var b1 = $('dialog') && $('dialog').querySelector('[data-choice], [data-know]'); if (b1) { shownAt = 0; b1.click(); } return; }
+    if (ro && kind !== 'skip') { var b1 = $('dialog') && $('dialog').querySelector(lightIdx >= 0 ? '[data-choice="' + lightIdx + '"]' : '[data-choice], [data-know]'); if (b1) { shownAt = 0; b1.click(); } return; }
     if (kind === 'skip') { if ($('full').className.indexOf('on') >= 0) { $('full').className = ''; $('full').innerHTML = ''; openKind = null; render(); } return; }
     var q = C.head(S); if (!q || sheet) return;
     var a = C.autoAnswer(P, S, q);
     if (q.kind === 'shop') { (a || []).forEach(function (id) { var it = C.buy(P, S, id); if (it) { S.freshDeco = it.id; SFX.play('coin'); } }); return answer(null); }
     answer(a);
   }
-  function closeDialog() { autoClear(); UI.dialog(null); $('dialog').className = 'panel'; openKind = null; }
+  function closeDialog() { lightIdx = -1; autoClear(); UI.dialog(null); $('dialog').className = 'panel'; openKind = null; }
   function answer(a, after) {
     var b = snap(), q = C.head(S);
     var r = C.answer(P, S, a);
@@ -744,11 +753,13 @@
   };
   VIEWS.ending = function () {
     var info = P.hooks.endInfo(S), ttl = P.hooks.title(S), path = S.path && C.find(P.CROSS.paths, S.path);
+    var le = C.leanEnd ? C.leanEnd(P, S) : null; // 9차: 고른 성향이 칭호 앞말과 한 줄로 붙는다
+    if (le && le.line) info.lines = [le.line].concat(info.lines || []).slice(0, 3);
     if (!S.recorded) {
       S.recorded = true;
       var rec = records(), d = new Date();
       var gq = C.goalCount(P, S);
-      rec.push({ mode: P.id, modeName: P.TITLE.title, title: ttl, goals: gq.ok + '/' + gq.all, path: path ? path.name : '', date: d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() });
+      rec.push({ mode: P.id, modeName: P.TITLE.title, title: (le && le.pre ? le.pre + ' · ' : '') + ttl, goals: gq.ok + '/' + gq.all, path: path ? path.name : '', date: d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() });
       try { localStorage.setItem('jobtycoon.records', JSON.stringify(rec.slice(-30))); localStorage.removeItem(P.save); } catch (e) {}
     }
     var tl = '<div class="tl">' + P.STAGES.map(function (st, i) {
@@ -761,7 +772,7 @@
     flipAt = 0;
     var gc = C.goalCount(P, S), tc = P.TERMS ? C.termCount(P, S) : null, tb = tc && tc.all ? tc.n / tc.all : 0, stars = gc.all ? Math.min(5, Math.round((gc.ok + tb) / gc.all * 5)) : 0; // 모은 용어는 목표 하나 몫까지 별에 보탠다
     $('full').innerHTML = '<div class="endbox panel"><div class="hd">' + esc(info.head) + '</div>' +
-      '<div class="ttl">' + esc(ttl) + '</div>' +
+      '<div class="ttl">' + (le && le.pre ? '<small class="lean">' + esc(le.pre) + '</small>' : '') + esc(ttl) + '</div>' +
       '<div class="grade" title="' + gc.ok + ' / ' + gc.all + '">' + (stars ? '★★★★★'.slice(0, stars) + '<s>' + '★★★★★'.slice(0, 5 - stars) + '</s>' : '') + '<span>' + E.grade + ' ' + gc.ok + ' / ' + gc.all + (tc ? ' · ' + E.terms + ' ' + tc.n + ' / ' + tc.all : '') + '</span></div>' +
       (path ? '<div class="pathn">' + icon(path.icon) + esc(path.name) + '</div>' : '') +
       (info.text ? '<p>' + esc(info.text) + '</p>' : '') + ((info.lines || []).length ? '<p class="more">' + info.lines.map(esc).join(' ') + '</p>' : '') +
