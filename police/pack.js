@@ -145,13 +145,13 @@
     STAGES: STAGES,
     SKIP: function (a, b) { var s = D.SKIPS.filter(function (x) { return x.from === a.year && x.to === b.year; })[0]; return s ? s.text : ''; },
     BAL: {
-      regen: 2.4, vacRegen: 2.4, stageRegen: B.stageRegen, taskDue: 6,
+      regen: 2.4, vacRegen: 2.4, stageRegen: B.stageRegen, taskDue: 7,
       pendingStress: B.pendingStress, rates: B.rates, monthBusy: B.monthBusy,
       sickWeeks: D.COLLAPSE.sickWeeks || 3, sickHp: B.sickHp, sickRegen: 14, leaveHp: B.leaveHp, leaveTo: 'sem', yearHp: 75, firstBusy: 0.95,
-      rateMul: 1.0, rateCap: 0.62, pileAt: 2, termGain: 1, overStress: 0, overSteps: [2, 5, 10, 16], autoWait: 1, autoGood: 78, autoCards: 1, autoGoalW: 1.5,
+      rateMul: 1.0, rateCap: 0.62, pileAt: 2, termGain: 1, overStress: 0, overSteps: [1, 3, 6, 10], autoWait: 2, autoGood: 60, autoCards: 1, autoGoalW: 1.5,
       drift: { ids: ['cit', 'team', 'eval'], to: 55, rate: 0.02, late: [['y16', 0.03]] },
       dlgMul: [['y9', 1.2], ['y16', 1.4], ['y24', 1.5]],
-      missMul: 1.35, cardMul: 1.0, overlapFrom: 4, overlapRate: 0.15, slots: 3, tutFx: { hp: -1, skill: 2 }, low: []
+      missMul: 1.1, cardMul: 1.0, overlapFrom: 4, overlapRate: 0.15, slots: 3, tutFx: { hp: -1, skill: 2 }, low: []
     },
     TASKS: TASKS,
     TUTORIAL: D.TUTORIAL, TUT_WEEKS: 4,
@@ -297,7 +297,9 @@
     if (t === 3) ch.push({ label: DU.me, fx: sum(ga, { hp: -4, team: 2 }), note: '하나는 팀원이 맡음', lean: 'cit', act: 'help' });
     if (t >= 4) ch.push({ label: DU.near, fx: { cit: 1, eval: -2, team: 1 }, note: '옆 지구대와 나눔', lean: 'team', act: 'both' });
     ch = ch.filter(function (c) { return c.when !== false; });
-    return { title: DU.head[t], tag: '112', text: fill(DU.text[t][d.i || 0], o), choices: ch };
+    var tx = fill(DU.text[t][d.i || 0], o);
+    if (shiftAt(S, S.w) !== 'night') tx = tx.replace('야간 순찰 중 ', '순찰 중 ').replace('비가 오는 밤, ', '비가 오는 날, ').replace('새벽 세 시, ', ''); // v18: 야간 주가 아니면 밤 글을 쓰지 않는다
+    return { title: DU.head[t], tag: '112', text: tx, choices: ch };
   }
   function dualChoose(S, d, a, A) {
     var v = dualView(S, d, A), c = v.choices[a || 0] || v.choices[0], lines = [];
@@ -396,6 +398,7 @@
   /* ---------- 흐름 ---------- */
   H.start = function (S) {
     S.rankI = 0; S.rank = 'p0'; S.lean = {}; S.leanOpp = {}; S.covers = []; S.found = 0; S.honest = 0; S.honestPaid = 0; S.block = 0;
+    S.calm = S.calmOpen = 6;
     S.nameAt = {}; S.rq = []; S.placeN = {}; S.stopPl = {}; S.homeRe = 0; S.home = 'one';
     bind(S);
   };
@@ -413,7 +416,7 @@
     if (S.si > 0) S.openLines.push([T.rankNow, T.rankNames[S.rank]]);
     if (S.si > FORK_SI && !S.path) A.queue({ kind: 'cross' });
   };
-  H.tut = function (S, t, A) { if (S.tut >= D.TUTORIAL.length && D.TUTORIAL_DONE) A.news(D.TUTORIAL_DONE, 'good'); };
+  H.tut = function (S, t, A) { if (S.si === 0 && !S.calm) S.calm = S.calmOpen = 6; if (S.tut >= D.TUTORIAL.length && D.TUTORIAL_DONE) A.news(D.TUTORIAL_DONE, 'good'); };
   H.afterFx = function (S) { if (S.flags && S.flags.hpCap && S.res.hp > 90) S.res.hp = 90; };
   H.task = function (S, t, mode, A) {
     bind(S);
@@ -438,7 +441,10 @@
       A.news(S.yr.inside ? T.insideOk : T.insideNo, S.yr.inside ? 'good' : 'info');
     }
     if (S.cards.indexOf('pt') >= 0) S.flags.ptFit = true;
+    if (S.calmOpen !== undefined && S.calm === S.calmOpen) S.calm = 0;
     if (S.si === 0 && B.eduWeeks.indexOf(S.w) >= 0) A.spawn('train'); // 시보 기간 직무교육 일정
+    // 시보 첫 넉 달은 신고가 정해진 주에 온다(손을 떼면 쓰러지는 시간이 판마다 같게). 그 뒤부터 무작위
+    if (S.si === 0 && S.w >= 4 && S.w < B.openEnd) { if (B.openCalls[S.w]) A.spawn(B.openCalls[S.w]); if (!S.calm) S.calm = S.calmOpen = S.w + 2; }
     // 놓친 신고는 같은 곳에서 다시 온다
     S.tasks.forEach(function (t) { if (t.over && !t.rqd) { t.rqd = 1; if (B.recallP[t.k] !== undefined && A.rnd() < B.missP) schedRecall(S, A, t, 'miss'); } });
     runRecall(S, A);
@@ -537,13 +543,14 @@
   }
   H.title = function (S) {
     var k = endKindOf(S), l = topLean(S), o = { r: T.rankNames[S.rank], y: S.endY || yearOf(S), p: l ? D.LEAN[l].pre : '' };
+    if (k === 'disc' && l === 'rule') l = null;   // 덮은 기록이 드러나 떠난 사람에게 '기록을 남긴' 앞말은 맞지 않음
     return fill(l && D.TITLES_L[k] ? D.TITLES_L[k] : D.TITLES[k] || '', o);
   };
   H.endInfo = function (S) {
     var k = endKindOf(S), o = { y: S.endY || yearOf(S), n: S.found || 0 };
     var key = k === 'inv' && S.rank === 'p4' ? 'invChief' : k === 'quit' && (S.endY || 0) >= 24 ? 'quitLast' : k;
     var L = [], l = topLean(S);
-    if (l) L.push(D.LEAN[l].line);
+    if (l && !(k === 'disc' && l === 'rule')) L.push(D.LEAN[l].line);
     if (k === 'inv' && S.flags.oldCase) L.push(END.oldCase);
     var rc = Math.round(S.cnt.rcl || 0); L.push(rc ? fill(END.rclN, { n: rc }) : END.rcl0);
     var cv = (S.covers || []).length; if (cv) L.push(fill(END.covers, { n: cv }));

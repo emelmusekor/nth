@@ -26,6 +26,7 @@
   function days(list) { var r = []; list.forEach(function (d) { d.stages.forEach(function (st) { var x = {}; for (var k in d) x[k] = d[k]; delete x.stages; x.id = d.id + '_' + st; x.stage = st; r.push(x); }); }); return r; }
   function has(f) { return function (S) { return !!(S.flags && S.flags[f]); }; }
   function lacks(f) { return function (S) { return !(S.flags && S.flags[f]); }; }
+  function onPatrol(S) { return S.path !== 'inv' && S.path !== 'riot'; }   // 지구대에 남은 길(수사·기동으로 간 사람에게는 지구대 사람 이야기가 맞지 않음)
 
   var M = {};
 
@@ -63,7 +64,7 @@
         C('큰 신고만 적는다', { hp: -1, cit: 1, eval: -1 }, null, { lean: 'self' }),
         C('오 경사 양식을 빌려 쓴다', { hp: -2, team: 2 }, null, { flag: 'ohForm', lean: 'team' })
       ] },
-    { id: 'oh2', who: 'oh', stage: 'y6', week: 25, tag: '팀장', title: '분기 처리 자료', bubble: 'note',
+    { id: 'oh2', who: 'oh', stage: 'y6', week: 25, tag: '팀장', title: '분기 처리 자료', bubble: 'note', cond: onPatrol,
       text: '오 경위 팀장이 서에서 요청한 지난 분기 신고 처리 자료를 맡깁니다. 일지에 시각이 비어 있는 날이 몇 군데 있습니다.',
       alt: [
         { when: has('ohNotes'), text: '오 경위 팀장이 서에서 요청한 지난 분기 신고 처리 자료를 맡깁니다. 일지에 빈 시각이 있지만 내 수첩에 적어 둔 것이 있습니다.' },
@@ -75,10 +76,10 @@
         C('수첩 메모로 채운다', { hp: -2, eval: 1, skill: 0.3 }, null, { flag: 'ohHonest', lean: 'rule', when: has('ohNotes') }),
         C('오 경위와 같이 확인한다', { hp: -3, team: 2 }, null, { lean: 'team' })
       ] },
-    { id: 'oh3', who: 'oh', stage: 'y24', week: 11, tag: '퇴직', title: '일지 보관 방식', bubble: 'heart',
-      text: '퇴직을 앞둔 오 경감이 지구대 일지 보관 방식을 정리해 두고 싶다며 지구대장인 내게 맡깁니다. 지금은 팀마다 양식이 다릅니다.',
+    { id: 'oh3', who: 'oh', stage: 'y24', week: 11, tag: '퇴직', title: '일지 보관 방식', bubble: 'heart', cond: onPatrol,
+      text: '퇴직을 앞둔 오 경감이 지구대 일지 보관 방식을 정리해 두고 싶다며 내게 맡깁니다. 지금은 팀마다 양식이 다릅니다.',
       alt: [
-        { when: has('ohHonest'), text: '퇴직을 앞둔 오 경감이 예전에 빈 시각을 빈칸으로 낸 일을 꺼내며, 지구대 일지 보관 방식 정리를 지구대장인 내게 맡깁니다.' },
+        { when: has('ohHonest'), text: '퇴직을 앞둔 오 경감이 예전에 빈 시각을 빈칸으로 낸 일을 꺼내며, 지구대 일지 보관 방식 정리를 내게 맡깁니다.' },
         { when: has('ohFilled'), text: '퇴직을 앞둔 오 경감이 내 옛 자료의 시각이 서 기록과 맞지 않아 다시 확인받은 일을 꺼내며, 일지 보관 방식 정리를 맡깁니다.' }
       ],
       choices: [
@@ -90,6 +91,7 @@
     /* 윤 순경: 남은 판본 s, 그만둔 판본 q */
     { id: 'yoon1s', who: 'yoon', stage: 'y4', week: 5, tag: '동기', title: '시험 공부 모임', bubble: 'ask', cond: lacks('yoonQuit'),
       text: '같은 지구대 윤 경장이 경사 승진 시험을 같이 준비하자며 쉬는 날 스터디에 나오라고 합니다. 매주 한 번입니다.',
+      alt: [{ when: function (S) { return !(S.assign && S.assign.promo === 'exam'); }, text: '같은 지구대 윤 경장이 경사 승진 시험 스터디를 연다며 쉬는 날 나와 보라고 합니다. 나는 시험 없이 근속과 심사를 기다리는 중입니다. 매주 한 번입니다.' }],
       choices: [
         C('스터디에 같이 나간다', { hp: -4, skill: 0.8, team: 2 }, null, { flag: 'yoonStudy', lean: 'perf' }),
         C('문제집만 서로 바꾼다', { hp: -1, skill: 0.3 }, null, { lean: 'self' }),
@@ -163,7 +165,7 @@
         C('상인회 연락망을 쓴다', { hp: -2, cit: 2, eval: -1 }, null, { lean: 'cit', when: has('parkMarket') }),
         C('서에서 접수하라고 안내한다', { hp: -1, cit: -1, eval: 1 }, null, { lean: 'self' })
       ] },
-    { id: 'park3', who: 'park', stage: 'y20', week: 35, tag: '상인회', title: '시장 안전 점검', bubble: 'star',
+    { id: 'park3', who: 'park', stage: 'y20', week: 35, tag: '상인회', title: '시장 안전 점검', bubble: 'star', cond: onPatrol,
       text: '박 사장이 상인회 안전 점검에 와서 지구대 의견을 말해 달라고 합니다. 점검표는 상인회가 쓰고 지구대는 의견만 냅니다.',
       alt: [
         { when: has('parkForm'), text: 'CCTV 신청서를 같이 썼던 박 사장이 상인회 안전 점검에 와서 지구대 의견을 말해 달라고 합니다. 점검표는 상인회가 씁니다.' }
@@ -181,7 +183,7 @@
         C('공채 안내문을 건넨다', { hp: -1, cit: 1, eval: 1 }, null, { lean: 'rule' }),
         C('바쁘니 다음에 오라고 한다', { hp: 1, cit: -2 }, null, { lean: 'self' })
       ] },
-    { id: 'ha2', who: 'ha', stage: 'y9', week: 25, tag: '신임', title: '야간 뒤 잠', bubble: 'sweat',
+    { id: 'ha2', who: 'ha', stage: 'y9', week: 25, tag: '신임', title: '야간 뒤 잠', bubble: 'sweat', cond: onPatrol,
       text: '누리지구대에 신임 하 순경이 왔습니다. 첫 야간 주가 끝난 뒤 잠이 안 온다며 선임인 내게 어떻게 쉬느냐고 묻습니다.',
       alt: [
         { when: has('haAsk'), text: '고등학생 때 지구대에 자주 오던 하 순경이 신임으로 왔습니다. 첫 야간 주가 끝난 뒤 잠이 안 온다며 어떻게 쉬느냐고 묻습니다.' }
@@ -191,7 +193,7 @@
         C('내가 쉬는 방법을 알려 준다', { hp: -1, team: 1 }, null, { lean: 'self' }),
         C('상담 센터 안내를 전한다', { hp: -2, eval: 1 }, null, { lean: 'rule' })
       ] },
-    { id: 'ha3', who: 'ha', stage: 'y16', week: 29, tag: '팀원', title: '수사경과 시험 주', bubble: 'star',
+    { id: 'ha3', who: 'ha', stage: 'y16', week: 29, tag: '팀원', title: '수사경과 시험 주', bubble: 'star', cond: onPatrol,
       text: '하 경사가 수사경과 시험을 보고 싶다며 팀장인 내게 시험 주 근무를 조정해 달라고 합니다. 팀원 다섯이 야간을 나눠 맡습니다.',
       alt: [
         { when: has('haShift'), text: '예전에 근무를 바꿔 준 일이 있는 하 경사가 수사경과 시험 주 근무를 조정해 달라고 합니다. 팀원 다섯이 야간을 나눠 맡습니다.' }

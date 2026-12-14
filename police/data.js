@@ -152,6 +152,7 @@
     chief: { base: 0.3, eval: 0.025, team: 0.004, col: -0.08 },
     invExam: { base: 0.2, inv: 0.012, lv: 0.08 },
     insideP: 0.3,
+    openEnd: 19, openCalls: { 4: 'road', 7: 'home', 10: 'drunk', 12: 'c1', 15: 'paper', 17: 'c1', 18: 'train' },
     eduWeeks: [6, 14, 22, 30, 38],   // 1년차 직무교육이 잡힌 주(0부터)
     skipCoin: 0.6
   };
@@ -509,9 +510,9 @@
       text: '누리아파트 5동에서 다툼 신고가 왔습니다. 처음 가는 집이지만 이웃은 지난달에도 소리가 났다고 말합니다. 신고한 사람은 이제 괜찮다며 그냥 가 달라고 합니다.',
       alt: [{ when: function (S) { return (S.homeRe || 0) >= 1; }, title: '같은 집, 다시', text: '지난해부터 다툼 신고가 온 집에서 또 신고가 왔습니다. 신고한 사람은 이제 괜찮다며 그냥 가 달라고 합니다.' }],
       choices: [
-        { label: '분리 조치를 한다', fx: { hp: -6, skill: 1 }, out: [{ p: 0.3, fx: { cit: -3 }, news: '분리 조치에 가족이 크게 항의했습니다.' }, { p: 0.7, fx: { cit: 2 } }], note: '이 집 재신고 확률 −', flag: 'dvSplit', lean: 'rule' },
+        { label: '분리 조치를 한다', fx: { hp: -6, skill: 1 }, out: [{ p: 0.3, fx: { cit: -3 }, news: '분리 조치에 가족이 크게 항의했습니다.' }, { p: 0.7, fx: { cit: 2 }, flag: 'dvSplit' }], note: '이 집 재신고 확률 −', lean: 'rule' },
         { label: '요청대로 현장을 마친다', fx: { cit: 2, hp: -1 }, out: [{ p: 0.4, delay: 8, fx: { cit: -6, eval: -3 }, news: '같은 집에서 더 큰 다툼 신고가 다시 왔습니다.' }, { p: 0.6, fx: {} }], lean: 'self' },
-        { label: '상담 기관을 안내하고 마친다', fx: { hp: -3 }, out: [{ p: 0.25, delay: 8, fx: { cit: -4 }, news: '같은 집에서 다시 신고가 왔습니다.' }, { p: 0.75, fx: { cit: 1 } }], flag: 'dvLink', lean: 'cit' }
+        { label: '상담 기관을 안내하고 마친다', fx: { hp: -3 }, out: [{ p: 0.25, delay: 8, fx: { cit: -4 }, news: '같은 집에서 다시 신고가 왔습니다.' }, { p: 0.75, fx: { cit: 1 }, flag: 'dvLink' }], lean: 'cit' }
       ] },
     /* 비번 주에만(pack 이 부름) */
     { id: 'p_break', year: 99, tag: '비번',
@@ -593,9 +594,11 @@
     { id: 'p_swap', year: 4, week: 34, tag: '승진 시험', cond: function (S) { return S.assign && S.assign.promo === 'exam'; },
       title: '시험 열흘 전',
       text: '승진 시험이 열흘 남았습니다. 동료가 집안일이 생겼다며 이번 주 야간 근무를 바꿔 달라고 합니다.',
+      alt: [{ when: function (S) { return !!(S.flags && S.flags.inside); }, text: '승진 시험이 열흘 남았습니다. 동료가 집안일이 생겼다며 이번 주 내 근무 하루를 바꿔 달라고 합니다.' }],
       choices: [
         { label: '바꿔 준다', fx: { team: 4, hp: -3 }, note: '올해 승진 시험 확률 −10%p', flag: 'y_swapped', lean: 'team' },
-        { label: '거절한다', fx: { team: -3, hp: 1 }, note: '시험 준비 시간 지킴', lean: 'perf' }
+        { label: '거절한다', fx: { team: -3, hp: 1 }, note: '시험 준비 시간 지킴', lean: 'perf' },
+        { label: '팀장에게 근무 조정을 요청한다', fx: { hp: -1, team: 1 }, out: [{ p: 0.6, fx: {}, news: '팀장이 다른 팀원들에게 야간을 나눠 주었습니다.' }, { p: 0.4, fx: { team: -2, hp: -2 }, flag: 'y_swapped', news: '조정이 늦어져 결국 내가 바꿔 서게 되었습니다.' }], lean: 'rule' }
       ] },
     { id: 'p_baby', year: 4, week: 40, tag: '가족', cond: FAM,
       title: '아이가 태어났습니다',
@@ -614,7 +617,7 @@
         { label: '형제에게 맡기고 근무한다', fx: { eval: 2 }, out: [{ p: 0.5, delay: 8, fx: { hp: -3 }, news: '형제가 서운하다는 말을 했습니다.' }, { p: 0.5, fx: {} }], lean: 'perf' }
       ] },
 
-    { id: 'p_gapho', year: 6, week: 4, tag: '비상근무', real: true,
+    { id: 'p_gapho', year: 6, week: 4, tag: '비상근무', real: '갑호비상은 경찰 비상근무 가운데 가장 높은 단계입니다. 연가가 중지되고 쉬는 사람도 근무에 들어갑니다.',
       title: '연가 중지',
       text: '갑호비상이 발령되어 연가가 모두 멈췄습니다. 근무 날이 가족 행사 날과 겹칩니다.',
       alt: [{ when: FAM, text: '갑호비상이 발령되어 연가가 모두 멈췄습니다. 그날이 아이 어린이집 졸업식입니다.' }],
@@ -716,6 +719,7 @@
     { id: 'p_school12', year: 12, week: 12, tag: '가족', cond: FAM,
       title: '아이의 학교',
       text: '아이 학교 상담 날이 야간 근무 다음 날입니다. 배우자는 이번에는 같이 가자고 합니다.',
+      alt: [{ when: function (S) { return !!(S.flags && S.flags.inside); }, text: '아이 학교 상담 날 저녁까지 내근 일이 밀려 있습니다. 배우자는 이번에는 같이 가자고 합니다.' }],
       choices: [
         { label: '잠을 줄이고 간다', fx: { hp: -6 }, flag: 'schoolGo', lean: 'self' },
         { label: '근무를 바꿔 달라고 부탁한다', fx: { team: -3, hp: -1 }, flag: 'schoolGo', lean: 'team' },
@@ -734,6 +738,7 @@
     { id: 't_shift', year: 16, week: 6, tag: '근무 체계',
       title: '새 교대 체계 시범',
       text: '우리 팀에 새 교대 체계 시범을 해 보자는 제안이 왔습니다. 쉬는 날은 늘지만 한 조의 인원이 줄어듭니다.',
+      alt: [{ when: function (S) { return S.path === 'inv'; }, text: '우리 수사팀에 당직 체계를 바꿔 보자는 제안이 왔습니다. 쉬는 날은 늘지만 한 조의 인원이 줄어듭니다.' }],
       choices: [
         { label: '시범에 참여한다', fx: { team: 2 }, flag: 'y_newShift', note: '휴무 회복 +1.2 · 신고 겹침 +', lean: 'self' },
         { label: '기존 체계를 유지한다', fx: { team: 1, eval: 1 }, lean: 'team' },
@@ -750,6 +755,7 @@
     { id: 't_hurt', year: 16, week: 22, tag: '팀원',
       title: '출동 중 다친 팀원',
       text: '팀원 한 명이 출동 현장에서 폭행을 당해 병원에 다녀왔습니다. 크게 다치지는 않았습니다. 고소 서류를 낼지 망설입니다.',
+      alt: [{ when: function (S) { return S.path === 'inv'; }, text: '팀원 한 명이 피의자 조사 중 폭행을 당해 병원에 다녀왔습니다. 크게 다치지는 않았습니다. 고소 서류를 낼지 망설입니다.' }],
       choices: [
         { label: '고소·배상 서류를 같이 챙긴다', fx: { team: 6, hp: -6 }, spawn: ['paper'], lean: 'team' },
         { label: '본인 판단에 맡긴다', fx: { team: -2, hp: 1 }, lean: 'self' },
@@ -808,7 +814,8 @@
       text: '정신건강 종합검진과 건강검진에서 모두 재검 통지를 받았습니다. 의사는 야간 근무를 줄이라고 합니다.',
       choices: [
         { label: '야간을 줄여 달라고 한다', fx: { hp: 10, team: -4 }, flag: 'y_nightCut', lean: 'self' },
-        { label: '그대로 근무한다', fx: { team: 2 }, flag: 'hpCap', note: '체력 최대 90', lean: 'team' }
+        { label: '그대로 근무한다', fx: { team: 2 }, flag: 'hpCap', note: '체력 최대 90', lean: 'team' },
+        { label: '과장에게 알리고 보직 조정을 협의한다', fx: { eval: -1 }, out: [{ p: 0.6, fx: { hp: 8, team: -2 }, flag: 'y_nightCut', news: '야간이 없는 보직으로 한 해 옮겼습니다.' }, { p: 0.4, fx: { team: -1 }, news: '보직 조정은 다음 인사 때로 밀렸습니다.' }], lean: 'rule' }
       ] },
     { id: 't_last20', year: 20, week: 42, tag: '심사', cond: function (S) { return S.rank === 'p3'; },
       title: '심사 서류',
@@ -849,7 +856,7 @@
         { label: '담당 팀 책임으로 정리한다', fx: { eval: 2, team: -10 }, lean: 'perf' },
         { label: '내부 개선안만 만든다', fx: { hp: -4, team: 1 }, out: [{ p: 0.5, fx: { cit: -3 }, news: '설명이 없다는 후속 기사가 나왔습니다.' }, { p: 0.5, fx: {} }], lean: 'team' }
       ] },
-    { id: 'c_union', year: 24, week: 28, tag: '직장협의회', real: true,
+    { id: 'c_union', year: 24, week: 28, tag: '직장협의회', real: '직장협의회는 직원들이 근무 조건을 두고 기관장과 의견을 나누는 모임입니다. 협의회 의견은 참고하되 결정은 위에서 합니다.',
       title: '근무 체계 개편',
       text: '직장협의회가 위에서 내려온 근무 체계 개편안에 반대 의견을 냈습니다. 개편안은 야간 인원을 늘리고 휴무를 줄입니다.',
       choices: [
@@ -873,6 +880,7 @@
       choices: [
         { label: '정년까지 지금 자리에 남는다', fx: { team: 2, hp: -2 }, lean: 'team' },
         { label: '교육 부서로 옮겨 신임을 가르친다', fx: { skill: 2, cit: -2, eval: 1 }, lean: 'rule' },
+        { label: '주민 순찰 모임을 만들어 남는다', fx: { cit: 3, hp: -3, eval: -1 }, lean: 'cit' },
         { label: '그만두고 다른 일을 시작한다', fx: { hp: 4 }, end: 'quit', lean: 'self', when: function (S) { return !!S.flags.jobLook || (S.selfRate || 0) >= 0.45; } }
       ] }
   ];
