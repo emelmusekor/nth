@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>N년차</title>
-<meta name="description" content="교사, 직장 병행 연구자, 반도체 분석실 사원, 프리랜서 강사, 1인 게임 개발자, 퇴근 뒤 유튜버의 첫해부터 마지막 해까지 일해 보는 도트 경영 게임입니다.">
+<meta name="description" content="교사, 직장 병행 연구자, 반도체 분석실 사원, 프리랜서 강사, 1인 게임 개발자, 퇴근 뒤 유튜버, 첫 소대를 맡은 장교의 첫해부터 마지막 해까지 일해 보는 도트 경영 게임입니다.">
 <meta property="og:title" content="N년차">
-<meta property="og:description" content="교사, 직장 병행 연구자, 반도체 분석실 사원, 프리랜서 강사, 1인 게임 개발자, 퇴근 뒤 유튜버의 첫해부터 마지막 해까지 일해 보는 도트 경영 게임입니다.">
+<meta property="og:description" content="교사, 직장 병행 연구자, 반도체 분석실 사원, 프리랜서 강사, 1인 게임 개발자, 퇴근 뒤 유튜버, 첫 소대를 맡은 장교의 첫해부터 마지막 해까지 일해 보는 도트 경영 게임입니다.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://emelmusekor.github.io/nth/og.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -71,12 +71,14 @@ body.home { background: #2f6b3a; }
 <script src="lecturer/data.js"></script>
 <script src="gamedev/data.js"></script>
 <script src="youtuber/data.js"></script>
+<script src="officer/data.js"></script>
 <script src="teacher/scene.js"></script>
 <script src="researcher/scene.js"></script>
 <script src="tem/scene.js"></script>
 <script src="lecturer/scene.js"></script>
 <script src="gamedev/scene.js"></script>
 <script src="youtuber/scene.js"></script>
+<script src="officer/scene.js"></script>
 <script>
 (function () {
   'use strict';
@@ -117,7 +119,9 @@ body.home { background: #2f6b3a; }
     { id: 'gamedev', job: '1인 개발자', D: window.GAMEDEV_DATA, def: window.GAMEDEV_SCENE, sub: 'AI 코딩 도구로 혼자 만드는 게임',
       state: { idea: 1, prompt: 1, run: 1, fix: 1, build: 1, playtest: 1, upload: 1, feedback: 1, commute: 1, postit: 1, bugboard: 1, wishwall: 1, shelf: 1, poster: 1, stage: 4, games: 1, job: 'part', deco: ['plant', 'monitor2', 'lamp'] } },
     { id: 'youtuber', job: '유튜버', D: window.YOUTUBER_DATA, def: window.YOUTUBER_SCENE, sub: '퇴근 뒤 방 한구석에서 찍는 영상',
-      state: { field: 'cook', tier: 1, stage: 3, level: 3, job: 'part', subs: 3000, videos: 20, ypp: true, topic: 1, gear: 1, shoot: 1, edit: 1, thumb: 1, upload: 1, comment: 1, stats: 1, board: 1, mic: 1, camera: 1, plaque: 1, shelf: 1, deco: ['plant', 'ringlight', 'topcam'] } }
+      state: { field: 'cook', tier: 1, stage: 3, level: 3, job: 'part', subs: 3000, videos: 20, ypp: true, topic: 1, gear: 1, shoot: 1, edit: 1, thumb: 1, upload: 1, comment: 1, stats: 1, board: 1, mic: 1, camera: 1, plaque: 1, shelf: 1, deco: ['plant', 'ringlight', 'topcam'] } },
+    { id: 'officer', job: '장교', D: window.OFFICER_DATA, def: window.OFFICER_SCENE, sub: '소위 계급장을 달고 처음 맡는 소대',
+      state: { tier: 0, stage: 1, year: 2, rank: '1lt', home: 'bq', cap: 31, short: 3, avail: 28, riskBand: 1, arrive: 1, roster: 1, meet: 1, plan: 1, drill: 1, check: 1, duty: 1, talk: 1, cert: 1, books: 1, deco: ['plant', 'kettle', 'lamp'] } },
   ].filter(function (j) { return j.def && j.D; });
 
   /* 카드 그림: 방 하나를 268×196 판에 그린다(바닥 X 0~128, Y 0~112) */

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>첫 소대 · N년차</title>
+<meta name="description" content="소위 계급장을 달고 서른 명 남짓한 소대를 처음 맡은 장교가 되어 모자란 인원으로 임무를 꾸려 가는 도트 경영 게임입니다.">
+<meta property="og:title" content="첫 소대 · N년차">
+<meta property="og:description" content="소위 계급장을 달고 서른 명 남짓한 소대를 처음 맡은 장교가 되어 모자란 인원으로 임무를 꾸려 가는 도트 경영 게임입니다.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://emelmusekor.github.io/nth/og.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preload" href="../engine/fonts/Galmuri11.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../engine/fonts/Galmuri14.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../engine/style.css">
+</head>
+<body>
+<div id="root" style="height:100%"></div>
+<script>window.__err = []; window.onerror = function (m, s, l) { window.__err.push(m + ' @' + l); };</script>
+<script src="../engine/palette.js"></script>
+<script src="../engine/iso.js"></script>
+<script src="../engine/people.js"></script>
+<script src="../engine/icons.js"></script>
+<script src="../engine/scene.js"></script>
+<script src="../engine/life.js"></script>
+<script src="../engine/ui.js"></script>
+<script src="../engine/sound.js"></script>
+<script src="../engine/core.js"></script>
+<script src="../engine/packkit.js"></script>
+<script src="data.js"></script>
+<script src="more.js"></script>
+<script src="pack.js"></script>
+<script src="scene.js"></script>
+<script src="../engine/main.js"></script>
+<script>
+JOB.boot({ pack: 'OFFICER_PACK', scene: 'OFFICER_SCENE', home: '../index.html', src: [['OFFICER_DATA','data.js'],['OFFICER_MORE','more.js'],['OFFICER_PACK','pack.js'],['OFFICER_SCENE','scene.js']] });
+</script>
+</body>
+</html>

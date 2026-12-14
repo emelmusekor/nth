@@ -936,7 +936,8 @@
       // a = 고른 노하우 id
       if (a && S.know.indexOf(a) < 0) S.know.push(a);
       S.hist.push({ si: S.si, rest: S.yr.rest === true, restSem: S.yr.rest === 'sem', line: yearLine(P, S), sick: S.sickUsed, goal: S.yr.goal, col: S.yr.col });
-      if (S.si >= P.STAGES.length - 1) { S.ended = true; S.queue.unshift({ kind: 'ending' }); if (P.hooks.ending) P.hooks.ending(S, A); }
+      // S.endNow: 묶음이 그해 끝에 결말을 낸다(장교 모드의 이른 전역)
+      if (S.si >= P.STAGES.length - 1 || S.endNow) { S.ended = true; S.queue.unshift({ kind: 'ending' }); if (P.hooks.ending) P.hooks.ending(S, A); }
       else S.queue.unshift({ kind: 'skip', from: S.si, to: S.si + 1 });
     } else if (q.kind === 'skip') {
       var lines = skipYears(P, S, q.from, q.to);
@@ -959,7 +960,7 @@
     var A = api(P, S);
     var rows = P.hooks.yearRows ? P.hooks.yearRows(S, A) : [];
     var letter = S.yr.rest === true ? (P.hooks.restLetter ? P.hooks.restLetter(S, A) : '') : P.hooks.letter ? P.hooks.letter(S, A) : '';
-    var lastY = S.si >= P.STAGES.length - 1;
+    var lastY = S.si >= P.STAGES.length - 1 || !!S.endNow;
     if (lastY) S.yr.offer = [];
     if (!S.yr.offer) {
       var pool = P.KNOWHOW.filter(function (k) { return S.know.indexOf(k.id) < 0; }), offer = [];
