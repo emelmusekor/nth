@@ -74,7 +74,7 @@
       overlapFrom: 4, overlapRate: 0.15,
       sickWeeks: D.COLLAPSE.sickWeeks || 3, sickHp: B.sickHp, sickRegen: 14, sickCoin: D.COLLAPSE.sickCoin, leaveHp: B.leaveHp, leaveTo: 'sem', yearHp: 75, firstBusy: 1.4,
       rateMul: 0.45, rateCap: 0.3, pileAt: 2, termGain: 1, overStress: 0, overSteps: [3, 7, 13, 21], autoWait: 1, autoGood: 70, autoCards: 1, autoGoalW: 1.5, drift: { ids: ['code', 'fans'], to: 60, rate: 0.03 },
-      missMul: 1.35, cardMul: 1.05, slots: 3, tutFx: { hp: -3, skill: 2 },
+      missMul: 1.35, cardMul: 0.9, slots: 3, tutFx: { hp: -3, skill: 2 },
       low: [{ res: 'code', below: B.lowCodeAt, task: 'bug', add: B.lowRate }, { res: 'fans', below: B.lowFansAt, task: 'reply', add: B.lowRate }]
     },
     TASKS: JSON.parse(JSON.stringify(D.TASKS)),

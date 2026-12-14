@@ -139,7 +139,7 @@
   ];
 
   M.WEEKEND = {
-    weeks: [14, 34], head: '이번 주말',
+    weeks: [4, 14, 34], head: '이번 주말',
     opts: [
       { id: 'sleep', name: '푹 자기', icon: 'rest', track: 'rest', fx: { hp: 8 }, bubble: 'sleepy',
         lines: ['알람을 끄고 점심때까지 잤습니다.', '편집 프로그램을 켜지 않고 하루를 보냈습니다.', '꿈속에서도 자막을 달고 있었습니다.'] },

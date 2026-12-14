@@ -217,7 +217,7 @@
       end: '여행 영상'
     },
     cook: {
-      name: '요리', icon: 'heart', cost: 6, need: 2.2, base: 980, sub: 0.03, watch: 6, rpm: 2.7, own: 1,
+      name: '요리', icon: 'heart', cost: 6, need: 2.2, base: 980, sub: 0.03, watch: 6.6, rpm: 2.7, own: 1,
       pick: '재료비 · 수입은 광고와 상품',
       mod: { cost: { shoot: 1.15, plan: 1.1 }, rate: { plan: 1.2 } },
       inc: { kind: 'kit', text: '밀키트를 내면 달마다 상품 수입이 들어옵니다.' },
