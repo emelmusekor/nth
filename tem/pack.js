@@ -128,7 +128,10 @@
   }
   H.week = function (S, A) {
     var y = stageYear(S), c = nextCert(S);
-    if (c && c.exams.some(function (w) { return K.w0(w) === S.w; }) && (y - 1) >= c.needYears && !S.examTried[c.id + S.w]) {
+    var lg = c && S.examLog && S.examLog[c.id];
+    /* 두 번 연달아 건너뛴 시험은 그해 두 번째 접수(가을)에만 묻는다 */
+    var quiet = lg && lg.skipRun >= 2 && c.exams.length > 1 && K.w0(c.exams[0]) === S.w;
+    if (c && !quiet && c.exams.some(function (w) { return K.w0(w) === S.w; }) && (y - 1) >= c.needYears && !S.examTried[c.id + S.w]) {
       S.examTried[c.id + S.w] = 1;
       A.queue({ kind: 'custom', id: 'exam', data: { cert: c.id } });
     }
@@ -139,21 +142,27 @@
   H.custom = {
     exam: {
       view: function (S, data) {
-        var c = find(D.CERTS, data.cert);
-        return { title: T.examHead, tag: c.name, text: c.need, real: c.real || D.CERT_REAL,
+        var c = find(D.CERTS, data.cert), lg = (S.examLog && S.examLog[data.cert]) || {}, k = (lg.go || 0) + (lg.skip || 0), tx = c.need;
+        if (k === 1) tx = lg.last === 'fail' ? '지난 시험에서는 떨어졌습니다. 이번 접수 기간에 다시 응시할 수 있습니다.' : lg.last === 'pass' ? tx : '이번 접수 기간에도 시험이 열립니다. 지난번에는 건너뛰었습니다.';
+        else if (k > 1) tx = '접수 안내가 다시 왔습니다. 지금까지 ' + (lg.go || 0) + '번 응시했고 ' + (lg.skip || 0) + '번 건너뛰었습니다.' + (lg.last === 'fail' ? ' 바로 앞 시험은 불합격이었습니다.' : '');
+        return { title: T.examHead, tag: c.name, text: tx, real: c.real || D.CERT_REAL,
           choices: [{ label: T.examGo, fx: { hp: -4 }, note: T.examGoNote.replace('{p}', Math.round(passP(S, c) * 100)) }, { label: T.examSkip, fx: {}, note: T.examSkipNote }] };
       },
       choose: function (S, data, a, A) {
         var c = find(D.CERTS, data.cert);
-        if (a === 1) return { fx: [], lines: [] };
+        S.examLog = S.examLog || {}; var lg = S.examLog[c.id] = S.examLog[c.id] || { go: 0, skip: 0, skipRun: 0 };
+        if (a === 1) { lg.skip++; lg.skipRun++; lg.last = 'skip'; return { fx: [], lines: [] }; }
+        lg.go++; lg.skipRun = 0;
         A.fx({ hp: -4 });
         if (A.rnd() < passP(S, c)) {
+          lg.last = 'pass';
           S.certs.push(c.id); S.cnt.certs = S.certs.length; A.fx(c.gives); A.fx({ skill: 14 }); A.news(c.name + ' · ' + T.examPass, 'good');
           S.scene.certframe = 1;
           var nx = nextCert(S);
           A.queue({ kind: 'note', head: c.name + ' · ' + T.examPass, text: T.examLv + '.' + (nx ? ' ' + nx.name + ' ' + T.examNext : '') }, true);
           return { fx: [], lines: [] };
         }
+        lg.last = 'fail';
         A.news(c.name + ' · ' + T.examFail, 'bad');
         A.queue({ kind: 'note', head: c.name, text: T.examFail }, true);
         return { fx: [], lines: [] };

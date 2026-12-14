@@ -230,17 +230,20 @@
     var pc = Math.min(0.92, collabP(S) + (HOP.collabBonus[st] || 0)), p = hopP(S, t);
     var o = { t: TF.name, partner: TF.partner, hook: d.hook, f: Math.round(S.fam[t] || 0), s: numFull(S.res.subs) };
     var txt = { new: HOP.text, prep: o.f >= 30 ? HOP.textPrep2 : HOP.textPrep, no: HOP.textNo, ok: HOP.textOk, collab: HOP.textCollab, ask: HOP.textAsk }[st] || HOP.text;
+    var hn = (S.hopSeen || {})[t] || 0, arr = st === 'ok' ? HOP.textOkN : st === 'collab' ? HOP.textCollabN : null;
+    if (arr && hn >= 2) txt = arr[(hn - 2) % arr.length];
+    o.n = hn + 1;
     var okFx = sub ? { subs2: Math.round(g * 0.7) } : { subs: g, chara: 2 }, noFx = sub ? { subs2: 5 } : { subs: -l };
     return { title: fill(HOP.head, o), tag: '다른 분야', text: fill(txt, o), pc: pc, choices: [
       { label: sub ? HOP.jamSub : HOP.jam, fx: { hp: sub ? -5 : -3, coin: -hopCost(t, 0.8) }, out: [{ p: p, fx: okFx }, { p: Math.round((1 - p) * 100) / 100, fx: noFx }], note: fill(HOP.jamNote, { c: Math.round(S.res.chara), t: TF.name, f: o.f }) },
       { label: fill(st === 'collab' || st === 'ask' ? HOP.collabYes : HOP.collab, o), fx: { hp: -2, coin: -hopCost(t, 0.4) }, out: [{ p: pc, fx: { subs: Math.round(g * 1.6 + S.res.subs * 0.04), net: 4 } }, { p: Math.round((1 - pc) * 100) / 100, fx: { net: 1 } }], note: fill(HOP.collabNote, { n: Math.round(S.res.net), s: numFull(S.res.subs) }) },
-      { label: fill(HOP.prep, o), fx: { hp: -2, skill: 0.5 }, note: fill(HOP.prepNote, o) }
+      { label: fill(HOP.prep, o), fx: { hp: -2, skill: 1 }, note: fill(HOP.prepNote, o) }
     ] };
   }
   function roll(A, p) { return A.rnd() < p; }
   function hopChoose(S, d, a, A) {
     var v = hopView(S, d), c = v.choices[a || 0], t = d.t, TF = FD[t], o = { t: TF.name, partner: TF.partner }, res = [], lines = [];
-    S.hopLast = S.hopLast || {}; S.hopUp = S.hopUp || {};
+    S.hopLast = S.hopLast || {}; S.hopUp = S.hopUp || {}; S.hopSeen = S.hopSeen || {}; S.hopSeen[t] = (S.hopSeen[t] || 0) + 1;
     A.fx(c.fx).forEach(function (x) { res.push(x); });
     if (a === 0 || a === undefined) {
       var title = fill((S.hopUp[t] || 0) > 0 ? HOP.flopTitle2 : HOP.flopTitle, o);
