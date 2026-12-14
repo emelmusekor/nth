@@ -71,10 +71,16 @@
   function optMod(o) { var m = { rate: o.mod || {}, gain: o.gainMod || {}, cost: o.cost || {}, regen: o.regen || 0 }; if (o.goodBonus) m.goodBonus = o.goodBonus; return m; }
   function opts(list) { return list.map(function (o) { var x = Object.assign({}, o); x.mod = optMod(o); return x; }); }
   var STY_FROM = K.fromYear(ST0, D.ASSIGN_META.style.from), HOME_FROM = K.fromYear(ST0, D.ASSIGN_META.home.from);
-  var WARN = D.WARN_EVENTS.map(function (e) {
-    var x = Object.assign({}, e), w = e.when || {}, g = w.style ? 'style' : 'home', o = w[g], from = g === 'style' ? STY_FROM : HOME_FROM;
-    x.week = K.w0(w.week); x.cond = function (S) { return S.si >= from && S.assign[g] === o; };
-    return x;
+  /* 예고했던 일: byTier 가 있으면 단계(소대장·중대장·참모·대대장)마다 글이 다른 사건 넷으로 나눈다 */
+  var WARN = [];
+  D.WARN_EVENTS.forEach(function (e) {
+    var w = e.when || {}, g = w.style ? 'style' : 'home', o = w[g], from = g === 'style' ? STY_FROM : HOME_FROM;
+    (e.byTier || [null]).forEach(function (bt, t) {
+      var x = Object.assign({}, e); delete x.byTier;
+      if (bt) { x.id = e.id + '_t' + t; x.text = bt.text; x.okText = bt.okText; }
+      x.week = K.w0(w.week); x.cond = function (S) { return S.si >= from && S.assign[g] === o && (!bt || tierOf(S) === t); };
+      WARN.push(x);
+    });
   });
 
   /* ---------- 선택지 손질: 덮은 선택은 "나중에 p% 평정 −n"으로 보이게(실제 셈은 감사에서 한 번) ---------- */
@@ -135,14 +141,19 @@
     ],
     CNT: [{ id: 'acc', name: T.acc, icon: 'doc', start: 0, unit: '건' }, { id: 'study', name: T.study, icon: 'cap', start: 0, unit: '' }, { id: 'drills', name: T.drills, icon: 'run', start: 0, unit: '건' }],
     STAGES: STAGES,
-    SKIP: function (a, b) { var s = D.SKIPS.filter(function (x) { return x.from === a.year && x.to === b.year; })[0]; return s ? s.text : ''; },
+    SKIP: function (a, b) {
+      var s = D.SKIPS.filter(function (x) { return x.from === a.year && x.to === b.year; })[0]; if (!s) return '';
+      if (s.maj && cur && cur.ltcOk === false) return s.maj; // 중령 심사에 떨어진 해에는 대대장 자리를 기다리지 않음
+      if (s.staff && cur && cur.path === 'staff') return s.staff;
+      return s.text;
+    },
     BAL: {
       regen: B.regen, vacRegen: B.vacRegen, stageRegen: B.stageRegen, taskDue: 6,
       pendingStress: B.pendingStress * 1.2, rates: B.rates, monthBusy: B.monthBusy,
       overlapFrom: 4, overlapRate: 0.15,
-      sickWeeks: D.COLLAPSE.sickWeeks || 3, sickHp: B.sickHp, sickRegen: 14, leaveHp: B.leaveHp, leaveTo: 'sem', yearHp: 75, firstBusy: 1.15,
+      sickWeeks: D.COLLAPSE.sickWeeks || 3, sickHp: B.sickHp, sickRegen: 14, leaveHp: B.leaveHp, leaveTo: 'sem', yearHp: 75, firstBusy: 0.75,
       rateMul: 0.56, rateCap: 0.32, pileAt: 2, termGain: 1, overStress: 0, overSteps: [3, 7, 13, 21], autoWait: 1, autoGood: 78, autoCards: 1, autoGoalW: 1.5, drift: { ids: ['trust'], to: 58, rate: 0.025 },
-      missMul: 1.35, cardMul: 1.0, slots: 3, tutFx: { hp: -3, skill: 2 },
+      missMul: 1.35, cardMul: 1.0, slots: 3, tutFx: { hp: -1, skill: 2 },
       low: [{ res: 'trust', below: B.lowTrustAt, task: 'talk', add: B.lowRate }]
     },
     TASKS: TASKS,
@@ -193,7 +204,7 @@
     return { title: GAP.head, tag: T.crewHead, text: fill(d.k >= 2 ? GAP.textAgain : GAP.text, o), choices: [
       { label: GAP.me[t], fx: { hp: GAP.meHp[t], trust: 3 }, lean: 'people' },
       { label: GAP.call[t], fx: { trust: GAP.callTrust[t], safe: GAP.callSafe[t], eval: 1 }, lean: 'mission' },
-      { label: GAP.report, fx: { eval: -3 }, out: [{ p: 0.3, fx: { safe: 4 } }, { p: 0.7, fx: {} }], lean: 'rule' }
+      { label: (GAP.reportBy && GAP.reportBy[d.slot]) || GAP.report, fx: { eval: -3, trust: 1 }, out: [{ p: 0.3, fx: { safe: 4 } }, { p: 0.7, fx: {} }], lean: 'rule' }
     ] };
   }
   function gapChoose(S, d, a, A) {
@@ -208,11 +219,11 @@
   }
   /* ---------- 「사고 보고」 창 ---------- */
   function accView(S, d) {
-    var t = d.t, kd = find(ACC.kinds, d.kind), unit = ACC.unit[t];
+    var t = d.t, kd = find(ACC.kinds, d.kind), unit = S.si === 2 ? '중대' : ACC.unit[t]; // 3년차는 부중대장
     var o = { unit: unit, kind: kd.t, after: kd.after, n: (S.cnt.acc || 0) - ((S.yr.cnt0 && S.yr.cnt0.acc) || 0) };
     return { title: ACC.head, tag: T.safeHead, text: fill(ACC.text, o), choices: [
       prep({ label: ACC.report, fx: { eval: -4, acc: 1, trust: 2, safe: 6 }, honest: true, lean: 'rule' }),
-      prep({ label: ACC.shrink, fx: { eval: -1, safe: 2 }, cover: { id: 'acc', what: ACC.coverWhat, p: 0.15, eval: -12 }, lean: 'mission' }),
+      prep({ label: ACC.shrink, fx: { eval: 1 }, cover: { id: 'acc', what: ACC.coverWhat, p: 0.12, eval: -12 }, lean: 'mission' }),
       prep({ label: ACC.prevent, fx: { eval: -4, acc: 1, hp: -6, safe: 12, trust: 3 }, honest: true, lean: 'people' })
     ] };
   }
@@ -404,6 +415,7 @@
     if (x.y && (y < x.y[0] || y > x.y[1])) return false;
     if (x.solo && !solo(S)) return false;
     if (x.fam && solo(S)) return false;
+    if (x.flag && !(S.flags && S.flags[x.flag])) return false; // 앞 선택을 한 사람에게만 나오는 한마디
     return true;
   }
   Object.keys(D.LETTERS).forEach(function (grp) {
@@ -449,14 +461,14 @@
   };
   H.endInfo = function (S) {
     var k = endKindOf(S), p = S.path && find(paths, S.path), o = { y: S.endY || yearOf(S), n: S.found || 0 };
-    var prep2 = S.flags.civPrep || S.civLater;
+    var prep2 = S.flags.civPrep || S.civLater || S.flags.civAdvice;
     var key = k === 'ltc' ? (S.flags.ltcGo ? 'ltcGo' : 'ltc') : k === 'quit' ? (S.honorNo ? 'honorNo' : prep2 ? 'quitPrep' : 'quit') : k === 'term' ? (prep2 ? 'termPrep' : 'term') : k;
     var L = [], l = topLean(S);
-    if (l) L.push(D.LEAN[l].line);
+    if (l && !(k === 'disc' && l === 'rule')) L.push(D.LEAN[l].line); // 덮다가 징계받은 판에 "원칙과 보고를 먼저"는 부딪침
     var acc = S.cnt.acc || 0; L.push(acc ? fill(END.accN, { n: acc }) : END.acc0);
-    var cv = (S.covers || []).length; if (cv) L.push(fill(END.covers, { n: cv }));
+    var cv = (S.covers || []).length; if (cv && k !== 'disc') L.push(fill(END.covers, { n: cv })); // 징계 전역 글에 같은 건수가 이미 있음
     if (S.rests.length === 1) L.push(END.rest1); else if (S.rests.length >= 2) L.push(fill(END.restN, { n: S.rests.length }));
-    var pe = p && p.id !== 'exit' ? (p.id === 'front' ? END.front : END.staff) : '';
+    var pe = p && p.id !== 'exit' ? (p.id === 'front' ? (o.y >= 12 ? END.front : END.frontShort) : END.staff) : '';
     return { head: T.endHead, text: (fill(END[key] || '', o) + (pe ? ' ' + pe : '')).trim(), lines: L.slice(0, 3),
       rows: [[T.rankNow, T.rankNames[S.rank]], [T.acc, acc + '건'], [T.drills, Math.round(S.cnt.drills || 0) + '건'], [T.study, Math.round(S.cnt.study || 0) + ''],
         [T.foundHead, (S.found || 0) + '건'], [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']] };

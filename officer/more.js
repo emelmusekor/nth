@@ -39,15 +39,15 @@
     { id: 'bike', name: '출퇴근 자전거', price: 50, fromStage: 'y3', line: '관사에서 부대까지 자전거로 다닙니다.', eff: '집안일 10% 덜 생김', mod: { rate: { family: 0.9 } } },
     { id: 'coffee', name: '커피 메이커', price: 30, fromStage: 'y5', line: '야간 순찰 뒤 아침에도 정신이 듭니다.', eff: '빨리 넘길 때 생기는 위험 10% 줄어듦', mod: { risk: 0.9 } },
     { id: 'mat', name: '운동 매트와 덤벨', price: 25, fromStage: 'y5', line: '숙소 바닥에 매트를 깔고 퇴근 뒤 운동을 합니다.', eff: '해 첫 주 체력 +4', mod: { start: { hp: 4 } } },
-    { id: 'frame', name: '가족 사진 액자', price: 20, fromStage: 'y5', line: '책상 위에서 가족 사진이 나를 마주 봅니다.', eff: '해 첫 주 가족 +3', mod: { start: { fam: 3 } } },
+    { id: 'frame', name: '가족 사진 액자', price: 20, fromStage: 'y5', line: '책상 위에 가족 사진을 세워 두었습니다.', eff: '해 첫 주 가족 +3', mod: { start: { fam: 3 } } },
     { id: 'shelf', name: '책장', price: 90, fromStage: 'y7', line: '교범과 훈련 기록을 칸마다 정리해 꽂았습니다.', eff: '교육훈련 마감 +1주', mod: { dueTask: { drill: 1 } } }
   ];
 
   M.PEOPLE = [
-    { id: 'yoon', role: 'manager', name: '윤 대위', line: '청솔대대 3중대장. 훈련 계획서를 꼼꼼히 읽습니다. 이후 대대장 윤 중령, 여단 참모 윤 대령이 됩니다.' },
-    { id: 'kim', role: 'peer', name: '김 중위', line: '임관 동기. 같은 대대 다른 중대에 있고 일손이 모자랄 때 서로 전화합니다.' },
-    { id: 'jung', role: 'agency', name: '정 중사', line: '첫 부소대장. 8년차 부사관이고 소대 사정을 가장 잘 압니다. 이후 정 상사 행정보급관, 정 원사가 됩니다.' },
-    { id: 'park', role: 'learner', name: '박 이병', line: '1년차에 전입한 병사. 이후 박 상병 분대장, 대학생, 내 대대의 박 소위가 됩니다.' }
+    { id: 'yoon', role: 'manager', name: '윤 선배', line: '청솔대대 3중대장 윤 대위. 훈련 계획서를 꼼꼼히 읽습니다. 이후 윤 소령, 윤 중령, 윤 대령으로 자리를 옮깁니다.' },
+    { id: 'kim', role: 'peer', name: '김 동기', line: '임관 동기. 같은 대대 다른 중대에 있고 일손이 모자랄 때 서로 전화합니다.' },
+    { id: 'jung', role: 'agency', name: '정 부사관', line: '첫 부소대장 정 중사. 8년차 부사관이고 소대 사정을 가장 잘 압니다. 이후 정 상사 행정보급관, 정 원사가 됩니다.' },
+    { id: 'park', role: 'learner', name: '박 이병', line: '1년차에 전입한 병사. 이후 박 상병 분대장, 대학생, 신임 박 소위가 됩니다.' }
   ];
 
   M.ARCS = [
@@ -56,24 +56,26 @@
       text: '윤 대위가 내 첫 분기 교육 계획서를 읽고, 야간 사격 준비가 이틀에 몰려 있다고 합니다. 고치려면 이번 주 안에 다시 내야 합니다.',
       choices: [
         C('윤 대위 말대로 고친다', { hp: -4, eval: 2, skill: 0.6 }, null, { flag: 'yoonPlan' }),
-        C('이유를 달아 그대로 낸다', { hp: -1, eval: -2, trust: 1 }),
+        C('이유를 달아 그대로 낸다', { hp: -1, eval: -1, trust: 1, skill: 1 }),
         C('부소대장과 같이 고친다', { hp: -2, trust: 2 })
       ] },
-    { id: 'yoon2x', who: 'yoon', stage: 'y10', week: 14, tag: '대대장', title: '훈련 계획 초안', bubble: 'note', cond: has('yoonPlan'),
-      text: '윤 중령이 대대 훈련 계획 초안을 맡기며, 소대장 때 계획서를 고쳐 냈던 것을 기억한다고 합니다. 실제 인원은 계획표보다 적습니다.',
+    { id: 'yoon2x', who: 'yoon', stage: 'y10', week: 14, tag: '작전과장', title: '훈련 계획 초안', bubble: 'note', cond: has('yoonPlan'),
+      text: '윤 소령이 훈련 계획 초안을 맡기며, 소대장 때 계획서를 고쳐 냈던 것을 기억한다고 합니다. 실제 인원은 계획표보다 적습니다.',
       choices: [
         C('인원부터 세어 새로 짠다', { hp: -5, eval: 3, safe: 4 }, null, { flag: 'yoonHonest', rel: 1 }),
         C('지난 계획에서 줄인다', { hp: -2, eval: 1, safe: -3 }, null, { rel: -1 }),
-        C('중대장들과 나눠 짠다', { hp: -3, trust: 3, eval: -1 })
+        C('실무자들과 나눠 짠다', { hp: -3, trust: 3, eval: -1 })
       ] },
-    { id: 'yoon2n', who: 'yoon', stage: 'y10', week: 14, tag: '대대장', title: '훈련 계획 초안', bubble: 'note', cond: lacks('yoonPlan'),
-      text: '윤 중령이 대대 훈련 계획 초안을 맡기며, 계획표 숫자와 실제 인원을 직접 맞춰 보라고 합니다. 실제 인원은 계획표보다 적습니다.',
+    { id: 'yoon2n', who: 'yoon', stage: 'y10', week: 14, tag: '작전과장', title: '훈련 계획 초안', bubble: 'note', cond: lacks('yoonPlan'),
+      text: '윤 소령이 훈련 계획 초안을 맡기며, 계획표 숫자와 실제 인원을 직접 맞춰 보라고 합니다. 실제 인원은 계획표보다 적습니다.',
       choices: [
         C('인원부터 세어 새로 짠다', { hp: -7, eval: 2, safe: 4 }, null, { flag: 'yoonHonest', rel: 1 }),
         C('지난 계획에서 줄인다', { hp: -2, eval: -1, safe: -4 }, null, { rel: -1 }),
-        C('중대장들과 나눠 짠다', { hp: -4, trust: 3, eval: -2 })
+        C('실무자들과 나눠 짠다', { hp: -4, trust: 3, eval: -2 })
       ] },
     { id: 'yoon3x', who: 'yoon', stage: 'y20', week: 20, tag: '여단 참모', title: '진급 추천 순서', bubble: 'ask', cond: has('yoonHonest'),
+      alt: [{ when: function (S) { return S.rank !== 'ltc'; }, text: '윤 대령이 여단 대위 둘의 진급 추천 순서를 내게 먼저 묻습니다. 예전에 실제 인원대로 계획을 냈던 일을 말합니다.' }],
+      alt: [{ when: function (S) { return S.rank !== 'ltc'; }, text: '윤 대령이 여단 대위 둘의 진급 추천 순서를 내게 먼저 묻습니다. 예전에 실제 인원대로 계획을 냈던 일을 말합니다.' }],
       text: '여단 참모 윤 대령이 대대 대위 둘의 진급 추천 순서를 내게 먼저 묻습니다. 예전에 실제 인원대로 계획을 냈던 일을 말합니다.',
       choices: [
         C('현장 근무 대위를 올린다', { trust: 3, eval: -1 }),
@@ -81,6 +83,8 @@
         C('두 사람 근거를 적어 올린다', { hp: -4, eval: 1, trust: 1 })
       ] },
     { id: 'yoon3n', who: 'yoon', stage: 'y20', week: 20, tag: '여단 참모', title: '진급 추천 순서', bubble: 'ask', cond: lacks('yoonHonest'),
+      alt: [{ when: function (S) { return S.rank !== 'ltc'; }, text: '윤 대령이 여단 대위 둘의 진급 추천 순서를 정하라며, 추천 근거를 숫자와 서류로 먼저 내라고 합니다.' }],
+      alt: [{ when: function (S) { return S.rank !== 'ltc'; }, text: '윤 대령이 여단 대위 둘의 진급 추천 순서를 정하라며, 추천 근거를 숫자와 서류로 먼저 내라고 합니다.' }],
       text: '여단 참모 윤 대령이 대대 대위 둘의 진급 추천 순서를 정하라며, 추천 근거를 숫자와 서류로 먼저 내라고 합니다.',
       choices: [
         C('현장 근무 대위를 올린다', { trust: 3, eval: -3 }),
@@ -93,7 +97,7 @@
       choices: [
         C('병사 둘을 보낸다', { eval: 2, trust: -2, safe: -2 }, null, { flag: 'kimLent', rel: 0 }),
         C('한 명 보내고 같이 간다', { hp: -3, trust: 1, eval: 1 }, null, { flag: 'kimLent' }),
-        C('소대 일정을 이유로 거절', { eval: -1, trust: 2 })
+        C('소대 일정을 이유로 거절한다', { eval: -1, trust: 2 })
       ] },
     { id: 'kim2x', who: 'kim', stage: 'y5', week: 19, tag: '동기', title: '중대장끼리', bubble: 'sweat', cond: has('kimLent'),
       text: '중대장이 된 김 대위가 이번 달 근무표를 못 채웠다며 하사 둘을 2주만 보내 달라고 합니다. 소위 때 도와줬던 일을 먼저 꺼냅니다.',
@@ -110,32 +114,32 @@
         C('우리 중대 일정을 말한다', { eval: -2, trust: 2 })
       ] },
     { id: 'kim3x', who: 'kim', stage: 'y12', week: 16, tag: '동기', title: '하나뿐인 자리', bubble: 'ask', cond: has('kimOwes'),
-      text: '같은 소령 진급 심사를 받는 김 소령이 상급 부대 과제팀 자리가 하나뿐이라며 양보를 청합니다. 예전에 하사를 보내 준 일을 말합니다.',
+      text: '동기 김 소령이 상급 부대 과제팀 자리가 하나뿐이라며 양보를 청합니다. 예전에 하사를 보내 준 일을 말합니다.',
       choices: [
         C('양보한다', { trust: 2, eval: -3, fam: 2 }),
         C('둘 다 지원한다', { eval: 2, hp: -3, trust: -2 }),
         C('먼저 지원서를 낸다', { eval: 4, trust: -3 })
       ] },
     { id: 'kim3n', who: 'kim', stage: 'y12', week: 16, tag: '동기', title: '하나뿐인 자리', bubble: 'ask', cond: lacks('kimOwes'),
-      text: '같은 소령 진급 심사를 받는 김 소령이 상급 부대 과제팀 자리가 하나뿐이라며 내가 지원할 생각인지 먼저 묻습니다.',
+      text: '동기 김 소령이 상급 부대 과제팀 자리가 하나뿐이라며 내가 지원할 생각인지 먼저 묻습니다.',
       choices: [
         C('양보한다', { trust: 2, eval: -4, fam: 2 }),
         C('둘 다 지원한다', { eval: 2, hp: -4, trust: -2 }),
         C('먼저 지원서를 낸다', { eval: 4, trust: -4 })
       ] },
     /* 정 중사 */
-    { id: 'jung1', who: 'jung', stage: 'y3', week: 8, tag: '부소대장', title: '입교 신청서', bubble: 'ask',
-      text: '정 중사가 부사관 전문 교육 입교 신청서에 확인 서명을 부탁합니다. 6주 동안 중대 빈자리가 생기지만 상사 진급 점수에는 필요합니다.',
+    { id: 'jung1', who: 'jung', stage: 'y3', week: 8, tag: '부사관', title: '입교 신청서', bubble: 'ask',
+      text: '정 중사가 부사관 전문 교육 입교 신청서에 확인 서명을 부탁합니다. 6주 동안 중대 빈자리가 생기고 중대 평가는 한 달 뒤입니다.',
       choices: [
         C('서명하고 대신 맡는다', { hp: -5, trust: 3, safe: 2 }, null, { flag: 'jungSchool', rel: 1 }),
-        C('서명하고 시기만 늦춘다', { eval: 2, trust: -2 }, null, { flag: 'jungSchool' }),
+        C('서명하고 시기만 늦춘다', { eval: 1, trust: -1, safe: 1 }, null, { flag: 'jungSchool' }),
         C('이번에는 보류한다', { eval: 3, trust: -4 })
       ] },
     { id: 'jung2x', who: 'jung', stage: 'y7', week: 18, tag: '행정보급관', title: '당직 순번표', bubble: 'note', cond: has('jungSchool'),
       text: '교육을 다녀온 정 상사가 간부 당직이 한 사람에게 쏠린다며 순번표를 새로 만들어 왔습니다. 병사 휴가가 몰리는 달마다 쓰자고 합니다.',
       choices: [
-        C('순번표를 받아들인다', { hp: -2, trust: 3, safe: 3 }, null, { flag: 'jungTable', rel: 1 }),
-        C('일부만 고쳐 적용한다', { hp: -3, eval: 1, trust: 1 }),
+        C('순번표를 받아들인다', { hp: -4, trust: 3, safe: 3 }, null, { flag: 'jungTable', rel: 1 }),
+        C('일부만 고쳐 적용한다', { hp: -3, eval: 1, trust: 2 }),
         C('지금 방식을 유지한다', { eval: 1, trust: -3, safe: -3 }, null, { rel: -1 })
       ] },
     { id: 'jung2n', who: 'jung', stage: 'y7', week: 18, tag: '행정보급관', title: '당직 순번표', bubble: 'note', cond: lacks('jungSchool'),
@@ -146,18 +150,18 @@
         C('지금 방식을 유지한다', { eval: 1, trust: -4, safe: -3 }, null, { rel: -1 })
       ] },
     { id: 'jung3x', who: 'jung', stage: 'y12', week: 34, tag: '원사', title: '후임에게 넘기는 표', bubble: 'heart', cond: has('jungTable'),
-      text: '전역을 준비하는 정 원사가 순번표를 후임 상사에게 넘기고 싶다며 대대 참모인 내게 설명 자리를 부탁합니다. 표는 정리되어 있습니다.',
+      text: '전역을 준비하는 정 원사가 순번표를 후임 상사에게 넘기고 싶다며 설명 자리를 부탁합니다. 표는 정리되어 있습니다.',
       choices: [
-        C('설명 자리를 만든다', { hp: -2, trust: 3, eval: 1 }),
-        C('후임에게 서류만 보낸다', { hp: 1, trust: -2, safe: -2 }, null, { rel: -1 }),
-        C('대대 전체 표로 넓힌다', { hp: -6, eval: 3, trust: 1 })
+        C('설명 자리를 만든다', { hp: -3, trust: 3, eval: 1 }),
+        C('후임에게 서류만 보낸다', { hp: 1, trust: -1, safe: -1, eval: 1 }, null, { rel: -1 }),
+        C('부대 전체 표로 넓힌다', { hp: -6, eval: 3, trust: 1 })
       ] },
     { id: 'jung3n', who: 'jung', stage: 'y12', week: 34, tag: '원사', title: '후임에게 넘기는 표', bubble: 'heart', cond: lacks('jungTable'),
       text: '전역을 준비하는 정 원사가 후임 상사 교육에 쓸 시간을 내 달라고 합니다. 중대 순번표를 처음부터 같이 만들어야 합니다.',
       choices: [
         C('같이 표를 만든다', { hp: -5, trust: 3, eval: 1 }),
         C('후임에게 서류만 보낸다', { hp: 1, trust: -3, safe: -3 }, null, { rel: -1 }),
-        C('대대 전체 표로 넓힌다', { hp: -8, eval: 3, trust: 1 })
+        C('부대 전체 표로 넓힌다', { hp: -8, eval: 3, trust: 1 })
       ] },
     /* 박 이병 */
     { id: 'park1', who: 'park', stage: 'y2', week: 34, tag: '분대장', title: '뒤처지는 분대원', bubble: 'ask',
@@ -167,31 +171,34 @@
         C('박 상병에게 방법을 맡긴다', { hp: -1, trust: 1, eval: -1 }),
         C('평가 점수를 먼저 본다', { eval: 2, trust: -2 })
       ] },
-    { id: 'park2x', who: 'park', stage: 'y10', week: 38, tag: '전역 뒤', title: '찾아온 대학생', bubble: 'heart', cond: has('parkCoach'),
-      text: '대학생이 된 박 씨가 부대에 찾아와, 소대 때 받은 체력 훈련 덕에 학교 운동부에 들었다고 인사합니다. 진로 행사에서 군 이야기를 해 달라고 합니다.',
+    { id: 'park2x', who: 'park', stage: 'y5', week: 38, tag: '전역 뒤', title: '찾아온 대학생', bubble: 'heart', cond: has('parkCoach'),
+      text: '대학생이 된 박 씨가 부대에 찾아와, 같은 분대원이 따로 훈련을 받은 덕에 학교 운동부에 들었다는 소식을 전합니다. 진로 행사에서 군 이야기를 해 달라고 합니다.',
       choices: [
         C('행사에 가서 말한다', { hp: -4, trust: 2, fam: -2 }, null, { flag: 'parkTalk' }),
         C('부대 소개 자료를 보낸다', { hp: -1, eval: 1 }),
         C('안부만 전한다', { hp: 1, trust: -1 })
       ] },
-    { id: 'park2n', who: 'park', stage: 'y10', week: 38, tag: '전역 뒤', title: '찾아온 대학생', bubble: 'heart', cond: lacks('parkCoach'),
+    { id: 'park2n', who: 'park', stage: 'y5', week: 38, tag: '전역 뒤', title: '찾아온 대학생', bubble: 'heart', cond: lacks('parkCoach'),
       text: '대학생이 된 박 씨가 학교 과제로 군 생활 인터뷰를 하고 싶다며 연락했습니다. 질문 목록에 부대 사정을 묻는 항목이 섞여 있습니다.',
       choices: [
         C('말할 수 있는 것만 답한다', { hp: -3, trust: 2, eval: 1 }, null, { flag: 'parkTalk' }),
         C('서면 질문에만 답한다', { hp: -1, trust: -1, eval: 1 }),
         C('다른 사람을 소개한다', { hp: 1, trust: -2 })
       ] },
-    { id: 'park3x', who: 'park', stage: 'y16', week: 12, tag: '소대장', title: '전입 온 소위', bubble: 'star', cond: has('parkTalk'),
-      photo: '박 소위와 대대 정문에서',
+    { id: 'park3x', who: 'park', stage: 'y10', week: 12, tag: '소대장', title: '전입 온 소위', bubble: 'star', cond: has('parkTalk'),
+      photo: '박 소위와 부대 정문에서',
+      alt: [{ when: function (S) { return S.path === 'staff'; }, text: '대학을 마친 박 소위가 임관해 사령부로 인사하러 왔습니다. 학교 행사에서 만난 일을 꺼내며 소대 훈련 계획을 보여 줍니다.' },
+        { when: function (S) { return !S.flags.parkCoach; }, text: '대학을 마친 박 소위가 내 대대 2중대 소대장으로 전입했습니다. 학교 과제 인터뷰에 답해 준 일을 꺼내며 첫 면담에서 훈련 계획을 보여 줍니다.' }],
       text: '대학을 마친 박 소위가 내 대대 2중대 소대장으로 전입했습니다. 학교 행사에서 만난 일을 꺼내며 첫 면담에서 훈련 계획을 보여 줍니다.',
       choices: [
         C('계획을 같이 고쳐 본다', { hp: -4, trust: 3, skill: 0.5 }),
         C('중대장에게 맡긴다', { hp: 1, trust: -1, eval: 1 }),
         C('내 방식을 알려 준다', { hp: -1, eval: 2, trust: -2 })
       ] },
-    { id: 'park3n', who: 'park', stage: 'y16', week: 12, tag: '소대장', title: '전입 온 소위', bubble: 'star', cond: lacks('parkTalk'),
-      photo: '박 소위와 대대 정문에서',
-      text: '박 소위가 내 대대 2중대 소대장으로 전입했습니다. 이병 때 면담했던 일을 기억한다며 첫 면담에서 훈련 계획서를 검토해 달라고 합니다.',
+    { id: 'park3n', who: 'park', stage: 'y10', week: 12, tag: '소대장', title: '전입 온 소위', bubble: 'star', cond: lacks('parkTalk'),
+      photo: '박 소위와 부대 정문에서',
+      alt: [{ when: function (S) { return S.path === 'staff'; }, text: '박 소위가 임관해 사령부로 인사하러 왔습니다. 이병 때 같은 소대에 있었다며 소대 훈련 계획서를 검토해 달라고 합니다.' }],
+      text: '박 소위가 내 대대 2중대 소대장으로 전입했습니다. 이병 때 같은 소대에 있었다며 첫 면담에서 훈련 계획서를 검토해 달라고 합니다.',
       choices: [
         C('계획을 같이 고쳐 본다', { hp: -5, trust: 3, skill: 0.5 }),
         C('중대장에게 맡긴다', { hp: 1, trust: -2, eval: 1 }),
@@ -205,13 +212,13 @@
       { id: 'sleep', name: '숙소에서 푹 자기', icon: 'rest', track: 'rest', fx: { hp: 8 }, bubble: 'sleepy',
         lines: ['알람을 끄고 점심때까지 잤습니다.', '당직 근무표를 보지 않고 하루를 보냈습니다.', '숙소 창문에 햇빛이 들어올 때 일어났습니다.'] },
       { id: 'walk', name: '부대 밖 산책과 목욕탕', icon: 'sun', track: 'hobby', fx: { hp: 3, fam: 1 }, bubble: 'music',
-        lines: ['부대 밖으로 나가 동네 목욕탕에 갔습니다.', '근처 하천을 따라 한 시간쯤 걸었습니다.', '평상복을 입고 걸으니 길이 낯설게 느껴졌습니다.'] },
+        lines: ['부대 밖으로 나가 동네 목욕탕에 갔습니다.', '근처 하천을 따라 한 시간쯤 걸었습니다.', '평상복을 입고 부대 밖 길을 걸었습니다.'] },
       { id: 'study', name: '전술 공부', icon: 'cap', track: 'learn', fx: { skill: 1, hp: -3 }, bubble: 'idea',
         lines: ['전술 교범의 한 단원을 읽고 메모했습니다.', '지난 훈련 평가표를 꺼내 다시 보았습니다.', '졸다가 책을 덮고 한 단원만 읽기로 했습니다.'] },
       { id: 'call', name: '가족과 영상통화', icon: 'heart', track: 'people', fx: { fam: 3, hp: -1 }, bubble: 'heart',
         lines: ['집에 전화를 걸어 밥은 먹었느냐는 말을 들었습니다.', '통화가 길어져 저녁 점호 전까지 이어졌습니다.', '영상통화 화면 너머로 집 안 모습이 보였습니다.'] },
       { id: 'sport', name: '간부 체육 대회 축구', icon: 'team', track: 'people', fx: { trust: 2, hp: -3 }, bubble: 'laugh',
-        lines: ['간부 체육 대회에서 축구 한 경기를 뛰었습니다.', '공이 오가는 동안 계급을 따지는 사람이 없었습니다.', '다음 날 종아리가 뭉쳐서 계단이 힘들었습니다.'] },
+        lines: ['간부 체육 대회에서 축구 한 경기를 뛰었습니다.', '경기 중에는 계급 이야기를 하는 사람이 없었습니다.', '다음 날 종아리가 뭉쳐서 계단이 힘들었습니다.'] },
       { id: 'book', name: '소설 한 권', icon: 'star', track: 'hobby', fx: { hp: 2, skill: 0.4 }, bubble: 'star',
         lines: ['소설 한 권을 들고 숙소 침대에 누웠습니다.', '중간쯤에서 책갈피를 꽂고 낮잠을 잤습니다.', '마지막 장을 덮은 뒤에야 저녁을 먹었습니다.'] }
     ]
@@ -227,13 +234,13 @@
   M.DAYS = [].concat(
     days([
       { id: 'promo', stages: ['y2', 'y5', 'y12', 'y16', 'y20'], week: 3, needRankUp: true, name: '진급 신고', dress: 'dress',
-        photo: '진급 신고를 마치고 계급장을 단 모습', news: '진급 신고를 마쳤습니다. 명패의 계급이 바뀌었습니다.',
+        photo: '진급 신고를 마치고 계급장을 단 모습', news: '진급 신고 날이 지났습니다. 명패의 계급이 바뀌었습니다.',
         steps: [
           { text: '진급 신고를 하러 지휘관실에 갑니다.',
             texts: {
               '1lt': '중위 계급장을 달았습니다. 신고를 마치고 나오자 병사 몇이 계급장을 달아 주겠다고 합니다.',
               cpt: '대위로 진급했습니다. 행정보급관이 새 계급장 두 개를 책상에 올려 두었고 대대장실 신고 시간이 잡혔습니다.',
-              maj: '소령으로 진급했습니다. 신고를 마치자 대대 참모들이 회의실에서 한마디 해 달라고 부탁합니다.',
+              maj: '소령으로 진급했습니다. 신고를 마치자 참모들이 회의실에서 한마디 해 달라고 부탁합니다.',
               ltc: '중령으로 진급했습니다. 여단장실에서 신고를 마치고 나오는 길에 후배 소령들이 복도에 서 있습니다.',
               col: '대령 진급 소식이 나왔습니다. 사령부에서 신고를 마치고 나오자 옛 부하들의 축하 문자가 와 있습니다.'
             },
@@ -246,7 +253,7 @@
               ltc: '중령 진급 소식을 들은 대대 간부들이 저녁 자리를 마련하겠다고 합니다.',
               col: '대령 진급 날 저녁, 예전 부하 간부들이 식사 자리를 마련하겠다고 합니다. 가족도 같은 날 저녁을 기다립니다.'
             },
-            choices: [C('식사 자리를 연다', { coin: -8, trust: 2, hp: -1 }), C('가족과 먼저 보낸다', { fam: 3, coin: -2 }), C('다음 주 근무를 챙긴다', { eval: 1, hp: -2, safe: 2 })] }
+            choices: [C('식사 자리를 연다', { coin: -8, trust: 2, hp: -1 }), C('가족과 먼저 보낸다', { fam: 3, coin: -2 }), C('다음 주 근무를 챙긴다', { eval: 1, hp: -2, safe: 2 })], light: false }
         ] },
       { id: 'command', stages: ['y5', 'y20'], week: 6, needCommand: true, name: '지휘관 취임식', dress: 'command',
         photo: '취임식에서 부대기를 넘겨받은 모습', news: '취임식을 마쳤습니다. 지휘관 방 명패가 새로 걸렸습니다.',
@@ -256,6 +263,7 @@
               y5: '중대장 취임식 날입니다. 중대기를 넘겨받고 중대원 앞에서 인사를 합니다.',
               y20: '대대장 취임식 날입니다. 연병장에서 전임 대대장에게 부대기를 넘겨받습니다.'
             },
+            light: false,
             choices: [C('준비한 말씀을 읽는다', { eval: 2, hp: -1 }), C('현장 이야기를 한다', { trust: 2, hp: -2 }), C('짧게 하고 마친다', { hp: 1, eval: -1, trust: 1 })] },
           { text: '취임식 뒤 간부들이 찾아옵니다.',
             texts: {
@@ -270,7 +278,7 @@
           { text: '체력검정을 봅니다. 달리기 출발선에 섰습니다.',
             texts: {
               y3: '소대원과 함께 체력검정을 봅니다. 달리기 출발선에서 병사 둘이 나보다 먼저 들어오겠다고 웃습니다.',
-              y10: '대대 참모들과 체력검정을 봅니다. 연습을 못 한 지 오래되어 달리기가 가장 걱정됩니다.'
+              y10: '참모들과 체력검정을 봅니다. 연습을 못 한 지 오래되어 달리기가 가장 걱정됩니다.'
             },
             choices: [C('끝까지 전력으로 뛴다', { hp: -4, eval: 2 }), C('무리하지 않고 뛴다', { hp: -1, trust: 1 }), C('기록원을 맡는다', { hp: 2, eval: -2 })] },
           { text: '결과가 나왔습니다. 한 사람이 기준에 모자랍니다.',
@@ -278,7 +286,7 @@
               y3: '결과가 나왔습니다. 한 병사가 턱걸이에서 한 개가 모자라 등급이 내려가게 생겼습니다.',
               y10: '결과가 나왔습니다. 후배 대위 한 명이 등급 기준에 한 번 모자라 재검정을 받아야 합니다.'
             },
-            choices: [C('재검정을 도와준다', { hp: -3, trust: 3 }), C('기록대로 둔다', { eval: 1, trust: -2 }), C('훈련 시간을 늘린다', { hp: -2, skill: 0.5, eval: 1 })] }
+            choices: [C('재검정을 도와준다', { hp: -3, trust: 3 }), C('기록대로 둔다', { hp: 1, eval: 1, trust: -2 }), C('훈련 시간을 늘린다', { hp: -2, skill: 0.5, eval: 1 })] }
         ] }
     ])
   );
