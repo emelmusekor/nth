@@ -70,11 +70,13 @@ body.home { background: #2f6b3a; }
 <script src="tem/data.js"></script>
 <script src="lecturer/data.js"></script>
 <script src="gamedev/data.js"></script>
+<script src="youtuber/data.js"></script>
 <script src="teacher/scene.js"></script>
 <script src="researcher/scene.js"></script>
 <script src="tem/scene.js"></script>
 <script src="lecturer/scene.js"></script>
 <script src="gamedev/scene.js"></script>
+<script src="youtuber/scene.js"></script>
 <script>
 (function () {
   'use strict';
@@ -113,7 +115,9 @@ body.home { background: #2f6b3a; }
     { id: 'lecturer', job: '강사', D: window.LECTURER_DATA, def: window.LECTURER_SCENE, sub: '프리랜서 강사 1~20년차',
       state: { notice: 1, apply: 1, interview: 1, plan: 1, pack: 1, teach: 1, bill: 1, renew: 1, busstop: 1, planboard: 1, cartrack: 1, namewall: 1, shelf: 1, groupboard: 1, stage: 2 } },
     { id: 'gamedev', job: '1인 개발자', D: window.GAMEDEV_DATA, def: window.GAMEDEV_SCENE, sub: 'AI 코딩 도구로 혼자 만드는 게임',
-      state: { idea: 1, prompt: 1, run: 1, fix: 1, build: 1, playtest: 1, upload: 1, feedback: 1, commute: 1, postit: 1, bugboard: 1, wishwall: 1, shelf: 1, poster: 1, stage: 4, games: 1, job: 'part', deco: ['plant', 'monitor2', 'lamp'] } }
+      state: { idea: 1, prompt: 1, run: 1, fix: 1, build: 1, playtest: 1, upload: 1, feedback: 1, commute: 1, postit: 1, bugboard: 1, wishwall: 1, shelf: 1, poster: 1, stage: 4, games: 1, job: 'part', deco: ['plant', 'monitor2', 'lamp'] } },
+    { id: 'youtuber', job: '유튜버', D: window.YOUTUBER_DATA, def: window.YOUTUBER_SCENE, sub: '퇴근 뒤 방 한구석에서 찍는 영상',
+      state: { field: 'cook', tier: 1, stage: 3, level: 3, job: 'part', subs: 3000, videos: 20, ypp: true, topic: 1, gear: 1, shoot: 1, edit: 1, thumb: 1, upload: 1, comment: 1, stats: 1, board: 1, mic: 1, camera: 1, plaque: 1, shelf: 1, deco: ['plant', 'ringlight', 'topcam'] } }
   ].filter(function (j) { return j.def && j.D; });
 
   /* 카드 그림: 방 하나를 268×196 판에 그린다(바닥 X 0~128, Y 0~112) */

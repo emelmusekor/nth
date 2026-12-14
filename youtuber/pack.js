@@ -1,0 +1,516 @@
+/* 첫 영상 묶음: youtuber/data.js 의 문구를 엔진 모양(engine/PACK.md)으로 엮는다. 문구는 data.js·more.js 에만 있다.
+   이 모드만의 것
+   - 시작할 때 주 분야 하나(S.field)를 고른다. 분야가 할 일 제목·체력·제작비·조회·수입을 바꾼다(깃발 f_분야 로 mod).
+   - 촬영·기획·편집을 제대로 하면 다음 영상 진척(S.prog)이 오르고, 분야의 need 를 넘으면 영상이 올라간다. 영상을 올려야만 조회·구독자·시청 시간이 는다.
+     지난 영상 조회는 최근 10주 안에 올린 영상이 있을 때만 붙는다.
+   - 구독자 1,000명과 최근 48주 시청 4,000시간을 채우면 수익 창출을 신청하고, 4주 뒤 승인(재사용 콘텐츠가 있으면 거절 딜레마).
+   - 2년차부터 해마다 두 번 다른 분야 창(custom hop): 잡탕(직접 올림)·합방·준비. 잡탕이 안 나오면 실패 창(custom flop).
+   - 통장(S.coin)이 핵심 자원: 달마다 월급 + 채널 수입 − 생활비, 영상마다 제작비. */
+(function (root) {
+  'use strict';
+  var isNode = typeof module !== 'undefined' && module.exports;
+  var D = root.YOUTUBER_DATA || (isNode && require('./data.js'));
+  var ENV = (isNode && process.env) || {};
+  var K = root.PACKKIT || (isNode && require('../engine/packkit.js'));
+  var T = Object.assign({}, K.T, D.T, {
+    goalGood: '제대로 마친 일 {n}건',
+    keepTrust: '시청자가 채널을 믿는 정도', keepChara: '분야가 바뀌어도 알아보는 진행자의 색',
+    shopNote: '달마다 생활비 {f}만 원 · 지난달 채널 수입 {s}만 원',
+    minusYears: '통장이 바닥난 해', yearVideos: '올해 올린 영상', yearSubs: '올해 늘어난 구독자',
+    backJob: '본업은 {y}년차에 그만두었다가 다시 다녔습니다.'
+  });
+  var B = Object.assign({}, D.BAL), ST = D.STAGES, PAY = D.PAY, FD = D.FIELDS, FO = D.FIELD_ORDER, HOP = D.HOP, END = D.END;
+  function lv(S) { var v = S.res.skill, s = 1; B.stages.forEach(function (x, i) { if (v >= x) s = i + 1; }); return s; }
+  function find(a, id) { for (var i = 0; a && i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function J(w, j) { return K.josa(w, j).slice(String(w).length); }
+  function fill(t, o) { return String(t).replace(/\{(\w+)\}\{(\S)\}/g, function (m, k, j) { return o[k] + J(o[k], j); }).replace(/\{(\w+)\}/g, function (m, k) { return o[k] !== undefined ? o[k] : m; }); }
+  function num(n) { n = Math.round(n); return n >= 10000 ? (Math.round(n / 1000) / 10 + '만').replace('.0만', '만') : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function numFull(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  /* ---------- 지금 분야: 처음 화면·할 일 제목·안내 글이 읽는다 ---------- */
+  var cur = null;
+  function bind(S) { if (S && S.field) cur = S.field; return S; }
+  function fid(S) { return (S && S.field) || cur || 'travel'; }
+  function fld(S) { return FD[fid(S)]; }
+
+  var TASKS = {};
+  Object.keys(D.TASKS).forEach(function (k) {
+    var t = JSON.parse(JSON.stringify(D.TASKS[k])), base = t.titles; delete t.titles;
+    Object.defineProperty(t, 'titles', { enumerable: true, get: function () { var f = cur && FD[cur]; return (f && f.titles[k]) || base; } });
+    TASKS[k] = t;
+  });
+  var TUT = D.TUTORIAL.map(function (t) {
+    var x = Object.assign({}, t), w0 = t.what;
+    Object.defineProperty(x, 'what', { enumerable: true, get: function () { var f = FD[cur || 'travel']; return (f.tut && f.tut[t.id]) || w0; } });
+    return x;
+  });
+
+  var cards = D.CARDS.map(function (c) { var x = Object.assign({}, c); x.fromStage = K.fromYear(ST, c.from || 1); return x; });
+  var NEED_NOW = { subs: function (S) { return numFull(S.res.subs) + '명'; }, coin: function (S) { return Math.round(S.coin || 0) + T.bankUnit; } };
+  var NEED_OK = { subs: function (S, v) { return S.res.subs >= v; }, coin: function (S, v) { return (S.coin || 0) >= v; } };
+  function need(n) {
+    if (!n) return null;
+    var keys = Object.keys(n).filter(function (k) { return NEED_OK[k]; });
+    return { text: n.text, now: function (S) { return keys.map(function (k) { return NEED_NOW[k](S); }).join(' · '); }, ok: function (S) { return keys.every(function (k) { return NEED_OK[k](S, n[k]); }); } };
+  }
+  var paths = D.FORK.paths.map(function (p) {
+    var x = Object.assign({}, p), m = p.mod || {}, mod = { rate: {}, gainMul: {}, cost: {} };
+    if (m.skillRate) mod.gainMul.skill = m.skillRate;
+    if (m.charaRate) mod.gainMul.chara = m.charaRate;
+    if (m.paper) mod.rate.paper = m.paper;
+    if (m.editCost) mod.cost.edit = m.editCost;
+    x.mod = mod; x.viewMul = m.viewMul || 1; x.adMul = m.adMul || 1; x.sponMul = m.sponMul || 1; x.needMul = m.needMul || 1; x.fixedAdd = m.fixedAdd || 0;
+    if (m.onPick) x.onPick = m.onPick;
+    x.eff = K.clean(p.eff); x.risk = K.clean(p.risk); x.gainText = K.clean(p.gain); delete x.gain;
+    x.need = need(p.need);
+    x.events = K.timed(ST, p.events).map(function (e) { e.title = e.title || p.name; return e; });
+    return x;
+  });
+  function optMod(o) { return { rate: o.mod || {}, gain: o.gainMod || {}, cost: o.cost || {}, regen: o.regen || 0 }; }
+  function opts(list) { return list.map(function (o) { var x = Object.assign({}, o); x.mod = optMod(o); return x; }); }
+  var FLAGS = Object.assign({}, D.FLAGS, { shortsFirst: { rate: { shorts: 1.6 } }, longFirst: { gain: { skill: 0.05 } }, honest: { gain: { trust: 0.03 } }, sweet: { gain: { trust: -0.03 } } });
+  FO.forEach(function (id) { FLAGS['f_' + id] = { cost: FD[id].mod.cost || {}, rate: FD[id].mod.rate || {} }; });
+  /* 해마다 정해진 주가 없는 딜레마(year 99)는 조건이 되면 pack 이 부른다 */
+  var DLG = K.timed(ST, D.DILEMMAS).concat(D.DILEMMAS.filter(function (d) { return d.year === 99; }).map(function (d) { var x = Object.assign({}, d); x.stage = 'never'; x.week = -1; delete x.year; return x; }));
+  DLG.forEach(function (d) { if (d.cond === undefined) delete d.cond; });
+
+  var P = {
+    id: 'youtuber', save: 'jobtycoon.youtuber', T: Object.assign({}, T, { yearFmt: function (st) { return st.year + T.year; } }),
+    TITLE: { title: T.title, sub: T.sub, question: T.question },
+    CAL: { months: D.MONTHS, wpm: B.weeksPerMonth || 4, vac: D.SEASON.vac, sems: [{ at: 0 }, { at: 24 }] },
+    RES: [
+      { id: 'hp', name: T.hp, icon: 'hp', max: 100, start: 100, hp: true },
+      { id: 'skill', name: T.skill, icon: 'skill', max: 999, start: 0, stages: B.stages },
+      { id: 'trust', name: T.trust, icon: 'heart', max: 100, start: 50, carry: { base: B.trustBase, k: 1 - B.trustCarry } },
+      { id: 'chara', name: T.chara, icon: 'kid', max: 100, start: 30, carry: { base: B.charaBase, k: 1 - B.charaCarry } },
+      { id: 'net', name: T.net, icon: 'team', max: 100, start: 8 },
+      { id: 'subs', name: T.subs, icon: 'star', max: 1e8, start: 0, fmt: function (v) { return num(v); } }
+    ],
+    CNT: [{ id: 'videos', name: T.videos, icon: 'focus', start: 0, unit: '편' }, { id: 'subs2', name: T.subs2, icon: 'star', start: 0, unit: '명' }],
+    STAGES: ST,
+    SKIP: function (a, b) { var s = D.SKIPS.filter(function (x) { return x.from === a.year && x.to === b.year; })[0]; return s ? s.text : ''; },
+    BAL: {
+      regen: B.regen, vacRegen: B.vacRegen, stageRegen: B.stageRegen, taskDue: 6,
+      pendingStress: B.pendingStress * 1.2, rates: (function () { var r = {}; Object.keys(B.rates).forEach(function (k) { r[k] = B.rates[k] * 0.8; }); return r; })(), monthBusy: B.monthBusy,
+      overlapFrom: 4, overlapRate: 0.15,
+      sickWeeks: D.COLLAPSE.sickWeeks || 3, sickHp: B.sickHp, sickRegen: 14, sickCoin: D.COLLAPSE.sickCoin, leaveHp: B.leaveHp, leaveTo: 'sem', yearHp: 75, firstBusy: 1.4,
+      rateMul: 0.45, rateCap: 0.3, pileAt: 2, termGain: 1, overStress: 0, overSteps: [3, 7, 13, 21], autoWait: 1, autoGood: 70, autoCards: 1, autoGoalW: 1.5, drift: { ids: ['trust'], to: 60, rate: 0.03 },
+      missMul: 1.35, cardMul: 1.05, slots: 3, tutFx: { hp: -3, skill: 2 },
+      low: [{ res: 'trust', below: B.lowTrustAt, task: 'reply', add: B.lowRate }]
+    },
+    TASKS: TASKS,
+    TUTORIAL: TUT,
+    CARDS: cards,
+    UNLOCK: { cardsFirstSem: false },
+    ASSIGN: { groups: [
+      { id: 'job', label: T.jobLabel, opts: opts(D.JOBS), first: D.ASSIGN_META.job.first, fromStage: K.fromYear(ST, D.ASSIGN_META.job.from), now: T.jobNow },
+      { id: 'style', label: T.styleLabel, opts: opts(D.STYLES), first: D.ASSIGN_META.style.first, fromStage: K.fromYear(ST, D.ASSIGN_META.style.from), now: T.styleNow }
+    ] },
+    FLAGS: FLAGS,
+    WARN_EVENTS: K.warn(D.WARN_EVENTS, ['job', 'style']),
+    DILEMMAS: DLG,
+    EVENTS: K.timed(ST, D.EVENTS),
+    CROSS: { stage: K.stageByYear(ST, D.FORK.year), week: 4, head: T.forkHead, body: T.forkBody, paths: paths },
+    KNOWHOW: D.KNOWHOW.map(function (k) { return Object.assign({}, k); }).concat([K.slotKnow('plan4', '반기 계획표', '반기 카드를 네 가지까지 고를 수 있습니다.')]),
+    BOOK: D.BOOK,
+    TERMS: D.TERMS,
+    LOW: D.LOW,
+    coinMain: true,
+    hooks: {}
+  };
+
+  /* ---------- 작은 셈 ---------- */
+  function absW(S) { return S.si * 48 + S.w; }
+  function stageKey(tab, S) { var id = ST[S.si].id; if (tab[id] !== undefined) return tab[id]; var best = null; ST.forEach(function (st, i) { if (i <= S.si && tab[st.id] !== undefined) best = tab[st.id]; }); return best || 0; }
+  function curPath(S) { return S.path && find(paths, S.path); }
+  function jobOf(S) { return find(D.JOBS, (S.assign || {}).job) || D.JOBS[0]; }
+  function styleOf(S) { return S.si >= K.fromYear(ST, D.ASSIGN_META.style.from) ? find(D.STYLES, (S.assign || {}).style) || D.STYLES[0] : null; }
+  function viewMul(S) { var p = curPath(S), st = styleOf(S); return jobOf(S).viewMul * (st ? st.viewMul : 1) * (p ? p.viewMul : 1) || 1; }
+  function needNow(S) { var p = curPath(S); return r1(fld(S).need * (p ? p.needMul : 1)); }
+  function salary(S) { return r1(stageKey(PAY.salary, S) * jobOf(S).salMul); }
+  function fixed(S) { var p = curPath(S); return r1(stageKey(PAY.fixed, S) + (p ? p.fixedAdd : 0) - (jobOf(S).fixedCut || 0)); }
+  function hours12(S) { var now = absW(S); S.hw = (S.hw || []).filter(function (x) { return now - x[0] < 48; }); return S.hw.reduce(function (a, x) { return a + x[1]; }, 0); }
+  function addHours(S, h) { S.hw = S.hw || []; var now = absW(S), last = S.hw[S.hw.length - 1]; if (last && last[0] === now) last[1] += h; else S.hw.push([now, h]); }
+  function strikeOn(S) { return S.strikeTo && absW(S) < S.strikeTo; }
+  function trustK(S) { return 0.55 + S.res.trust / 100 * 0.9; }
+  function sponsored(S) { return S.res.subs >= B.sponsorFrom && S.res.trust >= 50; }
+  function cost(S) { var F = fld(S), c = F.cost; if (F.inc.kind === 'sponsorTrip' && sponsored(S)) c *= 0.5; return r1(c); }
+  function lastUpOk(S) { return S.lastUp !== undefined && absW(S) - S.lastUp <= 10; }
+  function rnd(A) { return A.rnd(); }
+
+  /* 한 편 조회: 분야 기준 × 제작력 단계 × 신뢰 × 구독자 × 썸네일 × 본업·운영·길 × 흐림 × 운 */
+  function growK(S) { return 1 + Math.pow(Math.max(0, S.res.subs), B.views.pow) / B.views.subsK; } // 구독자가 많을수록 새 영상이 더 보인다
+  function views(S, F, A, base) {
+    var m = (base || F.base) * (1 + (lv(S) - 1) * B.views.lv) * trustK(S) * growK(S);
+    if (S.thumbAt !== undefined && absW(S) - S.thumbAt <= B.views.thumbWeeks) m *= B.views.thumb;
+    if (S.flags.bigPortion) m *= 1.2;
+    if (S.flags.bait) m *= 1.1;
+    m *= viewMul(S) * (1 - Math.min(0.5, (S.mix || 0) / 200));
+    m *= 0.8 + rnd(A) * 0.4;
+    S.hit = 0;
+    if (rnd(A) < B.views.hit + (lv(S) - 1) * 0.01) { S.hit = 1; m *= B.views.hitMul[0] + rnd(A) * (B.views.hitMul[1] - B.views.hitMul[0]); } // 가끔 한 편이 크게 뜬다
+    return Math.max(10, Math.round(m));
+  }
+  function upload(S, A) {
+    var F = fld(S), v = views(S, F, A), s = Math.round(v * F.sub * trustK(S)), c = cost(S);
+    S.cnt.videos++; S.yv = (S.yv || 0) + 1; S.res.subs += s; S.lastUp = absW(S);
+    addHours(S, v * F.watch / 60); S.mv = (S.mv || 0) + v;
+    S.yr.subs = (S.yr.subs || 0) + s; S.yr.views = (S.yr.views || 0) + v;
+    S.mix = Math.max(0, (S.mix || 0) - 1.5);
+    S.thumbAt = undefined;
+    if (c) A.fx({ coin: -c });
+    var ttl = S.lastShoot && S.lastShoot !== S.lastVid ? S.lastShoot : A.pick(F.titles.shoot.filter(function (x) { return x !== S.lastVid; })); S.lastVid = ttl;
+    A.news((S.hit ? T.hitLine + ' ' : '') + fill(T.upload, { title: ttl, v: numFull(v), s: '+' + numFull(s) }) + (c ? ' ' + fill(T.costLine, { c: c }) : ''), 'good');
+    S.upPop = '+' + numFull(s);
+  }
+  function shortsDone(S, A, mode) {
+    var F = fld(S), v = Math.round(F.base * 2.5 * (1 + (lv(S) - 1) * 0.2) * (1 + Math.sqrt(Math.max(0, S.res.subs)) / 40) * (0.5 + rnd(A)) * (mode === 'good' ? 1 : 0.5));
+    var s = Math.round(v * F.sub * 0.12);
+    S.res.subs += s; S.yr.subs = (S.yr.subs || 0) + s; S.mv = (S.mv || 0) + v * 0.08; // 쇼츠는 시청 시간에 들지 않고 광고 몫도 작다
+    A.news(fill(T.shortsLine, { v: numFull(v), s: '+' + numFull(s) }), 'info');
+  }
+
+  /* ---------- 통장: 월급 + 채널 수입 − 생활비 ---------- */
+  function channelInc(S, quiet) {
+    var F = fld(S), p = curPath(S), inc = 0;
+    if (S.ypp) {
+      var own = F.own; if (F.inc.kind === 'music' && S.flags.ownSong) own = Math.min(1, own + 0.4);
+      var ad = (S.mv || 0) / 1000 * F.rpm * own * (p ? p.adMul : 1); if (S.flags.bigPortion) ad *= 0.6;
+      inc += ad;
+    }
+    var k = F.inc.kind, subs = Math.max(0, S.res.subs), tk = S.res.trust / 60;
+    if (k === 'kit' && S.flags.kit) inc += subs / 1000 * 1.2 * tk;
+    if (k === 'music' && S.flags.release) inc += 3 + subs / 1000 * 0.8;
+    if (k === 'coach' && S.coachOn) inc += subs / 1000 * 1.5 * tk;
+    if (S.cards.indexOf('live') >= 0 && !S.sick) inc += Math.pow(subs / 1000, 0.9) * (k === 'live' ? 1.6 : 0.5) * tk;
+    S.mv = 0;
+    return r1(Math.max(0, inc));
+  }
+  function payday(S, A, m, quiet) {
+    var sal = salary(S), inc = channelInc(S, quiet), fx = fixed(S);
+    if (S.unpaid > 0 && sal) { S.unpaid--; sal = r1(sal * 0.3); if (!quiet) A.news(T.unpaidLine, 'warn'); }
+    A.fx({ coin: r1(sal + inc - fx) });
+    S.yr.in = r1((S.yr.in || 0) + sal + inc); S.yr.out = r1((S.yr.out || 0) + fx); S.yr.inc = r1((S.yr.inc || 0) + inc);
+    S.incSum = r1((S.incSum || 0) + inc); S.lastInc = inc;
+    if (!quiet) {
+      S.coinPops = [r1(sal + inc), -fx];
+      if (sal + inc < fx) A.news(T.bankLowLine, 'warn');
+      else A.news(fill(sal ? T.bankLine : T.bankLineNoSal, { m: m, sal: sal, inc: inc, fixed: fx }), 'info');
+    }
+  }
+  P.fixedNow = fixed;
+
+  /* ---------- 분야 고르기·다른 분야 창 ---------- */
+  function setField(S, id) {
+    S.field = id; cur = id; S.flags['f_' + id] = true; S.fam = S.fam || {};
+    FO.forEach(function (x) { if (S.fam[x] === undefined) S.fam[x] = 0; });
+  }
+  function hopP(S, t) {
+    var st = styleOf(S), adj = st ? HOP.styleAdj[st.id] : 0;
+    var sc = S.res.chara * 0.45 + (S.fam[t] || 0) * 0.45 + (lv(S) - 1) * 4 + adj - 18;
+    return Math.round(Math.max(0.08, Math.min(0.92, sc / 40)) * 100) / 100;
+  }
+  function collabP(S) { return Math.round(Math.max(0.1, Math.min(0.92, 0.12 + S.res.net / 100 * 0.7 + Math.min(S.res.subs, 20000) / 20000 * 0.3)) * 100) / 100; }
+  function hopGain(S, t, k) { var TF = FD[t]; return Math.max(20, Math.round(TF.base * (1 + (lv(S) - 1) * B.views.lv) * growK(S) * 0.8 * TF.sub * (k || 1))); }
+  function hopLoss(S) { return Math.round(Math.max(0, S.res.subs) * 0.012 + 10); }
+  function hopCost(t, k) { return Math.max(1, Math.round(FD[t].cost * k)); }
+  function isSub(S) { var st = styleOf(S); return !!(st && st.id === 'sub'); }
+  function mixAdd(S, ok) { var st = styleOf(S), a = HOP.mixAdd[st ? st.id : 'focus']; if (S.res.chara >= 55) a *= 0.5; return r1(a * (ok ? 0.5 : 1)); }
+  function hopView(S, d) {
+    var t = d.t, TF = FD[t], F = fld(S), p = hopP(S, t), pc = collabP(S), sub = isSub(S), g = hopGain(S, t), l = hopLoss(S), o = { t: TF.name, partner: TF.partner, hook: d.hook };
+    var okFx = sub ? { subs2: Math.round(g * 0.7) } : { subs: g, chara: 2 }, noFx = sub ? { subs2: 5 } : { subs: -l };
+    return { title: fill(HOP.head, o), tag: '다른 분야', text: fill(HOP.text, o), choices: [
+      { label: sub ? HOP.jamSub : HOP.jam, fx: { hp: sub ? -5 : -3, coin: -hopCost(t, 0.8) }, out: [{ p: p, fx: okFx }, { p: Math.round((1 - p) * 100) / 100, fx: noFx }], note: fill(HOP.jamNote, { c: Math.round(S.res.chara), t: TF.name, f: Math.round(S.fam[t] || 0) }) },
+      { label: fill(HOP.collab, o), fx: { hp: -2, coin: -hopCost(t, 0.4) }, out: [{ p: pc, fx: { subs: Math.round(g * 1.6 + S.res.subs * 0.04), net: 4 } }, { p: Math.round((1 - pc) * 100) / 100, fx: { net: 1 } }], note: fill(HOP.collabNote, { n: Math.round(S.res.net), s: numFull(S.res.subs) }) },
+      { label: fill(HOP.prep, o), fx: { hp: -2, skill: 0.5 }, note: fill(HOP.prepNote, o) }
+    ] };
+  }
+  function roll(A, p) { return A.rnd() < p; }
+  function applyAll(S, A, fx, res) { var r = A.fx(fx); (res || []).push.apply(res || [], r); return r; }
+  function hopChoose(S, d, a, A) {
+    var v = hopView(S, d), c = v.choices[a || 0], t = d.t, TF = FD[t], o = { t: TF.name, partner: TF.partner }, res = [], lines = [];
+    A.fx(c.fx).forEach(function (x) { res.push(x); });
+    if (a === 0 || a === undefined) {
+      var title = fill((S.fam[t] || 0) >= 6 && HOP.flopTitle2 ? HOP.flopTitle2 : HOP.flopTitle, o);
+      S.cnt.videos++; S.yv = (S.yv || 0) + 1;
+      if (roll(A, c.out[0].p)) {
+        A.fx(c.out[0].fx).forEach(function (x) { res.push(x); });
+        S.fam[t] = (S.fam[t] || 0) + 8; S.mix = (S.mix || 0) + mixAdd(S, true); S.hopOk = (S.hopOk || 0) + 1;
+        var vv = Math.round(hopGain(S, t) / TF.sub); addHours(S, vv * TF.watch / 60 * 0.6); S.mv = (S.mv || 0) + vv;
+        lines.push(fill(HOP.okNews, { title: title, t: TF.name }));
+      } else {
+        A.fx(c.out[1].fx).forEach(function (x) { res.push(x); });
+        var ma = mixAdd(S, false); S.fam[t] = (S.fam[t] || 0) + 6; S.mix = (S.mix || 0) + ma; S.hopNo = (S.hopNo || 0) + 1;
+        A.queue({ kind: 'custom', id: 'flop', data: { t: t, title: title, n: isSub(S) ? 0 : hopLoss(S), mix: ma } }, true);
+      }
+    } else if (a === 1) {
+      if (roll(A, c.out[0].p)) {
+        A.fx(c.out[0].fx).forEach(function (x) { res.push(x); });
+        S.fam[t] = (S.fam[t] || 0) + 6; S.collabs = (S.collabs || 0) + 1; S.res.chara = Math.min(100, S.res.chara + 1);
+        if (!S.scandalAt && A.rnd() < (S.fam[t] >= 20 ? 0.15 : 0.25)) S.scandalAt = absW(S) + 10 + Math.floor(A.rnd() * 8);
+        lines.push(fill(HOP.collabNews, o));
+      } else { A.fx(c.out[1].fx).forEach(function (x) { res.push(x); }); lines.push(fill(HOP.noNews, o)); }
+    } else {
+      S.fam[t] = (S.fam[t] || 0) + 12; lines.push(fill(HOP.prepNews, o));
+    }
+    lines.forEach(function (l) { A.news(l, 'event'); });
+    return { fx: res, lines: lines };
+  }
+  function flopView(S, d) {
+    var TF = FD[d.t], o = { t: TF.name, title: d.title, n: numFull(d.n || 0) }, p = Math.min(0.92, hopP(S, d.t) + 0.1), g = hopGain(S, d.t), sub = isSub(S);
+    return { title: HOP.flopHead, tag: '다른 분야', text: fill(HOP.flopText, o), choices: [
+      { label: HOP.flopDel, fx: { trust: 1 }, note: HOP.flopDelNote },
+      { label: HOP.flopKeep, fx: {}, out: [{ p: 0.3, fx: sub ? { subs2: Math.round(g * 0.3) } : { subs: Math.round(g * 0.3) } }, { p: 0.7, fx: {} }], note: HOP.flopKeepNote },
+      { label: HOP.flopRetry, fx: { hp: -4, coin: -hopCost(d.t, 0.8) }, out: [{ p: p, fx: sub ? { subs2: Math.round(g * 0.9) } : { subs: Math.round(g * 1.3), chara: 2 } }, { p: Math.round((1 - p) * 100) / 100, fx: sub ? {} : { subs: -hopLoss(S) } }] }
+    ] };
+  }
+  function flopChoose(S, d, a, A) {
+    var v = flopView(S, d), c = v.choices[a || 0], res = [], lines = [], TF = FD[d.t];
+    A.fx(c.fx).forEach(function (x) { res.push(x); });
+    if (a === 0 || a === undefined) S.mix = Math.max(0, (S.mix || 0) - (d.mix || 0) / 2);
+    else if (a === 1) { if (roll(A, 0.3)) A.fx(c.out[0].fx).forEach(function (x) { res.push(x); }); }
+    else {
+      S.cnt.videos++; S.yv = (S.yv || 0) + 1; S.fam[d.t] = (S.fam[d.t] || 0) + 6;
+      if (roll(A, c.out[0].p)) { A.fx(c.out[0].fx).forEach(function (x) { res.push(x); }); S.hopOk = (S.hopOk || 0) + 1; S.hopNo = Math.max(0, (S.hopNo || 0) - 1); lines.push(fill(HOP.retryOk, { t: TF.name })); }
+      else { A.fx(c.out[1].fx).forEach(function (x) { res.push(x); }); S.mix = (S.mix || 0) + mixAdd(S, false) * 0.5; lines.push(fill(HOP.retryNo, { t: TF.name })); }
+    }
+    lines.forEach(function (l) { A.news(l, 'event'); });
+    return { fx: res, lines: lines };
+  }
+  function fieldView() {
+    return { title: '무엇을 찍을까요', tag: '주 분야', text: '다른 분야 영상은 2년차부터 찍을 수 있습니다.',
+      choices: FO.map(function (id) { return { label: FD[id].name, fx: {}, note: FD[id].pick }; }) };
+  }
+  var H = P.hooks;
+  H.custom = {
+    field: { view: function () { return fieldView(); }, choose: function (S, d, a, A) { setField(S, FO[a || 0]); A.news(FD[S.field].name + ' 채널을 열었습니다.', 'year'); return { fx: [], lines: [] }; }, auto: function () { return 0; } },
+    hop: { view: function (S, d) { bind(S); return hopView(S, d); }, choose: hopChoose,
+      auto: function (S, d) { return hopP(S, d.t) >= 0.6 ? 0 : collabP(S) >= 0.55 && S.res.hp >= 40 ? 1 : 2; } },
+    flop: { view: function (S, d) { return flopView(S, d); }, choose: flopChoose, auto: function () { return 0; } }
+  };
+
+  /* ---------- 흐름 ---------- */
+  H.start = function (S, A) {
+    S.coin = PAY.start || 0; S.fam = {}; S.mix = 0; S.prog = 0; S.hw = []; S.mv = 0; S.incSum = 0;
+    var ef = ENV.YT_FIELD;
+    if (ef && FD[ef]) setField(S, ef);
+    else S.queue.unshift({ kind: 'custom', id: 'field', data: {} });
+  };
+  H.yearOpen = function (S) {
+    bind(S);
+    S.yr.in = 0; S.yr.out = 0; S.yr.inc = 0; S.yr.subs = 0; S.yr.views = 0; S.yr.minCoin = S.coin; S.yv = 0;
+    if (S.flags.camLoan && S.camLoanSi !== undefined && S.si > S.camLoanSi) delete S.flags.camLoan; // 할부는 1년
+    if (S.si > 0) {
+      S.openLines.push([T.subs, numFull(S.res.subs) + '명'], [T.trust, Math.round(S.res.trust) + ' · ' + T.keepTrust]);
+      if (!S.ypp) S.openLines.push([T.yppHead, fill(T.yppLine, { s: numFull(S.res.subs), h: numFull(hours12(S)) })]);
+    }
+  };
+  H.tut = function (S, t, A) {
+    bind(S);
+    if (t.id === 'upload') { S.cnt.videos = 1; S.yv = 1; S.res.subs += 3; S.lastUp = absW(S); addHours(S, 4); S.lastShoot = fld(S).titles.shoot[0]; }
+    if (S.tut >= P.TUTORIAL.length && D.TUTORIAL_DONE) A.news(D.TUTORIAL_DONE, 'good');
+  };
+  H.everyWeek = function (S, A) {
+    if (S.w % P.CAL.wpm !== P.CAL.wpm - 1) return;
+    payday(S, A, A.month());
+  };
+  H.leaveWeeks = function (S, from, to, A) {
+    S.unpaid = (S.unpaid || 0) + Math.ceil((to - from) / P.CAL.wpm);
+    for (var w = from; w < to; w++) if (w % P.CAL.wpm === P.CAL.wpm - 1) payday(S, A, D.MONTHS[Math.floor(w / P.CAL.wpm)], true);
+  };
+  /* 손으로 한 일만 영상을 만든다 */
+  H.task = function (S, t, mode, A) {
+    bind(S);
+    S.fired['done:' + t.k] = 1;
+    var pr = B.prog[t.k];
+    if (pr) { S.prog = (S.prog || 0) + pr * (mode === 'good' ? 1 : 0.5); if (t.k === 'shoot') S.lastShoot = t.title; }
+    if (t.k === 'thumb' && mode === 'good') S.thumbAt = absW(S);
+    if (t.k === 'shorts') shortsDone(S, A, mode);
+    if (t.k === 'paper' && mode === 'good' && sponsored(S)) { // 협찬 연락이 돈이 되는 것은 구독자와 신뢰가 쌓인 뒤
+      var F = fld(S), p = curPath(S), sp = { sponsorFood: 22, sponsorTrip: 18 }[F.inc.kind] || 12;
+      A.fx({ coin: Math.round(sp * (1 + S.res.subs / 30000) * (S.res.trust / 60) * (p ? p.sponMul : 1)) });
+    }
+    var n = needNow(S);
+    while (S.prog >= n) { S.prog = r1(S.prog - n); upload(S, A); }
+  };
+  H.afterFx = function (S) { if (S.yr && S.coin < (S.yr.minCoin === undefined ? 1e9 : S.yr.minCoin)) S.yr.minCoin = S.coin; if (S.res && S.res.subs < 0) S.res.subs = 0; };
+  H.week = function (S, A) {
+    bind(S);
+    var p = curPath(S), F = fld(S);
+    if ((S.collapses || 0) > (S.colSeen || 0)) { S.unpaid = (S.unpaid || 0) + (S.collapses - (S.colSeen || 0)) * 2; S.colSeen = S.collapses; }
+    if (S.assign.job === 'full' && !S.quitY) S.quitY = ST[S.si].year;
+    // 지난 영상 조회: 최근 10주 안에 올린 영상이 있을 때만
+    if (S.si >= 0 && lastUpOk(S) && !A.vac()) {
+      var tv = Math.round((S.cnt.videos || 0) * B.tail * (1 + (lv(S) - 1) * 0.3) * trustK(S) * (1 + (growK(S) - 1) / 4) * (1 - Math.min(0.5, (S.mix || 0) / 200)));
+      addHours(S, tv * F.watch / 60 * 0.7); S.mv = (S.mv || 0) + tv;
+      var ts = Math.round(tv * F.sub * 0.25); S.res.subs += ts; S.yr.subs = (S.yr.subs || 0) + ts; S.yr.views = (S.yr.views || 0) + tv;
+      S.quietSaid = 0;
+    } else if (S.lastUp !== undefined && !S.quietSaid && absW(S) - S.lastUp > 10 && !S.sick) { S.quietSaid = 1; A.news(T.quietNews, 'warn'); }
+    // 채널 성격이 흐려지면 구독 취소
+    if ((S.mix || 0) > B.mixChurn && S.res.subs > 50) {
+      var ch = Math.round(S.res.subs * (S.mix - B.mixChurn) / 4000); S.res.subs -= ch; S.yr.subs = (S.yr.subs || 0) - ch;
+      if (ch > 0 && (!S.churnSaid || absW(S) - S.churnSaid >= 12)) { S.churnSaid = absW(S); A.news(fill(T.churnNews, { n: numFull(ch * 4) }), 'bad'); }
+    }
+    S.mix = Math.max(0, (S.mix || 0) - 0.04);
+    if (S.cards.indexOf('explore') >= 0 && !S.sick) FO.forEach(function (x) { if (x !== S.field) S.fam[x] = (S.fam[x] || 0) + 0.4; });
+    // 수익 창출
+    if (!S.ypp && !S.yppPend && S.res.subs >= B.yppSubs && hours12(S) >= B.yppHours) {
+      if (strikeOn(S)) { if (!S.strikeSaid) { S.strikeSaid = 1; A.news(T.strikeLine, 'warn'); } }
+      else { S.yppPend = absW(S) + B.yppWait; A.queue({ kind: 'note', head: T.yppApplyHead, text: T.yppApply }); }
+    }
+    if (S.yppPend && absW(S) >= S.yppPend) {
+      S.yppPend = 0;
+      if (S.flags.reused) A.queue({ kind: 'dilemma', id: 'yppReject' });
+      else { S.ypp = true; S.yppY = ST[S.si].year; A.queue({ kind: 'note', head: T.yppOkHead, text: T.yppOk }); }
+    }
+    if (F.inc.kind === 'coach' && !S.coachOn && S.res.subs >= 3000 && S.res.trust >= 55) { S.coachOn = 1; A.news('온라인 코칭을 열었습니다. 첫 달에 열한 명이 신청했습니다.', 'good'); }
+    // 다른 분야 창: 해마다 두 번
+    if (S.si >= K.fromYear(ST, HOP.from) && HOP.weeks.some(function (w) { return K.w0(w) === S.w; }) && !S.fired['hop:' + S.si + ':' + S.w]) {
+      S.fired['hop:' + S.si + ':' + S.w] = 1;
+      var pr = F.pairs[(S.hopN || 0) % F.pairs.length]; S.hopN = (S.hopN || 0) + 1;
+      A.queue({ kind: 'custom', id: 'hop', data: { t: pr.t, hook: pr.hook } });
+    }
+    if (S.scandalAt && absW(S) >= S.scandalAt && !S.sick) { S.scandalAt = 0; A.queue({ kind: 'dilemma', id: 'collabScandal' }); }
+    if (S.assign.job !== 'full' && S.yr.col >= 2 && !S.yr.boss && !S.sick) { S.yr.boss = 1; A.queue({ kind: 'dilemma', id: 'bossTalk' }); }
+  };
+  H.dilemmaDone = function (S, d, a, A) {
+    if (d.id === 'strike') { if (a === 1 && S.flags.strike2 && S.news[0] && /풀렸/.test(S.news[0].t)) S.strikeTo = 0; else S.strikeTo = absW(S) + (a === 1 ? 26 : a === 2 ? 18 : 13); S.flags.struck = true; }
+    if (d.id === 'yppReject') { delete S.flags.reused; S.yppPend = absW(S) + (a === 0 ? 5 : 9); }
+    if (d.id === 'equipLoan' && a === 0) S.camLoanSi = S.si;
+    if (d.id === 'firstFace' && a === 0) S.scene.face = 1;
+  };
+  H.yearClose = function (S) { if (S.yr.minus || S.yr.minCoin < 0) S.minusYears = (S.minusYears || 0) + 1; };
+  /* 건너뛴 해: 바로 앞 대표 해에 늘어난 만큼을 바탕으로(그해 손을 놓았으면 늘지 않음) */
+  H.skip = function (S, n, info, lines, habit, A) {
+    var s = D.SKIPS.filter(function (x) { return x.from === info.from.year && x.to === info.to.year; })[0];
+    var gain = Math.max(0, Math.round((S.yr.subs || 0) * 0.9)), net = Math.round(((S.yr.in || 0) - (S.yr.out || 0)) * 0.8);
+    S.res.subs += gain; S.cnt.videos += S.yv || 0; S.coin = r1(S.coin + net);
+    if (S.ypp) S.incSum = r1((S.incSum || 0) + (S.yr.inc || 0) * 0.9);
+    if (s && s.fx && s.fx.skill) S.res.skill += Math.round(s.fx.skill * (0.3 + (habit.care || 0.5) * 0.9));
+    lines.push([T.subs, '+' + numFull(gain) + '명'], [T.bank, (net >= 0 ? '+' : '') + net + T.bankUnit]);
+  };
+
+  /* ---------- 편지 ---------- */
+  function tired(S) { return S.yr.col > 0 || S.sickUsed || (S.yr.n && S.yr.hpSum / S.yr.n < 55); }
+  var LET = [];
+  Object.keys(D.LETTERS).forEach(function (grp) {
+    var g = D.LETTERS[grp];
+    ['high', 'mid', 'low'].forEach(function (band) {
+      (g[band] || []).forEach(function (t) {
+        LET.push({ text: t, ok: function (S) { var v = grp === 'chara' ? S.res.chara : grp === 'peer' ? S.res.net + 40 : S.res.trust, b = v >= 62 ? 'high' : v >= 40 ? 'mid' : 'low'; return b === band; } });
+      });
+    });
+  });
+  Object.keys(D.LETTER_TAGS || {}).forEach(function (tag) {
+    (D.LETTER_TAGS[tag] || []).forEach(function (t) {
+      LET.push({ text: t, ok: function (S) {
+        if (tag === 'tired') return tired(S);
+        if (tag === 'poor') return (S.yr.minCoin || 0) < 50 && (S.path === 'mcn' || /지우/.test(t));
+        if (tag === 'late') return ST[S.si].year >= 10;
+        if (tag === 'many') return S.res.subs >= 50000 && S.path !== 'solo';
+        return true;
+      } });
+    });
+  });
+  H.letter = function (S, A) { return { head: T.letter, text: K.letter(S, A, LET) }; };
+  H.yearRows = function (S) {
+    return [[T.yearSubs, ((S.yr.subs || 0) >= 0 ? '+' : '') + numFull(S.yr.subs || 0) + '명 · 지금 ' + numFull(S.res.subs) + '명'], [T.yearVideos, (S.yr.rest === true ? 0 : S.yv || 0) + '편'], [T.yearInc, r1(S.yr.inc || 0) + T.bankUnit], [T.skill, lv(S) + T.stage], [T.yearIn, r1(S.yr.in || 0) + T.bankUnit], [T.yearOut, r1(S.yr.out || 0) + T.bankUnit], [T.yearBank, r1(S.coin) + T.bankUnit]];
+  };
+  H.yearLine = function (S) {
+    var p = curPath(S), st = styleOf(S), j = jobOf(S);
+    return S.yr.rest === true ? T.restYearMark : [fld(S).name, S.si >= 1 && j.name, st && st.name, p && p.name].filter(Boolean).join(' · ');
+  };
+  function tt(k, S) { return fill(D.TITLES[k] || '', { f: fld(S).name, n: num(S.res.subs) + '명' }); }
+  H.title = function (S) {
+    if (!S.ypp) return tt('none', S);
+    if (S.rests.length >= 3) return tt('rest', S);
+    var st = styleOf(S);
+    if (st && st.id === 'mix' && (S.hopOk || 0) >= 3) return tt('mix', S);
+    if (st && st.id === 'sub' && (S.cnt.subs2 || 0) >= 3000) return tt('sub', S);
+    if (S.res.subs >= 100000) return tt('big', S);
+    if (S.res.trust >= 75) return tt('trust', S);
+    var p = curPath(S); if (p) return tt(p.id, S);
+    return tt('even', S);
+  };
+  H.endInfo = function (S) {
+    var p = curPath(S), st = styleOf(S), L = [], F = fld(S), o = { f: F.name, n: numFull(S.res.subs) };
+    var lead = fill(S.ypp ? END.lead : END.leadNone, o);
+    if (st) L.push(fill(END[st.id], { n: numFull(S.cnt.subs2 || 0) }));
+    L.push((S.hopOk || 0) + (S.hopNo || 0) ? fill(END.hops, { ok: S.hopOk || 0, no: S.hopNo || 0 }) : END.hops0);
+    if (S.collabs) L.push(fill(END.collabs, { n: S.collabs }));
+    L.push(S.assign.job === 'full' && S.quitY ? fill(END.quit, { y: S.quitY }) : S.quitY ? fill(T.backJob, { y: S.quitY }) : END.kept);
+    if (!S.minusYears) L.push(END.coinHigh); else if (S.minusYears >= 3) L.push(END.coinLow);
+    if (S.rests.length === 1) L.push(END.rest1); else if (S.rests.length >= 2) L.push(END.restN.replace('{n}', S.rests.length));
+    return { head: T.endHead, text: (lead + (p ? ' ' + p.ending : '')).trim(), lines: L.slice(0, 3),
+      rows: [[T.subs, numFull(S.res.subs) + '명'], [T.videos, (S.cnt.videos || 0) + '편'], [T.incSum, Math.round(S.incSum || 0) + T.bankUnit], [T.bank, Math.round(S.coin) + T.bankUnit]]
+        .concat(S.cnt.subs2 ? [[T.subs2, numFull(S.cnt.subs2) + '명']] : []).concat([[T.minusYears, (S.minusYears || 0) + '번'], [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']]) };
+  };
+  P.actorsShown = function (S) { return { mate: !!(S.si > 0) }; };
+  H.top = function () { return ['hp', 'subs', 'trust', 'chara']; };
+  H.growth = function (S) {
+    bind(S);
+    var fam = FO.filter(function (x) { return x !== S.field && (S.fam || {})[x] >= 1; }).map(function (x) { return FD[x].name + ' ' + Math.round(S.fam[x]); }).join(', ');
+    return [[T.vidProg, fill(T.vidProgLine, { d: r1(S.prog || 0), n: needNow(S) })], [T.subs, numFull(S.res.subs) + '명'], [T.hours, numFull(hours12(S)) + T.hoursUnit],
+      [T.yppHead, S.ypp ? T.yppOn : S.yppPend ? '심사 중' : T.yppOff], [T.skill, lv(S) + T.stage], [T.net, Math.round(S.res.net) + ''], [T.mixLine, Math.round(S.mix || 0) + '']]
+      .concat(fam ? [[T.famHead, fam]] : []).concat(S.cnt.subs2 ? [[T.subs2, numFull(S.cnt.subs2) + '명']] : [])
+      .concat([[T.videos, (S.cnt.videos || 0) + '편'], [T.incSum, Math.round(S.incSum || 0) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번']]);
+  };
+  H.shopNote = function (S) { return fill(T.shopNote, { f: Math.round(fixed(S)), s: Math.round(S.lastInc || 0) }); };
+  H.fill = function (t, S) { return String(t).replace(/\{f\}/g, fld(S).name); }; // 이야기·행사 글의 {f} = 주 분야 이름
+  H.sceneState = function (S) {
+    bind(S);
+    var sc = Object.assign({}, S.scene), cn = S.cnt || {}, subs = (S.res && S.res.subs) || 0;
+    sc.field = fid(S); sc.stage = S.si; sc.year = ST[S.si].year; sc.level = S.res && S.res.skill !== undefined ? lv(S) : 1;
+    sc.tier = S.si >= 5 ? 2 : S.si >= 2 ? 1 : 0; // 방 한구석 → 작업실(3년차부터) → 스튜디오(6년차부터)
+    sc.job = (S.assign || {}).job || 'work'; sc.subs = subs; sc.videos = cn.videos || 0; sc.ypp = !!S.ypp;
+    sc.style = (S.assign || {}).style || ''; if (S.path) sc.path = S.path;
+    D.SCENE.forEach(function (o) {
+      var w = o.when; if (!w) return;
+      if ((w.task && (S.fired || {})['done:' + w.task]) || (w.videos && (cn.videos || 0) >= w.videos) || (w.subs && subs >= w.subs) ||
+        (w.card && (S.cards || []).indexOf(w.card) >= 0) || (w.flag && (S.flags || {})[w.flag])) sc[o.id] = 1;
+    });
+    return sc;
+  };
+  H.dayOk = function (S, d) {
+    if (S.res.subs < (d.minSubs || 0)) return false; if (d.needYpp && !S.ypp) return false; if (d.field && d.field !== S.field) return false;
+    if (d.once && Object.keys(S.fired).some(function (k) { return k.indexOf('y:' + d.once + '_') === 0; })) return false; // 한 번만 오는 날
+    return true;
+  };
+
+  /* ---------- 올해 목표 ---------- */
+  function goalFrom(g) {
+    var c;
+    if (g.kind === 'res') c = function (S) { return S.res[g.id]; };
+    else if (g.kind === 'stage') c = lv;
+    else if (g.kind === 'coin') c = function (S) { return S.coin || 0; };
+    else if (g.kind === 'good') c = function (S) { return S.yr.good; };
+    else if (g.kind === 'cnt') c = function (S) { return S.res[g.id] !== undefined ? S.res[g.id] : S.cnt[g.id] || 0; };
+    else if (g.kind === 'ypp') c = function (S) { return S.ypp ? 1 : 0; };
+    else if (g.kind === 'yv') c = function (S) { return S.yv || 0; };
+    else c = function () { return 0; };
+    return { text: g.text, cur: c, target: g.target, atEnd: g.kind === 'coin' };
+  }
+  var GOAL_FIX = (function () { try { return JSON.parse(ENV.YT_GOALS || 'null'); } catch (e) { return null; } })() || {};
+  P.GOALS = {}; Object.keys(D.GOALS).forEach(function (k) {
+    var g = Object.assign({}, D.GOALS[k]), t = GOAL_FIX[k];
+    if (t !== undefined && t !== g.target) { g.text = g.text.replace(String(g.target), String(t)); g.target = t; }
+    P.GOALS[k] = goalFrom(g);
+  });
+  P.yearTitle = function (st) { return st.year + T.year; };
+  P.yearLabel = function (y) { return y + T.year; };
+  /* 할 일마다 주인공이 걸어갈 자리 */
+  P.SPOT = { plan: 'plan_desk', shoot: 'shoot_spot', edit: 'edit_desk', thumb: 'edit_desk', reply: 'phone_spot', shorts: 'shoot_spot', paper: 'plan_desk',
+    topic: 'plan_desk', gear: 'shoot_spot', shoot2: 'shoot_spot', upload: 'edit_desk', comment: 'phone_spot', stats: 'edit_desk' };
+  /* sim·결말 확인용: 첫 고비(수익 창출)를 넘었는가 */
+  P.milestone = function (S) { return !!S.ypp; };
+  P.fieldIds = FO;
+
+  var ROLE = { manager: 'manager', peer: 'mate', agency: 'senior', learner: 'student' };
+  var MO = root.YOUTUBER_MORE || (isNode && (function () { try { return require('./more.js'); } catch (e) { return null; } })()) || null;
+  if (MO && MO.PEOPLE) MO = Object.assign({}, MO, { PEOPLE: MO.PEOPLE.map(function (p) { return Object.assign({}, p, { role: ROLE[p.role] || p.role }); }) });
+  if (MO && MO.SHOP_ALL) { var SA = MO.SHOP_ALL; Object.defineProperty(MO, 'SHOP', { enumerable: true, configurable: true, get: function () { return SA.filter(function (x) { return !x.field || x.field === cur; }); } }); }
+  P.MORE = MO;
+  root.YOUTUBER_PACK = P;
+  if (isNode) module.exports = P;
+})(typeof window !== 'undefined' ? window : globalThis);

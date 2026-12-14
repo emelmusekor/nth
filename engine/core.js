@@ -342,8 +342,8 @@
     Object.keys(ps).forEach(function (k) { if ((S.spw === S.w && B.rateCap) || S.w < (S.calm || 0)) return; if (rnd(S) < ps[k] * sc) { spawn(P, S, k); S.spw = S.w; if (S.dbg) S.dbg.spawn++; } });
     // 마감
     runLater(P, S);
-    // 빨리 감기(최대 3×)에서는 마감 주가 그만큼 천천히 줄어 실제 시간으로는 1×와 같은 여유가 있다. 8×는 3×만큼만 늘려 준다
-    var dec = 1 / Math.min(3, Math.max(1, S.spdK || 1));
+    // 빨리 감기에서는 마감 주가 배속만큼 천천히 줄어 실제 시간(초)으로는 1×와 같은 여유가 있다(자동이 꺼져 있을 때. main.js 가 S.spdK 를 정함)
+    var dec = 1 / Math.max(1, S.spdK || 1);
     S.tasks.forEach(function (t) { t.left = Math.round((t.left - dec) * 1000) / 1000; });
     var keep = [];
     S.tasks.forEach(function (t) {
@@ -650,7 +650,8 @@
       for (i = 0; i < wk.length; i++) { var v = choiceScore(P, S, { fx: wk[i].fx }); if (v > bs) { bs = v; best = i; } }
       return best;
     }
-    if (q.kind === 'custom' || q.kind === 'note') return 0;
+    if (q.kind === 'custom') { var cu = P.hooks.custom && P.hooks.custom[q.id]; return cu && cu.auto ? cu.auto(S, q.data) : 0; } // 묶음이 무난한 쪽을 알려 줄 수 있다
+    if (q.kind === 'note') return 0;
     var d = lookup(P, S, q); if (!d || !d.choices) return 0;
     best = 0; bs = -1e9;
     for (i = 0; i < d.choices.length; i++) { if (d.choices[i].off) continue; var sc = choiceScore(P, S, d.choices[i]); if (sc > bs + 0.01) { bs = sc; best = i; } }

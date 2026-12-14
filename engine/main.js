@@ -130,7 +130,7 @@
   var urgent = -1, openKind = null, shownAt = 0, shook = {}, hpFlash = 0, limUntil = 0;
   function step() {
     var hp0 = S.res[C.hpId(P)], n0 = S.news.length && S.news[0], tid0 = S.tid, coin0 = S.coin || 0;
-    S.spdK = S.auto ? 1 : speed; // 빨리 감기 중 마감 여유(core 마감 셈)
+    S.spdK = S.auto ? 1 : (WEEK_MS[1] / (WEEK_MS[speed] || WEEK_MS[1])); // 자동이 꺼져 있으면 어떤 배속에서도 일 카드 마감까지 실제 초가 1×와 같다(core 마감 셈)
     C.tick(P, S);
     // '일이 오면 1×로'를 켠 사람만: 빨리 감기 중에 새 일이 오면 1×로. 창은 떠 있는 동안 시간이 멈추므로 속도를 건드리지 않는다(닫으면 고른 배속 그대로)
     if (speed > 1 && slowOn() && !S.auto && S.tid !== tid0) { lastSp = speed; speed = 1; acc = 0; }
@@ -238,7 +238,7 @@
       if (r) {
         if (r.hp) return { id: id, icon: r.icon, label: r.name, val: src.res[id], max: r.max, bar: true };
         if (r.stages) return { id: id, icon: r.icon, label: r.name, val: S ? C.level(P, S) : 1, fmt: function (v) { return v + T('stage'); } };
-        return { id: id, icon: r.icon, label: r.name, val: src.res[id], bad: src.res[id] < 30 };
+        return { id: id, icon: r.icon, label: r.name, val: src.res[id], bad: (r.max || 100) <= 100 && src.res[id] < 30, fmt: r.fmt }; // 큰 수(구독자 같은 것)는 붉게 하지 않고 묶음의 모양대로
       }
       var c = C.find(P.CNT, id) || { name: id };
       return { id: id, icon: c.icon || 'star', label: c.name, val: (src.cnt[id] || 0), fmt: function (v) { return Math.round(v) + (c.unit || ''); } };

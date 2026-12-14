@@ -87,7 +87,7 @@
     ] },
     FLAGS: D.FLAGS,
     WARN_EVENTS: K.warn(D.WARN_EVENTS, ['code', 'job']),
-    DILEMMAS: K.timed(ST, D.DILEMMAS),
+    DILEMMAS: K.timed(ST, D.DILEMMAS).concat(D.DILEMMAS.filter(function (d) { return d.year === 99; }).map(function (d) { var x = Object.assign({}, d); x.stage = 'never'; x.week = -1; delete x.year; return x; })), // year 99(팀장 면담)는 pack 이 부를 때만
     EVENTS: K.timed(ST, D.EVENTS),
     CROSS: { stage: K.stageByYear(ST, D.FORK.year), week: 4, head: T.forkHead, body: T.forkBody, paths: paths },
     KNOWHOW: D.KNOWHOW.map(function (k) { return Object.assign({}, k); }).concat([K.slotKnow('plan4', '반기 계획표', '반기 카드를 네 가지까지 고를 수 있습니다.')]),
