@@ -302,7 +302,7 @@
       var K = P.TASKS[t.k];
       var node = UI.task({ id: t.id, icon: ic(K.icon), kind: (C.goalTask && C.goalTask(P, S, t) ? E.goalTag + ' · ' : '') + (t.big ? T('bigTag') + ' · ' : '') + K.name, title: t.title, left: Math.max(0, (t.left + 1) / (t.due + 1)),
         weeks: t.over ? T('overdue') : Math.max(1, Math.ceil(t.left + 1)) + T('weeksLeft'), good: T('taskGood'), quick: T('taskQuick'),
-        goodCost: '−' + Math.abs(C.taskCost(P, S, t, 'good')), quickCost: '−' + Math.abs(C.taskCost(P, S, t, 'quick')) });
+        goodCost: hpName() + ' −' + Math.abs(C.taskCost(P, S, t, 'good')), quickCost: hpName() + ' −' + Math.abs(C.taskCost(P, S, t, 'quick')) }); // 줄어드는 것이 체력임을 단추에 적는다
       if (t.big) node.classList.add('big');
       if (t.over) { node.classList.add('over'); if (!shook[t.id]) { shook[t.id] = 1; node.classList.add('shake'); } }
       if (!S.fired.hint && nodes.filter(function (n) { return n.classList && n.classList.contains('task'); }).length === 0) {
@@ -315,6 +315,8 @@
     UI.left(nodes);
     if (phone()) { var L = $('left'); L.scrollTop = L.scrollHeight; }
   }
+
+  function hpName() { for (var i = 0; i < P.RES.length; i++) if (P.RES[i].hp) return P.RES[i].name; for (var j = 0; j < P.RES.length; j++) if (P.RES[j].id === 'hp') return P.RES[j].name; return '체력'; }
 
   /* ---------- 손으로 하는 일 ---------- */
   function floats(before) {
