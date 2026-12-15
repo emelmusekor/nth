@@ -18,6 +18,7 @@
   var isNode = typeof module !== 'undefined' && module.exports;
   var D = root.POLICE_DATA || (isNode && require('./data.js'));
   var K = root.PACKKIT || (isNode && require('../engine/packkit.js'));
+  var C0 = root.FPCore || (isNode && require('../engine/core.js'));
   var T = Object.assign({}, K.T, D.T, { honestNote: '정식 기록으로 남습니다' });
   var B = Object.assign({}, D.BAL), ST0 = D.STAGES, END = D.END, RC = D.RECALL, DU = D.DUAL;
   var RANKS = ['p0', 'p1', 'p2', 'p3', 'p4'];
@@ -564,7 +565,10 @@
     var cv = (S.covers || []).length; if (cv) L.push(fill(END.covers, { n: cv }));
     if (S.rests.length === 1) L.push(END.rest1); else if (S.rests.length >= 2) L.push(fill(END.restN, { n: S.rests.length }));
     var pe = S.path === 'inv' && k !== 'inv' ? END.pathInv : S.path === 'riot' && k !== 'riot' ? END.pathRiot : S.path === 'local' && k !== 'leader' ? END.pathLocal : '';
-    return { head: T.endHead, text: (fill(END[key] || '', o) + (pe ? ' ' + pe : '')).trim(), lines: L.slice(0, 3),
+    /* v24: 결말 글 = 길 결말 첫 문장 + 그 판에서 있었던 일(시작 조건·큰 선택·줄기·사람·올해 사정). 조각은 data.js D.END_BITS */
+    var bits = (D.END_BITS || []).concat(pe ? [{ g: 'stem', id: 'path', pri: 1, text: pe }] : []);
+    var C1 = C0 || root.FPCore;
+    return { head: T.endHead, text: K.endCompose(P, S, { bits: bits, path: fill(END[key] || '', o), q: { stem: 2 }, fill: function (t) { return C1 ? C1.vFill(P, S, t) : t; }, who0: '' }), lines: L.slice(0, 3),
       rows: endRows(S, rc) };
   };
   /* 쌓인 기록: 끝까지 처리한 신고는 해마다 더한 값(+ 아직 닫지 않은 해), 사건·경비는 그 길을 걸었거나 1건 넘을 때만 */
@@ -652,10 +656,19 @@
   P.leanOf = topLean;
 
   var ROLE = { manager: 'manager', peer: 'mate', agency: 'senior', learner: 'student' };
+  function haLine(S) {
+    if (S && (S.path === 'inv' || S.path === 'riot')) return '동네 고등학생·수험생으로 지구대에 드나들던 하. 경찰 공채를 준비한다고 했습니다.';
+    var y = S && S.si !== undefined ? ST0[S.si].year : 1;
+    return y < 9 ? '1~6년차에는 동네 고등학생·수험생입니다. 경찰 공채를 준비합니다.' : y < 16 ? '9년차에 하 순경으로 누리지구대에 신임으로 왔습니다.' : '하 순경으로 누리지구대에 신임으로 와 지금은 하 경사입니다.';
+  }
   var MO = root.POLICE_MORE || (isNode && (function () { try { return require('./more.js'); } catch (e) { return null; } })()) || null;
   if (MO) {
     MO = Object.assign({}, MO);
-    if (MO.PEOPLE) MO.PEOPLE = MO.PEOPLE.map(function (p) { return Object.assign({}, p, { role: ROLE[p.role] || p.role }); });
+    if (MO.PEOPLE) MO.PEOPLE = MO.PEOPLE.map(function (p) {
+      var x = Object.assign({}, p, { role: ROLE[p.role] || p.role });
+      if (p.id === 'ha') Object.defineProperty(x, 'line', { enumerable: true, get: function () { return haLine(cur); } }); // v24: 하의 소개는 그 판의 길·해에 맞춤
+      return x;
+    });
     if (MO.DAYS) MO.DAYS = MO.DAYS.map(function (d) {
       var x = Object.assign({}, d);
       x.steps = d.steps.map(function (sp) {
@@ -668,7 +681,7 @@
   }
   P.MORE = MO;
   // v21: 판마다 달라지는 것(엔진 VARY). keep 은 pack 코드나 창 밖에서 쓰는 딜레마라 늘 나온다
-  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.25]], keep: ['p_offer12'] };
+  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.25]], keep: ['p_offer12', 'p_sasu', 'p_dv_again', 'p_quota'] }; // 뒤 3개는 갈라지는 줄기의 시작 창
   P.T.startHead = '이번 판';
   P.START_AXES = [
     { id: 'way', name: '입직 경로', opts: [
@@ -695,6 +708,14 @@
     { id: 'strictyr', name: '평가가 엄한 해', text: '기록·보고가 늘고 평정이 걸린 선택의 손익이 커집니다. 평정은 더 잘 오릅니다.', mod: { rate: { paper: 1.25 }, gainMul: { eval: 1.2 } }, dlg: { eval: 1.3 } },
     { id: 'edu', name: '교육이 많은 해', text: '교육·훈련이 자주 오고 힘들지만 판단력이 더 오릅니다.', mod: { rate: { train: 1.4 }, cost: { train: 1.1 }, gainMul: { skill: 1.15 } } }
   ];
+  // v24: 판마다 바뀌는 사람 이름({p:역할}), 갈래 기록
+  P.CAST = {
+    chief: [{ name: '곽 과장님' }, { name: '추 과장님' }, { name: '도 과장님' }, { name: '마 과장님' }],
+    mate: [{ name: '소 순경' }, { name: '구 순경' }, { name: '변 순경' }, { name: '남 순경' }],
+    neighbor: [{ name: '방 씨' }, { name: '석 씨' }, { name: '편 씨' }],
+    liaison: [{ name: '인 경사' }, { name: '채 경사' }, { name: '표 경사' }]
+  };
+  P.BRANCHES = D.BRANCHES || null;
   P.SCORE = { label: '처리한 신고', get: function (S) { return (S.doneAll || 0) + (S.yr && !S.yr.doneAdded ? (S.yr.good || 0) : 0); } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   root.POLICE_PACK = P;
   if (isNode) module.exports = P;

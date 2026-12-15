@@ -1343,6 +1343,238 @@
     { id: 'mind', src: '보도', title: '마음을 돌보는 곳', body: '경찰관 전용 심리상담 시설인 마음동행센터가 전국 18곳에 있습니다. 2026년 8월에는 상담을 늘리고 정신건강 종합검진을 2년마다 하는 대책이 발표되었습니다.' }
   ];
 
+  /* ---------- v24: 판마다 다른 글 ----------
+   * 1) 시작 조건별 첫 해 창 9개(vfix: 뽑기 밖, 그 조건일 때만)
+   * 2) 갈라지는 줄기 셋: 세 줄 보고서(p_sasu → 2·9년차), 같은 집(p_dv_again → 4년차), 단속 실적(p_quota → 20년차)
+   * 3) 결말 글 조각 D.END_BITS, 갈래 기록 D.BRANCHES */
+  function SW(ax, id) { return function (S) { return !!(S.vary && S.vary.starts && S.vary.starts[ax] === id); }; }
+  function CH(S, id) { return S.chose ? S.chose['d:' + id] : undefined; }
+  function sasuA(S) { return CH(S, 'p_sasu') === 0; }
+  function sasuB(S) { return CH(S, 'p_sasu') === 1 || CH(S, 'p_sasu') === 2; }
+  function dvAct(S) { return !!(S.flags && (S.flags.dvSplit || S.flags.dvLink)); }
+  D.DILEMMAS.push(
+    /* 시작 조건: 입직 경로 */
+    { id: 'st_gong', year: 1, week: 31, tag: '습득물', vfix: true, cond: SW('way', 'gong'),
+      title: '규정대로 하면 한 시간',
+      text: '지구대 앞에서 지갑을 주웠다는 시민이 왔습니다. 공채 시험 때 외운 습득물 절차대로 하면 서류가 세 장이고 한 시간쯤 걸립니다. 뒤에 다른 민원인이 줄을 서 있습니다.',
+      choices: [
+        { label: '절차대로 서류 세 장을 모두 쓴다', fx: { hp: -5, eval: 3 }, lean: 'rule' },
+        { label: '핵심 서류만 쓰고 나머지는 교대 뒤에 채운다', fx: { hp: -2, cit: 2, eval: -1 }, lean: 'cit',
+          out: [{ p: 0.7, fx: {}, news: '줄을 선 민원인들이 기다려 주었습니다.' }, { p: 0.3, fx: { eval: -4 }, news: '빠진 서류를 다음 날 점검에서 지적받았습니다.' }] },
+        { label: '사수에게 서류 순서를 묻고 줄 선 분들께 먼저 사정을 설명한다', fx: { hp: -3, team: 2, skill: 1 }, lean: 'team' }
+      ] },
+    { id: 'st_major', year: 1, week: 31, tag: '훈련', vfix: true, cond: SW('way', 'major'),
+      title: '학교에서 배운 동작과 팀 동작',
+      text: '팀 체포술 훈련에서 학과 시간에 배운 동작과 팀에서 쓰는 동작이 다릅니다. 선배들은 학교에서 배운 대로 한다고 한마디씩 합니다. 훈련이 끝나면 다음 주 훈련 순서를 정하는 자리가 있습니다.',
+      choices: [
+        { label: '팀 동작에 맞춰 처음부터 다시 익힌다', fx: { hp: -4, team: 3, skill: -1 }, lean: 'team' },
+        { label: '내 동작을 보여 주고 차이를 같이 보자고 한다', fx: { hp: -4, skill: 2 }, lean: 'perf',
+          out: [{ p: 0.5, fx: { team: 3 }, news: '선배 한 명이 두 동작을 섞어 다음 훈련 순서를 짰습니다.' }, { p: 0.5, fx: { team: -3 }, news: '배운 티를 낸다는 말이 돌았습니다.' }] },
+        { label: '훈련 기록을 정리해 어느 동작이 규정에 맞는지 교육 담당에게 묻는다', fx: { hp: -5, eval: 2, team: -1 }, lean: 'rule' }
+      ] },
+    { id: 'st_career', year: 1, week: 31, tag: '민원', vfix: true, cond: SW('way', 'career'),
+      title: '옛 업계 사람의 민원',
+      text: '지구대에 온 민원인이 내가 경찰이 되기 전 일하던 업계 사람입니다. 아는 얼굴이라며 처리를 먼저 해 달라고 합니다. 접수는 온 순서대로 하게 되어 있습니다.',
+      choices: [
+        { label: '순서대로 처리한다고 설명한다', fx: { hp: -2, eval: 2, cit: -2 }, lean: 'rule' },
+        { label: '사정을 길게 듣고 처리 절차를 하나씩 안내한다', fx: { hp: -4, cit: 3 }, lean: 'cit' },
+        { label: '아는 사이라는 말은 하지 않고 사수에게 응대를 넘긴다', fx: { hp: -1, team: -2, eval: 1 }, lean: 'rule' }
+      ] },
+    /* 시작 조건: 몸과 생활 */
+    { id: 'st_night', year: 1, week: 37, tag: '야간', vfix: true, cond: SW('habit', 'night'),
+      title: '야간 하루만 바꿔 달라는 말',
+      text: '밤샘에 몸이 익은 것을 아는 {p:mate}이 이번 주 야간을 하루만 대신 서 달라고 합니다. 이번 주에도 새벽에 주취자 신고가 두 건 있었습니다.',
+      choices: [
+        { label: '하루 대신 선다', fx: { hp: -8, team: 4 }, lean: 'team' },
+        { label: '이번 주는 어렵다고 하고 다음 주 하루를 받는다', fx: { hp: -2, team: -1, eval: -1 }, lean: 'self' },
+        { label: '야간 바꿈을 팀에서 돌아가며 받는 순번표로 하자고 한다', fx: { hp: -4, team: 2, eval: 1 }, lean: 'rule' }
+      ] },
+    { id: 'st_martial', year: 1, week: 37, tag: '현장', vfix: true, cond: SW('habit', 'martial'),
+      title: '촬영하는 사람들 앞에서',
+      text: '술에 취한 사람이 가게 앞 의자를 밀치며 소리를 칩니다. 무도로 바로 제압할 수 있지만 주변 사람들이 휴대폰으로 찍고 있습니다. 같이 나온 선배는 먼저 말로 해 보라고 합니다.',
+      choices: [
+        { label: '말로 진정시킨다', fx: { hp: -5, cit: 2 }, lean: 'cit',
+          out: [{ p: 0.7, fx: {}, news: '십여 분 뒤 스스로 자리를 떴습니다.' }, { p: 0.3, fx: { hp: -3 }, news: '의자가 쓰러져 가게 진열대가 흐트러졌습니다.' }] },
+        { label: '손목을 잡아 바로 제압한다', fx: { team: 2, skill: 1, cit: -3, eval: -2 }, lean: 'perf' },
+        { label: '선배와 앞뒤로 서서 구경하는 사람들을 물린 뒤 말을 건다', fx: { hp: -3, team: 2 }, lean: 'team' }
+      ] },
+    { id: 'st_near', year: 1, week: 37, tag: '비번', vfix: true, cond: SW('habit', 'near'),
+      title: '비번 날 동네 슈퍼',
+      text: '본가 근처 지구대라 비번 날 동네 슈퍼에서 이웃을 만납니다. 어제 신고했던 분이 어머니 안부를 묻다가 신고가 어떻게 됐는지 알려 달라고 합니다. 처리 결과는 정해진 절차로만 알릴 수 있습니다.',
+      choices: [
+        { label: '규정상 말씀드릴 수 없고 민원실에서 확인하시라고 한다', fx: { eval: 2, cit: -2 }, lean: 'rule' },
+        { label: '알릴 수 있는 범위만 짧게 말한다', fx: { cit: 2, eval: -2 }, lean: 'cit' },
+        { label: '비번이니 지구대로 전화해 달라고 하고 장을 본다', fx: { hp: 2, cit: -1, eval: -1 }, lean: 'self' }
+      ] },
+    /* 시작 조건: 같은 팀 */
+    { id: 'st_strict', year: 1, week: 45, tag: '보고서', vfix: true, cond: SW('mate', 'strict'),
+      title: '세 번째 반려',
+      text: '사수 오 경사가 내 보호조치 보고서를 세 번째 돌려보냈습니다. 이번에는 시각을 적는 방식입니다. 다음 교대 전까지 다시 올려야 합니다.',
+      choices: [
+        { label: '지적한 곳을 모두 고쳐 다시 올린다', fx: { hp: -4, eval: 2, team: 1 }, lean: 'rule' },
+        { label: '왜 그렇게 써야 하는지 묻고 규정 조항까지 확인한다', fx: { hp: -5, skill: 3, team: -1 }, lean: 'rule' },
+        { label: '사수가 쓴 보고서 한 편을 빌려 형식을 그대로 따른다', fx: { hp: -2, skill: 1, team: -1, eval: -1 }, lean: 'team' }
+      ] },
+    { id: 'st_easy', year: 1, week: 45, tag: '인계', vfix: true, cond: SW('mate', 'easy'),
+      title: '한 줄짜리 인계 메모',
+      text: '이 팀은 보호조치 기록을 한 줄로 적어도 넘어갑니다. 분위기가 편한 대신 인계 메모가 비어 다음 팀이 자주 되묻습니다. 오늘도 빈 메모 하나가 내 앞에 있습니다.',
+      choices: [
+        { label: '내가 빈 곳을 채워 인계한다', fx: { hp: -4, team: 1 }, lean: 'rule' },
+        { label: '다음 팀이 되묻는 대로 둔다', fx: { hp: 1, team: -2, eval: -1 }, lean: 'self' },
+        { label: '교대 인계 양식 초안을 만들어 팀 회의에 올린다', fx: { hp: -5, skill: 1 }, lean: 'team',
+          out: [{ p: 0.5, fx: { team: 3 }, news: '팀원들이 양식을 같이 고쳐 쓰기로 했습니다.' }, { p: 0.5, fx: { team: -2 }, news: '양식이 번거롭다는 말이 나왔습니다.' }] }
+      ] },
+    { id: 'st_busy', year: 1, week: 45, tag: '신고', vfix: true, cond: SW('mate', 'busy'),
+      title: '새벽에 겹친 두 신고',
+      text: '신고가 많은 구역이라 새벽에 코드1 신고 둘이 겹쳤습니다. 하나는 교차로 접촉 사고, 하나는 집 안 다툼입니다. 순찰차 두 대 가운데 한 대는 다른 곳에 가 있습니다.',
+      choices: [
+        { label: '다툼 신고에 먼저 간다', fx: { hp: -6, cit: 2, skill: 1 }, lean: 'cit' },
+        { label: '접촉 사고 현장부터 정리하고 다툼 신고로 간다', fx: { hp: -4, eval: 1 }, lean: 'rule',
+          out: [{ p: 0.4, fx: { cit: -4 }, news: '다툼 신고는 도착 전에 한 번 더 걸려 왔습니다.' }, { p: 0.6, fx: {}, news: '두 곳 모두 큰일 없이 마쳤습니다.' }] },
+        { label: '상황실에 지원 순찰차를 요청하고 나눠 간다', fx: { hp: -3, team: 1 }, lean: 'team',
+          out: [{ p: 0.5, fx: { eval: 1 }, news: '다른 순찰차가 접촉 사고 현장으로 왔습니다.' }, { p: 0.5, fx: { hp: -2 }, news: '지원 차량이 늦어 한 곳에서 오래 기다렸습니다.' }] }
+      ] },
+
+    /* 줄기 1 · 세 줄 보고서 — 갈래 A: 사수 방식대로 씀(p_sasu 1번) */
+    { id: 's1_a2', year: 2, week: 18, tag: '사수', vfix: true, cond: sasuA,
+      title: '서에서 온 보완 요청',
+      text: '작년에 세 줄로 줄여 쓴 보호조치 기록 몇 건에 인계 시각이 없다는 보완 요청이 서에서 왔습니다. 기록은 나와 오 경사가 같이 썼습니다. 오 경사는 바쁘니 알아서 하라고 합니다.',
+      choices: [
+        { label: '내가 쓴 건만 보완해서 다시 낸다', fx: { hp: -4, eval: 2 }, lean: 'rule' },
+        { label: '오 경사가 쓴 건까지 같이 보완하고 이유를 말씀드린다', fx: { hp: -6, team: 1, skill: 1 }, flag: 's1Both', lean: 'team', note: '뒤에서 팀 기록 점검 때 다시 나옴' },
+        { label: '보완 대상이 아니라는 답을 쓴다', fx: { hp: 1, eval: -1 }, lean: 'self',
+          out: [{ p: 0.4, fx: { eval: -8 }, news: '보완 요청이 감찰 점검으로 이어졌습니다.' }, { p: 0.6, fx: {}, news: '더 묻는 연락은 없었습니다.' }] }
+      ] },
+    { id: 's1_a9', year: 9, week: 28, tag: '팀 기록', vfix: true, cond: sasuA,
+      title: '한 줄짜리 기록이 많은 팀',
+      text: '팀 기록 점검에서 보호조치 기록이 한 줄뿐인 팀원이 여럿입니다. 신임 때 내가 배운 방식 그대로입니다. 점검은 다음 달입니다.',
+      alt: [{ when: function (S) { return !!(S.flags && S.flags.s1Both); }, text: '팀 기록 점검에서 보호조치 기록이 한 줄뿐인 팀원이 여럿입니다. 2년차에 오 경사 건까지 보완해 다시 냈던 일이 떠오릅니다. 점검은 다음 달입니다.' }],
+      choices: [
+        { label: '이번 점검은 그대로 받고 다음부터 양식을 바꾼다', fx: { hp: -1, team: 2, eval: -2 }, lean: 'team' },
+        { label: '줄여 써도 되는 기준을 팀원들과 같이 정해 서에 묻는다', fx: { hp: -5, team: 5, eval: 2 }, lean: 'team',
+          out: [{ p: 0.5, fx: { eval: 2 }, news: '서에서 기준 몇 가지를 인정해 주었습니다.' }, { p: 0.5, fx: { eval: -2 }, news: '서에서는 규정 양식대로 쓰라는 답이 왔습니다.' }] },
+        { label: '팀원들 기록을 모아 한 달 안에 규정 양식으로 고치게 한다', fx: { hp: -6, team: -2, eval: 3 }, lean: 'rule' }
+      ] },
+    /* 줄기 1 · 갈래 B: 규정대로 자세히 씀·양식을 같이 만들자고 함(p_sasu 2·3번) */
+    { id: 's1_b2', year: 2, week: 18, tag: '양식', vfix: true, cond: sasuB,
+      title: '양식 파일을 달라는 동기',
+      text: '내가 쓴 보호조치 기록 양식을 본 옆 팀 {p:mate}이 같은 양식을 쓰고 싶다며 파일을 달라고 합니다. 오 경사는 아직 아무 말이 없습니다.',
+      choices: [
+        { label: '파일을 팀 공용 폴더에 올린다', fx: { hp: -3, team: 3 }, flag: 's1Share', lean: 'team', note: '뒤에서 서 공용 양식 이야기로 이어짐' },
+        { label: '오 경사에게 먼저 보여 드리고 허락을 받는다', fx: { hp: -2, team: 1 }, lean: 'rule',
+          out: [{ p: 0.6, fx: { team: 2 }, news: '오 경사가 몇 칸을 고쳐 주었습니다.' }, { p: 0.4, fx: { eval: -2 }, news: '오 경사가 팀 양식은 팀장이 정한다고 했습니다.' }] },
+        { label: '파일은 주지 않고 쓰는 방법만 알려 준다', fx: { hp: -3, skill: 1 }, lean: 'self' }
+      ] },
+    { id: 's1_b9', year: 9, week: 28, tag: '양식', vfix: true, cond: sasuB,
+      title: '서에서 보는 우리 양식',
+      text: '규정대로 쓰는 습관이 몸에 밴 내 기록이 팀 기록 점검에서 표본으로 뽑혔습니다. 서에서는 팀원들도 같은 수준으로 쓰게 해 달라고 합니다. 칸이 많아 번거롭다는 말이 팀에서 나옵니다.',
+      alt: [{ when: function (S) { return !!(S.flags && S.flags.s1Share); }, text: '2년차에 공용 폴더에 올린 보호조치 기록 양식이 서 공용 양식 후보에 올랐습니다. 서에서는 팀마다 의견을 내라고 합니다. 칸이 많아 번거롭다는 말이 팀에서 나옵니다.' }],
+      choices: [
+        { label: '지금 양식 그대로 서 공용으로 올리자고 한다', fx: { hp: -2, eval: 1, team: -3 }, lean: 'perf' },
+        { label: '팀원 의견을 칸마다 모아 필요한 이유까지 적어 올린다', fx: { hp: -6, team: 5, skill: 1, eval: 2 }, lean: 'rule' },
+        { label: '칸을 줄인 안을 팀원들과 같이 만들어 의견으로 올린다', fx: { hp: -4, team: 3, eval: 1 }, lean: 'team' }
+      ] },
+
+    /* 줄기 2 · 같은 집 — 갈래 A: 분리 조치 또는 학대예방경찰관 연결(dvSplit·dvLink) */
+    { id: 's2_a4', year: 4, week: 22, tag: '가정', vfix: true, cond: dvAct,
+      title: '사례 회의에 와 달라는 연락',
+      text: '2년 전 같은 집 신고를 처리한 일로 학대예방경찰관 {p:liaison}가 연락해 왔습니다. 그 집 아이 일로 학교와 사례 회의가 열리는데 현장에 처음 간 경찰관이 같이 앉아 달라고 합니다. 회의는 내 비번 날 낮입니다.',
+      choices: [
+        { label: '당시 기록을 정리해 서면으로 보낸다', fx: { hp: -2, cit: 2, eval: 1 }, lean: 'rule' },
+        { label: '비번이지만 참석한다', fx: { hp: -5, cit: 6, eval: 2 }, lean: 'cit' },
+        { label: '{p:liaison}께 맡기고 연락만 받는다', fx: { hp: 1, cit: -2, eval: -1 }, lean: 'self' }
+      ] },
+    /* 줄기 2 · 갈래 B: 요청대로 마침·연결이 안 됨 */
+    { id: 's2_b4', year: 4, week: 22, tag: '가정', vfix: true, cond: function (S) { return !dvAct(S); },
+      title: '찾아온 이웃',
+      text: '2년 전 우리가 다녀간 집 옆에 사는 {p:neighbor}가 지구대에 직접 왔습니다. 그 뒤로도 밤마다 소리가 난다며 경찰은 가 보고도 왜 그냥 오느냐고 합니다. 그 집 기록은 내 이름으로 남아 있습니다.',
+      choices: [
+        { label: '112 신고 요령과 상담 기관을 안내해 드린다', fx: { hp: -1, cit: 1, eval: -1 }, lean: 'rule' },
+        { label: '그 집 기록을 찾아 방문 일정을 잡는다', fx: { hp: -5, cit: 5, eval: 2 }, lean: 'cit' },
+        { label: '구청 복지 담당에게 같이 방문하자고 요청한다', fx: { hp: -3, team: 1, cit: 2 }, lean: 'team',
+          out: [{ p: 0.5, fx: { cit: 3 }, news: '구청 담당자와 함께 간 날 문이 열렸습니다.' }, { p: 0.5, fx: { cit: -3 }, news: '구청 일정이 늦어져 그사이 신고가 한 번 더 왔습니다.' }] }
+      ] },
+
+    /* 줄기 3 · 단속 실적 — 갈래 A: 쉬운 단속으로 채움(quotaEasy) */
+    { id: 's3_a20', year: 20, week: 36, tag: '평정', vfix: true, cond: function (S) { return !!(S.flags && S.flags.quotaEasy); },
+      title: '쉬운 단속으로 쌓인 실적표',
+      text: '근무성적 평정을 앞두고 팀 단속 실적표를 보니 대부분이 쉬운 단속 건입니다. 4년차에 내가 그렇게 채운 뒤 팀도 같은 방식으로 이어 왔습니다. {p:chief}은 실적이 높다고 좋아합니다.',
+      choices: [
+        { label: '다음 분기부터 단속 기준을 바꾸자고 {p:chief}께 말씀드린다', fx: { hp: -3, team: 1, eval: -3 }, lean: 'rule',
+          out: [{ p: 0.5, fx: { eval: 3 }, news: '다음 분기 단속 기준을 팀장들과 다시 정하기로 했습니다.' }, { p: 0.5, fx: {}, news: '검토해 보겠다는 말만 들었습니다.' }] },
+        { label: '그대로 제출한다', fx: { hp: -7, eval: 6, cit: -4 }, lean: 'perf' },
+        { label: '신고 처리와 순찰 건을 따로 표로 만들어 같이 제출한다', fx: { hp: -5, eval: 1, cit: 3 }, lean: 'cit' }
+      ] },
+    /* 줄기 3 · 갈래 B: 신고 처리·순찰 위주나 팀과 나눔(quota 2·3번) */
+    { id: 's3_a24', year: 24, week: 22, tag: '간담회', vfix: true, cond: function (S) { return !!(S.flags && S.flags.quotaEasy) && !(S.endKind); },
+      title: '번영회 간담회',
+      text: '상가 번영회 간담회에서 단속이 늘 같은 골목에만 몰린다는 말이 나옵니다. 4년차 이후 쉬운 단속 위주로 채워 온 실적표가 근거로 나옵니다. 올해 구역 계획에 이 의견을 넣을지 정해야 합니다.',
+      choices: [
+        { label: '서면으로 답하고 기존 계획을 유지한다', fx: { cit: -4, eval: 1 }, lean: 'perf' },
+        { label: '단속 구역을 넓히는 계획으로 바꾸고 번영회와 같이 점검한다', fx: { hp: -6, cit: 8, team: -1, eval: 2 }, lean: 'cit' },
+        { label: '번영회 의견은 받고 계획은 팀장들과 다시 정한다', fx: { hp: -2, team: 2, cit: 1 }, lean: 'team' }
+      ] },
+    { id: 's3_b24', year: 24, week: 22, tag: '간담회', vfix: true, cond: function (S) { return (CH(S, 'p_quota') === 1 || CH(S, 'p_quota') === 2) && !(S.endKind); },
+      title: '번영회 간담회',
+      text: '상가 번영회 간담회에서 단속 건수가 적다는 불만과 순찰이 고맙다는 말이 함께 나옵니다. 팀은 신고 처리와 순찰에 시간을 써 왔습니다. 올해 구역 계획에 번영회 의견을 어디까지 넣을지 정해야 합니다.',
+      choices: [
+        { label: '팀 판단대로 계획을 유지한다', fx: { cit: -2, team: 2 }, lean: 'team' },
+        { label: '순찰 기록을 번영회에 공개하고 의견을 받아 계획에 넣는다', fx: { hp: -5, cit: 8, eval: 2 }, lean: 'cit' },
+        { label: '단속 건수를 조금 늘리는 쪽으로 맞춘다', fx: { hp: -3, cit: 1, eval: 2 }, lean: 'perf' }
+      ] },
+    { id: 's3_b20', year: 20, week: 36, tag: '평정', vfix: true, cond: function (S) { return CH(S, 'p_quota') === 1 || CH(S, 'p_quota') === 2; },
+      title: '단속 칸이 비어 보이는 팀',
+      text: '근무성적 평정 자료에서 우리 팀 단속 실적이 서 평균보다 낮습니다. 신고 처리와 순찰은 많았지만 표에는 그 칸이 없습니다. 팀원 가운데 승진 심사를 앞둔 사람이 둘입니다.',
+      choices: [
+        { label: '승진 심사를 앞둔 두 팀원의 기록부터 {p:chief}께 설명드린다', fx: { hp: -2, team: 3, eval: -2 }, lean: 'team' },
+        { label: '신고 처리와 순찰 건을 따로 정리해 평정 의견에 적는다', fx: { hp: -6, eval: 6, team: 1 }, lean: 'rule' },
+        { label: '이번 분기 단속에 팀원을 더 배정한다', fx: { hp: -4, eval: 4, team: -3, cit: -1 }, lean: 'perf' }
+      ] }
+  );
+  D.FLAGS.s1Share = { rate: { paper: 0.9 } };   // s1_b2 공용 양식: 기록·보고 일이 줄어듦
+  D.FLAGS.s1Both = {};                          // s1_a9 글(alt)과 결말 글이 읽음
+
+  /* 결말 글 조각: g = start(시작 조건) · choice(큰 선택) · stem(줄기·길) · person(사람) / 올해 사정 줄은 pack.js 가 만든다 */
+  function F(k) { return function (S) { return !!(S.flags && S.flags[k]); }; }
+  function REL(id) { return function (S) { return (S.rel[id] || 0) >= 4 && !(S.vary && (S.vary.offP || []).indexOf(id) >= 0); }; }
+  function SEEN(id) { return function (S) { return !!S.chose && S.chose[id] !== undefined; }; }
+  D.END_BITS = [
+    { g: 'start', id: 'gong', when: SW('way', 'gong'), text: '공채로 들어와 기록과 보고는 처음부터 익숙했고, 긴급 출동은 몇 해에 걸쳐 익혔습니다.' },
+    { g: 'start', id: 'career', when: SW('way', 'career'), text: '다른 직장을 다니다 경찰이 되어 동네 분들과는 처음부터 말이 잘 통했습니다.' },
+    { g: 'start', id: 'martial', when: SW('habit', 'martial'), text: '무도 유단자로 들어와 긴급 출동은 덜 힘들었고 시민 신뢰는 천천히 쌓았습니다.' },
+    { g: 'start', id: 'busy', when: SW('mate', 'busy'), text: '신고가 많은 구역에서 시작해 첫해부터 야간 출동이 이어졌습니다.' },
+    { g: 'choice', id: 'carePro', pri: -1, when: F('carePro'), text: '첫 야간에 정류장에서 취객을 지구대로 데려와 보호한 뒤로 보호조치는 시간을 따로 잡아 했습니다.' },
+    { g: 'choice', id: 'elderStay', when: F('elderStay'), text: '교대 시각을 넘겨 어르신을 밤새 찾았던 일은 지구대에서 오래 이야기로 남았습니다.' },
+    { g: 'choice', id: 'prankVisit', when: F('prankVisit'), text: '밤마다 같은 번호로 신고하던 분을 낮에 찾아가 복지센터에 연결했고 그 신고는 멈췄습니다.' },
+    { g: 'choice', id: 'teenLink', when: F('teenLink'), text: '처음 지구대에 온 중학생을 학교전담경찰관에게 연계했고, 그 학생은 학교를 마쳤다고 들었습니다.' },
+    { g: 'choice', id: 'famHome', when: F('famHome'), text: '4년차에 가족과 사는 집으로 옮긴 뒤로 출퇴근이 길어졌습니다.' },
+    { g: 'choice', id: 'parental', when: F('parental'), text: '아이가 태어난 해에는 육아휴직을 내 팀이 야간을 나눠 섰습니다.' },
+    { g: 'choice', id: 'careLeave', when: F('careLeave'), text: '부모님 수술 때 가족돌봄휴가를 내고 병원을 오갔습니다.' },
+    { g: 'choice', id: 'jobLook', when: F('jobLook'), text: '6년차에 공기업 경력 채용 공고를 보고 이력서를 내 본 일이 있습니다.' },
+    { g: 'choice', id: 'moved9', when: F('moved9'), text: '9년차에 다른 경찰서에서 2년을 일하고 누리지구대로 돌아왔습니다.' },
+    { g: 'choice', id: 'nearParent', when: F('nearParent'), text: '혼자 지내시는 부모님 댁 가까운 경찰서에서 2년을 일했습니다.' },
+    { g: 'choice', id: 'teamShort', when: F('y_teamShort'), text: '집회 지원으로 팀 인원이 빠진 해에는 야간 순찰차가 한 대로 줄었습니다.' },
+    { g: 'choice', id: 'pushHard', when: F('pushHard'), text: '팀 실적을 몰아붙인 해에는 팀원 한 명이 다른 지구대로 옮겼습니다.' },
+    { g: 'stem', id: 'sasuA', when: function (S) { return sasuA(S) && SEEN('d:s1_a2')(S); }, text: '신임 때 사수 방식대로 줄여 쓴 보호조치 기록은 2년차에 서의 보완 요청으로 돌아왔습니다.' },
+    { g: 'stem', id: 'sasuB', when: function (S) { return sasuB(S) && SEEN('d:s1_b2')(S); }, text: '신임 때부터 규정대로 자세히 쓴 보호조치 기록은 2년차에 옆 팀에서 양식을 달라고 할 만큼 알려졌습니다.' },
+    { g: 'stem', id: 'dvA', when: SEEN('d:s2_a4'), text: '2년차에 처리한 같은 집 신고는 4년차에 학교 사례 회의 요청으로 돌아왔습니다.' },
+    { g: 'stem', id: 'dvB', when: SEEN('d:s2_b4'), text: '2년차에 다녀온 집은 이웃이 지구대로 찾아오는 일로 다시 내 앞에 놓였습니다.' },
+    { g: 'stem', id: 'quotaA', when: SEEN('d:s3_a20'), text: '4년차에 쉬운 단속으로 채운 실적은 20년차 평정 때까지 팀 실적표에 따라붙었습니다.' },
+    { g: 'stem', id: 'quotaB', when: SEEN('d:s3_b20'), text: '4년차에 단속 실적을 쉽게 채우지 않은 팀은 20년차 평정 때 실적표에서 낮게 보였습니다.' },
+    { g: 'person', id: 'oh', when: function (S) { return REL('oh')(S) && SEEN('a:oh3')(S); }, text: '퇴직한 오 경감은 그 뒤로도 지구대 일지 양식이 어떻게 쓰이는지 가끔 물어 왔습니다.' },
+    { g: 'person', id: 'yoonQuit', when: function (S) { return REL('yoon')(S) && SEEN('a:yoon3q')(S); }, text: '경찰을 그만둔 윤과는 해마다 동기 모임에서 만나 새 일터 이야기를 들었습니다.' },
+    { g: 'person', id: 'yoonStay', when: function (S) { return REL('yoon')(S) && SEEN('a:yoon3s')(S); }, text: '같은 지구대 윤과는 근무표가 맞는 날 밥을 먹는 사이로 이어졌습니다.' },
+    { g: 'person', id: 'park', when: function (S) { return REL('park')(S) && SEEN('a:park3')(S); }, text: '한결시장 박 사장은 상인회 점검 때마다 지구대 의견을 먼저 구했습니다.' },
+    { g: 'person', id: 'ha', when: function (S) { return REL('ha')(S) && SEEN('a:ha3')(S); }, text: '고등학생 때 지구대에 드나들던 하는 같은 팀 팀원이 되어 수사경과 시험을 치렀습니다.' }
+  ];
+  D.BRANCHES = [
+    { id: 'sasuA', when: sasuA }, { id: 'sasuB', when: sasuB },
+    { id: 'dvA', when: function (S) { return CH(S, 'p_dv_again') !== undefined && dvAct(S); } },
+    { id: 'dvB', when: function (S) { return CH(S, 'p_dv_again') !== undefined && !dvAct(S); } },
+    { id: 'quotaA', when: function (S) { return !!(S.flags && S.flags.quotaEasy); } },
+    { id: 'quotaB', when: function (S) { return CH(S, 'p_quota') === 1 || CH(S, 'p_quota') === 2; } }
+  ];
+
   root.POLICE_DATA = D;
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
 })(typeof window !== 'undefined' ? window : globalThis);
