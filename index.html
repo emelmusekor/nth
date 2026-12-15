@@ -24,7 +24,8 @@ body.home { background: #2f6b3a; }
 .home-top h1 { font-family: 'Galmuri14'; font-weight: normal; font-size: 56px; line-height: 1; margin: 8px 0 12px; color: #fffbea; text-shadow: 4px 4px 0 #2b1d3a; letter-spacing: 0; display: inline-flex; align-items: flex-end; }
 .home-top h1 span { display: inline-block; }
 .home-top p { display: inline-block; margin: 0; padding: 6px 14px; background: var(--panel); color: var(--text); font-size: 20px; box-shadow: 3px 3px 0 rgba(10,10,20,.7); }
-.jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.jobs { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; --n: 3; --g: 16px; } /* 줄마다 n장, 마지막 줄은 가운데 */
+.jobs > .jc { flex: 0 0 auto; width: calc((100% - (var(--n) - 1) * var(--g)) / var(--n)); box-sizing: border-box; }
 .jc { display: flex; flex-direction: column; text-decoration: none; color: var(--text); background: var(--panel); border: 2px solid #10141c; box-shadow: inset 2px 2px 0 var(--edge-hi), inset -2px -2px 0 var(--edge-lo), 4px 4px 0 rgba(10,10,20,.75); overflow: hidden; min-width: 0; }
 .jc:hover { box-shadow: inset 2px 2px 0 var(--amber), inset -2px -2px 0 var(--amber-lo), 4px 4px 0 rgba(10,10,20,.75); }
 .jc:active { transform: translate(2px, 2px); box-shadow: inset 2px 2px 0 var(--amber), inset -2px -2px 0 var(--amber-lo), 2px 2px 0 rgba(10,10,20,.75); }
@@ -41,7 +42,7 @@ body.home { background: #2f6b3a; }
   .home-top { margin: 2px 0 12px; }
   .home-top h1 { font-size: 44px; margin: 6px 0 10px; }
   .home-top p { font-size: 17px; font-family: 'Galmuri14'; }
-  .jobs { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .jobs { gap: 10px; --n: 2; --g: 10px; }
   .jc .th { margin: 4px 4px 0; }
   .jc .tx { padding: 8px 8px 10px; gap: 3px; }
   .jc .job { font-size: 19px; }
@@ -49,8 +50,8 @@ body.home { background: #2f6b3a; }
   .jc .sub { font-size: 13px; }
   .jc .cont { font-size: 13px; padding: 2px 6px; left: 4px; top: 4px; }
 }
-@media (min-width: 1100px) { .jobs { grid-template-columns: repeat(5, 1fr); } }
-@media (min-width: 1800px) { .home-in { max-width: 1760px; } .jobs { grid-template-columns: repeat(5, 1fr); } }
+@media (min-width: 1100px) { .jobs { --n: 5; } }
+@media (min-width: 1800px) { .home-in { max-width: 1760px; } .jobs { --n: 5; } }
 </style>
 </head>
 <body class="home">
@@ -75,6 +76,7 @@ body.home { background: #2f6b3a; }
 <script src="police/data.js"></script>
 <script src="firefighter/data.js"></script>
 <script src="semi/data.js"></script>
+<script src="actor/data.js"></script>
 <script src="teacher/scene.js"></script>
 <script src="researcher/scene.js"></script>
 <script src="tem/scene.js"></script>
@@ -85,6 +87,7 @@ body.home { background: #2f6b3a; }
 <script src="police/scene.js"></script>
 <script src="firefighter/scene.js"></script>
 <script src="semi/scene.js"></script>
+<script src="actor/scene.js"></script>
 <script>
 (function () {
   'use strict';
@@ -135,6 +138,8 @@ body.home { background: #2f6b3a; }
       state: { room: 'center', stage: 1, year: 2, rank: 's0', home: 'one', shift: 'duty', ready: 60, calls: 2, big: 1, arrive: 1, roster: 1, suit: 1, mask: 1, truck: 1, bell: 1, report: 1, handover: 1, cert: 1, books: 1, deco: ['plant', 'kettle', 'lamp'] } },
     { id: 'semi', job: '반도체', D: window.SEMI_DATA, def: window.SEMI_SCENE, sub: '방진복 입고 들어서는 첫 클린룸',
       state: { job: 'op', room: 'bay', stage: 1, year: 2, level: 1, home: 'one', kids: 0, shift: 'day', calls: 2, stops: 2, badge: 1, gown: 1, desk: 1, tool: 1, first: 1, log: 1, safety: 1, hand: 1, cert: 1, deco: ['plant', 'mug', 'lamp'] } },
+    { id: 'actor', job: '배우', D: window.ACTOR_DATA, def: window.ACTOR_SCENE, sub: '공개 오디션 번호표를 받는 날',
+      state: { room: 'studio', stage: 1, year: 2, level: 2, home: 'rent', booked: 3, range: 55, scripts: 3, notice: 1, photo: 1, apply: 1, lines: 1, audition: 1, call: 1, wait: 1, pay: 1, poster: 1, books: 1, deco: ['plant', 'lamp', 'stand'] } },
   ].filter(function (j) { return j.def && j.D && (HOLD.indexOf(j.id) < 0 || /[?&]all\b/.test(location.search)); }); // HOLD: 플레이 검토 전인 직업(주소에 ?all 을 붙이면 보임)
 
   /* 카드 그림: 방 하나를 268×196 판에 그린다(바닥 X 0~128, Y 0~112) */

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>첫 대사 · N년차</title>
+<meta name="description" content="배우 지망생으로 오디션을 보며 1년차부터 20년차까지 일해 보는 도트 경영 게임입니다. 들어온 일을 받을지, 일정을 비워 두고 더 큰 오디션을 기다릴지 고릅니다.">
+<meta property="og:title" content="첫 대사 · N년차">
+<meta property="og:description" content="배우 지망생으로 오디션을 보며 1년차부터 20년차까지 일해 보는 도트 경영 게임입니다. 들어온 일을 받을지, 일정을 비워 두고 더 큰 오디션을 기다릴지 고릅니다.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://emelmusekor.github.io/nth/og.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preload" href="../engine/fonts/Galmuri11.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../engine/fonts/Galmuri14.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../engine/style.css">
+</head>
+<body>
+<div id="root" style="height:100%"></div>
+<script>window.__err = []; window.onerror = function (m, s, l) { window.__err.push(m + ' @' + l); };</script>
+<script src="../engine/palette.js"></script>
+<script src="../engine/iso.js"></script>
+<script src="../engine/people.js"></script>
+<script src="../engine/icons.js"></script>
+<script src="../engine/scene.js"></script>
+<script src="../engine/life.js"></script>
+<script src="../engine/ui.js"></script>
+<script src="../engine/sound.js"></script>
+<script src="../engine/core.js"></script>
+<script src="../engine/packkit.js"></script>
+<script src="data.js"></script>
+<script src="dilemmas.js"></script>
+<script src="more.js"></script>
+<script src="pack.js"></script>
+<script src="scene.js"></script>
+<script src="../engine/main.js"></script>
+<script>
+JOB.boot({ pack: 'ACTOR_PACK', scene: 'ACTOR_SCENE', home: '../index.html', src: [['ACTOR_DATA','data.js'],['ACTOR_DLG','dilemmas.js'],['ACTOR_MORE','more.js'],['ACTOR_PACK','pack.js'],['ACTOR_SCENE','scene.js']] });
+</script>
+</body>
+</html>
