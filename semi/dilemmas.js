@@ -783,6 +783,222 @@
   ];
 
   /* ---------- 사건(choices 없는 것은 소식 한 줄, echo 는 읽기 창) ---------- */
+  /* ---------- v24: 판마다 다른 글 ----------
+   * 1) 시작 조건별 첫 해 창 9개(vfix, 직군과 상관없는 글) 2) 갈라지는 줄기 셋: 통째로 달라는 파일(x_dataAsk → 6·16년차), 후배의 첫 실수(x_junior → 20·25년차), 승진 평가 자료(x_promoExam → 20년차)
+   * 3) 결말 글 조각 D.END_BITS, 갈래 기록 D.BRANCHES */
+  function SW(ax, id) { return function (S) { return !!(S.vary && S.vary.starts && S.vary.starts[ax] === id); }; }
+  function CH(S, id) { return S.chose ? S.chose['d:' + id] : undefined; }
+  function dataA(S) { return CH(S, 'x_dataAsk') === 0; }
+  function dataB(S) { var c = CH(S, 'x_dataAsk'); return c === 1 || c === 2; }
+  function jrA(S) { return CH(S, 'x_junior') === 1; }
+  function jrB(S) { var c = CH(S, 'x_junior'); return c === 0 || c === 2; }
+  function proA(S) { return CH(S, 'x_promoExam') === 1; }
+  function proB(S) { var c = CH(S, 'x_promoExam'); return c === 0 || c === 2; }
+  D.DILEMMAS.push(
+    /* 시작 조건: 입사 경로 */
+    { id: 'st_grad', year: 1, week: 34, tag: '회의', vfix: true, cond: SW('way', 'grad'),
+      title: '학교에서 쓰던 방식',
+      text: '아침 회의에서 논문으로 배운 방식으로 값을 설명했더니 {p:boss}이 현장에서는 그 값을 어디서 가져오느냐고 묻습니다. 아직 대답할 자료가 없습니다.',
+      choices: [
+        { label: '아는 범위만 답하고 자료는 다음 회의에 가져간다', fx: { hp: -3, skill: 2, team: -1 }, lean: 'learn' },
+        { label: '현장 값을 며칠 직접 모아 비교표를 만든다', fx: { hp: -6, skill: 3, safe: 1 }, lean: 'learn' },
+        { label: '선배에게 현장 값을 얻는 방법부터 배운다', fx: { hp: -2, team: 3, skill: 1 }, lean: 'team' }
+      ] },
+    { id: 'st_tech', year: 1, week: 34, tag: '절차', vfix: true, cond: SW('way', 'tech'),
+      title: '절차서에 없는 요령',
+      text: '실습 때 몸에 익은 손 요령이 새 절차서에는 없습니다. 요령대로 하면 작업이 20분 빨라지지만 절차서와 다릅니다. 품질 점검이 다음 주입니다.',
+      choices: [
+        { label: '요령대로 하고 점검 때 설명한다', fx: { out: 3, safe: -2 }, lean: 'line' },
+        { label: '절차서대로 한다', fx: { out: -2, safe: 2 }, lean: 'safe' },
+        { label: '요령을 문서로 정리해 {p:qa}에게 절차서에 넣을지 묻는다', fx: { hp: -4, skill: 2, team: 1 }, lean: 'learn' }
+      ] },
+    { id: 'st_other', year: 1, week: 34, tag: '회의', vfix: true, cond: SW('way', 'other'),
+      title: '전 회사에서는',
+      text: '회의에서 전 회사에서는 이렇게 했다고 말했더니 몇 사람은 고개를 끄덕이고 몇 사람은 표정이 굳습니다. 이 회사 기록 양식은 아직 다 모릅니다.',
+      choices: [
+        { label: '전 회사 방식을 표로 정리해 다음 회의에 낸다', fx: { hp: -4, team: 2, safe: -1 }, lean: 'learn' },
+        { label: '이 회사 양식부터 배우고 말은 줄인다', fx: { hp: -2, safe: 2, team: -1 }, lean: 'safe' },
+        { label: '표정이 굳은 선배에게 따로 의견을 묻는다', fx: { hp: -2, team: 3 }, lean: 'team' }
+      ] },
+    /* 시작 조건: 사는 곳과 몸 */
+    { id: 'st_near', year: 1, week: 38, tag: '퇴근 뒤', vfix: true, cond: SW('life', 'near'),
+      title: '가까워서 오는 부탁',
+      text: '회사 근처에 살아 퇴근 뒤에도 일지 입력 부탁이 자주 옵니다. 오늘도 저녁 여덟 시에 {p:peer}이 입력 하나만 도와 달라고 연락했습니다.',
+      choices: [
+        { label: '회사에 가서 입력을 도와준다', fx: { hp: -5, team: 3 }, lean: 'team' },
+        { label: '내일 아침 첫 일로 하겠다고 말한다', fx: { hp: -1, team: -1 }, lean: 'self' },
+        { label: '입력 순서를 정리해 보내고 직접 하게 한다', fx: { hp: -3, team: 1, skill: 1 }, lean: 'learn' }
+      ] },
+    { id: 'st_far', year: 1, week: 38, tag: '통근', vfix: true, cond: SW('life', 'far'),
+      title: '길이 막힌 아침',
+      text: '먼 곳에서 통근해 버스 안에서 자격 공부를 합니다. 오늘은 길이 막혀 아침 인수인계에 늦을 것 같습니다.',
+      choices: [
+        { label: '버스에서 내려 지하철로 갈아탄다', fx: { hp: -4, team: 1 }, lean: 'team' },
+        { label: '{p:peer}에게 인수인계를 먼저 시작해 달라고 연락한다', fx: { hp: -1, team: -1 }, lean: 'self' },
+        { label: '늦는다고 알리고 도착한 뒤 기록으로 이어받는다', fx: { hp: -2, safe: -1, skill: 1 }, lean: 'learn' }
+      ] },
+    { id: 'st_night', year: 1, week: 38, tag: '인수인계', vfix: true, cond: SW('life', 'night'),
+      title: '빠진 한 줄',
+      text: '야간 체질이라 새벽 근무가 편한데, 새벽 인수인계 메모에서 내 쪽 한 줄이 빠진 것을 아침 팀이 찾았습니다. 큰일은 아니었습니다.',
+      choices: [
+        { label: '아침 팀에 직접 전화로 말하고 메모 양식을 바꾼다', fx: { hp: -3, safe: 2, team: 1 }, lean: 'safe' },
+        { label: '메모에 한 줄을 더 적어 두고 넘어간다', fx: { hp: -1, safe: 1 }, lean: 'self' },
+        { label: '인계 때 메모 말고 말로 한 번 더 확인하자고 {p:peer}와 정한다', fx: { hp: -3, team: 3 }, lean: 'team' }
+      ] },
+    /* 시작 조건: 함께하는 사람들 */
+    { id: 'st_kind', year: 1, week: 44, tag: '질문', vfix: true, cond: SW('mate', 'kind'),
+      title: '선배를 찾는 줄',
+      text: '잘 가르쳐 주는 선배에게 물으려는 신입이 많아 점심마다 줄이 생깁니다. 내 질문은 오후에 따로 시간을 내야 하는데 그 시간에는 일이 밀려 있습니다.',
+      choices: [
+        { label: '질문을 적어 두었다가 퇴근 뒤 시간을 잡는다', fx: { hp: -4, skill: 3 }, lean: 'learn' },
+        { label: '같은 질문을 가진 동기들과 묶어 한 번에 묻는다', fx: { hp: -2, team: 3, skill: 1 }, lean: 'team' },
+        { label: '일을 먼저 끝내고 질문은 다음 주로 미룬다', fx: { out: 2, skill: -1 }, lean: 'line' }
+      ] },
+    { id: 'st_strict', year: 1, week: 44, tag: '품질', vfix: true, cond: SW('mate', 'strict'),
+      title: '돌려받은 기록',
+      text: '품질 담당 {p:qa}이 내 기록을 돌려보내며 소수점 자리까지 맞추라고 합니다. 판정에는 영향이 없는 자리입니다. 다시 고치려면 한 시간이 듭니다.',
+      choices: [
+        { label: '요구대로 다 고친다', fx: { hp: -4, safe: 3, out: -1 }, lean: 'safe' },
+        { label: '판정에 영향이 없는 이유를 설명하고 그대로 둔다', fx: { hp: -2, safe: -2, skill: 1 }, lean: 'learn' },
+        { label: '자리 수 기준을 양식에 적어 달라고 요청한다', fx: { hp: -3, team: 1, safe: 1 }, lean: 'team' }
+      ] },
+    { id: 'st_lone', year: 1, week: 44, tag: '인원', vfix: true, cond: SW('mate', 'lone'),
+      title: '혼자 맡은 구역',
+      text: '조원이 적어 이번 주 한 구역을 혼자 맡았습니다. 평소 둘이 하던 확인을 한 번만 하게 됩니다. 생산은 맞출 수 있지만 조원들은 이미 지쳐 있습니다.',
+      choices: [
+        { label: '확인을 두 번 하고 생산 일부를 미룬다', fx: { hp: -5, safe: 3, out: -2 }, lean: 'safe' },
+        { label: '확인을 한 번만 하고 생산을 맞춘다', fx: { hp: -3, out: 4 }, lean: 'line',
+          out: [{ p: 0.75, fx: {}, news: '그 주 확인에서 이상은 나오지 않았습니다.' }, { p: 0.25, fx: { safe: -6, team: -3 }, news: '한 번만 본 값에서 어긋난 곳이 나중에 드러났습니다.' }] },
+        { label: '조장에게 확인을 같이 해 줄 사람을 요청한다', fx: { hp: -1, team: -1 }, lean: 'team' }
+      ] },
+
+    /* 줄기 1 · 통째로 달라는 파일 — 갈래 A: 그대로 보냄(x_dataAsk 1번) */
+    { id: 's1_a6', year: 6, week: 22, tag: '기록', vfix: true, cond: dataA,
+      title: '인용된 값',
+      text: '2년 전 통째로 넘긴 기록 파일의 값 하나가 옆 팀 개선 보고서에 그대로 인용되었습니다. 아직 확인하지 않은 값입니다. 보고서는 이번 달 말에 윗선에 올라갑니다.',
+      choices: [
+        { label: '옆 팀에 미확인 값이라고 알리고 보고서에서 빼 달라고 한다', fx: { hp: -3, team: -2, safe: 2 }, lean: 'safe' },
+        { label: '그 값을 직접 다시 확인해 근거를 붙여 준다', fx: { hp: -6, skill: 8, safe: 2 }, lean: 'learn' },
+        { label: '그대로 두고 보고서가 올라가기를 기다린다', fx: { hp: 1, team: 1, safe: -3 }, lean: 'self',
+          out: [{ p: 0.3, fx: { safe: -6, team: -3 }, news: '윗선 검토에서 값의 출처를 묻는 질문이 나왔습니다.' }, { p: 0.7, fx: {}, news: '보고서는 별말 없이 지나갔습니다.' }] }
+      ] },
+    { id: 's1_a16', year: 16, week: 28, tag: '표준', vfix: true, cond: dataA,
+      title: '출처를 알 수 없는 값',
+      text: '파트 표준 문서의 값 가운데 출처가 확인되지 않은 것이 있다는 지적이 감사 전에 들어왔습니다. 처음 내가 통째로 넘긴 파일에서 시작된 값일 수 있습니다.',
+      choices: [
+        { label: '다음 감사 때까지 그대로 둔다', fx: { hp: 1, out: 1, safe: -3 }, lean: 'line' },
+        { label: '표준 문서 전체 값을 다시 확인하고 개정판을 낸다', fx: { hp: -7, safe: 9, team: -1 }, lean: 'safe' },
+        { label: '지적받은 값만 표기를 바꾼다', fx: { hp: -2, safe: 1, out: 1 }, lean: 'self' }
+      ] },
+    /* 갈래 B: 확인한 만큼만 보냄·다 확인하고 보냄(x_dataAsk 2·3번) */
+    { id: 's1_b6', year: 6, week: 22, tag: '기록', vfix: true, cond: dataB,
+      title: '출처를 묻는 옆 팀',
+      text: '2년 전 확인을 거쳐 넘긴 기록 파일을 다른 팀이 근거로 쓰려다 값의 출처를 묻습니다. 확인한 기록을 찾아 정리해야 합니다.',
+      choices: [
+        { label: '확인한 기록 가운데 필요한 부분만 짧게 정리해 보낸다', fx: { hp: -2, team: 1, safe: 1 }, lean: 'team' },
+        { label: '확인 방법과 값의 범위를 문서로 정리해 파트 자료로 올린다', fx: { hp: -6, skill: 8, safe: 2 }, lean: 'learn' },
+        { label: '요청한 팀이 직접 확인하라고 한다', fx: { hp: 1, team: -3 }, lean: 'self' }
+      ] },
+    { id: 's1_b16', year: 16, week: 28, tag: '표준', vfix: true, cond: dataB,
+      title: '출처를 묻는 신입',
+      text: '신입이 파트 표준 문서의 값마다 출처를 묻습니다. 처음부터 확인한 기록을 남겨 온 덕에 대부분은 답할 수 있습니다. 답하지 못하는 값이 몇 개 있습니다.',
+      choices: [
+        { label: '답하지 못하는 값은 선배에게 넘긴다', fx: { hp: -1, team: -1 }, lean: 'self' },
+        { label: '표준 문서 전체의 출처 표를 만든다', fx: { hp: -7, safe: 9 }, lean: 'safe' },
+        { label: '신입과 같이 답하지 못한 값 목록을 만들어 확인한다', fx: { hp: -4, team: 2, safe: 3 }, lean: 'team' }
+      ] },
+
+    /* 줄기 2 · 후배의 첫 실수 — 갈래 A: 후배가 쓰게 하고 옆에서 봄(juniorWrite) */
+    { id: 's2_a20', year: 20, week: 26, tag: '보고서', vfix: true, cond: jrA,
+      title: '스스로 쓰는 보고서',
+      text: '9년차에 후배 보고서를 후배가 직접 쓰게 한 뒤로 파트에서는 각자 보고서를 쓰는 일이 자리를 잡았습니다. 이번 분기 생산 목표가 빠듯한데 보고서 검토에 시간이 듭니다.',
+      choices: [
+        { label: '검토를 파트장이 한꺼번에 하도록 넘긴다', fx: { hp: -1, out: 2, team: -1 }, lean: 'team' },
+        { label: '보고서는 쓴 사람이 책임지게 하고 내 시간은 분기 목표에 쓴다', fx: { hp: -3, out: 8, team: -2 }, lean: 'line' },
+        { label: '보고서 쓰는 시간을 정해 두고 그 안에서만 쓰게 한다', fx: { hp: -3, team: 2, out: 1 }, lean: 'team' }
+      ] },
+    { id: 's2_a25', year: 25, week: 14, tag: '인계', vfix: true, cond: function (S) { return jrA(S) && !S.endKind; },
+      title: '파트 일을 맡아 보겠다는 후배들',
+      text: '마지막 해입니다. 후배들이 한 달씩 번갈아 파트 일을 판단해 보고 싶다고 합니다. 내가 보고서를 쓰게 하고 옆에서 봐 주던 방식이 이어진 결과입니다.',
+      choices: [
+        { label: '지금까지처럼 중요한 판단은 내가 한다', fx: { hp: -2, out: 2, team: -3 }, lean: 'line' },
+        { label: '후배 한 명이 한 달 동안 판단하고 나는 옆에서만 본다', fx: { hp: -4, team: 9 }, lean: 'team' },
+        { label: '후배들과 일정을 같이 짜되 안전과 품질 판단만 내가 맡는다', fx: { hp: -3, team: 3, safe: 2 }, lean: 'safe' }
+      ] },
+    /* 갈래 B: 내 이름으로 보고서를 쓰거나 조용히 정리함(x_junior 1·3번) */
+    { id: 's2_b20', year: 20, week: 26, tag: '보고서', vfix: true, cond: jrB,
+      title: '내게 몰리는 보고서',
+      text: '후배 일을 내가 대신 정리하던 습관이 이어져 파트원 몇이 보고서를 내게 맡깁니다. 이번 분기 생산 목표도 빠듯합니다.',
+      choices: [
+        { label: '몰리는 보고서를 모두 받아 쓴다', fx: { hp: -6, team: 3, out: -2 }, lean: 'team' },
+        { label: '쓰는 것은 각자 하게 하고 내 시간은 분기 목표에 쓴다', fx: { hp: -3, out: 8, team: -3 }, lean: 'line' },
+        { label: '보고서 양식을 줄여 누구나 쓸 수 있게 한다', fx: { hp: -4, team: 2, out: 1 }, lean: 'learn' }
+      ] },
+    { id: 's2_b25', year: 25, week: 14, tag: '인계', vfix: true, cond: function (S) { return jrB(S) && !S.endKind; },
+      title: '아직 내 판단을 기다리는 파트원',
+      text: '마지막 해입니다. 파트원 몇이 어려운 일이 생기면 먼저 내 얼굴을 봅니다. 내가 대신 처리해 온 일이 많았기 때문입니다.',
+      choices: [
+        { label: '마지막까지 내가 처리한다', fx: { hp: -2, out: 2, team: -3 }, lean: 'line' },
+        { label: '일을 하나씩 후배에게 넘기는 계획을 짜고 같이 한다', fx: { hp: -5, team: 9 }, lean: 'team' },
+        { label: '어려운 일 목록과 판단 기준을 문서로 남긴다', fx: { hp: -3, safe: 3, team: 2 }, lean: 'safe' }
+      ] },
+
+    /* 줄기 3 · 승진 평가 자료 — 갈래 A: 있는 그대로 적음(promoHonest) */
+    { id: 's3_a20', year: 20, week: 36, tag: '평가', vfix: true, cond: proA,
+      title: '다시 나온 평가 면담',
+      text: '9년차 승진 평가 때 개선 성과를 있는 그대로 적었던 일이 올해 평가 면담에서 다시 거론됩니다. 다른 사람들은 숫자가 더 컸다는 말도 들립니다. 이번 평가 자료를 어떻게 적을지 정해야 합니다.',
+      choices: [
+        { label: '이번에도 있는 그대로 적는다', fx: { safe: 2, out: -1 }, lean: 'safe' },
+        { label: '성과를 근거와 함께 크게 정리하되 부풀리지는 않는다', fx: { hp: -5, out: 8 }, lean: 'line' },
+        { label: '내 몫과 같이 한 사람 몫을 나눠 적는다', fx: { hp: -2, team: 3, out: -2 }, lean: 'team' }
+      ] },
+    /* 갈래 B: 숫자를 크게 적거나 후배 몫도 적음(x_promoExam 1·3번) */
+    { id: 's3_b20', year: 20, week: 36, tag: '평가', vfix: true, cond: proB,
+      title: '근거를 묻는 감사',
+      text: '9년차 평가 자료에 적은 숫자를 올해 감사에서 근거 자료와 맞춰 보겠다고 인사 담당 {p:hr}이 연락했습니다. 근거 자료는 일부만 남아 있습니다.',
+      choices: [
+        { label: '근거를 모아 숫자를 정정해서 낸다', fx: { hp: -5, safe: 3, out: -2 }, lean: 'safe' },
+        { label: '남은 근거로 설명서를 쓰고 숫자는 그대로 둔다', fx: { hp: -3, out: 6, safe: -1 }, lean: 'line',
+          out: [{ p: 0.65, fx: {}, news: '설명서가 받아들여져 감사가 끝났습니다.' }, { p: 0.35, fx: { safe: -6, team: -3 }, news: '맞지 않는 숫자가 감사 보고서에 적혔습니다.' }] },
+        { label: '같이 적은 후배들에게 근거 자료를 같이 찾자고 한다', fx: { hp: -3, team: 2 }, lean: 'team' }
+      ] }
+  );
+
+  function F(k) { return function (S) { return !!(S.flags && S.flags[k]); }; }
+  function REL(id) { return function (S) { return (S.rel[id] || 0) >= 4 && !(S.vary && (S.vary.offP || []).indexOf(id) >= 0); }; }
+  function SEEN(id) { return function (S) { return !!S.chose && S.chose[id] !== undefined; }; }
+  D.END_BITS = [
+    { g: 'start', id: 'grad', when: SW('way', 'grad'), text: '대학원을 마치고 들어와 값의 이론은 알았지만 현장에서 값을 읽는 법은 처음부터 다시 배웠습니다.' },
+    { g: 'start', id: 'tech', when: SW('way', 'tech'), text: '현장 실습을 거쳐 들어와 손은 빨랐고, 새 지식은 퇴근 뒤에 따로 채웠습니다.' },
+    { g: 'start', id: 'other', when: SW('way', 'other'), text: '다른 업계에서 옮겨 와 조원들과는 빨리 가까워졌고, 이 회사의 기록 양식은 따로 익혔습니다.' },
+    { g: 'start', id: 'far', when: SW('life', 'far'), text: '먼 곳에서 통근하며 버스 안에서 자격 공부를 했습니다.' },
+    { g: 'choice', id: 'studyNight', when: F('studyNight'), text: '퇴근 뒤 야간 과정을 다닌 학기가 있었습니다.' },
+    { g: 'choice', id: 'rotateGo', when: F('rotateGo'), text: '6년차에 다른 파트에서 1년을 일하고 돌아왔습니다.' },
+    { g: 'choice', id: 'leakReport', when: F('leakReport'), text: '다른 회사로 가는 동료가 자료를 가져가자고 했을 때 거절하고 보안 담당에게 알린 일이 있습니다.' },
+    { g: 'choice', id: 'creditGive', when: F('creditGive'), text: '개선 제안서의 앞 이름은 같이 낸 동료에게 양보했습니다.' },
+    { g: 'choice', id: 'mentorTeach', when: F('mentorTeach'), text: '사내 신입 교육에서 직무 강의를 맡은 해가 있었습니다.' },
+    { g: 'choice', id: 'msgRule', when: F('msgRule'), text: '밤 메신저로 일을 시키지 않는 파트 규칙을 만들어 자리 잡게 했습니다.' },
+    { g: 'choice', id: 'auditTold', when: F('auditTold'), text: '고객 감사 전날 빈칸이 있다는 것을 감사 담당에게 미리 말한 적이 있습니다.' },
+    { g: 'choice', id: 'stdOwn', when: F('stdOwn'), text: '부서 표준 절차서를 직접 다시 써서 내 이름을 남겼습니다.' },
+    { g: 'choice', id: 'nearStop', when: F('nearStop'), text: '큰 사고가 날 뻔한 날에는 일을 멈추고 조사부터 했습니다.' },
+    { g: 'choice', id: 'toolTeach', when: F('toolTeach'), text: 'AI 분석 도구가 들어왔을 때는 팀원 교육부터 잡았습니다.' },
+    { g: 'stem', id: 'dataA', when: function (S) { return dataA(S) && SEEN('d:s1_a6')(S); }, text: '2년차에 확인 없이 통째로 넘긴 파일의 값은 6년차에 다른 팀 보고서에서 다시 만났습니다.' },
+    { g: 'stem', id: 'dataB', when: function (S) { return dataB(S) && SEEN('d:s1_b6')(S); }, text: '2년차에 확인을 거쳐 넘긴 기록은 6년차에 다른 팀이 값의 출처를 물어 올 때 근거가 되었습니다.' },
+    { g: 'stem', id: 'jrA', when: SEEN('d:s2_a20'), text: '9년차에 후배가 보고서를 직접 쓰게 한 뒤로 파트에서는 각자 보고서를 쓰는 일이 자리를 잡았습니다.' },
+    { g: 'stem', id: 'jrB', when: SEEN('d:s2_b20'), text: '9년차 후배의 첫 실수를 내가 대신 정리한 뒤로 보고서가 내게 몰리는 해가 이어졌습니다.' },
+    { g: 'stem', id: 'proA', when: SEEN('d:s3_a20'), text: '9년차 승진 평가에 성과를 있는 그대로 적은 일은 20년차 평가 면담에서 다시 거론되었습니다.' },
+    { g: 'stem', id: 'proB', when: SEEN('d:s3_b20'), text: '9년차 평가 자료에 적은 숫자는 20년차 감사에서 근거 자료와 맞춰 보았습니다.' },
+    { g: 'person', id: 'han', when: function (S) { return REL('han')(S) && SEEN('a:han3')(S); }, text: '퇴직한 한 선배의 작업 메모는 파트 문서로 남았습니다.' },
+    { g: 'person', id: 'seo', when: function (S) { return REL('seo')(S) && SEEN('a:seo3')(S); }, text: '동기 서와는 직군이 달라도 점심에 가끔 만나 서로 일 이야기를 했습니다.' },
+    { g: 'person', id: 'moon', when: function (S) { return REL('moon')(S) && SEEN('a:moon3')(S); }, text: '문 책임과는 장비 사례집을 같이 묶은 뒤에도 가끔 장비 이야기를 주고받았습니다.' },
+    { g: 'person', id: 'jin', when: function (S) { return REL('jin')(S) && SEEN('a:jin3')(S); }, text: '진은 사내 교육에서 만난 뒤 내 후배가 되어 한동안 같이 일했습니다.' }
+  ];
+  D.BRANCHES = [
+    { id: 'dataA', when: dataA }, { id: 'dataB', when: dataB },
+    { id: 'jrA', when: jrA }, { id: 'jrB', when: jrB },
+    { id: 'proA', when: proA }, { id: 'proB', when: proB }
+  ];
+
   D.EVENTS = [
     { id: 'e_first', year: 1, week: 7, text: '첫 주에 헷갈리던 장비 화면 이름을 이제 다 압니다.', fx: { skill: 2 } },
     { id: 'e_gownPair', year: 2, week: 4, cond: FL('gownPair'), echo: true, title: '서로 봐 주기', text: '동기와 서로 방진복을 봐 주던 방식을 신입들도 따라 합니다.', fx: { team: 2 } },

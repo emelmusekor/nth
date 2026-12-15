@@ -19,6 +19,7 @@
   var D = root.SEMI_DATA || (isNode && require('./data.js'));
   if (isNode && !D.DILEMMAS) require('./dilemmas.js');
   var K = root.PACKKIT || (isNode && require('../engine/packkit.js'));
+  var C0 = root.FPCore || (isNode && require('../engine/core.js'));
   var ENV = (isNode && typeof process !== 'undefined' && process.env) || {};
   var B = Object.assign({}, D.BAL), ST0 = D.STAGES, END = D.END, JOBS = D.JOBS, JO = D.JOB_ORDER, DU = D.DUAL, BL = D.BLAME;
   var T = Object.assign({}, K.T, D.T, {
@@ -511,7 +512,9 @@
     L.push(sn ? fill(END.stopN, { n: sn }) : END.stop0);
     if (pn) L.push(fill(END.passN, { n: pn }));
     if (S.rests.length === 1) L.push(END.rest1); else if (S.rests.length >= 2) L.push(fill(END.restN, { n: S.rests.length }));
-    return { head: T.endHead, text: fill(e || '', o), lines: L.slice(0, 2),
+    /* v24: 결말 글 = 길 결말 첫 문장 + 그 판에서 있었던 일(시작 조건·큰 선택·줄기·사람·올해 사정). 조각은 dilemmas.js D.END_BITS */
+    var C1 = C0 || root.FPCore;
+    return { head: T.endHead, text: K.endCompose(P, S, { bits: D.END_BITS || [], path: fill(e || '', o), fill: function (t) { return C1 ? C1.vFill(P, S, t) : t; }, who0: '' }), lines: L.slice(0, 2),
       rows: [[T.jobNow, jb(S).name + (S.job0 ? ' (' + T.jobFirst + ' ' + JOBS[S.job0].name + ')' : '')], [T.stop, sn + '번'], [T.passN, pn + '건'], [T.foundN, (S.found || 0) + '건'],
         [T.edu, Math.round(S.cnt.edu || 0) + '건'], [T.imp, Math.round(S.cnt.imp || 0) + '건'], [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']] };
   };
@@ -585,6 +588,13 @@
   P.jobOf = function (S) { return S.job0 || S.job; };
 
   var ROLE = { manager: 'manager', peer: 'mate', agency: 'senior', learner: 'student' };
+  function moonLine(S) {
+    return jobOf(S) === 'cs' ? '고객사 설비 엔지니어. 장비를 쓰는 쪽에서 장비 회사 CS 엔지니어인 나와 일합니다.' : '장비 회사 CS 엔지니어. 장비를 만든 쪽에서 우리 설비를 같이 봅니다.';
+  }
+  function jinLine(S) {
+    var y = S && S.si !== undefined ? ST0[S.si].year : 1;
+    return y < 9 ? '1~6년차에는 사내 교육에서 만난 실습생·신입입니다.' : '사내 교육에서 만난 뒤 9년차부터 내 후배로 같이 일합니다.';
+  }
   var MO = root.SEMI_MORE || (isNode && (function () { try { return require('./more.js'); } catch (e) { return null; } })()) || null;
   if (MO) {
     MO = Object.assign({}, MO);
@@ -594,7 +604,12 @@
       return y;
     });
     if (MO.ARCS) MO.ARCS = MO.ARCS.map(function (d) { return Object.assign({}, d, { choices: restCost(d.stage, null, d.choices) }); });
-    if (MO.PEOPLE) MO.PEOPLE = MO.PEOPLE.map(function (p) { return Object.assign({}, p, { role: ROLE[p.role] || p.role }); });
+    if (MO.PEOPLE) MO.PEOPLE = MO.PEOPLE.map(function (p) {
+      var x = Object.assign({}, p, { role: ROLE[p.role] || p.role });
+      if (p.id === 'moon') Object.defineProperty(x, 'line', { enumerable: true, get: function () { return moonLine(cur); } }); // v24: 문 책임 소개는 그 판의 직군에 맞춤
+      if (p.id === 'jin') Object.defineProperty(x, 'line', { enumerable: true, get: function () { return jinLine(cur); } });
+      return x;
+    });
     if (MO.DAYS) MO.DAYS = MO.DAYS.map(function (d) {
       var x = Object.assign({}, d);
       x.steps = d.steps.map(function (sp) {
@@ -607,7 +622,7 @@
   }
   P.MORE = MO;
   // v21: 판마다 달라지는 것(엔진 VARY). keep 은 pack 코드나 창 밖에서 쓰는 딜레마라 늘 나온다
-  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y1', 0.98], ['y2', 1.25]], keep: [] };
+  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y1', 0.98], ['y2', 1.25]], keep: ['x_dataAsk', 'x_junior', 'x_promoExam'] }; // 갈라지는 줄기의 시작 창
   P.T.startHead = '이번 판';
   P.START_AXES = [
     { id: 'way', name: '입사 경로', opts: [
@@ -635,6 +650,14 @@
     { id: 'newproc', name: '새 공정을 들인 해', text: '교육이 자주 와 숙련이 더 오르지만 품질이 걸린 선택의 손익이 커집니다.', mod: { rate: { edu: 1.3 }, gainMul: { skill: 1.2 } }, dlg: { safe: 1.3 } }
   ];
   P.SCORE = { label: '라인을 세운 횟수', get: function (S) { return S.stopN || 0; } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
+  // v24: 판마다 바뀌는 사람 이름({p:역할}), 갈래 기록
+  P.CAST = {
+    boss: [{ name: '곽 부장님' }, { name: '추 부장님' }, { name: '도 부장님' }, { name: '마 부장님' }],
+    qa: [{ name: '표 수석' }, { name: '인 수석' }, { name: '채 수석' }],
+    peer: [{ name: '소 선임' }, { name: '구 선임' }, { name: '변 선임' }, { name: '남 선임' }],
+    hr: [{ name: '방 담당님' }, { name: '석 담당님' }, { name: '편 담당님' }]
+  };
+  P.BRANCHES = D.BRANCHES || null;
   root.SEMI_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);
