@@ -49,6 +49,8 @@ button.chip.on { background: var(--amber); color: var(--amber-ink); }
 .cd .nk { font-size: 14px; color: var(--info); }
 .cd .rp { flex: none; align-self: flex-start; min-height: 30px !important; padding: 2px 8px !important; font-size: 13px !important; }
 .more { display: block; margin: 10px auto 0; }
+.cd .acts { display: flex; gap: 6px; margin-top: 6px; }
+.bd .cd .acts .btn { min-height: 34px; padding: 2px 12px; font-size: 14px; }
 .hid { display: none !important; }
 </style>
 </head>
@@ -107,6 +109,12 @@ button.chip.on { background: var(--amber); color: var(--amber-ink); }
     var dm = [c.path, c.opts && c.opts.start, c.opts && c.opts.min ? c.opts.min + '분' : ''].filter(Boolean).join(' · ');
     if (dm) tx.appendChild(el('span', 'dim', dm));
     if (o.local) tx.appendChild(el('span', 'dim', o.local));
+    if (o.mine) { // v34: 내 판은 연표 다시 보기·공유
+      var acts = el('div', 'acts');
+      acts.appendChild(btn('연표', 'dark', function () { A.showTimeline(A.cardOf(c, { job: jobName(c.mode) }), timelineOf(c)); }));
+      acts.appendChild(btn('공유', 'dark', function () { A.share(A.cardOf(c, { job: jobName(c.mode) })); }));
+      tx.appendChild(acts);
+    }
     d.appendChild(tx);
     if (o.report) {
       var mine = A.me() && A.me().nick === c.nick;
@@ -125,7 +133,14 @@ button.chip.on { background: var(--amber); color: var(--amber-ink); }
     }
     return d;
   }
-  function fromLocal(x) { var p = x.p; return { mode: p.mode, stars: p.stars, years: p.years, goalsOk: p.goalsOk, goalsAll: p.goalsAll, score: p.score, scoreLabel: p.scoreLabel, endingTitle: p.endingTitle, path: p.path, opts: p.opts, createdAt: '' }; }
+  function fromLocal(x) { var p = x.p; return { mode: p.mode, stars: p.stars, years: p.years, goalsOk: p.goalsOk, goalsAll: p.goalsAll, score: p.score, scoreLabel: p.scoreLabel, endingTitle: p.endingTitle, path: p.path, opts: p.opts, createdAt: '', timeline: p.timeline || [] }; }
+  // v34: 연표는 이 기기 기록에 있으면 그것을, 없으면 서버의 내 판 하나 조회로(옛 판은 빈 연표)
+  function timelineOf(c) {
+    if (Array.isArray(c.timeline)) return c.timeline;
+    var loc = c.id && A.runs().filter(function (x) { return x.id === c.id && x.p && Array.isArray(x.p.timeline); })[0];
+    if (loc) return loc.p.timeline;
+    return A.api('GET', 'my/run?id=' + encodeURIComponent(c.id), undefined, true).then(function (j) { if (!j.ok) throw new Error(j.error || ''); return (j.run && j.run.timeline) || []; });
+  }
   function list(items, o) { var g = el('div', 'cards'); items.forEach(function (c, i) { g.appendChild(card(c, typeof o === 'function' ? o(c, i) : o)); }); return g; }
   function msg(t, cls) { return el('p', 'msg' + (cls ? ' ' + cls : ''), t); }
 
@@ -145,7 +160,7 @@ button.chip.on { background: var(--amber); color: var(--amber-ink); }
       b.appendChild(btn('로그인 · 가입', 'pri', function () { A.open(); }));
       v.appendChild(b);
       v.appendChild(el('div', 'sec', '이 기기에서 끝낸 판'));
-      v.appendChild(local.length ? list(local.map(fromLocal), {}) : msg('아직 끝낸 판이 없습니다.'));
+      v.appendChild(local.length ? list(local.map(fromLocal), { mine: 1 }) : msg('아직 끝낸 판이 없습니다.'));
       return;
     }
     var sw = el('div', 'box panel'), row = el('div', 'sw');
@@ -177,7 +192,7 @@ button.chip.on { background: var(--amber); color: var(--amber-ink); }
         body.appendChild(ch);
       }
       body.appendChild(el('div', 'sec', '내가 끝낸 판 ' + items.length));
-      body.appendChild(items.length ? list(items, {}) : msg('아직 올린 판이 없습니다. 로그인한 채로 결말에 닿으면 여기에 쌓입니다.'));
+      body.appendChild(items.length ? list(items, { mine: 1 }) : msg('아직 올린 판이 없습니다. 로그인한 채로 결말에 닿으면 여기에 쌓입니다.'));
       var left = A.runs().filter(function (x) { return x.acc === m.nick && !x.id; }).length, past = A.pastCount();
       if (left) body.appendChild(el('p', 'dim', '아직 올리지 못한 판 ' + left + '개는 다음에 다시 올립니다.'));
       if (past) body.appendChild(btn('이 기기 기록 ' + past + '판 올리기', 'dark more', function () { A.open('me'); }));
