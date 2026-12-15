@@ -34,6 +34,7 @@
 **2차에 더한 것**
 - `GOALS{단계 id: {text, cur(S,A), target}}`: 올해 목표. 이루면 `GOAL_REWARD`(기본 {hp:12})와 노하우 한 장, 못 이루거나 휴직한 해는 실패로 적힘.
 - `CROSS.paths[].need = {text, now(S), ok(S)}`: 갈림길 입장 조건. 모자라면 잠김과 이유가 보임.
+- `CROSS.paths[].hidden: true`(v32): 갈림길 창에 안 나오고 자동·엔진도 고르지 않는 숨은 길. 묶음 `hooks.pathShown(S)` 가 그 id 를 돌려주는 동안 결말 화면 길 이름·기록·「기록」 칸의 지금 길로 보인다(`C.pathOf(P, S)`). S.path 와 길 사건·mod 는 그대로. 예: 사장 「남의 가게 주방」.
 - BAL: `slots`(학기 카드 칸, 기본 3, 노하우 `{slots:1}`로 +1), `cardMul`, `missMul`(마감 놓침 체력 배율), `firstBusy`(첫 해 할 일 배율), `sickWeeks`, `sickHp`, `tutFx`(안내 한 단계 효과), `overlapFrom`, `overlapRate`.
 - 선택지 결과 `delay: 주` → `S.later` 에 넣었다가 그 주에 적용. 빨리 처리의 뒤탈도 `S.later` 로 큰 할 일이 됨.
 - `actorsShown(S)→{역할:보임}`, hooks `collapseText(S)`, `fill(text)`({grade} 같은 자리 채우기), `yearTitle(S, i)`, `yearLabel(i)`.

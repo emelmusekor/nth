@@ -34,7 +34,7 @@
     if (!S || !S.vary) return; var m = meta(); m.seen = m.seen || {}; m.ends = m.ends || {}; m.paths = m.paths || {}; m.starts = m.starts || {};
     Object.keys(S.fired || {}).forEach(function (k) { if (/^[dap]:/.test(k) && !(S.vary.drop[k] || (S.vary.dead || {})[k])) m.seen[k] = 1; });
     if (end && P.BRANCHES) { m.br = m.br || {}; P.BRANCHES.forEach(function (b) { try { if (b.when(S)) m.br[b.id] = 1; } catch (e) {} }); } // v24: 갈라지는 줄기에서 본 갈래
-    if (end) { m.runs = (m.runs || 0) + 1; m.ends[end] = 1; if (S.path) m.paths[S.path] = 1; if (S.vary.start) m.starts[S.vary.start] = 1; }
+    if (end) { m.runs = (m.runs || 0) + 1; m.ends[end] = 1; if (S.path) { var sp = C.pathOf ? C.pathOf(P, S) : null; m.paths[sp ? sp.id : S.path] = 1; } if (S.vary.start) m.starts[S.vary.start] = 1; }
     metaSave(m);
   }
   function metaTotal() { var n = 0; (P.DILEMMAS || []).forEach(function (d) { if (d.stage !== 'never') n++; }); ((P.MORE && P.MORE.ARCS) || []).forEach(function () { n++; }); if (P.CROSS) P.CROSS.paths.forEach(function (p) { n += (p.events || []).length; }); return n; }
@@ -790,10 +790,11 @@
   VIEWS.cross = function () {
     var CR = P.CROSS;
     function draw() {
-      var none = !CR.paths.some(function (p) { return !p.need || p.need.ok(S); }); // 아무 길도 안 열리면 첫 길은 열어 둔다
+      var shown = CR.paths.filter(function (p) { return !p.hidden; }); // v32: 숨은 길은 갈림길 창에 안 나옴
+      var none = !shown.some(function (p) { return !p.need || p.need.ok(S); }); // 아무 길도 안 열리면 첫 길은 열어 둔다
       $('full').className = 'on';
       $('full').innerHTML = '<div class="crossbox panel"><div class="hd">' + esc(CR.head || T('crossHead') || T('forkHead')) + '</div><p>' + esc(cl(CR.body || T('crossBody') || T('forkBody'))) + '</p><div class="pgrid">' +
-        CR.paths.map(function (p, i) {
+        shown.map(function (p, i) {
           var lock = p.need && !p.need.ok(S) && !(none && i === 0);
           return '<button class="pc' + (sel === p.id ? ' on' : '') + (lock ? ' lock' : '') + '" data-path="' + p.id + '"' + (lock ? ' disabled' : '') + '>' + icon(p.icon) + '<b>' + esc(p.name) + '</b>' +
             '<span class="ef">' + esc([p.gainText, p.eff].filter(Boolean).join(' ')) + '</span><span class="rk">' + esc(p.risk) + '</span>' +
@@ -803,7 +804,7 @@
     VIEWS._crossDraw = draw; draw();
   };
   VIEWS.ending = function () {
-    var info = P.hooks.endInfo(S), ttl = P.hooks.title(S), path = S.path && C.find(P.CROSS.paths, S.path);
+    var info = P.hooks.endInfo(S), ttl = P.hooks.title(S), path = S.path && (C.pathOf ? C.pathOf(P, S) : C.find(P.CROSS.paths, S.path));
     var le = C.leanEnd ? C.leanEnd(P, S) : null; // 9차: 고른 성향이 칭호 앞말과 한 줄로 붙는다
     if (le && le.line) info.lines = [le.line].concat(info.lines || []).slice(0, 3);
     if (!S.recorded) {
@@ -877,7 +878,7 @@
         '<div class="sec">' + esc(T('knowOwned')) + '</div>' + (S.know.length ? '<div class="kgrid small">' + S.know.map(function (k) { var x = C.find(P.KNOWHOW, k); return '<div class="kc">' + icon(x.icon) + '<b>' + esc(x.name) + '</b><span>' + esc(x.text) + '</span></div>'; }).join('') + '</div>' : '<p class="dim">' + esc(T('none')) + '</p>');
     } else if (id === 'deep') {
       var gs = P.ASSIGN.groups.map(function (g) { var o = C.find(g.opts, S.assign[g.id]); return o ? '<div><span>' + esc(g.now || g.label) + '</span><b>' + esc(o.name) + '</b></div><p class="dim">' + esc(o.warn || '') + '</p>' : ''; }).join('');
-      var pth = S.path ? C.find(P.CROSS.paths, S.path) : null;
+      var pth = S.path ? (C.pathOf ? C.pathOf(P, S) : C.find(P.CROSS.paths, S.path)) : null;
       html = '<div class="rows">' + gs + (pth ? '<div><span>' + esc(T('pathNow') || P.CROSS.head || '') + '</span><b>' + esc(pth.name) + '</b></div><p class="dim">' + esc(pth.risk) + '</p>' : '') + '</div>' +
         '<div class="sec">' + E.timeline + '</div><div class="rows">' + S.hist.map(function (h) { return '<div><span>' + esc(stageName(h.si)) + '</span><b>' + esc(h.line) + '</b></div>'; }).join('') +
         '<div><span>' + esc(stageName(S.si)) + '</span><b>' + esc(P.hooks.yearLine ? P.hooks.yearLine(S) : '') + '</b></div></div>' +

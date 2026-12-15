@@ -449,6 +449,7 @@
     if (S.path === 'fran') return 'fran';
     return 'keep';
   }
+  H.pathShown = function (S) { return S.chef ? 'chef' : null; }; // v32: 남의 주방은 숨은 길로 보임(엔진 C.pathOf)
   H.title = function (S) { var k = endKindOf(S); return D.TITLES[k] || ''; };
   H.endInfo = function (S) {
     var k = endKindOf(S), o = { y: S.endY || yearOf(S) }, L = [];

@@ -843,7 +843,7 @@
     var hp = S.res[hpId(P)], i, best, bs;
     if (q.kind === 'collapse') return S.sickUsed ? 'leave' : 'sick';
     if (q.kind === 'assign') return {};
-    if (q.kind === 'cross') { var op = P.CROSS.paths.filter(function (p) { return !p.need || p.need.ok(S); }); return (op[0] || P.CROSS.paths[0]).id; }
+    if (q.kind === 'cross') { var op = P.CROSS.paths.filter(function (p) { return !p.hidden && (!p.need || p.need.ok(S)); }); return (op[0] || P.CROSS.paths[0]).id; }
     if (q.kind === 'yearEnd') { var y = yearEndInfo(P, S); return y.offer[0] || null; }
     if (q.kind === 'shop') { // 두 달 지출(또는 30)을 남기고 가장 싼 것 하나
       var keep = P.fixedNow ? P.fixedNow(S) * 2 : 30, l = shopList(P, S).filter(function (x) { return S.deco.indexOf(x.id) < 0 && x.price <= (S.coin || 0) - keep; }).sort(function (a, b) { return a.price - b.price; });
@@ -1076,7 +1076,7 @@
       (P.ASSIGN.groups || []).forEach(function (g) { var o = find(g.opts, S.assign[g.id]); if (o && o.gain && groupOpen(P, S, g)) applyFx(P, S, o.gain); });
     } else if (q.kind === 'cross') {
       var p = find(P.CROSS.paths, a);
-      if (!p || (p.need && !p.need.ok(S))) { p = P.CROSS.paths.filter(function (x) { return !x.need || x.need.ok(S); })[0] || P.CROSS.paths[0]; a = p.id; } // 아무 길도 안 열렸으면 첫 길
+      if (!p || p.hidden || (p.need && !p.need.ok(S))) { p = P.CROSS.paths.filter(function (x) { return !x.hidden && (!x.need || x.need.ok(S)); })[0] || P.CROSS.paths[0]; a = p.id; } // 아무 길도 안 열렸으면 첫 길
       S.path = a;
       news(P, S, p.name, 'year');
       if (p.onPick) applyFx(P, S, p.onPick);
@@ -1216,6 +1216,13 @@
     return parts.filter(Boolean).join(' · ');
   }
 
+  /* v32: 화면에 보일 지금 길. 묶음 hooks.pathShown(S) 가 숨은 길(paths[].hidden: 갈림길 창에 안 나오는 길) id 를 돌려주면 그 길, 아니면 S.path */
+  function pathOf(P, S) {
+    if (!P.CROSS || !S || !S.path) return null;
+    var id = P.hooks && P.hooks.pathShown ? P.hooks.pathShown(S) : null;
+    return (id && find(P.CROSS.paths, id)) || find(P.CROSS.paths, S.path);
+  }
+
   /* ---------- 지난 기록용 ---------- */
   function summary(P, S) {
     var title = P.hooks.title ? P.hooks.title(S) : '';
@@ -1248,7 +1255,7 @@
     slots: slots, tutOn: tutOn, goalNow: goalNow, goalCount: goalCount, goalCheck: goalCheck,
     fix: fix, buy: buy, shopList: shopList, photo: photo, hold: hold, sidx: sidx, person: person,
     vSit: vSit, vFill: vFill, castName: vCastName, vStart: vStart, vStarts: vStarts, vSrc: vSrc, vReads: vReads, vPlan: vPlan,
-    lightPick: lightPick, lightSec: lightSec, weekK: weekK, rI: rI, intFx: intFx, leanPre: leanPre, leansOf: leansOf, leanTop: leanTop, endTitle: endTitle, leanEnd: leanEnd, goalTask: goalTask, quickRisk: quickRisk
+    lightPick: lightPick, lightSec: lightSec, weekK: weekK, rI: rI, intFx: intFx, leanPre: leanPre, leansOf: leansOf, leanTop: leanTop, endTitle: endTitle, leanEnd: leanEnd, goalTask: goalTask, quickRisk: quickRisk, pathOf: pathOf
   };
   root.FPCore = FPCore;
   if (typeof module !== 'undefined' && module.exports) module.exports = FPCore;
