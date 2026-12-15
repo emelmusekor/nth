@@ -113,6 +113,7 @@ body.home { background: #2f6b3a; }
 
   /* 직업 목록: 장면이 있는 것만 카드로 만든다. 새 직업은 여기에 한 줄 보탠다. */
   function stLabel(D, si) { var st = D && D.STAGES && D.STAGES[si]; if (!st) return ''; return st.year ? st.year + '년차' : st.name; }
+  var HOLD = ['police', 'firefighter', 'semi'];
   var JOBS = [
     { id: 'teacher', job: '교사', D: window.FP_DATA, def: window.TEACHER_SCENE, pop: { kids: 12, tx: 12, ty: 66 },
       state: { desks: 1, rule: 1, prep: 1, lesson: 1, board: 5, eval: 1, guide: 1, parent: 1, neis: 1, stage: 4, art: 7 } },
@@ -134,7 +135,7 @@ body.home { background: #2f6b3a; }
       state: { room: 'center', stage: 1, year: 2, rank: 's0', home: 'one', shift: 'duty', ready: 60, calls: 2, big: 1, arrive: 1, roster: 1, suit: 1, mask: 1, truck: 1, bell: 1, report: 1, handover: 1, cert: 1, books: 1, deco: ['plant', 'kettle', 'lamp'] } },
     { id: 'semi', job: '반도체', D: window.SEMI_DATA, def: window.SEMI_SCENE, sub: '방진복 입고 들어서는 첫 클린룸',
       state: { job: 'op', room: 'bay', stage: 1, year: 2, level: 1, home: 'one', kids: 0, shift: 'day', calls: 2, stops: 2, badge: 1, gown: 1, desk: 1, tool: 1, first: 1, log: 1, safety: 1, hand: 1, cert: 1, deco: ['plant', 'mug', 'lamp'] } },
-  ].filter(function (j) { return j.def && j.D; });
+  ].filter(function (j) { return j.def && j.D && (HOLD.indexOf(j.id) < 0 || /[?&]all\b/.test(location.search)); }); // HOLD: 플레이 검토 전인 직업(주소에 ?all 을 붙이면 보임)
 
   /* 카드 그림: 방 하나를 268×196 판에 그린다(바닥 X 0~128, Y 0~112) */
   var TW = 268, TH = 196, CX = 132, CY = 66;
