@@ -15,6 +15,7 @@
   var isNode = typeof module !== 'undefined' && module.exports;
   var D = root.OFFICER_DATA || (isNode && require('./data.js'));
   var K = root.PACKKIT || (isNode && require('../engine/packkit.js'));
+  var C0 = root.FPCore || (isNode && require('../engine/core.js'));
   var T = Object.assign({}, K.T, D.T, {
     goalGood: '제대로 마친 일 {n}건', honestNote: '정식 기록으로 남습니다',
     promoNext: '다음 심사', postNow: '자리', crewHead: '가용 인원', safeHead: '안전', foundHead: '드러난 일', coverHead: '덮은 일'
@@ -113,7 +114,7 @@
   });
   var YEARLY = ['adminLoad', 'quietFix', 'ncoSide', 'ltSide', 'sentSoldier', 'staffLeft', 'ltLeft', 'leaveAll'];
   var FLAGS = { st0: D.FLAGS.st0, st1: D.FLAGS.st1, st2: D.FLAGS.st2, st3: D.FLAGS.st3, grad: D.FLAGS.grad, rearMove: D.FLAGS.rearMove,
-    y_adminLoad: D.FLAGS.adminLoad, y_quietFix: D.FLAGS.quietFix, y_ncoSide: D.FLAGS.ncoSide, y_ltSide: D.FLAGS.ltSide };
+    y_adminLoad: D.FLAGS.adminLoad, y_quietFix: D.FLAGS.quietFix, y_ncoSide: D.FLAGS.ncoSide, y_ltSide: D.FLAGS.ltSide, repInflate: D.FLAGS.repInflate, repPlan: D.FLAGS.repPlan };
   /* 바닥 면담: 단계 글 가운데 아직 안 쓴 것부터. 가족 글은 혼자 사는 해와 가족과 사는 해가 다르다 */
   function solo(S) { return !S || S.si < HOME_FROM0() || !S.assign.home || S.assign.home === 'bq'; }
   function HOME_FROM0() { return K.fromYear(ST0, D.ASSIGN_META.home.from); }
@@ -436,7 +437,7 @@
       } });
     });
   });
-  H.letter = function (S, A) { return { head: T.letter, text: K.letter(S, A, LET) }; };
+  H.letter = function (S, A) { var t = K.letter(S, A, LET); return { head: T.letter, text: C0 && t ? C0.vFill(P, S, t) : t }; };
   function yrN(S, k) { return Math.round((S.cnt[k] || 0) - ((S.yr.cnt0 && S.yr.cnt0[k]) || 0)); }
   H.yearRows = function (S) {
     return [[T.rankNow, T.rankNames[S.rank]], [T.yearAcc, yrN(S, 'acc') + '건'], [T.yearDrills, (S.yr.rest === true ? 0 : yrN(S, 'drills')) + '건'], [T.yearShort, (S.yr.maxShort || 0) + '명']];
@@ -469,7 +470,13 @@
     var cv = (S.covers || []).length; if (cv && k !== 'disc') L.push(fill(END.covers, { n: cv })); // 징계 전역 글에 같은 건수가 이미 있음
     if (S.rests.length === 1) L.push(END.rest1); else if (S.rests.length >= 2) L.push(fill(END.restN, { n: S.rests.length }));
     var pe = p && p.id !== 'exit' ? (p.id === 'front' ? (o.y >= 12 ? END.front : END.frontShort) : END.staff) : '';
-    return { head: T.endHead, text: (fill(END[key] || '', o) + (pe ? ' ' + pe : '')).trim(), lines: L.slice(0, 3),
+    // v24: 결말 글 = 시작 조건 + 길 첫 문장 / 그 판의 큰 선택·줄기 / 사람·올해 사정
+    var main = fill(END[key] || '', o), tx = K.endCompose(P, S, { bits: D.END_BITS || [], path: main, fill: function (t) { return C0 ? C0.vFill(P, S, t) : t; } }).split('\n').filter(Boolean);
+    if (!tx.length) tx = [''];
+    var first = String(main).split(/(?<=[다요]\.)\s+/)[0], rest = String(main).slice(first.length).trim();
+    if (rest && key !== 'ltc') tx[0] = (tx[0] + ' ' + rest).trim();
+    if (pe) tx[0] = (tx[0] + ' ' + pe).trim();
+    return { head: T.endHead, text: tx.join('\n'), lines: L.slice(0, 3),
       rows: [[T.rankNow, T.rankNames[S.rank]], [T.acc, acc + '건'], [T.drills, Math.round(S.cnt.drills || 0) + '건'], [T.study, Math.round(S.cnt.study || 0) + ''],
         [T.foundHead, (S.found || 0) + '건'], [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']] };
   };
@@ -561,7 +568,7 @@
   }
   P.MORE = MO;
   // v21: 판마다 달라지는 것(엔진 VARY). keep 은 pack 코드나 창 밖에서 쓰는 딜레마라 늘 나온다
-  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.5]], keep: ['o_long', 'o_interview2', 'o_exit_window', 'o_20years', 'o_20years_b'] };
+  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.5]], keep: ['o_long', 'o_interview2', 'o_exit_window', 'o_20years', 'o_20years_b', 'o_report100', 'o_teasing', 'o_count'] };
   P.T.startHead = '이번 판';
   P.START_AXES = [
     { id: 'way', name: '임관 경로', opts: [
@@ -588,6 +595,14 @@
     { id: 'train', name: '훈련이 많은 해', text: '훈련이 자주 와 힘들지만 지휘력이 더 오릅니다.', mod: { rate: { drill: 1.25 }, gainMul: { skill: 1.15 } } },
     { id: 'audit', name: '감사가 있는 해', text: '보고 일이 크게 늘고 평정이 걸린 선택의 손익이 커집니다.', mod: { rate: { paper: 1.25 } }, dlg: { eval: 1.3 } }
   ];
+  P.CAST = {
+    manager: [{ name: '윤' }, { name: '오' }, { name: '문' }, { name: '노' }],
+    mate: [{ name: '김' }, { name: '류' }, { name: '설' }, { name: '성' }],
+    senior: [{ name: '정' }, { name: '조' }, { name: '마' }, { name: '배' }],
+    student: [{ name: '박' }, { name: '차' }, { name: '봉' }, { name: '연' }],
+    staffer: [{ name: '신' }, { name: '구' }, { name: '남' }, { name: '탁' }]
+  };
+  P.BRANCHES = D.BRANCHES || null;
   P.SCORE = { label: '마친 훈련', get: function (S) { return Math.round(S.cnt.drills || 0); } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   root.OFFICER_PACK = P;
   if (isNode) module.exports = P;

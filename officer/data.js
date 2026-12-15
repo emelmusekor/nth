@@ -222,7 +222,7 @@
       what: '소대 31명 가운데 휴가·교육·진료로 빠진 사람을 인원표에 빨간 자석으로 붙입니다.',
       why: '인원표의 정원과 오늘 움직일 수 있는 사람 수는 다릅니다.' },
     { id: 'meet', icon: 'team', scene: 'meet', name: '부소대장과 첫 이야기', btn: '이야기하기',
-      what: '8년차 부소대장 정 중사에게 소대가 해 온 훈련 순서를 듣습니다.',
+      what: '8년차 부소대장에게 소대가 해 온 훈련 순서를 듣습니다.',
       why: '이 소대의 훈련 순서는 부소대장이 가장 잘 압니다.' },
     { id: 'plan', icon: 'note', scene: 'plan', name: '교육 계획 세우기', btn: '계획 쓰기',
       what: '다음 달 소대 교육 계획을 주 단위로 나눠 씁니다.',
@@ -390,7 +390,7 @@
     /* ===== 소위·중위(1~3년차): 병사 한 사람과 소대 일정 ===== */
     { id: 'o_sgt', year: 1, week: 6, tag: '부소대장',
       title: '이 소대의 순서',
-      text: '부소대장 정 중사가 내 교육 계획을 보고 이 소대는 사격 전에 구급법부터 해 왔다고 말합니다. 내 계획은 순서가 반대입니다.',
+      text: '부소대장 {p:senior} 중사가 내 교육 계획을 보고 이 소대는 사격 전에 구급법부터 해 왔다고 말합니다. 내 계획은 순서가 반대입니다.',
       choices: [
         { label: '부소대장 순서대로 한다', fx: { trust: 4, hp: 2, skill: -1 }, flag: 'sgtWay', lean: 'people' },
         { label: '내 계획대로 한다', fx: { skill: 2, trust: -4 }, out: [{ p: 0.4, fx: { eval: -4 }, news: '첫 훈련에서 순서가 엉켜 시간이 넘쳤습니다.' }, { p: 0.6, fx: { eval: 1 }, news: '계획대로 마쳤습니다.' }], lean: 'mission' },
@@ -406,10 +406,10 @@
       ] },
     { id: 'o_talk_due', year: 1, week: 18, tag: '면담',
       title: '다섯 시 마감',
-      text: '지난주 전입한 박 이병이 소대장님께 드릴 말씀이 있다고 합니다. 주간 교육 보고는 오늘 다섯 시까지 올려야 합니다.',
+      text: '지난주 전입한 {p:student} 이병이 소대장님께 드릴 말씀이 있다고 합니다. 주간 교육 보고는 오늘 다섯 시까지 올려야 합니다.',
       choices: [
         { label: '지금 면담한다', fx: { trust: 3, safe: 4, eval: -3 }, flag: 'parkHeard', lean: 'people' },
-        { label: '보고부터 끝낸다', fx: { eval: 1 }, out: [{ p: 0.3, delay: 6, fx: { hp: -5, trust: -2 }, news: '미뤄 둔 박 이병의 고충이 커져 다시 왔습니다.' }, { p: 0.7, fx: {} }], lean: 'mission' },
+        { label: '보고부터 끝낸다', fx: { eval: 1 }, out: [{ p: 0.3, delay: 6, fx: { hp: -5, trust: -2 }, news: '미뤄 둔 {p:student} 이병의 고충이 커져 다시 왔습니다.' }, { p: 0.7, fx: {} }], lean: 'mission' },
         { label: '둘 다 짧게 한다', fx: { hp: -2, trust: -1, eval: -1, safe: 1 }, lean: 'rule' }
       ] },
     { id: 'o_heat', year: 1, week: 20, tag: '안전',
@@ -424,9 +424,9 @@
       title: '한 개가 모자랍니다',
       text: '분기 점검에서 소대 물품 한 종이 장부보다 한 개 적습니다. 부소대장은 창고 어딘가에 있을 거라고 합니다.',
       choices: [
-        { label: '바로 보고한다', fx: { eval: -4 }, honest: true, lean: 'rule' },
-        { label: '하루 더 찾아보고 보고한다', fx: { hp: -2 }, out: [{ p: 0.6, fx: { trust: 1 }, news: '창고 뒤 선반에서 찾았습니다.' }, { p: 0.4, fx: { eval: -8 }, news: '끝내 찾지 못했고 보고가 하루 늦었습니다.' }], lean: 'people' },
-        { label: '장부를 맞춰 둔다', fx: { eval: 2 }, cover: { id: 'count', what: '물품 장부를 맞춘', p: 0.15, eval: -16 }, lean: 'mission' }
+        { label: '바로 보고한다', fx: { eval: -4 }, honest: true, flag: 'countReport', lean: 'rule' },
+        { label: '하루 더 찾아보고 보고한다', fx: { hp: -2 }, flag: 'countWait', out: [{ p: 0.6, fx: { trust: 1 }, news: '창고 뒤 선반에서 찾았습니다.' }, { p: 0.4, fx: { eval: -8 }, news: '끝내 찾지 못했고 보고가 하루 늦었습니다.' }], lean: 'people' },
+        { label: '장부를 맞춰 둔다', fx: { eval: 2 }, flag: 'countBook', cover: { id: 'count', what: '물품 장부를 맞춘', p: 0.15, eval: -16 }, lean: 'mission' }
       ] },
     { id: 'o_snow', year: 1, week: 40, tag: '제설',
       title: '평가 날 아침의 눈',
@@ -447,19 +447,19 @@
       ] },
     { id: 'o_duty_wed', year: 2, week: 20, tag: '당직',
       title: '결혼식 날의 당직',
-      text: '다음 달 휴일 당직이 가족 결혼식 날과 겹쳤습니다. 동기 김 중위는 바꿔 줄 수 있다고 합니다.',
+      text: '다음 달 휴일 당직이 가족 결혼식 날과 겹쳤습니다. 동기 {p:mate} 중위는 바꿔 줄 수 있다고 합니다.',
       choices: [
         { label: '당직을 서고 수당을 받는다', fx: { eval: 2, coin: 5, fam: -8 }, lean: 'mission' },
-        { label: '김 중위와 바꾼다', fx: { fam: 4 }, flag: 'owedDuty', spawn: ['duty', 'duty'], out: [{ p: 0.25, delay: 4, fx: { eval: -6 }, news: '김 중위도 그날 일이 생겨 당직 칸이 잠시 비었습니다.' }, { p: 0.75, fx: {} }], lean: 'people' },
+        { label: '{p:mate} 중위와 바꾼다', fx: { fam: 4 }, flag: 'owedDuty', spawn: ['duty', 'duty'], out: [{ p: 0.25, delay: 4, fx: { eval: -6 }, news: '{p:mate} 중위도 그날 일이 생겨 당직 칸이 잠시 비었습니다.' }, { p: 0.75, fx: {} }], lean: 'people' },
         { label: '연가를 쓴다', fx: { fam: 5, trust: -2, hp: 2 }, lean: 'self' }
       ] },
     { id: 'o_teasing', year: 2, week: 28, tag: '병영',
       title: '털어놓은 이야기',
       text: '한 병사가 선임에게 계속 놀림을 받는다고 털어놓았습니다. 이런 일은 정식으로 보고해 처리해야 하고, 소대 일로 기록에 남습니다.',
       choices: [
-        { label: '정식 절차로 보고하고 분리한다', fx: { safe: 10, trust: 1, eval: -4, hp: -2 }, honest: true, lean: 'rule' },
-        { label: '둘을 불러 소대 안에서 푼다', fx: { hp: -2 }, out: [{ p: 0.5, fx: { trust: 3 }, news: '두 병사가 서로 사과했습니다.' }, { p: 0.5, delay: 8, fx: { eval: -10, safe: -6 }, news: '같은 일이 다시 일어나 중대까지 알려졌습니다.' }], lean: 'people' },
-        { label: '중대장에게 말로만 알린다', fx: { eval: 1, safe: -4, trust: -1 }, lean: 'mission' }
+        { label: '정식 절차로 보고하고 분리한다', fx: { safe: 10, trust: 1, eval: -4, hp: -2 }, honest: true, flag: 'teaseFormal', lean: 'rule' },
+        { label: '둘을 불러 소대 안에서 푼다', fx: { hp: -2 }, flag: 'teaseTalk', out: [{ p: 0.5, fx: { trust: 3 }, news: '두 병사가 서로 사과했습니다.' }, { p: 0.5, delay: 8, fx: { eval: -10, safe: -6 }, news: '같은 일이 다시 일어나 중대까지 알려졌습니다.' }], lean: 'people' },
+        { label: '중대장에게 말로만 알린다', fx: { eval: 1, safe: -4, trust: -1 }, flag: 'teaseVerbal', lean: 'mission' }
       ] },
     { id: 'o_eval_eve', year: 2, week: 34, tag: '평가',
       title: '평가 전날 빠진 분대장',
@@ -482,9 +482,9 @@
       title: '92와 100',
       text: '교육 이수율을 100%로 쓰자는 분위기입니다. 실제로는 92%이고, 다른 중대 보고서는 모두 100%입니다.',
       choices: [
-        { label: '92%로 쓴다', fx: { eval: -3 }, honest: true, lean: 'rule' },
-        { label: '100%로 쓴다', fx: { eval: 2 }, cover: { id: 'inflate', what: '이수율을 높여 쓴', p: 0.15, eval: -12 }, lean: 'mission' },
-        { label: '92%와 보충 교육 일정을 함께 낸다', fx: { eval: -1, hp: -4, trust: 2 }, spawn: ['drill', 'drill'], lean: 'people' }
+        { label: '92%로 쓴다', fx: { eval: -3 }, honest: true, flag: 'repHonest', lean: 'rule' },
+        { label: '100%로 쓴다', fx: { eval: 2 }, flag: 'repInflate', cover: { id: 'inflate', what: '이수율을 높여 쓴', p: 0.15, eval: -12 }, lean: 'mission' },
+        { label: '92%와 보충 교육 일정을 함께 낸다', fx: { eval: -1, hp: -4, trust: 2 }, flag: 'repPlan', spawn: ['drill', 'drill'], lean: 'people' }
       ] },
     { id: 'o_interview', year: 3, week: 20, tag: '진로', cond: function (S) { return !!S.flags.longApply && !S.flags.civPrep; },
       title: '선발 발표 전의 면접',
@@ -599,14 +599,14 @@
       choices: [
         { label: '주말에 부모님께 들렀다 간다', fx: { fam: 4, hp: -4 }, lean: 'self' },
         { label: '바로 내려가 새 중대를 본다', fx: { eval: 2, fam: -3 }, lean: 'mission' },
-        { label: '정 상사에게 인수인계를 길게 한다', fx: { trust: 3, hp: -3 }, lean: 'people' }
+        { label: '행정보급관에게 인수인계를 길게 한다', fx: { trust: 3, hp: -3 }, lean: 'people' }
       ] },
     { id: 'o_rival', year: 7, week: 22, tag: '동기',
       title: '동기의 실수',
-      text: '소령 진급 심사를 같이 받을 동기 김 대위의 중대 훈련 기록에서 틀린 곳을 내가 찾았습니다. 보고서는 내가 씁니다.',
+      text: '소령 진급 심사를 같이 받을 동기 {p:mate} 대위의 중대 훈련 기록에서 틀린 곳을 내가 찾았습니다. 보고서는 내가 씁니다.',
       choices: [
         { label: '그대로 보고서에 쓴다', fx: { eval: 1, trust: -3 }, flag: 'rivalCut', honest: true, lean: 'rule' },
-        { label: '김 대위에게 먼저 알려 고칠 시간을 준다', fx: { hp: -1 }, out: [{ p: 0.2, fx: { eval: -4 }, news: '보고가 늦은 책임을 같이 졌습니다.' }, { p: 0.8, fx: { trust: 1 }, flag: 'rivalHelp', news: '김 대위가 틀린 곳을 고쳐 다시 냈습니다.' }], lean: 'people' },
+        { label: '{p:mate} 대위에게 먼저 알려 고칠 시간을 준다', fx: { hp: -1 }, out: [{ p: 0.2, fx: { eval: -4 }, news: '보고가 늦은 책임을 같이 졌습니다.' }, { p: 0.8, fx: { trust: 1 }, flag: 'rivalHelp', news: '{p:mate} 대위가 틀린 곳을 고쳐 다시 냈습니다.' }], lean: 'people' },
         { label: '모른 척한다', fx: { safe: -6, hp: 1 }, lean: 'self' }
       ] },
     { id: 'o_staffsgt', year: 7, week: 30, tag: '간부', cond: FL('staffTired'),
@@ -828,21 +828,21 @@
   /* ---------- 앞 선택이 돌아오는 소식 한 줄(조건이 맞을 때만, 그해 정한 주에) ---------- */
   D.EVENTS = [
     { id: 'e_first', year: 1, week: 7, text: '소대원 이름을 반쯤 외웠습니다. 인원표 빨간 자석 셋의 이름은 다 압니다.', fx: { trust: 1 }, spawn: ['talk'] },
-    { id: 'e_sgtway', year: 2, week: 10, cond: FL('sgtWay'), text: '정 중사가 해 오던 순서대로 분대장 교육을 맡아 주었습니다.', fx: { hp: 3, trust: 1 } },
+    { id: 'e_sgtway', year: 2, week: 10, cond: FL('sgtWay'), text: '부소대장이 해 오던 순서대로 분대장 교육을 맡아 주었습니다.', fx: { hp: 3, trust: 1 } },
     { id: 'e_explain', year: 2, week: 10, cond: FL('explain'), text: '작년에 내가 이유를 설명해 준 훈련 순서를 다른 소대도 따라 쓰기 시작했습니다.', fx: { eval: 2 } },
-    { id: 'e_parktalk', year: 2, week: 16, cond: FL('parkHeard'), text: '작년에 먼저 이야기를 들어 준 박 상병이 분대장을 해 보겠다고 했습니다.', fx: { trust: 2, safe: 2 } },
+    { id: 'e_parktalk', year: 2, week: 16, cond: FL('parkHeard'), text: '작년에 먼저 이야기를 들어 준 상병이 분대장을 해 보겠다고 했습니다.', fx: { trust: 2, safe: 2 } },
     { id: 'e_pushhard', year: 3, week: 8, cond: FL('pushHard'), text: '재작년 여름 오후 훈련이 대대 안전 교육 사례로 쓰였습니다. 소대 이름이 나왔습니다.', fx: { eval: -2 } },
-    { id: 'e_owed', year: 3, week: 22, cond: FL('owedDuty'), text: '작년에 당직을 바꿔 준 김 중위가 이번에는 내 당직을 대신 서 주었습니다.', fx: { hp: 4 } },
+    { id: 'e_owed', year: 3, week: 22, cond: FL('owedDuty'), text: '작년에 당직을 바꿔 준 동기가 이번에는 내 당직을 대신 서 주었습니다.', fx: { hp: 4 } },
     { id: 'e_deputy', year: 3, week: 6, cond: FL('deputy'), text: '작년 평가에서 분대장 대리를 맡았던 병사가 분대장 교육에 뽑혔습니다.', fx: { trust: 2, safe: 1 } },
     { id: 'e_school_e', year: 5, week: 6, cond: FL('schoolEarly'), text: '군사교육을 일찍 마쳐 둔 덕에 중대장 교육 과제가 한 줄 줄었습니다.', fx: { hp: 2 } },
     { id: 'e_school_l', year: 5, week: 6, cond: FL('schoolLate'), text: '내가 마무리를 지켜본 옛 중대 분대장들이 전역하며 안부 문자를 보냈습니다.', fx: { trust: 2 } },
     { id: 'e_school_t', year: 5, week: 6, cond: FL('schoolTalk'), text: '중대장과 맞춘 날짜에 군사교육을 마쳐 두었습니다. 입교 중에 중대 일이 밀린 것이 없었습니다.', fx: { trust: 1, eval: 1 } },
     { id: 'e_quietfix', year: 7, week: 4, cond: FL('quietFix'), text: '재작년 조용히 고친 정비 목록을 행정보급관이 끝까지 기억하고 있었습니다.', fx: { trust: 2 } },
-    { id: 'e_ncoside', year: 7, week: 8, cond: FL('ncoSide'), text: '재작년 편을 들어 준 정 상사가 새 중대의 행정보급관에게 미리 전화를 해 두었습니다.', fx: { trust: 2, hp: 1 } },
+    { id: 'e_ncoside', year: 7, week: 8, cond: FL('ncoSide'), text: '재작년 편을 들어 준 행정보급관이 새 중대의 행정보급관에게 미리 전화를 해 두었습니다.', fx: { trust: 2, hp: 1 } },
     { id: 'e_ltside', year: 7, week: 8, cond: FL('ltSide'), text: '재작년 편을 들어 준 소대장이 대위가 되어 같은 대대로 왔습니다.', fx: { eval: 1, trust: 1 } },
     { id: 'e_support', year: 7, week: 12, cond: FL('support'), text: '재작년 인원을 요청했던 기록이 대대 인원 배정 자료에 그대로 실렸습니다.', fx: { eval: 1, safe: 2 } },
-    { id: 'e_rivalcut', year: 10, week: 14, cond: FL('rivalCut'), text: '김 대위와는 3년째 연락이 없습니다. 같은 회의에서 눈을 피했습니다.', fx: { trust: -1 } },
-    { id: 'e_rivalhelp', year: 10, week: 14, cond: FL('rivalHelp'), text: '김 대위가 상급 부대 빈자리 정보를 먼저 알려 주었습니다.', fx: { eval: 3 } },
+    { id: 'e_rivalcut', year: 10, week: 14, cond: FL('rivalCut'), text: '동기와는 3년째 연락이 없습니다. 같은 회의에서 눈을 피했습니다.', fx: { trust: -1 } },
+    { id: 'e_rivalhelp', year: 10, week: 14, cond: FL('rivalHelp'), text: '동기가 상급 부대 빈자리 정보를 먼저 알려 주었습니다.', fx: { eval: 3 } },
     { id: 'e_staffleft', year: 10, week: 20, cond: FL('staffLeft'), text: '전역 준비를 도와준 하사가 회사에 자리를 잡았다며 사진을 보냈습니다.', fx: { trust: 2 } },
     { id: 'e_grad', year: 10, week: 4, cond: FL('grad'), text: '야간 대학원 학위가 나왔습니다. 참모 회의에서 자료 정리를 맡는 일이 늘었습니다.', fx: { eval: 2 }, spawn: ['paper'] },
     { id: 'e_tf', year: 12, week: 4, cond: FL('tf'), text: '과제팀에서 같이 일한 사람들이 회의 때마다 먼저 인사합니다.', fx: { eval: 1 } },
@@ -1016,7 +1016,7 @@
       choices: [{ label: '밀린 보고를 주말에 모두 끝낸다', fx: { hp: -8, eval: 14 } }, { label: '사정을 설명하고 기한을 받는다', fx: { eval: 8, trust: -3 } }] },
     { res: 'trust', below: 25, title: '따로 찾아온 사람',
       texts: [
-        ['부소대장 정 중사가 저녁에 숙소로 찾아왔습니다. 병사들이 간부에게 말을 꺼내지 않는다고 합니다.', '분대장 둘이 고충 상담을 나를 건너뛰고 중대장에게 바로 가져갔습니다.'],
+        ['부소대장이 저녁에 숙소로 찾아왔습니다. 병사들이 간부에게 말을 꺼내지 않는다고 합니다.', '분대장 둘이 고충 상담을 나를 건너뛰고 중대장에게 바로 가져갔습니다.'],
         ['행정보급관이 간부들이 중대장실 문을 두드리지 않는다고 조용히 말합니다.', '소대장 한 명이 전출 희망서를 냈습니다. 이유 칸이 비어 있습니다.'],
         ['주임원사가 참모부에 대한 중대들의 불만을 모아 왔습니다.', '중대장들이 참모부 회의에서 내 자료에만 질문을 하지 않습니다.'],
         ['주임원사가 간부 숙소에서 들은 이야기를 전하러 왔습니다.', '중대장 넷 가운데 셋이 지휘 의견 조사에서 같은 칸에 표시했습니다.']],
@@ -1030,17 +1030,17 @@
   /* ---------- 한 해 정리에 뜨는 한 줄. y: [첫 연차, 끝 연차] 안에서만 ---------- */
   D.LETTERS = {
     trust: {
-      high: [{ t: '소대장님 소대로 오고 싶다는 병사가 있습니다. (정 중사)', y: [1, 3] }, { t: '중대장님 방은 문이 늘 열려 있어서 좋습니다. (한 소대장)', y: [5, 7] },
+      high: [{ t: '소대장님 소대로 오고 싶다는 병사가 있습니다. ({p:senior} 중사)', y: [1, 3] }, { t: '중대장님 방은 문이 늘 열려 있어서 좋습니다. (한 소대장)', y: [5, 7] },
         { t: '참모님 자료 덕분에 우리 중대 훈련이 덜 꼬였습니다. (2중대장)', y: [10, 16] }, { t: '대대장님이 먼저 인사해 주셔서 병사들이 놀랐습니다. (주임원사)', y: [20, 20] }],
-      mid: [{ t: '이번 달 근무표는 공평했습니다. (분대장 한 명)', y: [1, 3] }, { t: '면담 때 한 말 기억해 주셔서 고맙습니다. (박 이병)', y: [1, 2] },
-        { t: '당직 순번표를 같이 짜 주셔서 하사들이 한숨 돌렸습니다. (정 상사)', y: [7, 7], flag: 'jungTable' }, { t: '회의 끝나고 질문 받아 주셔서 고맙습니다. (1중대장)', y: [10, 20] }],
-      low: [{ t: '요즘 간부들이 말을 아낍니다. 한번 들어 보십시오. (정 중사)', y: [1, 3] }, { t: '요즘 소대장들이 중대장실에 잘 안 옵니다. (정 상사)', y: [5, 7] },
-        { t: '요즘 참모부에 말 꺼내기가 어렵다는 말이 돕니다. (정 원사)', y: [10, 16] }, { t: '요즘 간부들이 대대장실 문을 두드리기 어려워합니다. (주임원사)', y: [20, 20] }]
+      mid: [{ t: '이번 달 근무표는 공평했습니다. (분대장 한 명)', y: [1, 3] }, { t: '면담 때 한 말 기억해 주셔서 고맙습니다. ({p:student} 이병)', y: [1, 2] },
+        { t: '당직 순번표를 같이 짜 주셔서 하사들이 한숨 돌렸습니다. ({p:senior} 상사)', y: [7, 7], flag: 'jungTable' }, { t: '회의 끝나고 질문 받아 주셔서 고맙습니다. (1중대장)', y: [10, 20] }],
+      low: [{ t: '요즘 간부들이 말을 아낍니다. 한번 들어 보십시오. ({p:senior} 중사)', y: [1, 3] }, { t: '요즘 소대장들이 중대장실에 잘 안 옵니다. ({p:senior} 상사)', y: [5, 7] },
+        { t: '요즘 참모부에 말 꺼내기가 어렵다는 말이 돕니다. ({p:senior} 원사)', y: [10, 16] }, { t: '요즘 간부들이 대대장실 문을 두드리기 어려워합니다. (주임원사)', y: [20, 20] }]
     },
     eval: {
-      high: [{ t: '보고서는 네가 쓴 것부터 읽는다. (윤 대위)', y: [1, 3] }, { t: '네 중대 훈련 기록은 믿고 본다. (윤 소령)', y: [5, 7] }, { t: '다음 보직 이야기가 벌써 나온다. (윤 소령)', y: [10, 12] }, { t: '여단 보고는 늘 숫자가 맞아서 좋다. (윤 중령)', y: [16, 16] }, { t: '대대 보고는 늘 숫자가 맞아서 좋다. (윤 대령)', y: [20, 20] }],
-      mid: [{ t: '일정은 지키는데 숫자 설명이 짧다. 한 줄만 더 써라. (윤 대위)', y: [1, 3] }, { t: '훈련 결과는 좋은데 사고 원인 칸이 비었다. (윤 소령)', y: [5, 7] }, { t: '보고서는 짧아졌는데 근거 칸이 비었다. (윤 소령)', y: [10, 12] }, { t: '회의 자료는 좋은데 결론이 늦게 나온다. (윤 중령)', y: [16, 16] }, { t: '회의 자료는 좋은데 결론이 늦게 나온다. (윤 대령)', y: [20, 20] }],
-      low: [{ t: '다음 평가 전에 나랑 한번 보자. (윤 대위)', y: [1, 3] }, { t: '이번 분기 평가 전에 따로 보자. (윤 소령)', y: [5, 12] }, { t: '이번 평가는 나도 감싸기 어렵다. (윤 중령)', y: [16, 16] }, { t: '이번 평가는 나도 감싸기 어렵다. (윤 대령)', y: [20, 20] }]
+      high: [{ t: '보고서는 네가 쓴 것부터 읽는다. ({p:manager} 대위)', y: [1, 3] }, { t: '네 중대 훈련 기록은 믿고 본다. ({p:manager} 소령)', y: [5, 7] }, { t: '다음 보직 이야기가 벌써 나온다. ({p:manager} 소령)', y: [10, 12] }, { t: '여단 보고는 늘 숫자가 맞아서 좋다. ({p:manager} 중령)', y: [16, 16] }, { t: '대대 보고는 늘 숫자가 맞아서 좋다. ({p:manager} 대령)', y: [20, 20] }],
+      mid: [{ t: '일정은 지키는데 숫자 설명이 짧다. 한 줄만 더 써라. ({p:manager} 대위)', y: [1, 3] }, { t: '훈련 결과는 좋은데 사고 원인 칸이 비었다. ({p:manager} 소령)', y: [5, 7] }, { t: '보고서는 짧아졌는데 근거 칸이 비었다. ({p:manager} 소령)', y: [10, 12] }, { t: '회의 자료는 좋은데 결론이 늦게 나온다. ({p:manager} 중령)', y: [16, 16] }, { t: '회의 자료는 좋은데 결론이 늦게 나온다. ({p:manager} 대령)', y: [20, 20] }],
+      low: [{ t: '다음 평가 전에 나랑 한번 보자. ({p:manager} 대위)', y: [1, 3] }, { t: '이번 분기 평가 전에 따로 보자. ({p:manager} 소령)', y: [5, 12] }, { t: '이번 평가는 나도 감싸기 어렵다. ({p:manager} 중령)', y: [16, 16] }, { t: '이번 평가는 나도 감싸기 어렵다. ({p:manager} 대령)', y: [20, 20] }]
     },
     fam: {
       high: [{ t: '이번 주말 반찬 보냈어. 숙소 냉장고 비워 둬. (어머니)', solo: 1 }, { t: '이번 주말엔 아이가 먼저 네가 오는 날을 셌어. (배우자)', fam: 1, y: [7, 20] }],
@@ -1049,10 +1049,10 @@
     }
   };
   D.LETTER_TAGS = {
-    tired: [{ t: '얼굴이 많이 상했다. 당직 다음 날은 좀 일찍 들어가. (김 중위)', y: [1, 3] }, { t: '어제 회의 때 조시던데요. 괜찮으십니까? (정 중사)', y: [1, 3] },
-      { t: '요즘 중대장실 불이 제일 늦게 꺼진다더라. (김 대위)', y: [5, 7] }, { t: '건강검진 날짜는 잡았어? 미루지 마. (김 대위)', y: [10, 10] }, { t: '건강검진 날짜는 잡았어? 미루지 마. (김 소령)', y: [12, 20] }],
-    late: [{ t: '처음 소대장 하던 때 이야기를 신임 소위들한테 해 줬어. (윤 중령)', y: [16, 16] }, { t: '처음 소대장 하던 때 이야기를 신임 소위들한테 해 줬어. (윤 대령)', y: [20, 20] }, { t: '저도 이번에 소위로 임관했습니다. 소대장님 생각이 납니다. (박 소위)', y: [10, 20] }],
-    short: [{ t: '인원표 빨간 자석이 줄지를 않네요. 그래도 버텼습니다. (정 상사)', y: [5, 7] }]
+    tired: [{ t: '얼굴이 많이 상했다. 당직 다음 날은 좀 일찍 들어가. ({p:mate} 중위)', y: [1, 3] }, { t: '어제 회의 때 조시던데요. 괜찮으십니까? ({p:senior} 중사)', y: [1, 3] },
+      { t: '요즘 중대장실 불이 제일 늦게 꺼진다더라. ({p:mate} 대위)', y: [5, 7] }, { t: '건강검진 날짜는 잡았어? 미루지 마. ({p:mate} 대위)', y: [10, 10] }, { t: '건강검진 날짜는 잡았어? 미루지 마. ({p:mate} 소령)', y: [12, 20] }],
+    late: [{ t: '처음 소대장 하던 때 이야기를 신임 소위들한테 해 줬어. ({p:manager} 중령)', y: [16, 16] }, { t: '처음 소대장 하던 때 이야기를 신임 소위들한테 해 줬어. ({p:manager} 대령)', y: [20, 20] }, { t: '저도 이번에 소위로 임관했습니다. 소대장님 생각이 납니다. ({p:student} 소위)', y: [10, 20] }],
+    short: [{ t: '인원표 빨간 자석이 줄지를 않네요. 그래도 버텼습니다. ({p:senior} 상사)', y: [5, 7] }]
   };
 
   /* ---------- 결말 ---------- */
@@ -1117,6 +1117,231 @@
     { id: 'career', src: '공식', title: '전역 뒤', body: '연금 대상이 아닌 중장기복무 제대군인은 전역 뒤 6개월 안에 신청하면 최장 6개월 동안 전직지원금을 받을 수 있습니다. 2024년 5월부터는 복무 기간과 관계없이 전역 예정 간부 모두에게 국민내일배움카드를 발급합니다.' },
     { id: 'leave', src: '공식', title: '연가와 당직', body: '군인의 연가는 한 해 21일 안에서 씁니다. 당직근무비는 2025년 국방부가 인상 목표를 밝혔고, 2026년에는 일반직 공무원 수준으로 올린다고 발표했습니다.' },
     { id: 'ufs', src: '공식', title: '연합연습', body: '한미 연합 지휘소 연습은 해마다 봄과 여름에 열립니다. 2026년 여름 연습은 8월 17일부터 27일까지였습니다. 연습 기간에는 휴가와 외출이 줄고 상황실 근무가 늘어납니다.' }
+  ];
+
+  
+  /* ---------- v24: 판마다 다른 글 ----------
+   * 1) 시작 조건별 첫 해 창 9개(vfix: 뽑기 밖, 그 조건일 때만)
+   * 2) 갈라지는 줄기 셋: 이수율 보고(repHonest/repInflate/repPlan) · 놀림 건(teaseFormal/teaseTalk/teaseVerbal) · 모자란 물품(countReport/countWait/countBook)
+   * 3) 결말 글 조각 D.END_BITS, 갈래 기록 D.BRANCHES */
+  function SW(ax, id) { return function (S) { return !!(S.vary && S.vary.starts && S.vary.starts[ax] === id); }; }
+  function CHS(id) { return function (S) { return S.chose ? S.chose['d:' + id] : undefined; }; }
+  function SEEN(id) { return function (S) { return !!S.chose && S.chose['a:' + id] !== undefined; }; }
+  function REL(id) { return function (S) { return (S.rel[id] || 0) >= 4 && !(S.vary && (S.vary.offP || []).indexOf(id) >= 0); }; }
+  function PICK(id, list) { return function (S) { var i = CHS(id)(S); return list[i] || list[0]; }; }
+  Object.assign(D.FLAGS, { repInflate: { rate: { paper: 1.1 } }, repPlan: { rate: { drill: 1.1 } } });
+  D.DILEMMAS.push(
+    /* 시작 조건: 임관 경로 */
+    { id: 'st_rotc', year: 1, week: 31, tag: '보고', vfix: true, cond: SW('way', 'rotc'),
+      title: '한 쪽으로 줄이라는 말',
+      text: '학군단에서 배운 대로 월간 교육 계획서를 쪽마다 근거를 달아 열 쪽으로 만들었습니다. 중대 행정보급관은 내용은 맞는데 읽는 사람이 없을 길이라고 합니다. 제출은 사흘 뒤입니다.',
+      choices: [
+        { label: '한 쪽 요약본을 만들고 근거는 뒤에 붙인다', fx: { hp: -4, eval: 2, skill: 1 } },
+        { label: '열 쪽 그대로 내고 요약은 말로 설명한다', fx: { hp: -1, eval: 1, trust: -1 } },
+        { label: '소대 간부 둘에게 먼저 읽혀 보고 줄일 곳을 묻는다', fx: { hp: -2, trust: 2 },
+          out: [{ p: 0.5, fx: { eval: 2 }, news: '간부들이 줄일 곳 세 군데를 짚어 주었습니다.' }, { p: 0.5, fx: {} }] }
+      ] },
+    { id: 'st_academy', year: 1, week: 31, tag: '병사', vfix: true, cond: SW('way', 'academy'),
+      title: '조용한 아침 점호',
+      text: '생도 때 배운 절차대로 아침 점호 보고를 받습니다. 병사들은 절차를 틀리지 않게 하지만 보고가 끝나면 아무 말도 하지 않습니다. 분대장 한 명이 점호 뒤에 편하게 말해도 되는지 묻습니다.',
+      choices: [
+        { label: '점호 절차는 두고 끝난 뒤 병사에게 한 마디씩 묻는다', fx: { hp: -3, trust: 3 } },
+        { label: '절차를 줄이고 점호는 분대장에게 맡긴다', fx: { trust: 2, skill: -1, eval: -1 } },
+        { label: '배운 방식 그대로 한 달 더 해 본다', fx: { skill: 2, trust: -3 },
+          out: [{ p: 0.4, fx: { eval: 2 }, news: '점호가 흐트러지지 않는다는 말을 들었습니다.' }, { p: 0.6, fx: {} }] }
+      ] },
+    { id: 'st_civil', year: 1, week: 31, tag: '체력', vfix: true, cond: SW('way', 'civil'),
+      title: '맨 뒤에서 달리는 소대장',
+      text: '체력 검정 연습 구보에서 소대장이 맨 뒤에서 달립니다. 병사 한 명이 옆에서 속도를 맞춰 주겠다고 합니다. 병사들은 회사에 다니다 온 소대장이라 이야기가 편하다고 합니다.',
+      choices: [
+        { label: '병사와 매일 아침 따로 달린다', fx: { hp: -5, trust: 3, skill: 1 } },
+        { label: '체력은 기록 관리만 하고 시간은 면담에 쓴다', fx: { trust: 2, eval: -2 } },
+        { label: '소대 훈련에서 달리기 조를 속도별로 나눈다', fx: { hp: -2, eval: 1, trust: -1 } }
+      ] },
+    /* 시작 조건: 생활 습관 */
+    { id: 'st_runner', year: 1, week: 35, tag: '체력', vfix: true, cond: SW('habit', 'runner'),
+      title: '따라 뛰는 병사',
+      text: '이른 아침에 혼자 뛰는 습관을 이어 가는데 병사 한 명이 따라 뛰기 시작했고 이제는 세 명입니다. 소대 아침 체조 시간과 겹쳐 중대장이 이유를 묻습니다.',
+      choices: [
+        { label: '아침 체조 시간에 소대와 같이 뛴다', fx: { hp: -3, trust: 3 } },
+        { label: '혼자 뛰는 시간으로 지키고 병사들은 체조에 보낸다', fx: { hp: 4, trust: -2 } },
+        { label: '원하는 병사만 모아 중대 체력단련 시간에 구보 조를 연다', fx: { hp: -2, eval: 2, trust: 1 } }
+      ] },
+    { id: 'st_reader', year: 1, week: 35, tag: '훈련', vfix: true, cond: SW('habit', 'reader'),
+      title: '교범 쪽수가 달린 계획',
+      text: '소대 훈련 계획서에 교범 쪽수를 달아 올렸더니 부소대장이 현장에서는 그 순서로 하지 않는다고 합니다. 평가는 다음 달이고 교범의 순서와 소대가 해 온 순서가 다릅니다.',
+      choices: [
+        { label: '교범 쪽을 보여 주며 순서를 설명한다', fx: { hp: -3, skill: 2, trust: -1 } },
+        { label: '소대 순서에 교범 내용을 끼워 넣는다', fx: { hp: -2, skill: 1, trust: 2 } },
+        { label: '두 순서로 한 번씩 연습해 보고 평가 순서를 정한다', fx: { hp: -5, skill: 1, eval: 2 } }
+      ] },
+    { id: 'st_family', year: 1, week: 35, tag: '당직', vfix: true, cond: SW('habit', 'family'),
+      title: '금요일마다 겹치는 당직',
+      text: '금요일 저녁에 가족과 통화하는 것이 일과인데 이번 달은 금요일 저녁 당직이 세 번 있습니다. 동기들도 금요일 당직은 피하고 싶어 합니다.',
+      choices: [
+        { label: '금요일 당직 하나를 주말 낮 당직과 바꾼다', fx: { fam: 3, eval: -1, hp: -2 } },
+        { label: '당직 중 쉬는 시간에 짧게 통화한다', fx: { fam: 1, hp: -1 } },
+        { label: '가족에게 통화를 일요일 오후로 옮기자고 한다', fx: { fam: -1, hp: 2 } }
+      ] },
+    /* 시작 조건: 함께하는 사람들 */
+    { id: 'st_vet', year: 1, week: 42, tag: '서류', vfix: true, cond: SW('mate', 'vet'),
+      title: '서명만 하시면 됩니다',
+      text: '{p:senior} 중사가 이번 달 훈련 서류를 한 묶음 가져와 서명만 하시면 된다고 합니다. 서류는 열두 장이고 소대장 서명 칸이 모두 있습니다.',
+      choices: [
+        { label: '서류를 한 장씩 읽고 서명한다', fx: { hp: -4, skill: 1, trust: 1 } },
+        { label: '믿고 한꺼번에 서명한다', fx: { eval: 1 },
+          out: [{ p: 0.25, fx: { eval: -6 }, news: '서명한 서류 한 장에 날짜가 틀려 있었습니다.' }, { p: 0.75, fx: { trust: 2 } }] },
+        { label: '서류마다 무슨 내용인지 {p:senior} 중사에게 설명해 달라고 한다', fx: { hp: -2, trust: 2, skill: 1 } }
+      ] },
+    { id: 'st_newbie', year: 1, week: 42, tag: '면담', vfix: true, cond: SW('mate', 'newbie'),
+      title: '매번 같은 이야기',
+      text: '신병 일곱 명이 같은 분기에 전입해 면담이 매주 이어집니다. 병사 한 명은 면담마다 집 걱정을 같은 말로 합니다. 면담 일정이 훈련 시간과 겹칩니다.',
+      choices: [
+        { label: '면담을 한 사람당 20분으로 끊는다', fx: { eval: 1, trust: -1, hp: -2 } },
+        { label: '신병 면담을 분대장에게 나눠 맡긴다', fx: { trust: 1, hp: 2, safe: -2 } },
+        { label: '집 걱정이 큰 병사는 중대 상담 시간에 연결한다', fx: { trust: 2, hp: -3 },
+          out: [{ p: 0.5, fx: { safe: 2 }, news: '상담 뒤 그 병사의 면담 횟수가 줄었습니다.' }, { p: 0.5, fx: {} }] }
+      ] },
+    { id: 'st_strict', year: 1, week: 42, tag: '보고', vfix: true, cond: SW('mate', 'strict'),
+      title: '빨간 줄 일곱 개',
+      text: '중대장이 소대 훈련 결과 보고서를 쪽마다 읽고 빨간 줄을 쳐서 돌려보냈습니다. 이번 주 보고서에는 줄이 일곱 개입니다. 같은 종류의 보고서를 다음 주에도 올려야 합니다.',
+      choices: [
+        { label: '줄마다 고쳐 당일에 다시 낸다', fx: { hp: -5, eval: 3 } },
+        { label: '줄을 친 이유를 물으러 가서 기준을 듣는다', fx: { hp: -2, eval: 1, trust: 1 },
+          out: [{ p: 0.4, fx: { eval: 2 }, news: '중대장이 자주 치는 줄의 기준을 알려 주었습니다.' }, { p: 0.6, fx: {} }] },
+        { label: '다음 주부터 쓸 보고서 틀을 만들어 둔다', fx: { hp: -4, eval: 1, skill: 1 } }
+      ] },
+
+    /* 줄기 1 · 이수율 보고(시작 창 o_report100): 5년차에 갈래마다 다른 일이 온다 */
+    { id: 'repHonestAsk', year: 5, week: 22, tag: '보고', vfix: true, cond: function (S) { return !!S.flags.repHonest; },
+      title: '이수율 열 개의 줄',
+      text: '대대 교육 담당 {p:staffer} 대위가 중대별 교육 이수율을 한 표에 놓고 봅니다. 우리 중대는 3년 전부터 실제 숫자대로 92% 안팎으로 써 왔고 다른 중대는 모두 100%입니다. {p:staffer} 대위가 그 차이가 어디서 나는지 설명해 달라고 합니다.',
+      choices: [
+        { label: '미이수 병사별 사유를 표로 만들어 설명한다', fx: { hp: -4, eval: 2, trust: 1 } },
+        { label: '다른 중대도 실제 이수 인원을 쓰자고 의견을 낸다', fx: { eval: -2, trust: 1 },
+          out: [{ p: 0.5, fx: { eval: 4 }, news: '대대가 다음 분기 양식에 실제 이수 인원 칸을 넣었습니다.' }, { p: 0.5, fx: { eval: -3 }, news: '다른 중대장들이 의견을 낸 일을 불편해했습니다.' }] },
+        { label: '보충 교육을 늘려 올해 이수율을 98% 위로 올린다', fx: { hp: -8, eval: 3, trust: -2 } }
+      ] },
+    { id: 'repInflateAudit', year: 5, week: 22, tag: '보고', vfix: true, cond: function (S) { return !!S.flags.repInflate; },
+      title: '표본으로 뽑힌 이수 기록',
+      text: '상급 부대 점검단이 대대 교육 기록에서 중대별 표본을 뽑는다고 합니다. 대대 교육 담당 {p:staffer} 대위는 3년 전 100%로 올린 우리 중대 이수 기록의 증빙이 있는지 묻습니다. 서류함에는 증빙이 반쯤 있습니다.',
+      choices: [
+        { label: '있는 증빙을 모으고 빠진 부분은 빠졌다고 말한다', fx: { hp: -5, eval: -3, trust: 1 } },
+        { label: '그 해 교육 일지를 다시 만들어 맞춘다', fx: { eval: 2 },
+          out: [{ p: 0.3, fx: { eval: -14 }, news: '일지의 날짜가 맞지 않는다는 지적을 받았습니다.' }, { p: 0.7, fx: {} }] },
+        { label: '{p:staffer} 대위에게 먼저 사정을 말하고 정리할 방법을 묻는다', fx: { hp: -2, eval: -2 },
+          out: [{ p: 0.6, fx: { eval: 3 }, news: '정리하는 방법을 알려 주어 점검 전에 기록을 보완했습니다.' }, { p: 0.4, fx: {} }] }
+      ] },
+    { id: 'repPlanFollow', year: 5, week: 22, tag: '교육', vfix: true, cond: function (S) { return !!S.flags.repPlan; },
+      title: '사격 주에 겹친 보충 교육',
+      text: '3년 전에 시작한 보충 교육 주간이 이번 분기에는 대대 사격 일정과 같은 주입니다. 보충 교육 대상은 병사 열한 명이고 그중 여섯 명이 사격 조에 들어 있습니다.',
+      choices: [
+        { label: '보충 교육을 사격 주 앞뒤 이틀로 나눈다', fx: { hp: -4, safe: 1, trust: 1 } },
+        { label: '사격 일정을 다음 주로 옮겨 달라고 요청한다', fx: { eval: -1 },
+          out: [{ p: 0.5, fx: { eval: 2 }, news: '대대에서 사격 일정을 옮겨 주었습니다.' }, { p: 0.5, fx: { eval: -2 }, news: '일정은 그대로였습니다.' }] },
+        { label: '대상 병사를 사격 조에 먼저 넣고 보충 교육은 오후로 돌린다', fx: { safe: -3, eval: 2, trust: -1 } }
+      ] },
+
+    /* 줄기 2 · 놀림 건(시작 창 o_teasing): 3년차에 갈래마다 다른 일이 온다 */
+    { id: 'teaseFormalBack', year: 3, week: 24, tag: '병영', vfix: true, cond: function (S) { return !!S.flags.teaseFormal; },
+      title: '돌아온 자리 배정',
+      text: '정식 절차로 분리해 두었던 병사 둘이 같은 생활관으로 돌아옵니다. 분대장 {p:student} 상병은 자리를 어떻게 정할지 이번 주 안에 알려 달라고 합니다.',
+      choices: [
+        { label: '자리를 떨어뜨려 배정하고 매주 둘을 따로 면담한다', fx: { hp: -4, safe: 3, trust: 1 } },
+        { label: '분대장에게 자리 배정을 맡기고 한 주 뒤에 상황을 듣는다', fx: { hp: -1, safe: -2, trust: 2 } },
+        { label: '한 병사를 다른 분대로 옮겨 달라고 중대에 요청한다', fx: { eval: -2, safe: 3, trust: -1 } }
+      ] },
+    { id: 'teaseTalkAgain', year: 3, week: 24, tag: '병영', vfix: true, cond: function (S) { return !!S.flags.teaseTalk; },
+      title: '다시 줄어든 말수',
+      text: '소대 안에서 풀었던 놀림 건의 병사가 다시 말수가 줄었다고 분대장 {p:student} 상병이 알려 옵니다. 이번에는 아무도 무슨 일인지 말하지 않습니다.',
+      choices: [
+        { label: '이번에는 정식 절차로 보고한다', fx: { safe: 6, eval: -3, trust: -1 } },
+        { label: '그 병사만 따로 불러 이야기를 듣는다', fx: { hp: -4, trust: 3 } },
+        { label: '분대 전체를 모아 생활 규칙을 다시 정한다', fx: { hp: -2, safe: 2, eval: 1, trust: -2 } }
+      ] },
+    { id: 'teaseVerbalAsk', year: 3, week: 24, tag: '병영', vfix: true, cond: function (S) { return !!S.flags.teaseVerbal; },
+      title: '기록이 없는 보고',
+      text: '중대장이 지난해 말로만 알린 놀림 건을 서면 보고서에서 찾았는데 없다며 어떻게 된 일인지 묻습니다. 분대장 {p:student} 상병은 그 병사가 아직도 가끔 혼자 있는다고 합니다.',
+      choices: [
+        { label: '날짜와 내용을 지금 적어 서면으로 올린다', fx: { hp: -3, eval: -2, safe: 4 } },
+        { label: '그때 말로 알렸고 이미 끝난 일이라고 답한다', fx: { eval: 1, safe: -3, trust: -2 } },
+        { label: '병사와 분대장에게 확인을 받아 기록을 만들어 올린다', fx: { hp: -5, trust: 2, safe: 2 } }
+      ] },
+
+    /* 줄기 3 · 모자란 물품(시작 창 o_count): 3년차에 갈래마다 다른 일이 온다 */
+    { id: 'countReportBack', year: 3, week: 31, tag: '점검', vfix: true, cond: function (S) { return !!S.flags.countReport; },
+      title: '다시 오는 점검 날',
+      text: '첫해 분기 점검에서 모자란 물품을 바로 보고했던 일을 보급 담당이 기억합니다. 올해부터 소대 물품은 소대장이 매달 한 번 장부와 직접 대조하라고 합니다. {p:senior} 중사는 대조에 하루가 걸린다고 합니다.',
+      choices: [
+        { label: '매달 첫 주에 직접 센다', fx: { hp: -4, eval: 1, safe: 2 } },
+        { label: '분대장들에게 분대별 대조를 맡긴다', fx: { trust: 2, hp: -1 },
+          out: [{ p: 0.3, fx: { eval: -4 }, news: '분대 한 곳이 숫자를 잘못 적었습니다.' }, { p: 0.7, fx: {} }] },
+        { label: '보급 담당과 대조 날을 훈련 없는 주로 같이 잡는다', fx: { hp: -2, eval: 1, trust: -1 } }
+      ] },
+    { id: 'countWaitBack', year: 3, week: 31, tag: '점검', vfix: true, cond: function (S) { return !!S.flags.countWait; },
+      title: '또 하나 모자란 물품',
+      text: '이번 분기 점검에서도 물품이 하나 모자랍니다. 첫해에 하루 더 찾아본 일을 아는 {p:senior} 중사가 이번에도 찾아볼까요 하고 먼저 묻습니다.',
+      choices: [
+        { label: '찾아보지 않고 바로 보고한다', fx: { eval: -2, hp: 1 } },
+        { label: '반나절만 찾고 그 뒤에 보고한다', fx: { hp: -2 },
+          out: [{ p: 0.5, fx: { trust: 1 }, news: '창고 안쪽 상자에서 찾았습니다.' }, { p: 0.5, fx: { eval: -3 }, news: '찾지 못해 보고가 반나절 늦었습니다.' }] },
+        { label: '모자란 이유를 {p:senior} 중사와 따져 보고서에 쓴다', fx: { hp: -4, eval: 1, trust: 1 } }
+      ] },
+    { id: 'countBookBack', year: 3, week: 31, tag: '점검', vfix: true, cond: function (S) { return !!S.flags.countBook; },
+      title: '장부와 창고가 다른 물품',
+      text: '장부를 맞춰 두었던 물품이 이번에는 대대 정비 점검 대상에 올랐습니다. 장부와 창고 숫자가 다르다는 것을 아는 사람은 {p:senior} 중사와 나입니다.',
+      choices: [
+        { label: '장부를 실제 숫자로 고쳐 두고 점검 전에 보고한다', fx: { eval: -3, hp: -2 } },
+        { label: '장부는 그대로 두고 점검을 받는다', fx: { eval: 1 },
+          out: [{ p: 0.35, fx: { eval: -12 }, news: '점검에서 장부와 창고 숫자가 맞지 않는다는 지적을 받았습니다.' }, { p: 0.65, fx: {} }] },
+        { label: '{p:senior} 중사와 모자란 물품을 채울 방법을 찾아본다', fx: { hp: -3, trust: -1 },
+          out: [{ p: 0.5, fx: { eval: 2 }, news: '다른 소대에서 남는 물품을 빌려 올 수 있었습니다.' }, { p: 0.5, fx: { eval: -3 }, news: '채우지 못해 점검 때 설명이 길어졌습니다.' }] }
+      ] }
+  );
+
+  /* ---------- 결말 글 조각 ---------- */
+  D.END_BITS = [
+    { g: 'start', id: 'rotc', when: SW('way', 'rotc'), text: '학군단을 마치고 임관해 첫 소대의 계획서는 학군단 때 배운 양식으로 썼습니다.' },
+    { g: 'start', id: 'academy', when: SW('way', 'academy'), text: '사관학교를 마치고 임관해 첫 소대에서는 병사와 말을 트는 데 시간이 걸렸습니다.' },
+    { g: 'start', id: 'civil', when: SW('way', 'civil'), text: '회사에서 일하다 임관해 병사들과는 말이 잘 통했고 체력 검정 연습 구보에서는 늘 뒤쪽이었습니다.' },
+    { g: 'start', id: 'strict', when: SW('mate', 'strict'), text: '첫 중대장은 보고서마다 빨간 줄을 치는 사람이었습니다.' },
+    { g: 'choice', id: 'quarrel', when: function (S) { return !!S.chose && S.chose['d:o_quarrel'] !== undefined && S.chose['d:o_quarrel'] < 2; },
+      text: function (S) { return S.chose && S.chose['d:o_quarrel'] === 1 ? '5년차에 행정보급관과 소대장이 일을 나누다 다퉜을 때 소대장 편을 들었습니다.' : '5년차에 행정보급관과 소대장이 일을 나누다 다퉜을 때 행정보급관 편을 들었습니다.'; } },
+    { g: 'choice', id: 'exitReady', pri: -1, when: function (S) { return !!S.flags.exitReady && ['ltc', 'maj20', 'honor'].indexOf(S.endKind || (S.rank === 'ltc' ? 'ltc' : 'maj20')) >= 0; }, text: '7년차에 전역 지원서를 써 두었지만 내지는 않았습니다.' },
+    { g: 'choice', id: 'grad', when: function (S) { return !!S.flags.grad && (S.endY || 20) >= 10; }, text: '7년차에 야간 대학원에 등록해 학위를 마쳤습니다.' },
+    { g: 'choice', id: 'tf', when: function (S) { return !!S.flags.tf; }, text: '10년차에 소령 진급 심사를 앞두고 상급 부대 과제팀에 자원해 파견을 다녀왔습니다.' },
+    { g: 'choice', id: 'parental', when: function (S) { return !!S.flags.parental; }, text: '10년차에 육아휴직이나 연가를 길게 붙여 쓴 해가 있었습니다.' },
+    { g: 'choice', id: 'retryHQ', when: function (S) { return !!S.flags.retryHQ; }, text: '소령 진급에서 한 번 빠진 뒤 마지막 기회에 상급 부대 참모 자리에 지원했습니다.' },
+    { g: 'choice', id: 'room', when: function (S) { return !!S.flags.roomJunior || !!S.flags.roomFamily; },
+      text: function (S) { return S.flags.roomJunior ? '12년차에 빈 간부 숙소 세 칸을 신임 하사들에게 배정했습니다.' : '12년차에 빈 간부 숙소 세 칸을 가족과 떨어져 사는 상사들에게 배정했습니다.'; } },
+    { g: 'choice', id: 'hpCap', when: function (S) { return !!S.flags.hpCap; }, text: '재검 소견이 나왔을 때 치료를 진급 심사 뒤로 미뤘습니다.' },
+    { g: 'stem', id: 'repHonest', when: function (S) { return !!S.flags.repHonest && CHS('repHonestAsk')(S) !== undefined; },
+      text: PICK('repHonestAsk', ['3년차에 이수율을 92%로 쓴 일은 5년차에 대대 교육 담당이 다시 물었고, 미이수 병사별 사유를 표로 만들어 설명했습니다.', '3년차에 이수율을 92%로 쓴 일은 5년차에 대대 교육 담당이 다시 물었고, 다른 중대도 실제 이수 인원을 쓰자는 의견을 냈습니다.', '3년차에 이수율을 92%로 쓴 일은 5년차에 대대 교육 담당이 다시 물었고, 보충 교육을 늘려 98% 위로 올렸습니다.']) },
+    { g: 'stem', id: 'repInflate', when: function (S) { return !!S.flags.repInflate && CHS('repInflateAudit')(S) !== undefined; },
+      text: PICK('repInflateAudit', ['3년차에 이수율을 100%로 올려 쓴 일은 5년차 점검단 표본 점검을 앞두고 남은 증빙만 모아 빠진 부분은 빠졌다고 말했습니다.', '3년차에 이수율을 100%로 올려 쓴 일은 5년차 점검단 표본 점검을 앞두고 그 해 교육 일지를 다시 만들어 맞췄습니다.', '3년차에 이수율을 100%로 올려 쓴 일은 5년차 점검단 표본 점검을 앞두고 대대 교육 담당에게 먼저 사정을 말하고 정리 방법을 물었습니다.']) },
+    { g: 'stem', id: 'repPlan', when: function (S) { return !!S.flags.repPlan && CHS('repPlanFollow')(S) !== undefined; },
+      text: PICK('repPlanFollow', ['3년차에 보충 교육 일정을 함께 낸 뒤로, 5년차 사격 주에 겹친 보충 교육은 앞뒤 이틀로 나눠 진행했습니다.', '3년차에 보충 교육 일정을 함께 낸 뒤로, 5년차 사격 주에 겹친 보충 교육 때문에 사격 일정을 옮겨 달라고 대대에 요청했습니다.', '3년차에 보충 교육 일정을 함께 낸 뒤로, 5년차 사격 주에는 대상 병사를 사격 조에 먼저 넣고 보충 교육은 오후로 돌렸습니다.']) },
+    { g: 'stem', id: 'teaseFormal', when: function (S) { return !!S.flags.teaseFormal && CHS('teaseFormalBack')(S) !== undefined; },
+      text: PICK('teaseFormalBack', ['2년차에 병사 놀림 건을 정식 절차로 처리했고, 3년차에 분리했던 병사 둘이 돌아올 때 자리를 떨어뜨려 배정하고 매주 따로 면담했습니다.', '2년차에 병사 놀림 건을 정식 절차로 처리했고, 3년차에 분리했던 병사 둘이 돌아올 때 자리 배정을 분대장에게 맡기고 한 주 뒤에 상황을 들었습니다.', '2년차에 병사 놀림 건을 정식 절차로 처리했고, 3년차에 분리했던 병사 둘이 돌아올 때 한 병사를 다른 분대로 옮겨 달라고 중대에 요청했습니다.']) },
+    { g: 'stem', id: 'teaseTalk', when: function (S) { return !!S.flags.teaseTalk && CHS('teaseTalkAgain')(S) !== undefined; },
+      text: PICK('teaseTalkAgain', ['2년차에 놀림 건을 소대 안에서 풀었는데 3년차에 같은 병사의 말수가 다시 줄어 이번에는 정식 절차로 보고했습니다.', '2년차에 놀림 건을 소대 안에서 풀었는데 3년차에 같은 병사의 말수가 다시 줄어 그 병사만 따로 불러 이야기를 들었습니다.', '2년차에 놀림 건을 소대 안에서 풀었는데 3년차에 같은 병사의 말수가 다시 줄어 분대 전체와 생활 규칙을 다시 정했습니다.']) },
+    { g: 'stem', id: 'teaseVerbal', when: function (S) { return !!S.flags.teaseVerbal && CHS('teaseVerbalAsk')(S) !== undefined; },
+      text: PICK('teaseVerbalAsk', ['2년차에 놀림 건을 중대장에게 말로만 알렸다가 3년차에 기록이 없다는 말을 듣고 날짜와 내용을 적어 서면으로 올렸습니다.', '2년차에 놀림 건을 중대장에게 말로만 알렸다가 3년차에 기록이 없다는 말을 듣고 이미 끝난 일이라고 답했습니다.', '2년차에 놀림 건을 중대장에게 말로만 알렸다가 3년차에 기록이 없다는 말을 듣고 병사와 분대장에게 확인을 받아 기록을 만들었습니다.']) },
+    { g: 'stem', id: 'countReport', when: function (S) { return !!S.flags.countReport && CHS('countReportBack')(S) !== undefined; },
+      text: PICK('countReportBack', ['1년차 점검에서 모자란 물품을 바로 보고한 뒤, 3년차에 생긴 매달 장부 대조는 소대장이 직접 세는 것으로 정했습니다.', '1년차 점검에서 모자란 물품을 바로 보고한 뒤, 3년차에 생긴 매달 장부 대조는 분대장들에게 나눠 맡겼습니다.', '1년차 점검에서 모자란 물품을 바로 보고한 뒤, 3년차에 생긴 매달 장부 대조는 보급 담당과 훈련 없는 주로 날을 잡았습니다.']) },
+    { g: 'stem', id: 'countWait', when: function (S) { return !!S.flags.countWait && CHS('countWaitBack')(S) !== undefined; },
+      text: PICK('countWaitBack', ['1년차에 하루 더 찾아보고 보고한 일이 있어서, 3년차에 물품이 또 모자랐을 때는 찾지 않고 바로 보고했습니다.', '1년차에 하루 더 찾아보고 보고한 일이 있어서, 3년차에 물품이 또 모자랐을 때는 반나절만 찾고 보고했습니다.', '1년차에 하루 더 찾아보고 보고한 일이 있어서, 3년차에 물품이 또 모자랐을 때는 모자란 이유를 부소대장과 따져 보고서에 썼습니다.']) },
+    { g: 'stem', id: 'countBook', when: function (S) { return !!S.flags.countBook && CHS('countBookBack')(S) !== undefined; },
+      text: PICK('countBookBack', ['1년차에 장부를 맞춰 둔 물품은 3년차에 정비 점검 대상이 되었고 장부를 실제 숫자로 고쳐 점검 전에 보고했습니다.', '1년차에 장부를 맞춰 둔 물품은 3년차에 정비 점검 대상이 되었고 장부를 그대로 두고 점검을 받았습니다.', '1년차에 장부를 맞춰 둔 물품은 3년차에 정비 점검 대상이 되었고 모자란 물품을 채울 방법을 부소대장과 찾았습니다.']) },
+    { g: 'person', id: 'yoon', when: function (S) { return REL('yoon')(S) && (SEEN('yoon3x')(S) || SEEN('yoon3n')(S)); }, text: '여단 참모가 된 {p:manager} 대령은 대대 대위들의 진급 추천 순서를 나에게 먼저 물었습니다.' },
+    { g: 'person', id: 'kim', when: function (S) { return REL('kim')(S) && (SEEN('kim3x')(S) || SEEN('kim3n')(S)); }, text: '{p:mate} 소령과는 상급 부대 과제팀 자리가 하나뿐이던 일을 이야기한 뒤에도 연락을 이어 갑니다.' },
+    { g: 'person', id: 'jung', when: function (S) { return REL('jung')(S) && (SEEN('jung3x')(S) || SEEN('jung3n')(S)); }, text: '전역을 앞둔 {p:senior} 원사는 중대 순번표를 후임 상사에게 넘겼습니다.' },
+    { g: 'person', id: 'park', when: function (S) { return REL('park')(S) && (SEEN('park3x')(S) || SEEN('park3n')(S)); }, text: '{p:student} 소위가 소대장으로 전입해 첫 면담에서 훈련 계획서를 가져왔습니다.' }
+  ];
+  D.BRANCHES = [
+    { id: 'repHonest', when: function (S) { return !!S.flags.repHonest; } }, { id: 'repInflate', when: function (S) { return !!S.flags.repInflate; } }, { id: 'repPlan', when: function (S) { return !!S.flags.repPlan; } },
+    { id: 'teaseFormal', when: function (S) { return !!S.flags.teaseFormal; } }, { id: 'teaseTalk', when: function (S) { return !!S.flags.teaseTalk; } }, { id: 'teaseVerbal', when: function (S) { return !!S.flags.teaseVerbal; } },
+    { id: 'countReport', when: function (S) { return !!S.flags.countReport; } }, { id: 'countWait', when: function (S) { return !!S.flags.countWait; } }, { id: 'countBook', when: function (S) { return !!S.flags.countBook; } }
   ];
 
   root.OFFICER_DATA = D;
