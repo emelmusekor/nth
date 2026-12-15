@@ -142,7 +142,7 @@
     RES: [
       { id: 'hp', name: T.hp, icon: 'hp', max: 100, start: 100, hp: true },
       { id: 'skill', name: T.skill, icon: 'skill', max: 999, start: 0, stages: B.stages },
-      { id: 'star', name: T.star, icon: 'star', max: 100, start: 50 },
+      { id: 'star', name: T.star, icon: 'star', max: 100, start: 55 },
       { id: 'reach', name: T.reach, icon: 'bolt', max: 100, start: 40 },
       { id: 'clean', name: T.clean, icon: 'flag', max: 100, start: 60 },
       { id: 'bond', name: T.bond, icon: 'heart', max: 100, start: 50 }
