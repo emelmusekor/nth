@@ -66,7 +66,7 @@
   M.ARCS = [
     /* 도하 */
     { id: 'doha1', who: 'doha', stage: 'y1', week: 14, tag: '선배 라이더', title: '점심 전 지름길', bubble: 'ask',
-      text: '점심 피크 전 쉼터에서 도하가 바람고개 쪽 지름길을 알려 주겠다고 합니다. 같이 돌면 점심 콜 몇 개를 놓칩니다.',
+      text: '점심 피크 전 쉼터에서 선배 라이더 도하가 바람고개 쪽 지름길을 알려 주겠다고 합니다. 같이 돌면 점심 콜 몇 개를 놓칩니다.',
       choices: [
         C('도하를 따라 한 바퀴 돈다', { hp: -3, skill: 3, grade: -2, rep: 2 }, null, { flag: 'dohaRoute', lean: 'people' }),
         C('길 메모만 받아 적는다', { hp: -1, skill: 1, safe: 1 }, null, { flag: 'dohaMemo', lean: 'calc' }),

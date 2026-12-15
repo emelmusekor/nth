@@ -87,6 +87,7 @@
     DLG.push(x);
   });
   D.DILEMMAS.forEach(function (d) { if (d.cond && /^r_(alley|market|family|campus|ev|loan|hill|rent)$/.test(d.id)) KEEP.push(d.id); }); // 시작 조건 딜레마
+  KEEP.push('r_first', 'doha1'); // v33: 도하를 처음 소개하는 창(첫 콜·지름길)은 판마다 빼지 않는다
 
   function need(p) {
     var n = p.need; if (!n) return null;

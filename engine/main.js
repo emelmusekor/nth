@@ -148,7 +148,7 @@
   }
   var fbOpen = 0, limBack = 0;
   function fbBusy() { if (fbOpen && !document.querySelector('.jtfb-bg, #jtfb, [data-jtfb]')) fbOpen = 0; return fbOpen; }
-  var urgent = -1, openKind = null, shownAt = 0, shook = {}, hpFlash = 0, limUntil = 0;
+  var urgent = -1, openKind = null, shownAt = 0, shook = {}, hpFlash = 0, limUntil = 0, tutAt = 0;
   /* 빨리 감기(3×·8×)는 손으로 할 일이 없는 주만 빠르게 넘긴다. 자동이 꺼져 있고 일 카드(마감 지난 것 포함)가 남아 있으면 그 주는 1× 길이로 흐른다.
      그래서 배속을 올려도 한 해에 손으로 처리할 수 있는 일의 수가 1×와 같다(배속이 결과를 바꾸지 않음). 자동을 켜면 늘 고른 배속. */
   function paceSp() { return speed > 1 && S && !S.auto && S.tasks && S.tasks.length ? 1 : speed; }
@@ -349,6 +349,7 @@
   function doTut() {
     var b = snap(), t = C.tutStep(P, S);
     if (!t) return;
+    tutAt = performance.now(); // v33: 안내 단추 자리에 바로 뜬 창은 다시 누른 손에 골라지지 않게 더 오래 막는다
     SFX.play('drop');
     syncScene();
     if (DEF.populate && P.populate && t.scene === 'desks') DEF.populate(host, P.populate(S, true));
@@ -514,6 +515,7 @@
     glow();
     autoArm(q.kind);
     moreHint(); setTimeout(moreHint, 400); // v32
+    var dd = $('dialog'); if (dd && shownAt - tutAt < 400 && dd.querySelector('[data-choice]')) { dd.classList.add('hold'); setTimeout(function () { dd.classList.remove('hold'); }, 1800); } // v33: 막힌 동안은 선택지를 흐리게
   }
   /* 자동이 켜져 있으면 창마다 5초를 세고, 그 안에 누르지 않으면 무난한 쪽을 고른다. 사람이 무엇이든 누르면 셈을 멈춘다. */
   /* 읽기만 하면 되는 창(고를 것이 하나뿐인 창, 세월, 해 끝 정리)은 자동을 켜지 않아도 5초 뒤 스스로 넘어간다. 창을 누르면 바로 넘어가고, 누르고 있으면 멈춘다. */
@@ -933,7 +935,7 @@
       if (!S) return;
       var q = C.head(S);
       // 창이 뜬 직후 0.6초는 누름을 받지 않는다(할 일을 누르던 손이 잘못 고르지 않게)
-      if (d.choice !== undefined && q && !sheet && performance.now() - shownAt < 600) return;
+      if (d.choice !== undefined && q && !sheet && performance.now() - shownAt < (shownAt - tutAt < 400 ? 1800 : 600)) return;
       if (d.choice !== undefined && q && !sheet) {
         if (q.kind === 'collapse') return answer(+d.choice === 0 ? 'sick' : 'leave');
         return answer(+d.choice);

@@ -512,3 +512,4 @@ body.ui15 #cam { zoom: 1.5; } body.ui2 #cam { zoom: 2; }
   #dialog .autocd { margin-top: 6px; padding: 4px 8px; }
   #dialog .autocd .btn { min-height: 32px; }
 }
+#dialog.hold [data-choice] { opacity: .45; transition: opacity .3s; }
