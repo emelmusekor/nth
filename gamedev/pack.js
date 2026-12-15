@@ -144,7 +144,7 @@
 
   P.DILEMMAS.forEach(function (d) { if (d.cond === undefined) delete d.cond; });
   var H = P.hooks;
-  H.start = function (S) { S.coin = PAY.start || 0; S.salesList = []; S.salesSum = 0; };
+  H.start = function (S) { S.gv = 2; S.coin = PAY.start || 0; S.salesList = []; S.salesSum = 0; };
   H.yearOpen = function (S) {
     S.yr.in = 0; S.yr.out = 0; S.yr.sales = 0; S.yr.minCoin = S.coin; S.yrBuilds = 0;
     if (S.si > 0) S.openLines.push([T.code, Math.round(S.res.code) + ' · ' + T.keepCode], [T.fans, Math.round(S.res.fans) + ' · ' + T.keepFans]);
@@ -242,6 +242,17 @@
       } });
     });
   });
+  /* v28: 편지에 이름이 나오는 사람({p:역할})은 그 판에서 만난 사람만(사람 이야기에 답했거나, 그 사람이 나온 창에 답함) */
+  var MET_W = null;
+  function metWins() {
+    if (MET_W) return MET_W; MET_W = {};
+    function scan(kind, list) { (list || []).forEach(function (d) { var j = JSON.stringify([d.title, d.text, d.tag, (d.choices || []).map(function (c) { return [c.label, c.note, (c.out || []).map(function (o) { return o.news; })]; })]); (j.match(/\{p:\w+\}/g) || []).forEach(function (m) { var r = m.slice(3, -1); (MET_W[r] = MET_W[r] || []).push(({ dilemma: 'd', event: 'e', arc: 'a', pathEvent: 'p' }[kind]) + ':' + d.id); }); }); }
+    scan('dilemma', P.DILEMMAS); scan('event', P.EVENTS); (P.CROSS.paths || []).forEach(function (p) { scan('pathEvent', p.events); });
+    var M = P.MORE || {}; scan('arc', M.ARCS); (M.PEOPLE || []).forEach(function (pp) { var r = String(pp.name || '').replace(/^\{p:(\w+)\}$/, '$1'); (M.ARCS || []).forEach(function (a) { if (a.who === pp.id) (MET_W[r] = MET_W[r] || []).push('a:' + a.id); }); });
+    return MET_W;
+  }
+  function metAll(S, t) { var ok = true; String(t).replace(/\{p:(\w+)\}/g, function (m, r) { if (!(metWins()[r] || []).some(function (k) { return S.chose && S.chose[k] !== undefined; })) ok = false; return m; }); return ok; }
+  LET.forEach(function (l) { if (/\{p:/.test(l.text)) { var f = l.ok; l.ok = function (S) { return f(S) && (!S.gv || metAll(S, l.text)); }; } });
   H.letter = function (S, A) { var t = K.letter(S, A, LET); return { head: T.letter, text: C0 && t ? C0.vFill(P, S, t) : t }; };
   H.yearRows = function (S) {
     return [[T.skill, lv(S) + T.stage], [T.buildsYear, (S.yr.rest === true ? 0 : S.yrBuilds || 0) + '개'], [T.yearSales, r1(S.yr.sales || 0) + T.bankUnit], [T.yearIn, r1(S.yr.in || 0) + T.bankUnit], [T.yearOut, r1(S.yr.out || 0) + T.bankUnit], [T.yearBank, r1(S.coin) + T.bankUnit]];
@@ -306,6 +317,10 @@
     if (t !== undefined && t !== g.target) { g.text = g.text.replace(String(g.target), String(t)); g.target = t; }
     P.GOALS[k] = goalFrom(g);
   });
+  /* v28: 새 판(S.gv 2)은 GOALS2, 옛 저장본은 위 P.GOALS */
+  var G2 = {}; if (D.GOALS2) Object.keys(D.GOALS2).forEach(function (k) { var x = goalFrom(D.GOALS2[k]); x.key = D.GOALS2[k].id; G2[k] = x; });
+  P.goalFor = function (S, id) { return (S && S.gv && G2[id]) || P.GOALS[id] || null; };
+  H.goalWhy = function (S, info) { return K.goalWhy(S, info, { code: [T.code, ''], skill: [T.skill, ''], fans: [T.fans, ''], wish: [T.wish, '명'] }); };
   P.yearTitle = function (st) { return st.year + T.year; };
   P.yearLabel = function (y) { return y + T.year; };
   /* 할 일마다 주인공이 걸어갈 자리(지원서·외주는 집 문 → 길 → 큰 방 문) */

@@ -393,6 +393,18 @@
     y10: { text: '개발력 310', kind: 'res', id: 'skill', target: 310 },
     y12: { text: '코드 상태 76', kind: 'res', id: 'code', target: 76 }
   };
+  /* v28 새 판의 올해 목표(옛 저장본은 위 GOALS + pack 의 GOAL_FIX). 고르는 창이 가르는 코드 상태·개발력·플레이어 반응·위시리스트로 */
+  D.GOALS2 = {
+    y1: { text: '코드 상태 80', kind: 'res', id: 'code', target: 80 },
+    y2: { text: '개발력 85', kind: 'res', id: 'skill', target: 85 },
+    y3: { text: '위시리스트 3,100명', kind: 'cnt', id: 'wish', target: 3100 },
+    y4: { text: '코드 상태 79', kind: 'res', id: 'code', target: 79 },
+    y5: { text: '플레이어 반응 82', kind: 'res', id: 'fans', target: 82 },
+    y6: { text: '플레이어 반응 82', kind: 'res', id: 'fans', target: 82 },
+    y8: { text: '개발력 260', kind: 'res', id: 'skill', target: 260 },
+    y10: { text: '플레이어 반응 82', kind: 'res', id: 'fans', target: 82 },
+    y12: { text: '플레이어 반응 86', kind: 'res', id: 'fans', target: 86 }
+  };
 
   /* ---------- 현장의 딜레마 ---------- */
   /* fx: 바로 적용, out: 확률 갈래 [{p, fx, news, flag, delay}], note: 결과 미리보기 끝에 붙는 한 줄, cond: 앞 선택이 남긴 flag 로 나오는 것 */
