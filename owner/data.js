@@ -324,6 +324,18 @@
       keep: { text: '사람 사이 72', kind: 'res', id: 'bond', target: 72 }, second: { text: '평점 72', kind: 'res', id: 'star', target: 72 },
       brand: { text: '위생 62', kind: 'res', id: 'clean', target: 62 }, fran: { text: '평점 74', kind: 'res', id: 'star', target: 74 }, chef: { text: '사람 사이 70', kind: 'res', id: 'bond', target: 70 } }
   };
+  /* v32: 새 판 목표. 고르는 창이 가르는 통장·노출·사람 사이·평점을 번갈아(1년차는 위와 같음) */
+  D.GOALS2 = {
+    y1: { text: '평점 70', kind: 'res', id: 'star', target: 70 },
+    y2: { text: '해 끝 통장 1500만 원', kind: 'coinEnd', target: 1500 },
+    y3: { text: '노출 75', kind: 'res', id: 'reach', target: 75 },
+    y4: { text: '노출 87', kind: 'res', id: 'reach', target: 87 },
+    y6: { text: '사람 사이 81', kind: 'res', id: 'bond', target: 81 },
+    y8: { text: '사람 사이 83', kind: 'res', id: 'bond', target: 83 },
+    y10: { text: '사람 사이 79', kind: 'res', id: 'bond', target: 79 },
+    y12: { text: '해 끝 통장 1억 원', kind: 'coinEnd', target: 10000 },
+    y15: { text: '평점 71', kind: 'res', id: 'star', target: 71 }
+  };
 
   function FL(f) { return function (S) { return !!(S.flags && S.flags[f]); }; }
   function ST(ax, v) { return function (S) { return !!(S.st && S.st[ax] === v); }; }

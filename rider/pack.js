@@ -281,7 +281,7 @@
   function setEnd(S, k) { if (S.endKind) return; S.endKind = k; S.endY = yearOf(S); S.endNow = 1; }
   function leanRate(S, k) { var N = (S.leanN || {})[k] || 0; return N >= 4 ? ((S.lean || {})[k] || 0) / N : 0; }
   H.start = function (S) {
-    S.nameAt = {}; S.crashN = 0; S.mIn = 0; S.ins = 'time';
+    S.nameAt = {}; S.crashN = 0; S.mIn = 0; S.ins = 'time'; S.gv = 2; // v32 gv: 새 목표
     bind(S);
   };
   H.yearOpen = function (S, A) {
@@ -339,6 +339,7 @@
     var c = d.choices && d.choices[a || 0]; if (!c) return;
     if (c.ins) S.ins = c.ins;
     if (c.end) setEnd(S, c.end);
+    if (c.noCoach) S.flags.coachNo = true; // v32: 강사 제안에 「현장에 남는다」
   };
   H.cross = function (S, p) { setPath(S, p.id); };
   H.yearClose = function (S, A) {
@@ -394,6 +395,7 @@
     if (S.endKind) return S.endKind;
     if (S.flags.bossOn && S.path === 'branch') return 'boss';
     if (S.flags.takeShop && S.path === 'shop') return 'owner';
+    if (S.path === 'prep' && S.flags.nxCoach && !S.flags.coachNo) return 'coach'; // v32: 강사 과정을 들은 판은 강사 제안을 거절하지 않았으면 교통안전 교육 강사로
     if (S.path === 'prep') return 'mech';
     if (S.path === 'shop') return 'shopRider';
     if (S.path === 'branch' && S.flags.brLead) return 'lead';
@@ -469,6 +471,11 @@
       cur: function (S) { bind(S); return gCur(gOf(id, S), S); }
     };
   });
+  /* v32: 새 판(S.gv 2)은 D.GOALS2(고른 창이 가르는 수치를 번갈아), 옛 저장본(S.gv 없음)은 위 P.GOALS. 해 끝 화면 까닭 줄은 엔진 goalWhy */
+  var G2D = (function () { try { return JSON.parse(ENV.RD_GOALS2 || 'null'); } catch (e) { return null; } })() || D.GOALS2 || {}, G2 = {};
+  Object.keys(G2D).forEach(function (id) { var g = G2D[id]; G2[id] = { text: g.text, target: g.target, atEnd: g.kind === 'coinEnd', key: g.kind === 'coinEnd' ? 'coin' : g.kind === 'res' ? g.id : null, cur: function (S) { bind(S); return gCur(g, S); } }; });
+  P.goalFor = function (S, id) { return (S && S.gv && G2[id]) || P.GOALS[id] || null; };
+  H.goalWhy = function (S, info) { return K.goalWhy(S, info, { grade: [T.grade, ''], skill: [T.skill, ''], safe: [T.safe, ''], rep: [T.rep, ''], coin: [T.bank, T.bankUnit] }); };
   P.SCORE = { label: T.calls, get: function (S) { return Math.round(S.cnt.calls || 0); } }; // v32 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   P.yearTitle = function (st) { return st.year + T.year; };
   P.yearLabel = function (y) { return y + T.year; };

@@ -448,6 +448,17 @@
       shop: { text: '평판 76', kind: 'res', id: 'rep', target: 76 }, prep: { text: '공부 55', kind: 'cnt', id: 'study', target: 55 } },
     y15: { text: '안전 58', kind: 'res', id: 'safe', target: 58 }
   };
+  /* v32: 새 판 목표. 고르는 창이 가르는 등급·길눈·안전·평판을 번갈아(1년차는 위와 같음) */
+  D.GOALS2 = {
+    y2: { text: '등급 59', kind: 'res', id: 'grade', target: 59 },
+    y3: { text: '길눈 121', kind: 'res', id: 'skill', target: 121 },
+    y4: { text: '등급 54', kind: 'res', id: 'grade', target: 54 },
+    y6: { text: '길눈 213', kind: 'res', id: 'skill', target: 213 },
+    y8: { text: '평판 85', kind: 'res', id: 'rep', target: 85 },
+    y10: { text: '안전 65', kind: 'res', id: 'safe', target: 65 },
+    y12: { text: '평판 75', kind: 'res', id: 'rep', target: 75 },
+    y15: { text: '평판 71', kind: 'res', id: 'rep', target: 71 }
+  };
 
   /* ---------- 딜레마 ---------- */
   function FL(f) { return function (S) { return !!(S.flags && S.flags[f]); }; }
@@ -708,7 +719,7 @@
       choices: [
         { label: '강사로 간다', fx: { rep: 3, coin: -5 }, end: 'coach', note: '12년차 끝에 결말', lean: 'safe' },
         { label: '주말 교육만 맡는다', fx: { rep: 2, hp: -3, coin: 4 }, lean: 'people' },
-        { label: '현장에 남는다', fx: { coin: 3, rep: -1 }, lean: 'call' }
+        { label: '현장에 남는다', fx: { coin: 3, rep: -1 }, noCoach: true, lean: 'call' }
       ] },
     { id: 'r_quit', year: 12, week: 40, tag: '다른 일', keep: true,
       cond: function (S) { return !S.endKind && ((S.collapses || 0) >= 2 || (S.cnt.crash || 0) >= 3 || S.selfLean || (S.minusYears || 0) >= 3); },

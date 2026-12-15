@@ -320,7 +320,7 @@
   function setEnd(S, k) { if (S.endKind) return; S.endKind = k; S.endY = yearOf(S); S.endNow = 1; }
   function leanRate(S, k) { var N = (S.leanN || {})[k] || 0; return N >= 4 ? ((S.lean || {})[k] || 0) / N : 0; }
   H.start = function (S) {
-    S.nameAt = {}; S.mIn = 0; S.staffK = 'none'; S.holdW = 0; S.holdN = 0; S.weeksOpen = 0;
+    S.nameAt = {}; S.mIn = 0; S.staffK = 'none'; S.holdW = 0; S.holdN = 0; S.weeksOpen = 0; S.gv = 2; // v32 gv: 새 목표
     bind(S);
   };
   function volFlags(S) {
@@ -516,6 +516,11 @@
       cur: function (S) { bind(S); return gCur(gOf(id, S), S); }
     };
   });
+  /* v32: 새 판(S.gv 2)은 D.GOALS2(고른 창이 가르는 수치를 번갈아), 옛 저장본(S.gv 없음)은 위 P.GOALS. 해 끝 화면 까닭 줄은 엔진 goalWhy */
+  var G2D = (function () { try { return JSON.parse(ENV.OW_GOALS2 || 'null'); } catch (e) { return null; } })() || D.GOALS2 || {}, G2 = {};
+  Object.keys(G2D).forEach(function (id) { var g = G2D[id]; G2[id] = { text: g.text, target: g.target, atEnd: g.kind === 'coinEnd', key: g.kind === 'coinEnd' ? 'coin' : g.kind === 'res' ? g.id : null, cur: function (S) { bind(S); return gCur(g, S); } }; });
+  P.goalFor = function (S, id) { return (S && S.gv && G2[id]) || P.GOALS[id] || null; };
+  H.goalWhy = function (S, info) { return K.goalWhy(S, info, { star: [T.star, ''], reach: [T.reach, ''], clean: [T.clean, ''], bond: [T.bond, ''], skill: [T.skill, ''], coin: [T.bank, T.bankUnit] }); };
   P.SCORE = { label: T.orders, get: function (S) { return Math.round(S.cnt.orders || 0); } }; // v32 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   P.yearTitle = function (st) { return st.year + T.year; };
   P.yearLabel = function (y) { return y + T.year; };
