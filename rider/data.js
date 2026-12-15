@@ -667,7 +667,7 @@
       text: '몇 주째 손목이 저리고 아침마다 허리가 굳습니다. 병원은 두 주 쉬며 물리치료를 받으라고 합니다.',
       choices: [
         { label: '두 주 쉬며 치료한다', fx: { hp: 10, coin: -20, grade: -4 }, lean: 'self' },
-        { label: '진통제를 먹으며 버틴다', fx: { hp: 4, coin: 3 }, out: [{ p: 0.5, delay: 8, fx: { hp: -10 }, news: '두 달 뒤 통증이 다시 심해져 결국 쉬었습니다.' }, { p: 0.5, fx: {} }], lean: 'call' },
+        { label: '치료를 미루고 일한다', fx: { hp: 4, coin: 3 }, out: [{ p: 0.5, delay: 8, fx: { hp: -10 }, news: '두 달 뒤 통증이 다시 심해져 결국 쉬었습니다.' }, { p: 0.5, fx: {} }], lean: 'call' },
         { label: '근무 시간을 줄인다', fx: { hp: 5, coin: -6 }, flag: 'shortHours', note: '다음 해부터 짧게가 기본', lean: 'safe' },
         { label: '질병 산재 상담을 받아 본다', fx: { hp: 3, coin: -2 }, out: [{ p: 0.4, fx: { coin: 15 }, news: '산재로 치료비 일부를 받았습니다.' }, { p: 0.6, fx: {}, news: '일과 관련된 것인지 자료가 더 필요하다는 답을 들었습니다.' }], lean: 'calc' }
       ] },

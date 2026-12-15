@@ -588,7 +588,7 @@
       text: '몇 주째 손목이 저리고 허리가 굳습니다. 병원은 영업을 줄이고 치료를 받으라고 합니다.',
       choices: [
         { label: '치료하며 영업을 줄인다', fx: { hp: 12, coin: -25, reach: -4 }, lean: 'self' },
-        { label: '버틴다', fx: { hp: 3 }, out: [{ p: 0.5, delay: 8, fx: { hp: -12 }, news: '두 달 뒤 통증이 다시 심해졌습니다.' }, { p: 0.5, fx: {} }], lean: 'sell' },
+        { label: '치료를 미루고 영업한다', fx: { hp: 3 }, out: [{ p: 0.5, delay: 8, fx: { hp: -12 }, news: '두 달 뒤 통증이 다시 심해졌습니다.' }, { p: 0.5, fx: {} }], lean: 'sell' },
         { label: '주방 일손을 늘린다', fx: { hp: 6, bond: 2 }, staff: 'more', note: '달마다 +55만 원', lean: 'people' }
       ] },
     { id: 'o_grade', year: 8, week: 34, tag: '위생등급', cond: SHOP,
