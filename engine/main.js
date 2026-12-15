@@ -461,7 +461,7 @@
   function termChips(q) {
     if (!P.TERMS) return;
     var d = $('dialog'); if (!d || d.style.display !== 'block') return;
-    d.querySelectorAll('.body p, .say').forEach(function (p) {
+    d.querySelectorAll('.body p:not(.gwhy), .say').forEach(function (p) { // v32: 해 끝 까닭 줄(창 제목이 들어감)은 용어 밑줄을 긋지 않음
       var h = p.innerHTML;
       P.TERMS.forEach(function (t) {
         [t.name].concat(t.match || []).some(function (m) {
