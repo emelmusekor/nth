@@ -32,72 +32,72 @@
   ];
 
   M.PEOPLE = [
-    { id: 'leader', role: 'leader', name: '조장님', line: '조 일정을 짜는 분. 칭찬은 짧고 확인은 깁니다.' },
-    { id: 'jaemin', role: 'crew', name: '재민', line: '같은 날 입사한 동기. 문제집은 늘 같이 봅니다.' },
-    { id: 'seoyeon', role: 'requester', name: '이서연 님', line: '사진을 가장 꼼꼼하게 보는 의뢰 부서 엔지니어.' },
-    { id: 'minsu', role: 'junior', name: '정민수 씨', line: '4년차에 들어온 후배. 홀더를 두 손으로 듭니다.' }
+    { id: 'leader', role: 'leader', name: '{p:leader}', line: '조 일정을 짜는 분. 칭찬은 짧고 확인은 깁니다.' },
+    { id: 'jaemin', role: 'crew', name: '{p:mate}', line: '같은 날 입사한 동기. 문제집은 늘 같이 봅니다.' },
+    { id: 'seoyeon', role: 'requester', name: '{p:eng}', line: '사진을 가장 꼼꼼하게 보는 의뢰 부서 엔지니어.' },
+    { id: 'minsu', role: 'junior', name: '{p:junior}', line: '4년차에 들어온 후배. 홀더를 두 손으로 듭니다.' }
   ];
 
   M.ARCS = [
-    /* 조장님 */
-    { id: 'leader1', who: 'leader', stage: 'y1', week: 15, tag: '조장님', title: '흐린 사진 한 장', bubble: 'sweat',
-      text: '조장님이 내 사진을 한참 보다 말합니다. 초점이 좀 흐리네. 다시 찍을 시간은 한 번뿐입니다.',
+    /* {p:leader} */
+    { id: 'leader1', who: 'leader', stage: 'y1', week: 15, tag: '{p:leader}', title: '흐린 사진 한 장', bubble: 'sweat',
+      text: '{p:leader}이 내 사진을 한참 보다 말합니다. 초점이 좀 흐리네. 다시 찍을 시간은 한 번뿐입니다.',
       choices: [
         C('다시 찍는다', { hp: -4, skill: 2 }),
         C('이대로 보고한다', { skill: -1 }, [O(0.5, { req: 1 }, '문제없이 넘어갔습니다.'), O(0.5, { req: -3, crew: -1 }, '의뢰 부서에서 다시 찍어 달라는 연락이 왔습니다.')]),
         C('방법을 여쭌다', { hp: -2, crew: 2, skill: 1 }, null, { flag: 'leaderAsk' })
       ] },
-    { id: 'leader2', who: 'leader', stage: 'y3', week: 22, tag: '조장님', title: '미뤄진 휴무', bubble: 'angry',
-      alt: [{ when: function (S) { return !!S.flags.leaderAsk; }, text: '조장님이 내 휴무 주를 다음 달로 미뤘습니다. 첫해에 방법을 여쭈었을 때처럼 물으면 답해 주실 분입니다. 이번에는 이유 말씀이 없습니다.' }],
-      text: '조장님이 내 휴무 주를 다음 달로 미뤘습니다. 이유는 말씀이 없습니다.',
+    { id: 'leader2', who: 'leader', stage: 'y3', week: 22, tag: '{p:leader}', title: '미뤄진 휴무', bubble: 'angry',
+      alt: [{ when: function (S) { return !!S.flags.leaderAsk; }, text: '{p:leader}이 내 휴무 주를 다음 달로 미뤘습니다. 첫해에 방법을 여쭈었을 때처럼 물으면 답해 주실 분입니다. 이번에는 이유 말씀이 없습니다.' }],
+      text: '{p:leader}이 내 휴무 주를 다음 달로 미뤘습니다. 이유는 말씀이 없습니다.',
       choices: [
         C('이유를 묻는다', { hp: -2 }, [O(0.6, { crew: 6 }, '사람이 모자라서였습니다. 다음 달엔 이틀을 더 주겠다고 하셨습니다.'), O(0.4, { crew: -3 }, '그건 조에서 정하는 일이라고만 하셨습니다.')], { lean: 'rule' }),
         C('말없이 받는다', { hp: -4, req: 1 }, [O(0.5, {}, '별일 없이 한 달이 지났습니다.'), O(0.5, { crew: -4 }, '다른 조원도 휴무가 밀렸는데 아무도 이유를 묻지 않아 조 분위기가 가라앉았습니다.')], { note: '쉬는 대신 일이 더 쌓임' }),
-        C('재민에게 털어놓는다', { hp: 1, coin: -1 }, null, { note: '국밥 한 그릇이 위로가 됨' })
+        C('{p:mate}에게 털어놓는다', { hp: 1, coin: -1 }, null, { note: '국밥 한 그릇이 위로가 됨' })
       ] },
-    { id: 'leader3', who: 'leader', stage: 'y7', week: 22, tag: '조장님', title: '열쇠 꾸러미', bubble: 'heart',
-      photo: '조장님과 마지막으로 찍은 조 사진',
-      text: '조장님이 교육 담당으로 옮기게 됐다며 후임 조장으로 나를 추천해도 되겠느냐고 묻습니다.',
+    { id: 'leader3', who: 'leader', stage: 'y7', week: 22, tag: '{p:leader}', title: '열쇠 꾸러미', bubble: 'heart',
+      photo: '{p:leader}과 마지막으로 찍은 조 사진',
+      text: '{p:leader}이 교육 담당으로 옮기게 됐다며 후임 조장으로 나를 추천해도 되겠느냐고 묻습니다.',
       choices: [
         C('추천해 달라고 한다', { hp: -4, crew: 3, skill: 1 }),
         C('아직 이르다고 한다', { hp: 1, crew: 1 }),
-        C('다음 기회에', { crew: -1, hp: 2 }, null, { note: '조장님이 "그럴 줄 알았다"며 웃으심' })
+        C('다음 기회에', { crew: -1, hp: 2 }, null, { note: '{p:leader}이 "그럴 줄 알았다"며 웃으심' })
       ] },
-    /* 재민 */
+    /* {p:mate} */
     { id: 'jaemin1', who: 'jaemin', stage: 'y2', week: 15, tag: '동기', title: '문제집 한 권', bubble: 'book',
-      text: '재민이 기능사 시험을 같이 준비하자고 합니다. 문제집은 한 권뿐입니다.',
+      text: '{p:mate}이 기능사 시험을 같이 준비하자고 합니다. 문제집은 한 권뿐입니다.',
       choices: [
         C('나눠 쓴다', { hp: -2, crew: 2, skill: 1 }, null, { flag: 'jaemin_study' }),
         C('내 것을 산다', { coin: -2, skill: 1 }),
         C('모의고사만 같이', { hp: -1, crew: 1 })
       ] },
     { id: 'jaemin2', who: 'jaemin', stage: 'y5', week: 22, tag: '동기', title: '먼저 붙은 동기', bubble: 'dots',
-      alt: [{ when: function (S) { return !!S.flags.jaemin_study; }, text: '재민이 기사 시험에 먼저 붙었습니다. 문제집을 나눠 보던 사이인데 나는 한 번 떨어졌습니다. 재민이 눈을 피합니다.' }],
-      text: '재민이 기사 시험에 먼저 붙었습니다. 나는 한 번 떨어졌습니다. 재민이 눈을 피합니다.',
+      alt: [{ when: function (S) { return !!S.flags.jaemin_study; }, text: '{p:mate}이 기사 시험에 먼저 붙었습니다. 문제집을 나눠 보던 사이인데 나는 한 번 떨어졌습니다. {p:mate}이 눈을 피합니다.' }],
+      text: '{p:mate}이 기사 시험에 먼저 붙었습니다. 나는 한 번 떨어졌습니다. {p:mate}이 눈을 피합니다.',
       choices: [
         C('먼저 축하한다', { hp: -2, crew: 3 }),
         C('모른 척한다', { hp: 1, crew: -2 }),
-        C('공부법을 묻는다', { hp: -3, skill: 2 }, [O(0.7, { crew: 2 }, '재민이 정리해 둔 오답 노트를 통째로 줬습니다.'), O(0.3, {}, '재민이 쑥스러워서 대충 말했습니다.')])
+        C('공부법을 묻는다', { hp: -3, skill: 2 }, [O(0.7, { crew: 2 }, '{p:mate}이 정리해 둔 오답 노트를 통째로 줬습니다.'), O(0.3, {}, '{p:mate}이 쑥스러워서 대충 말했습니다.')])
       ] },
     { id: 'jaemin3', who: 'jaemin', stage: 'y10', week: 22, tag: '동기', title: '다른 라인으로', bubble: 'cry',
-      photo: '재민과 마지막으로 먹은 아침 국밥',
-      alt: [{ when: function (S) { return !!S.flags.jaemin_study; }, text: '재민이 다른 라인으로 옮긴다고 합니다. 입사 날부터 같은 조였고 문제집도 나눠 보던 사이입니다.' }],
-      text: '재민이 다른 라인으로 옮긴다고 합니다. 입사 날부터 같은 조였습니다.',
+      photo: '{p:mate}과 마지막으로 먹은 아침 국밥',
+      alt: [{ when: function (S) { return !!S.flags.jaemin_study; }, text: '{p:mate}이 다른 라인으로 옮긴다고 합니다. 입사 날부터 같은 조였고 문제집도 나눠 보던 사이입니다.' }],
+      text: '{p:mate}이 다른 라인으로 옮긴다고 합니다. 입사 날부터 같은 조였습니다.',
       choices: [
         C('아침 국밥을 산다', { coin: -2, crew: 3, hp: 1 }),
         C('문자만 보낸다', { hp: 3, crew: -1 }),
         C('휴무 날 낚시를 간다', { hp: -3, crew: 4 })
       ] },
-    /* 이서연 님 */
+    /* {p:eng} */
     { id: 'seoyeon1', who: 'seoyeon', stage: 'y3', week: 31, tag: '의뢰 부서', title: '이상한 사진', bubble: 'ask',
-      text: '이서연 님이 전화로 사진이 좀 이상하다며 다시 찍어 줄 수 있느냐고 묻습니다.',
+      text: '{p:eng}이 전화로 사진이 좀 이상하다며 다시 찍어 줄 수 있느냐고 묻습니다.',
       choices: [
         C('다시 찍는다', { hp: -4, req: 3 }),
         C('설명을 드린다', { skill: 1 }, [O(0.5, { req: 2 }, '고개를 끄덕이며 이해하셨습니다.'), O(0.5, { req: -3 }, '데이터를 믿기 어렵다는 말이 돌아왔습니다.')]),
         C('화면을 같이 보자 한다', { hp: -2, req: 2, skill: 1 })
       ] },
     { id: 'seoyeon2', who: 'seoyeon', stage: 'y7', week: 31, tag: '의뢰 부서', title: '발표 자료 속 사진', bubble: 'idea',
-      text: '이서연 님이 내 사진을 발표 자료에 넣겠다며 어떤 조건으로 찍었는지 묻습니다.',
+      text: '{p:eng}이 내 사진을 발표 자료에 넣겠다며 어떤 조건으로 찍었는지 묻습니다.',
       choices: [
         C('조건을 알려 준다', { hp: -2, req: 3, skill: 1 }),
         C('일지 번호만 알려 준다', { req: 1 }),
@@ -105,33 +105,33 @@
       ] },
     { id: 'seoyeon3', who: 'seoyeon', stage: 'y20', week: 31, tag: '의뢰 부서', title: '현미경 앞의 팀장님', bubble: 'cam',
       photo: '서연 님이 현미경 앞에 처음 앉은 날',
-      alt: [{ when: function (S) { return !!S.flags.seoyeon_talk; }, text: '이서연 님이 팀장이 되어 처음으로 분석실에 내려왔습니다. 예전 발표 연습 때 이야기했던 현미경 앞에 앉아 보고 싶다고 합니다.' }],
-      text: '이서연 님이 팀장이 되어 처음으로 분석실에 내려왔습니다. 현미경 앞에 앉아 보고 싶다고 합니다.',
+      alt: [{ when: function (S) { return !!S.flags.seoyeon_talk; }, text: '{p:eng}이 팀장이 되어 처음으로 분석실에 내려왔습니다. 예전 발표 연습 때 이야기했던 현미경 앞에 앉아 보고 싶다고 합니다.' }],
+      text: '{p:eng}이 팀장이 되어 처음으로 분석실에 내려왔습니다. 현미경 앞에 앉아 보고 싶다고 합니다.',
       choices: [
         C('앉게 해 드린다', { hp: -2, req: 3 }, [O(0.5, {}, '수칙 위반은 아니었고 조용히 지나갔습니다.'), O(0.5, { crew: -3 }, '수칙 안내 없이 앉힌 것을 조원들이 지적했습니다.')]),
         C('수칙부터 안내한다', { skill: 1, req: 1 }, null, { lean: 'rule' }),
         C('조원과 함께 찍어 보여 준다', { hp: -3, req: 2, skill: 1, crew: 3 })
       ] },
-    /* 정민수 씨 */
+    /* {p:junior} */
     { id: 'minsu1', who: 'minsu', stage: 'y4', week: 28, tag: '후배', title: '떨어뜨린 홀더', bubble: 'sweat',
-      alt: [{ when: function (S) { return !!S.flags.minsuTalk; }, text: '민수 씨가 시편 홀더를 떨어뜨리고 바로 달려와 말했습니다. 지난번 일 뒤로 바로 말하겠다고 한 약속을 지킨 것입니다. 다행히 홀더는 비어 있었습니다.' }],
-      text: '민수 씨가 시편 홀더를 떨어뜨렸습니다. 다행히 비어 있었습니다. 얼굴이 하얗게 질렸습니다.',
+      alt: [{ when: function (S) { return !!S.flags.minsuTalk; }, text: '{p:junior}이 시편 홀더를 떨어뜨리고 바로 달려와 말했습니다. 지난번 일 뒤로 바로 말하겠다고 한 약속을 지킨 것입니다. 다행히 홀더는 비어 있었습니다.' }],
+      text: '{p:junior}이 시편 홀더를 떨어뜨렸습니다. 다행히 비어 있었습니다. 얼굴이 하얗게 질렸습니다.',
       choices: [
         C('괜찮다고 한다', { crew: 2 }),
         C('규정을 짚어 준다', { skill: 1, crew: -1 }, null, { lean: 'rule' }),
         C('내 실수담을 한다', { hp: -1, crew: 3 }, null, { flag: 'minsuKind' })
       ] },
     { id: 'minsu2', who: 'minsu', stage: 'y7', week: 13, tag: '후배', title: '혼자 찍은 첫 사진', bubble: 'star',
-      alt: [{ when: function (S) { return !!S.flags.minsuKind; }, text: '민수 씨가 처음 혼자 찍은 사진을 보여 줍니다. 홀더를 떨어뜨린 날 들려준 내 실수담을 먼저 꺼냅니다. 구도는 좋은데 시편이 조금 두껍습니다.' }],
-      text: '민수 씨가 처음 혼자 찍은 사진을 보여 줍니다. 구도는 좋은데 시편이 조금 두껍습니다.',
+      alt: [{ when: function (S) { return !!S.flags.minsuKind; }, text: '{p:junior}이 처음 혼자 찍은 사진을 보여 줍니다. 홀더를 떨어뜨린 날 들려준 내 실수담을 먼저 꺼냅니다. 구도는 좋은데 시편이 조금 두껍습니다.' }],
+      text: '{p:junior}이 처음 혼자 찍은 사진을 보여 줍니다. 구도는 좋은데 시편이 조금 두껍습니다.',
       choices: [
         C('칭찬부터 한다', { hp: -1, crew: 3 }),
         C('두께부터 짚는다', { hp: -1, skill: 2, req: 1, crew: -1 }),
         C('같이 다시 깎는다', { hp: -5, crew: 3, skill: 1 })
       ] },
     { id: 'minsu3', who: 'minsu', stage: 'y10', week: 28, tag: '후배', title: '책상 위 메모', bubble: 'heart',
-      photo: '민수 씨가 남긴 메모 한 장',
-      text: '민수 씨가 다른 라인으로 옮겼습니다. 내 책상 모니터에 메모가 붙어 있습니다. 선배가 가르쳐 준 대로 합니다.',
+      photo: '{p:junior}이 남긴 메모 한 장',
+      text: '{p:junior}이 다른 라인으로 옮겼습니다. 내 책상 모니터에 메모가 붙어 있습니다. 선배가 가르쳐 준 대로 합니다.',
       choices: [
         C('답장을 쓴다', { hp: -1, crew: 3 }),
         C('같이 밥을 먹는다', { coin: -2, crew: 3, hp: 2 }),

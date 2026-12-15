@@ -4,6 +4,7 @@
   var isNode = typeof module !== 'undefined' && module.exports;
   var D = root.TEM_DATA || (isNode && require('./data.js'));
   var K = root.PACKKIT || (isNode && require('../engine/packkit.js'));
+  var C0 = root.FPCore || (isNode && require('../engine/core.js'));
   var T = Object.assign({}, K.T, D.T, {
     semBody: '고른 만큼 이번 반기 주마다 체력이 더 듭니다. 세 장까지 고를 수 있습니다.',
     sickNote: '3주 쉬고 체력 50으로 돌아옵니다. 그사이 마감이 지난 일은 신뢰를 깎습니다. 한 해에 한 번만 쓸 수 있습니다.',
@@ -24,7 +25,8 @@
     lunch: { gain: { crew: 0.2 } }
   };
   var CMOD = { sport: { shiftRegen: { night: 0.5 } }, mentor: { rate: { safety: 1.1 } } };
-  var FLAGS = { studyLag: {}, sleepFixed: { shiftRegen: { night: 0.5 } }, lecturer: { gain: { crew: 0.1 } }, gaNote: {}, skipMaint: {}, cutLine: {} };
+  var FLAGS = { studyLag: {}, sleepFixed: { shiftRegen: { night: 0.5 } }, lecturer: { gain: { crew: 0.1 } }, gaNote: {}, skipMaint: {}, cutLine: {},
+    practice: { rate: { redo: 0.9 } }, boardUp: { rate: { handover: 0.9 } }, napHabit: { regen: 0.1 }, edgeEye: { rate: { redo: 0.92 } } };
 
   var cards = D.CARDS.map(function (c) {
     var x = Object.assign({}, c);
@@ -222,13 +224,19 @@
     var TT = D.TITLES;
     if (S.rests.length >= 2) return TT.rest; if (S.certs.length >= 3) return TT.cert; if (S.res.req >= 70) return TT.req; if (S.res.crew >= 70) return TT.crew; if (S.res.skill >= 200) return TT.skill; return TT.even;
   };
+  /* v24: 결말 글 = 길 결말 첫 문장(뼈대) + 그 판에서 있었던 일(시작 조건·큰 선택·줄기·사람·올해 사정). 조각은 data.js D.END_BITS */
+  function endText(S, pe) {
+    var C1 = C0 || root.FPCore;
+    return K.endCompose(P, S, { bits: D.END_BITS || [], path: pe ? pe.text : '', fill: function (t) { return C1 ? C1.vFill(P, S, t) : t; },
+      who0: S.res.req >= 65 ? T.endReqHigh : '' });
+  }
   H.endInfo = function (S) {
     var pe = pathEnd(S);
     var L = [], g = S.hist.filter(function (h) { return h.goal === 'ok'; }).length, n = S.hist.length;
-    if (S.res.req >= 65) L.push(T.endReqHigh); else if (S.res.req < 35) L.push(T.endReqLow);
+    if (S.res.req < 35) L.push(T.endReqLow); // v24: 높을 때 줄은 결말 글 사람 자리로 옮김
     if (S.rests.length === 1) L.push(T.endRest1); else if (S.rests.length >= 2) L.push(T.endRestN.replace('{n}', S.rests.length));
     if (g >= n * 0.7) L.push(T.endGoalsHigh); else if (g < n * 0.35) L.push(T.endGoalsLow);
-    return { head: T.endHead, text: pe ? pe.text : '', lines: L.slice(0, 2),
+    return { head: T.endHead, text: endText(S, pe), lines: L.slice(0, 2),
       rows: [[T.shotsSum, S.cnt.shots + '점'], [T.certs, S.certs.length + ''], [T.degree, D.DEGREES[S.cnt.deg || 0]], [T.restYears, S.rests.length + ''], [T.sickCount, S.sickTotal + '번'], [T.knowOwned, S.know.length + '장']] };
   };
   H.top = function () { return ['hp', 'skill', 'req', 'crew', 'shots']; };
@@ -281,7 +289,7 @@
   P.BAL.dlgMul = 2.4; P.BAL.dlgHp = [[P.STAGES[4].id, 1.4]];
   if (P.BAL.drift) P.BAL.drift.late = [[P.STAGES[Math.floor(P.STAGES.length / 2)].id, 0.05]];
   // v21: 판마다 달라지는 것(엔진 VARY). keep 은 pack 코드나 창 밖에서 쓰는 딜레마라 늘 나온다
-  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.2]], keep: ['dropped', 'phone', 'classclash', 'junior'] };
+  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.2]], keep: ['dropped', 'phone', 'classclash', 'junior', 'maintday', 'expect', 'eds'] };
   P.T.startHead = '이번 판';
   P.START_AXES = [
     { id: 'way', name: '입사한 길', opts: [
@@ -309,6 +317,16 @@
     { id: 'rookies', name: '신입이 많이 들어온 해', text: '신입이 늘어 조원 신뢰가 조금 오른 채 시작하지만 인수인계 일지가 더 자주 옵니다.', start: { crew: 4 }, mod: { rate: { handover: 1.2 } } }
   ];
   P.SCORE = { label: '찍은 시료', get: function (S) { return S.cnt.shots || 0; } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
+  // v24: 판마다 바뀌는 사람 이름({p:역할}), 갈래 기록
+  P.CAST = {
+    leader: [{ name: '한 조장님' }, { name: '노 조장님' }, { name: '안 조장님' }],
+    senior: [{ name: '윤 선배' }, { name: '허 선배' }, { name: '서 선배' }],
+    eng: [{ name: '이 책임님' }, { name: '최 책임님' }, { name: '한 책임님' }],
+    junior: [{ name: '정 사원' }, { name: '류 사원' }, { name: '송 사원' }],
+    req: [{ name: '박 대리' }, { name: '신 대리' }, { name: '구 대리' }],
+    mate: [{ name: '강 사원' }, { name: '오 사원' }, { name: '남 사원' }]
+  };
+  P.BRANCHES = D.BRANCHES || null;
   root.TEM_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

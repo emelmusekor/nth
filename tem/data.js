@@ -377,18 +377,18 @@
       ] },
     { id: 'expect', year: 2, week: 9, tag: '보고',
       title: '기대와 다른 사진',
-      text: '박지훈 대리가 기대한 경계면 모양이 사진에 나오지 않았습니다. 시편의 다른 시야에는 기대와 비슷한 모양이 있습니다. 보고서는 오늘 보내야 합니다.',
+      text: '{p:req}가 기대한 경계면 모양이 사진에 나오지 않았습니다. 시편의 다른 시야에는 기대와 비슷한 모양이 있습니다. 보고서는 오늘 보내야 합니다.',
       choices: [
-        { label: '찍은 그대로 보내고 위치를 설명한다', fx: { hp: -2 }, lean: 'rule',
+        { label: '찍은 그대로 보내고 위치를 설명한다', fx: { hp: -2 }, lean: 'rule', flag: 'viewAll',
           out: [{ p: 0.6, fx: { req: 1 }, news: '의뢰한 사람이 이해했습니다.' }, { p: 0.4, fx: { req: -5 }, news: '다른 위치를 다시 보고 싶다는 요청이 왔습니다.' }] },
         { label: '기대와 닮은 시야만 골라 보낸다', fx: { hp: -1 },
           out: [{ p: 0.6, fx: { req: 4 }, news: '아무 말 없이 넘어갔습니다.' }, { p: 0.4, fx: { req: -12, crew: -6 }, news: '뒤의 분석에서 어긋남이 드러나 보고 방식이 문제가 되었습니다.', flag: 'pickedView' }] },
-        { label: '전화해서 같이 사진을 보며 이유를 찾는다', fx: { hp: -5 },
+        { label: '전화해서 같이 사진을 보며 이유를 찾는다', fx: { hp: -5 }, flag: 'viewCall',
           out: [{ p: 0.7, fx: { req: 5, skill: 2 }, news: '공정 쪽에서 원인을 짚어 냈습니다.' }, { p: 0.3, fx: { req: -1 }, news: '통화가 길어졌지만 결론이 나지 않았습니다.' }] }
       ] },
     { id: 'dropped', year: 4, week: 17, tag: '후배',
       title: '말하지 않은 사고',
-      text: '후배 정민수 씨가 시편 한 점을 떨어뜨리고 말하지 않았습니다. 바닥에서 부서진 조각을 발견했습니다. 그 시료는 다른 부서가 맡긴 것입니다.',
+      text: '후배 {p:junior}이 시편 한 점을 떨어뜨리고 말하지 않았습니다. 바닥에서 부서진 조각을 발견했습니다. 그 시료는 다른 부서가 맡긴 것입니다.',
       choices: [
         { label: '일지에 적고 조장에게 알린다', fx: { hp: -4 }, lean: 'rule',
           out: [{ p: 0.8, fx: { crew: 1, req: 1 }, news: '의뢰 부서에 먼저 알려서 다시 준비할 시간을 얻었습니다.' }, { p: 0.2, fx: { crew: -5 }, news: '후배가 사람들 앞에서 낯을 붉혔고 거리를 두었습니다.' }] },
@@ -399,8 +399,8 @@
       ] },
     { id: 'engineer', year: 3, week: 14, tag: '해석',
       title: '엇갈린 해석',
-      alt: [{ when: function (S) { return !!S.flags.pickedView; }, text: '대졸 엔지니어 이서연 님과 사진 속 무늬를 두고 해석이 갈렸습니다. 지난번 보고서 일 때문에 이서연 님은 어느 위치에서 찍었는지부터 묻습니다. 저는 빔에 시편이 상해서 생긴 것 같고 이서연 님은 실제 구조라고 봅니다. 회의는 내일입니다.' }],
-      text: '대졸 엔지니어 이서연 님과 사진 속 무늬를 두고 해석이 갈렸습니다. 저는 빔에 시편이 상해서 생긴 것 같고 이서연 님은 실제 구조라고 봅니다. 회의는 내일입니다.',
+      alt: [{ when: function (S) { return !!S.flags.pickedView; }, text: '대졸 엔지니어 {p:eng}과 사진 속 무늬를 두고 해석이 갈렸습니다. 지난번 보고서 일 때문에 {p:eng}은 어느 위치에서 찍었는지부터 묻습니다. 저는 빔에 시편이 상해서 생긴 것 같고 {p:eng}은 실제 구조라고 봅니다. 회의는 내일입니다.' }],
+      text: '대졸 엔지니어 {p:eng}과 사진 속 무늬를 두고 해석이 갈렸습니다. 저는 빔에 시편이 상해서 생긴 것 같고 {p:eng}은 실제 구조라고 봅니다. 회의는 내일입니다.',
       choices: [
         { label: '빔을 쏜 시간 기록을 근거로 다른 위치를 다시 찍자고 한다', fx: { hp: -6 },
           out: [{ p: 0.6, fx: { skill: 4, req: 3 }, news: '다른 위치에서는 무늬가 보이지 않았습니다. 의견이 받아들여졌습니다.' }, { p: 0.4, fx: { req: -2, crew: -2 }, news: '다시 찍을 시간이 없다며 의견이 받아들여지지 않았습니다.' }] },
@@ -411,11 +411,11 @@
       ] },
     { id: 'offsub', year: 2, week: 36, tag: '교대',
       title: '휴무 주의 전화',
-      text: '휴무 주 수요일 오전, 같은 조 윤 선배에게서 전화가 옵니다. 아이가 열이 나서 오늘 주간조에 못 나간다고 하며 대신 나와 줄 수 있냐고 묻습니다.',
+      text: '휴무 주 수요일 오전, 같은 조 {p:senior}에게서 전화가 옵니다. 아이가 열이 나서 오늘 주간조에 못 나간다고 하며 대신 나와 줄 수 있냐고 묻습니다.',
       choices: [
         { label: '나간다', fx: { hp: -12, crew: 6 }, flag: 'coverYoon', note: '다음 휴무 주 회복이 줄어듦' },
         { label: '쉰다고 답한다', fx: {},
-          out: [{ p: 0.7, fx: { crew: -1 }, news: '윤 선배가 다른 사람을 구했습니다.' }, { p: 0.3, fx: { req: -4, crew: -4 }, news: '대신 나올 사람이 없어 의뢰 한 건이 밀렸습니다.' }] },
+          out: [{ p: 0.7, fx: { crew: -1 }, news: '{p:senior}가 다른 사람을 구했습니다.' }, { p: 0.3, fx: { req: -4, crew: -4 }, news: '대신 나올 사람이 없어 의뢰 한 건이 밀렸습니다.' }] },
         { label: '반나절만 나간다', fx: { hp: -6, crew: 3 },
           out: [{ p: 0.8, fx: {}, news: '반나절로 마무리했습니다.' }, { p: 0.2, fx: { hp: -6 }, news: '일이 길어져 하루를 다 썼습니다.' }] }
       ] },
@@ -428,7 +428,7 @@
         { label: '짧게 여러 장 찍어 쓸 만한 것을 고른다', fx: { hp: -6 }, lean: 'craft',
           out: [{ p: 0.5, fx: { req: 5, skill: 1 }, news: '한 장이 쓸 만해서 시간에 맞췄습니다.' }, { p: 0.5, fx: { req: -6 }, news: '사진이 흐려 쓸 수 없었습니다.' }] },
         { label: '의뢰한 사람에게 사정을 알리고 내일 오전으로 약속한다', fx: { hp: -2 }, lean: 'rule',
-          out: [{ p: 0.6, fx: { req: 1 }, news: '내일 오전이면 괜찮다는 답을 받았습니다.' }, { p: 0.4, fx: { req: -5, crew: -3 }, news: '오늘 꼭 필요하다며 윗선에 전화가 갔고 조장님이 대신 불려 갔습니다.' }] }
+          out: [{ p: 0.6, fx: { req: 1 }, news: '내일 오전이면 괜찮다는 답을 받았습니다.' }, { p: 0.4, fx: { req: -5, crew: -3 }, news: '오늘 꼭 필요하다며 윗선에 전화가 갔고 {p:leader}이 대신 불려 갔습니다.' }] }
       ] },
     { id: 'phone', year: 2, week: 41, tag: '보안',
       title: '모니터 속 사진',
@@ -451,7 +451,7 @@
       ] },
     { id: 'classclash', year: 4, week: 20, tag: '진학',
       title: '수업 날과 겹친 야간조',
-      text: '이번 달 수요일 저녁 수업이 야간조 주와 겹칩니다. 중간고사도 그 주입니다. 조장님은 조 편성을 바꾸기 어렵다고 합니다.',
+      text: '이번 달 수요일 저녁 수업이 야간조 주와 겹칩니다. 중간고사도 그 주입니다. {p:leader}은 조 편성을 바꾸기 어렵다고 합니다.',
       choices: [
         { label: '조원에게 조 교환을 부탁한다', fx: { hp: -2 }, lean: 'people',
           out: [{ p: 0.5, fx: { crew: 2, edu: 1 }, news: '동료가 바꿔 주었습니다. 다음에는 제가 대신 서기로 했습니다.' }, { p: 0.5, fx: { crew: -3 }, news: '부탁이 부담스러웠는지 분위기가 어색해졌습니다.' }] },
@@ -484,7 +484,7 @@
     { id: 'leader', year: 7, week: 18, tag: '조장',
       real: '조장이나 파트 리더 체계는 회사마다 다릅니다.',
       title: '조장 권유',
-      text: '조장님이 다음 달 자리를 옮긴다고 합니다. 그 자리를 맡아 보지 않겠느냐고 물으십니다. 지금 조에서 가장 오래 일한 사람이 저입니다.',
+      text: '{p:leader}이 다음 달 자리를 옮긴다고 합니다. 그 자리를 맡아 보지 않겠느냐고 물으십니다. 지금 조에서 가장 오래 일한 사람이 저입니다.',
       choices: [
         { label: '맡는다', fx: { hp: -4, crew: 3, skill: -1.5 }, note: '조원 신뢰가 쌓이기 쉬워지고 내가 찍는 시료는 줄어듦', flag: 'leaderOffer' },
         { label: '정중히 거절한다', fx: {},
@@ -550,15 +550,15 @@
     { id: 'nightswap', year: 20, week: 22, tag: '교대',
       cond: function (S) { return S.path !== 'move'; },
       title: '야간조에서 빼 달라는 부탁',
-      alt: [{ when: function (S) { return !!S.flags.coverYoon; }, text: '조원 오지우 씨가 아이가 생겨 야간조에서 빼 달라고 합니다. 야간조는 이미 한 사람이 모자랍니다. 예전에 윤 선배 대신 나갔던 밤이 생각납니다. 그때는 제가 도와주는 쪽이었고 이번에는 제가 의견을 내는 쪽입니다.' }],
-      text: '조원 오지우 씨가 아이가 생겨 야간조에서 빼 달라고 합니다. 야간조는 이미 한 사람이 모자랍니다. 조장님은 제 의견을 듣고 정하겠다고 합니다.',
+      alt: [{ when: function (S) { return !!S.flags.coverYoon; }, text: '조원 오지우 씨가 아이가 생겨 야간조에서 빼 달라고 합니다. 야간조는 이미 한 사람이 모자랍니다. 예전에 {p:senior} 대신 나갔던 밤이 생각납니다. 그때는 제가 도와주는 쪽이었고 이번에는 제가 의견을 내는 쪽입니다.' }],
+      text: '조원 오지우 씨가 아이가 생겨 야간조에서 빼 달라고 합니다. 야간조는 이미 한 사람이 모자랍니다. {p:leader}은 제 의견을 듣고 정하겠다고 합니다.',
       choices: [
         { label: '이번 분기 야간조를 내가 대신 선다', fx: { hp: -11, crew: 8 },
           out: [{ p: 0.7, fx: { skill: 1 }, news: '오지우 씨가 주간조 일에 적응했습니다.' }, { p: 0.3, fx: { hp: -5, req: -2 }, news: '야간조가 길어져 낮 의뢰가 한 건 밀렸습니다.' }] },
-        { label: '조장님과 조 편성을 다시 짜서 모두 조금씩 나눈다', fx: { hp: -4, crew: 3, req: -2 },
+        { label: '{p:leader}과 조 편성을 다시 짜서 모두 조금씩 나눈다', fx: { hp: -4, crew: 3, req: -2 },
           out: [{ p: 0.6, fx: { crew: 3 }, news: '새 순번표가 받아들여졌습니다.' }, { p: 0.4, fx: { crew: -4 }, news: '야간이 늘어난 조원이 불만을 말했습니다.' }] },
         { label: '순번 규정대로 하고 다른 방법을 같이 찾아본다', fx: { hp: -1, crew: -5, req: 1 }, lean: 'rule',
-          out: [{ p: 0.6, fx: {}, news: '규정대로 순번이 짜였고 오지우 씨는 다른 방법을 찾는 동안 한 분기를 더 야간조에 있었습니다.' }, { p: 0.4, fx: { crew: 2 }, news: '조장님이 야간 수당과 휴무를 조정해 주어 불만이 가라앉았습니다.' }] },
+          out: [{ p: 0.6, fx: {}, news: '규정대로 순번이 짜였고 오지우 씨는 다른 방법을 찾는 동안 한 분기를 더 야간조에 있었습니다.' }, { p: 0.4, fx: { crew: 2 }, news: '{p:leader}이 야간 수당과 휴무를 조정해 주어 불만이 가라앉았습니다.' }] },
         { label: '조장 때 짜 본 방식으로 순번표를 직접 만든다', fx: { hp: -6, crew: 4, req: -2 }, when: function (S) { return !!S.flags.leaderOffer; },
           out: [{ p: 0.7, fx: { crew: 3 }, news: '새 순번표를 조원들이 받아들였고 오지우 씨는 주간조로 옮겼습니다.' }, { p: 0.3, fx: { crew: -3, hp: -3 }, news: '새 순번표에서 제 야간이 늘어 조원 몇 명이 불평했습니다.' }] }
       ] },
@@ -596,22 +596,22 @@
     /* ---------- 7차: 값을 치르는 고르기와 이어지는 일 ---------- */
     { id: 'eds', year: 1, week: 20, tag: '성분 분석',
       title: '의뢰서에 없는 원소',
-      text: 'TEM 의뢰의 성분을 보는 EDS 그래프에 의뢰서에 없는 갈륨 봉우리가 작게 나왔습니다. 시편을 깎는 FIB는 갈륨 이온 빔을 쓰니 가공 중에 묻었을 수도 있습니다. 박지훈 대리는 그 원소는 공정에 없다고 합니다. 보고서는 내일 아침까지입니다.',
+      text: 'TEM 의뢰의 성분을 보는 EDS 그래프에 의뢰서에 없는 갈륨 봉우리가 작게 나왔습니다. 시편을 깎는 FIB는 갈륨 이온 빔을 쓰니 가공 중에 묻었을 수도 있습니다. {p:req}는 그 원소는 공정에 없다고 합니다. 보고서는 내일 아침까지입니다.',
       choices: [
         { label: '그래프를 그대로 싣고 가공에서 묻었을 가능성을 한 줄 적는다', fx: { hp: -2 }, flag: 'gaNote', lean: 'rule',
           out: [{ p: 0.7, fx: { req: 2 }, news: '의뢰 부서가 가공 기록을 확인해 보겠다고 했습니다.' },
                 { p: 0.3, fx: { req: -3 }, news: '변명처럼 읽힌다는 말을 들었습니다.' }] },
-        { label: '의뢰서에 있는 원소만 표에 넣는다', fx: { hp: -1 },
+        { label: '의뢰서에 있는 원소만 표에 넣는다', fx: { hp: -1 }, flag: 'gaDropped',
           out: [{ p: 0.6, fx: { req: 2 }, news: '표가 깔끔하다는 답이 왔습니다.' },
                 { p: 0.4, delay: 8, fx: { req: -10, crew: -4 }, news: '다른 분석에서 갈륨이 나와 지난 보고서에서 뺀 이유를 설명해야 했습니다.' }] },
-        { label: '시편 옆 빈 곳에서도 재어 바탕값과 비교한다', fx: { hp: -6 },
+        { label: '시편 옆 빈 곳에서도 재어 바탕값과 비교한다', fx: { hp: -6 }, flag: 'gaBase',
           out: [{ p: 0.6, fx: { skill: 3, req: 5 }, news: '바탕과 비교하니 갈륨이 시편 쪽에서만 나온다는 것을 확인했습니다.' },
                 { p: 0.4, fx: { req: -3 }, news: '시간이 더 걸려 보고서가 아침을 넘겼습니다.' }] }
       ] },
-    { id: 'edsAsk', year: 4, week: 8, tag: '성분 분석',
+    { id: 'edsAsk', year: 4, week: 8, tag: '성분 분석', vfix: true,
       cond: function (S) { return !!S.flags.gaNote; },
       title: '그 갈륨은 어디서 왔나',
-      text: '이서연 님이 첫 해 보고서의 갈륨 봉우리를 다시 꺼냅니다. 공정에서 온 오염인지 가공 흔적인지 알아야 한다고 합니다. 같은 조건으로 가공한 시편이 보관함에 한 점 남아 있습니다.',
+      text: '{p:eng}이 첫 해 보고서의 갈륨 봉우리를 다시 꺼냅니다. 공정에서 온 오염인지 가공 흔적인지 알아야 한다고 합니다. 같은 조건으로 가공한 시편이 보관함에 한 점 남아 있습니다.',
       choices: [
         { label: '보관함의 시편을 EDS로 재서 비교한다', fx: { hp: -5 },
           out: [{ p: 0.7, fx: { skill: 3, req: 4 }, news: '같은 조건의 시편에서도 갈륨이 나와 가공에서 온 것이라는 근거가 되었습니다.' },
@@ -629,14 +629,14 @@
       choices: [
         { label: '점검을 미루고 의뢰를 찍는다', fx: { hp: -3, req: 2 }, flag: 'skipMaint', note: '점검 없이 장비를 계속 씀',
           out: [{ p: 0.5, fx: {}, news: '의뢰는 제때 나갔습니다.' }, { p: 0.5, fx: { crew: -5 }, news: '다음 조가 점검이 밀린 장비를 인수받고 불만을 말했습니다.' }] },
-        { label: '점검을 하고 의뢰는 모레로 미룬다', fx: { hp: -2, req: -4 }, lean: 'rule',
+        { label: '점검을 하고 의뢰는 모레로 미룬다', fx: { hp: -2, req: -4 }, lean: 'rule', flag: 'maintDone',
           out: [{ p: 0.7, fx: { skill: 1, crew: 3 }, news: '점검에서 펌프 소모품이 바꿀 때가 되었다는 것이 나왔고 다음 조에 그대로 알렸습니다.' },
                 { p: 0.3, fx: { req: -2 }, news: '이상은 없었고 의뢰 부서만 하루 더 기다렸습니다.' }] },
         { label: '점검을 반나절로 줄이고 오후에 찍는다', fx: { hp: -5 }, lean: 'people',
           out: [{ p: 0.6, fx: { req: 2, skill: 1 }, news: '오후에 사진이 나갔습니다.' },
                 { p: 0.4, fx: { crew: -2 }, flag: 'skipMaint', news: '줄인 점검에서 확인 항목 하나가 빠졌습니다.' }] }
       ] },
-    { id: 'vacwarn', year: 5, week: 12, tag: '진공',
+    { id: 'vacwarn', year: 5, week: 12, tag: '진공', vfix: true,
       cond: function (S) { return !!S.flags.skipMaint; },
       title: '올라가는 진공 수치',
       text: '아침부터 현미경 진공 수치가 평소보다 올라갑니다. 압력이 높다는 것은 진공이 나빠졌다는 뜻입니다. 지난번 미룬 점검이 떠오릅니다. 한 시간 뒤에 찍을 시편은 이미 홀더에 올려 두었습니다.',
@@ -653,7 +653,7 @@
       ] },
     { id: 'hole', year: 4, week: 32, tag: '시편 가공',
       title: '구멍이 난 라멜라',
-      text: '라멜라를 얇게 깎다가 보려는 위치 바로 옆에 작은 구멍이 났습니다. 구멍 가장자리는 얇아서 쓸 만합니다. 같은 위치를 다시 떠내려면 하루가 더 걸립니다. 이서연 님은 내일 회의에서 쓰겠다고 합니다.',
+      text: '라멜라를 얇게 깎다가 보려는 위치 바로 옆에 작은 구멍이 났습니다. 구멍 가장자리는 얇아서 쓸 만합니다. 같은 위치를 다시 떠내려면 하루가 더 걸립니다. {p:eng}은 내일 회의에서 쓰겠다고 합니다.',
       choices: [
         { label: '가장자리를 찍어 보내고 상태를 적는다', fx: { hp: -2 }, lean: 'rule',
           out: [{ p: 0.6, fx: { req: 3 }, news: '가장자리로도 필요한 층은 볼 수 있었습니다.' },
@@ -708,7 +708,7 @@
       ] },
     { id: 'diffpat', year: 5, week: 42, tag: '회절',
       title: '점과 고리가 섞인 무늬',
-      text: '후배 정민수 씨가 회절 패턴을 보고 이 층이 결정이라고 판단했습니다. 제 눈에는 점이 흐리고 고리 모양이 섞여 있어 비정질이 섞였을 수도 있어 보입니다. 암시야 상을 찍으면 가려낼 수 있지만 같은 곳에 빔을 오래 비춰야 해서 전자빔 손상이 걱정됩니다.',
+      text: '후배 {p:junior}이 회절 패턴을 보고 이 층이 결정이라고 판단했습니다. 제 눈에는 점이 흐리고 고리 모양이 섞여 있어 비정질이 섞였을 수도 있어 보입니다. 암시야 상을 찍으면 가려낼 수 있지만 같은 곳에 빔을 오래 비춰야 해서 전자빔 손상이 걱정됩니다.',
       choices: [
         { label: '암시야 상을 찍어 명시야 상과 나란히 놓고 함께 본다', fx: { hp: -5 },
           out: [{ p: 0.7, fx: { crew: 3, skill: 3 }, news: '결정인 부분과 아닌 부분이 갈려 두 사람의 판단이 일부씩 맞았습니다.' },
@@ -721,6 +721,248 @@
                 { p: 0.5, fx: { crew: -6 }, news: '후배는 자기 판독이 틀렸다는 것만 알았습니다.' }] }
       ] }
   ];
+  /* ---------- v24: 판마다 다른 글 ----------
+   * 1) 시작 조건별 첫 해 창 9개(vfix: 뽑기 밖, 그 조건일 때만)
+   * 2) 갈라지는 줄기 셋: 점검(maintday) · 보고할 시야(expect) · 갈륨 봉우리(eds). 시작 창은 pack.js keep, 갈래 창은 vfix + cond
+   * 3) 결말 글 조각(D.END_BITS)과 갈래 기록(D.BRANCHES) */
+  function SW(ax, id) { return function (S) { return !!(S.vary && S.vary.starts && S.vary.starts[ax] === id); }; }
+  function CH(id) { return function (S) { return !!S.chose && S.chose['d:' + id] !== undefined; }; }
+  function CI(id) { return function (S) { return S.chose ? S.chose['d:' + id] : undefined; }; }
+  D.DILEMMAS.push(
+    /* 시작 조건: 입사한 길 */
+    { id: 'st_special', year: 1, week: 37, tag: '시편 가공', vfix: true, cond: SW('way', 'special'),
+      title: '학교에서 배운 순서',
+      text: '시편을 깎는 순서가 학교 실습에서 배운 것과 조의 방식이 다릅니다. 학교 순서는 한 단계가 적어 더 빨라 보입니다. {p:leader}은 조의 순서를 따르라고 하십니다.',
+      choices: [
+        { label: '조의 순서대로 익힌다', fx: { hp: -4, crew: 3 } },
+        { label: '학교 순서로 깎아 같은 시편 두 점을 비교해 보인다', fx: { hp: -7, skill: 2 },
+          out: [{ p: 0.5, fx: { req: 2, crew: 2 }, news: '두 점의 두께가 비슷해 한 단계를 줄여 보기로 했습니다.' }, { p: 0.5, fx: { crew: -4 }, news: '한 점이 두꺼워 조의 순서에는 이유가 있다는 말만 들었습니다.' }] },
+        { label: '그 단계가 왜 있는지 {p:senior}에게 먼저 묻는다', fx: { hp: -1 },
+          out: [{ p: 0.7, fx: { skill: 1, crew: 2 }, news: '그 단계를 빼면 홀더에 흠이 생긴다는 이야기를 들었습니다.' }, { p: 0.3, fx: {}, news: '그냥 그렇게 해 왔다는 답이었습니다.' }] }
+      ] },
+    { id: 'st_general', year: 1, week: 37, tag: '시편 가공', vfix: true, cond: SW('way', 'general'),
+      title: '연습용 시편',
+      text: '아직 시편이 자주 틀어져 연습할 시편이 더 필요합니다. 보관함에 폐기 대기 중인 시편이 몇 점 있지만 쓰려면 {p:leader}의 허락이 필요합니다. 쉬는 시간에는 연습할 수 있습니다.',
+      choices: [
+        { label: '허락을 받고 쉬는 시간에 폐기 대기 시편으로 연습한다', fx: { hp: -6, skill: 3 }, flag: 'practice', note: '이후 시편을 다시 깎는 일이 줄어듦',
+          out: [{ p: 0.7, fx: { crew: 1 }, news: '한 달 뒤에는 시편 두께가 눈에 보이기 시작했습니다.' }, { p: 0.3, fx: { hp: -3 }, news: '쉬는 시간이 매번 연습으로 사라졌습니다.' }] },
+        { label: '정식 시편은 {p:senior}가 깎게 하고 옆에서 순서를 본다', fx: { skill: 1, crew: 2, req: -3 } },
+        { label: '허락 없이 폐기 대기 시편을 가져다 쓴다', fx: { skill: 3 },
+          out: [{ p: 0.5, fx: {}, news: '아무도 모르고 넘어갔습니다.' }, { p: 0.5, fx: { crew: -8, req: -3 }, news: '폐기 목록과 개수가 맞지 않아 경위를 설명했습니다.' }] }
+      ] },
+    { id: 'st_moved', year: 1, week: 37, tag: '접수 순서', vfix: true, cond: SW('way', 'moved'),
+      title: '예전에 알던 분의 급한 부탁',
+      text: '다른 회사에서 알던 분이 의뢰 부서로 옮겨 와 있습니다. 접수 절차 없이 시료를 책상에 두고 가며 급하니 먼저 찍어 달라고 합니다. 접수대에는 이미 사흘 기다린 의뢰가 있습니다.',
+      choices: [
+        { label: '접수 절차를 밟아 달라고 말하고 순서대로 찍는다', fx: { hp: -2, req: -2 },
+          out: [{ p: 0.6, fx: { crew: 2 }, news: '조원들이 순서를 지킨 일을 좋게 말해 주었습니다.' }, { p: 0.4, fx: { req: -4 }, news: '서운하다는 말이 다른 부서에까지 돌았습니다.' }] },
+        { label: '이번만 먼저 찍고 접수는 나중에 맞춘다', fx: { hp: -4, req: 4 },
+          out: [{ p: 0.6, fx: {}, news: '접수 기록은 나중에 날짜를 맞춰 정리했습니다.' }, { p: 0.4, fx: { crew: -4 }, news: '접수 기록과 찍은 순서가 달라 조원이 이유를 물었습니다.' }] },
+        { label: '{p:leader}께 상황을 말씀드리고 급한 의뢰를 받는 방법을 정해 달라고 한다', fx: { hp: -1, crew: 1 },
+          out: [{ p: 0.7, fx: { req: 1 }, news: '접수대에 급한 의뢰를 적는 칸이 생겼습니다.' }, { p: 0.3, fx: { req: -3 }, news: '지금은 규정이 없으니 순서대로 하라는 답이었습니다.' }] }
+      ] },
+    /* 시작 조건: 사는 곳 */
+    { id: 'st_dorm', year: 1, week: 40, tag: '인수인계', vfix: true, cond: SW('life', 'dorm'),
+      title: '쉬는 날의 일 이야기',
+      text: '기숙사 복도에서 다음 조 사람들이 휴무 날에도 시편 이야기를 물어봅니다. 같이 지내니 좋지만 쉬는 날에도 일을 머리에 두게 됩니다. 어제는 밤 열 시에 홀더 위치를 묻는 전화가 왔습니다.',
+      choices: [
+        { label: '질문이 오면 바로 답해 준다', fx: { hp: -4, crew: 4 } },
+        { label: '휴무 날은 일지에 적은 것만 답하겠다고 말한다', fx: { hp: -1, crew: -2 },
+          out: [{ p: 0.6, fx: {}, news: '일지를 보면 답이 있다는 것을 다들 알게 되었습니다.' }, { p: 0.4, fx: { crew: -3 }, news: '서운하다는 말이 조원들 사이에 돌았습니다.' }] },
+        { label: '자주 묻는 것을 한 장으로 정리해 복도 게시판에 붙인다', fx: { hp: -5, crew: 2 }, flag: 'boardUp', note: '이후 인수인계 일지가 덜 힘들어짐',
+          out: [{ p: 0.6, fx: { crew: 3, req: 1 }, news: '게시판이 조원들이 자주 보는 자료가 되었습니다.' }, { p: 0.4, fx: {}, news: '게시판을 보지 않고 계속 물어보는 사람이 있었습니다.' }] }
+      ] },
+    { id: 'st_home', year: 1, week: 40, tag: '교대', vfix: true, cond: SW('life', 'home'),
+      title: '야간조 끝난 아침의 첫차',
+      text: '부모님 집에서 다니니 야간조가 끝나고 첫차까지 한 시간을 기다려야 합니다. 휴게실에서 눈을 붙이고 갈 수도 있고, 회사 앞에서 집에 가는 조원 차를 얻어 탈 수도 있습니다. 오늘은 낮에 자격증 공부 시간을 잡아 두었습니다.',
+      choices: [
+        { label: '휴게실에서 한 시간 자고 첫차를 탄다', fx: { hp: -2 }, flag: 'napHabit', note: '이후 쉬는 날 체력이 조금 더 빨리 돌아옴',
+          out: [{ p: 0.6, fx: { hp: 3 }, news: '버스에서는 덜 졸았습니다.' }, { p: 0.4, fx: { hp: -3 }, news: '휴게실이 시끄러워 잠을 거의 못 잤습니다.' }] },
+        { label: '집에 가는 조원 차를 얻어 타고 먼저 간다', fx: { hp: 1, crew: 1 },
+          out: [{ p: 0.6, fx: { crew: 2 }, news: '차 안에서 다음 조 이야기를 들었습니다.' }, { p: 0.4, fx: { crew: -2 }, news: '돌아오는 날에는 태워 줄 사람이 없었습니다.' }] },
+        { label: '회사 근처 찜질방에서 자고 낮에 공부한다', fx: { coin: -2, hp: 4, skill: 1 } }
+      ] },
+    { id: 'st_study', year: 1, week: 40, tag: '진학', vfix: true, cond: SW('life', 'study'),
+      title: '모의시험 날과 야간조',
+      text: '재직자 전형 준비 모의시험이 이번 주 토요일입니다. 금요일은 야간조이고 아침에 끝나면 곧바로 시험장에 가야 합니다. 시험 결과는 원서를 낼지 정하는 데 참고합니다.',
+      choices: [
+        { label: '금요일 야간조를 {p:mate}과 바꿔 쉬고 시험을 본다', fx: { hp: -1, crew: -2 },
+          out: [{ p: 0.6, fx: { skill: 1 }, news: '쉬고 본 시험은 풀이가 끝까지 이어졌습니다.' }, { p: 0.4, fx: { crew: -2 }, news: '{p:mate}도 그 주에 일이 있어 바꿔 준 것을 두고 말이 나왔습니다.' }] },
+        { label: '야간조를 서고 그대로 시험을 본다', fx: { hp: -8, skill: 1 },
+          out: [{ p: 0.5, fx: { skill: 2 }, news: '졸린 채로 푼 시험인데 점수는 평소만큼 나왔습니다.' }, { p: 0.5, fx: { hp: -4 }, news: '뒷부분은 풀지 못하고 졸았습니다.' }] },
+        { label: '이번 모의시험은 건너뛰고 다음 시험을 본다', fx: { hp: 2, skill: -2 } }
+      ] },
+    /* 시작 조건: 처음 맡은 사수 */
+    { id: 'st_strict', year: 1, week: 43, tag: '시편 가공', vfix: true, cond: SW('mate', 'strict'),
+      title: '세 번째로 돌아온 시편',
+      text: '사수가 내가 깎은 시편을 세 번째 돌려줍니다. 두께는 기준 안인데 가장자리가 고르지 않다고 합니다. 오늘 안에 사진을 찍어야 하는 의뢰입니다.',
+      choices: [
+        { label: '다시 깎는다', fx: { hp: -6, skill: 3 }, flag: 'edgeEye', note: '이후 시편을 다시 깎는 일이 조금 줄어듦' },
+        { label: '기준이 어디까지인지 손으로 보여 달라고 부탁한다', fx: { hp: -2, crew: -2, skill: 1 },
+          out: [{ p: 0.6, fx: { skill: 2 }, news: '가장자리를 보는 위치를 배웠습니다.' }, { p: 0.4, fx: { crew: -3 }, news: '일하면서 배우는 것이라는 말만 들었습니다.' }] },
+        { label: '이대로 두고 의뢰 부서에 가장자리 상태를 적어 보낸다', fx: { hp: -1 },
+          out: [{ p: 0.5, fx: { req: 2 }, news: '의뢰 부서가 그 상태로도 괜찮다고 답했습니다.' }, { p: 0.5, fx: { req: -5, crew: -3 }, news: '사수가 확인하기 전에 보낸 것을 지적받았습니다.' }] }
+      ] },
+    { id: 'st_kind', year: 1, week: 43, tag: '인수인계', vfix: true, cond: SW('mate', 'kind'),
+      title: '대신 써 준 일지',
+      text: '사수가 바빠 보이는 나를 대신해 일지 한 칸을 써 주겠다고 합니다. 편하지만 내가 확인하지 않은 숫자가 들어갈 수 있습니다. 다음 조가 이 일지를 보고 장비를 씁니다.',
+      choices: [
+        { label: '고맙다고 하고 맡긴다', fx: { hp: 1, crew: 3 },
+          out: [{ p: 0.5, fx: {}, news: '일지는 문제없이 다음 조로 넘어갔습니다.' }, { p: 0.5, fx: { crew: -8, req: -3 }, news: '일지 값이 달라 다음 조가 장비를 다시 맞췄습니다.' }] },
+        { label: '내가 쓰고 사수에게 확인만 부탁한다', fx: { hp: -3, skill: 1 } },
+        { label: '일지 양식에 값을 적은 사람 이름 칸을 넣자고 제안한다', fx: { hp: -4, crew: 1 },
+          out: [{ p: 0.5, fx: { crew: 3 }, news: '이름 칸이 생겨 값이 이상할 때 누구에게 물을지 분명해졌습니다.' }, { p: 0.5, fx: { crew: -2 }, news: '감시하는 것 같다는 말이 나왔습니다.' }] }
+      ] },
+    { id: 'st_shift', year: 1, week: 43, tag: '접수 순서', vfix: true, cond: SW('mate', 'shift'),
+      title: '바뀐 조장의 지시',
+      text: '새로 온 {p:leader}이 전 조장과 다른 순서로 시편을 받으라고 합니다. 전 조장 때 정한 방식으로 이미 의뢰 부서와 약속한 일정이 있습니다. 두 방식이 섞이면 접수 기록이 어긋납니다.',
+      choices: [
+        { label: '새 방식으로 모두 바꾸고 의뢰 부서에는 일정이 달라질 수 있다고 알린다', fx: { hp: -4, crew: 3, req: -2 } },
+        { label: '약속한 건은 전 방식으로 끝내고 새로 받는 건부터 새 방식으로 한다', fx: { hp: -6, req: 2 },
+          out: [{ p: 0.6, fx: { crew: 1 }, news: '약속한 일정은 지켰고 새 건부터 새 방식으로 받았습니다.' }, { p: 0.4, fx: { crew: -3 }, news: '두 방식을 따로 적어야 해 일지가 길어졌습니다.' }] },
+        { label: '두 방식을 한 장에 비교해 {p:leader}과 같이 정한다', fx: { hp: -5, crew: 1 },
+          out: [{ p: 0.6, fx: { crew: 3 }, news: '비교표를 보고 두 방식을 합치기로 했습니다.' }, { p: 0.4, fx: { crew: -2 }, news: '지금은 새 방식으로 하라고 하셨습니다.' }] }
+      ] },
+
+    /* 줄기 1 · 점검(maintday) — 갈래 A: 점검을 건너뜀(skipMaint → vacwarn → maintLog) */
+    { id: 'maintLog', year: 7, week: 33, tag: '장비 점검', vfix: true, cond: function (S) { return !!S.flags.skipMaint; },
+      title: '점검 기록의 빈 칸',
+      text: '분기 설비 감사에서 현미경 점검 기록을 보자고 합니다. 점검을 건너뛴 날의 칸이 비어 있고, 그 뒤로 진공 수치가 올라간 일지는 남아 있습니다. 기록은 제출 전에 정리할 수 있습니다.',
+      alt: [{ when: function (S) { return CI('vacwarn')(S) === 0; }, text: '분기 설비 감사에서 현미경 점검 기록을 보자고 합니다. 점검을 건너뛴 날의 칸이 비어 있고, 그 뒤로 진공 수치가 올라 점검을 요청한 기록은 남아 있습니다. 기록은 제출 전에 정리할 수 있습니다.' }],
+      choices: [
+        { label: '빈 칸에 건너뛴 이유를 적고 이후 점검한 날짜를 이어서 적는다', fx: { hp: -3, crew: 1 },
+          out: [{ p: 0.7, fx: { req: 1 }, news: '기록이 이어져 있다고 확인되었습니다.' }, { p: 0.3, fx: { req: -3 }, news: '급한 의뢰 때문에 건너뛴 것을 지적받았습니다.' }] },
+        { label: '기록은 있는 그대로 내고 점검 일정표를 새로 만들어 장비 담당에게 건넨다', fx: { hp: -5, crew: 2 },
+          out: [{ p: 0.6, fx: { crew: 3 }, news: '일정표가 분석실 장비 전체에 쓰이게 되었습니다.' }, { p: 0.4, fx: { crew: -2 }, news: '장비 담당이 이미 있는 양식이라며 난색을 보였습니다.' }] },
+        { label: '기억나는 대로 점검한 것으로 채운다', fx: { req: 1 },
+          out: [{ p: 0.4, fx: {}, news: '그대로 넘어갔습니다.' }, { p: 0.6, delay: 8, fx: { req: -10, crew: -6, hp: -6 }, news: '장비 로그와 맞지 않아 기록 수정 경위서를 썼습니다.' }] }
+      ] },
+    /* 줄기 1 · 갈래 B: 점검을 함(maintDone → pumpPlan → maintShare) */
+    { id: 'pumpPlan', year: 5, week: 17, tag: '장비 점검', vfix: true, cond: function (S) { return !!S.flags.maintDone && !S.flags.skipMaint; },
+      title: '다음 달에 바꿀 펌프 소모품',
+      text: '지난 점검 때 알려 둔 펌프 소모품 교체 시기가 다음 달입니다. 장비 담당은 부품이 아직 들어오지 않았다고 하고, 개발 부서는 그달에 큰 시료 묶음을 맡길 예정입니다.',
+      choices: [
+        { label: '교체 날짜를 의뢰 일정표에 먼저 올리고 개발 부서와 일정을 맞춘다', fx: { hp: -3, req: -2 },
+          out: [{ p: 0.7, fx: { req: 3, crew: 1 }, news: '교체 날에 맞춰 시료 묶음이 두 번에 나뉘어 들어왔습니다.' }, { p: 0.3, fx: { req: -3 }, news: '개발 부서가 일정을 바꾸기 어렵다고 했습니다.' }] },
+        { label: '교체를 한 달 미루고 그동안 진공 수치를 매일 적는다', fx: { hp: -4, req: 2 },
+          out: [{ p: 0.5, fx: {}, news: '수치가 안정적이어서 한 달을 넘겼습니다.' }, { p: 0.5, fx: { hp: -5, req: -4 }, news: '수치가 올라 교체를 서두르게 되었고 의뢰가 이틀 밀렸습니다.' }] },
+        { label: '재고를 확인해 대체 부품을 직접 요청한다', fx: { hp: -5, skill: 1 },
+          out: [{ p: 0.6, fx: { crew: 2 }, news: '대체 부품이 와서 교체 날짜를 지켰습니다.' }, { p: 0.4, fx: { crew: -2 }, news: '장비 담당이 구매는 자기 일이라며 불편해했습니다.' }] }
+      ] },
+    { id: 'maintShare', year: 10, week: 33, tag: '장비 점검', vfix: true, cond: function (S) { return !!S.flags.maintDone && !S.flags.skipMaint; },
+      title: '현미경마다 다른 점검 방식',
+      text: '분석실 현미경 세 대의 점검 방식이 서로 다릅니다. {p:leader}이 분석실 공통 점검표를 만들어 보라고 하십니다. 장비마다 담당 조원이 따로 있습니다.',
+      choices: [
+        { label: '내가 쓰던 점검표를 기본으로 해서 세 대에 맞게 고친다', fx: { hp: -6, crew: -1 },
+          out: [{ p: 0.6, fx: { req: 2, crew: 2 }, news: '점검표가 세 대에 같이 쓰이게 되었습니다.' }, { p: 0.4, fx: { crew: -3 }, news: '자기 장비 방식을 바꾸기 싫다는 조원이 있었습니다.' }] },
+        { label: '장비마다 담당 조원이 점검표를 정하게 하고 공통 항목만 맞춘다', fx: { hp: -3, crew: 2 },
+          out: [{ p: 0.6, fx: {}, news: '공통 항목 열 개가 정해졌습니다.' }, { p: 0.4, fx: { req: -6 }, news: '장비마다 항목이 달라 감사 때 설명이 길어졌고 의뢰 부서가 기록을 믿기 어렵다고 했습니다.' }] },
+        { label: '제조사 설명서를 기준으로 처음부터 다시 정리한다', fx: { hp: -9, skill: 2 } }
+      ] },
+
+    /* 줄기 2 · 보고할 시야(expect) — 갈래 A: 닮은 시야만 보냄(pickedView → engineer → viewAudit) */
+    { id: 'viewAudit', year: 5, week: 22, tag: '보고', vfix: true, cond: function (S) { return !!S.flags.pickedView; },
+      title: '시야를 고른 기준',
+      text: '품질 부서가 두 해 전 보고서에서 어느 시야를 골랐는지 기준을 묻습니다. 일지에는 찍은 시야 번호가 일부만 남아 있습니다. {p:eng}도 같은 질문을 받았다고 합니다.',
+      choices: [
+        { label: '남은 번호를 모두 내고 고른 기준이 없었다고 적는다', fx: { hp: -3, req: -3 },
+          out: [{ p: 0.6, fx: { req: 2, crew: 1 }, news: '이후 보고서부터 시야 번호를 모두 적기로 정리되었습니다.' }, { p: 0.4, fx: { req: -3 }, news: '기준이 없었다는 점이 감사 의견으로 남았습니다.' }] },
+        { label: '{p:eng}과 같은 시편의 다른 시야를 다시 찍어 비교한다', fx: { hp: -8, skill: 2 },
+          out: [{ p: 0.6, fx: { req: 3 }, news: '다른 시야에서도 같은 결과가 나와 고른 시야가 대표라는 근거가 되었습니다.' }, { p: 0.4, fx: { req: -2 }, news: '시편이 이미 폐기되어 비교할 수 없었습니다.' }] },
+        { label: '그때 기준은 문서가 없었다고 하고 앞으로 쓸 기준 문서를 만들어 낸다', fx: { hp: -5, crew: 1 },
+          out: [{ p: 0.5, fx: { req: 2, crew: 2 }, news: '기준 문서가 분석실 양식이 되었습니다.' }, { p: 0.5, fx: { req: -2 }, news: '지난 일에 대한 답이 아니라는 지적을 받았습니다.' }] }
+      ] },
+    /* 줄기 2 · 갈래 B: 찍은 그대로 보냄(viewAll·viewCall → viewForm → viewShare) */
+    { id: 'viewForm', year: 4, week: 24, tag: '보고', vfix: true, cond: function (S) { return !S.flags.pickedView && !!(S.flags.viewAll || S.flags.viewCall); },
+      title: '보고서 양식에 넣을 한 칸',
+      text: '{p:eng}이 보고서 양식에 찍은 시야의 번호와 위치를 적는 칸을 넣자고 제안합니다. 칸이 늘면 사진 한 장을 보고하는 데 5분이 더 듭니다.',
+      alt: [{ when: function (S) { return !!S.flags.viewCall; }, text: '{p:eng}이 보고서 양식에 찍은 시야의 번호와 위치를 적는 칸을 넣자고 제안합니다. 예전에 전화로 같이 사진을 본 일이 계기가 되었다고 합니다. 칸이 늘면 사진 한 장을 보고하는 데 5분이 더 듭니다.' }],
+      choices: [
+        { label: '찬성하고 일지의 시야 번호와 같은 칸으로 맞춘다', fx: { hp: -4, req: 2 },
+          out: [{ p: 0.7, fx: { crew: 2 }, news: '일지와 보고서의 번호가 같아져 찾기가 쉬워졌습니다.' }, { p: 0.3, fx: { hp: -3 }, news: '번호를 맞추느라 보고가 늦어지는 날이 있었습니다.' }] },
+        { label: '필수 칸이 아니라 선택 칸으로 두자고 한다', fx: { hp: -1 },
+          out: [{ p: 0.5, fx: {}, news: '선택 칸으로 들어갔고 쓰는 사람은 일부였습니다.' }, { p: 0.5, fx: { req: -3 }, news: '칸이 비어 있는 보고서를 두고 다시 묻는 연락이 왔습니다.' }] },
+        { label: '시야 번호가 일지에서 보고서로 자동으로 넘어가는 방법을 찾아본다', fx: { hp: -7, skill: 2 },
+          out: [{ p: 0.5, fx: { req: 3, crew: 2 }, news: '번호를 옮겨 적는 일이 없어졌습니다.' }, { p: 0.5, fx: { hp: -3 }, news: '사내 시스템 사정으로 자동으로 되지 않았습니다.' }] }
+      ] },
+    { id: 'viewShare', year: 10, week: 13, tag: '후배', vfix: true, cond: function (S) { return !S.flags.pickedView && !!(S.flags.viewAll || S.flags.viewCall); },
+      title: '기대와 다른 사진을 든 후배',
+      text: '{p:junior}이 의뢰한 사람의 기대와 다른 사진을 들고 옵니다. 같은 시편의 다른 시야에는 기대와 비슷한 모양이 있습니다. 보고서는 내일까지입니다.',
+      choices: [
+        { label: '찍은 그대로 보내고 위치를 같이 적게 한다', fx: { hp: -2, crew: 2 },
+          out: [{ p: 0.6, fx: { req: 1 }, news: '의뢰한 사람이 위치 설명을 보고 이해했습니다.' }, { p: 0.4, fx: { req: -4 }, news: '다른 위치도 보고 싶다는 요청이 왔습니다.' }] },
+        { label: '{p:junior}과 같이 의뢰한 사람에게 전화해 사진을 보며 이유를 찾는다', fx: { hp: -5, crew: 3 },
+          out: [{ p: 0.7, fx: { req: 3, skill: 1 }, news: '전화로 같이 보고 원인을 정리했습니다.' }, { p: 0.3, fx: { req: -1 }, news: '통화가 길어졌지만 결론이 나지 않았습니다.' }] },
+        { label: '후배의 판단에 맡기고 보고서를 확인만 한다', fx: { hp: -1, crew: 1 },
+          out: [{ p: 0.5, fx: { crew: 3 }, news: '후배가 스스로 정리한 보고서가 무난히 나갔습니다.' }, { p: 0.5, fx: { req: -5, crew: -2 }, news: '다른 시야를 보여 달라는 연락이 와서 내가 다시 정리했습니다.' }] }
+      ] },
+
+    /* 줄기 3 · 갈륨 봉우리(eds) — 갈래 A: 한 줄로 적음(gaNote → edsAsk → oldrecord) 은 앞 창 그대로. 갈래 B·C 새 창 */
+    { id: 'gaFound', year: 4, week: 8, tag: '성분 분석', vfix: true, cond: function (S) { return !!S.flags.gaDropped; },
+      title: '표에 없던 갈륨',
+      text: '새 시편의 EDS에서도 갈륨 봉우리가 나왔다며 의뢰 부서가 첫 해 보고서를 다시 보자고 합니다. 그 보고서의 원소 표에는 갈륨이 없습니다. 그래프 원본은 아직 저장되어 있습니다.',
+      choices: [
+        { label: '그래프 원본을 열어 그때 갈륨 봉우리가 있었다고 사실대로 말한다', fx: { hp: -4, req: -3 },
+          out: [{ p: 0.6, fx: { req: 3, skill: 1 }, news: '원본을 보고 가공에서 묻은 것으로 정리했습니다.' }, { p: 0.4, fx: { req: -6 }, news: '그때 표에서 뺀 이유를 서면으로 달라고 했습니다.' }] },
+        { label: '그때는 의뢰서에 있는 원소 기준으로 정리했다고만 답한다', fx: { hp: -1 },
+          out: [{ p: 0.5, fx: {}, news: '더 묻지 않고 넘어갔습니다.' }, { p: 0.5, fx: { req: -8, crew: -4 }, news: '원본이 확인되어 답변이 불충분했다는 이야기가 나왔습니다.' }] },
+        { label: '같은 조건으로 시편을 새로 재서 비교 자료를 만들어 보낸다', fx: { hp: -8, skill: 2 },
+          out: [{ p: 0.6, fx: { req: 4 }, news: '비교 자료로 갈륨이 가공에서 온 것이라는 점이 확인되었습니다.' }, { p: 0.4, fx: { req: -2 }, news: '새 시편에서는 값이 달라 결론이 나지 않았습니다.' }] }
+      ] },
+    { id: 'gaProc', year: 4, week: 8, tag: '성분 분석', vfix: true, cond: function (S) { return !!S.flags.gaBase; },
+      title: '모든 EDS에 넣자는 바탕 비교',
+      text: '시편 옆 빈 곳을 재어 바탕값과 비교한 일이 알려져, 개발 부서가 EDS 의뢰마다 바탕 비교를 넣어 달라고 합니다. 한 건에 한 시간이 더 듭니다.',
+      choices: [
+        { label: '모든 EDS 의뢰에 넣는다', fx: { hp: -8, req: 3, skill: 1 } },
+        { label: '가공에서 묻을 수 있는 원소가 의심될 때만 넣는다', fx: { hp: -4, req: 1 },
+          out: [{ p: 0.6, fx: { req: 2 }, news: '필요한 건에서만 넣어 일정을 지켰습니다.' }, { p: 0.4, fx: { req: -4 }, news: '의심하지 않은 건에서 나중에 같은 원소가 나왔습니다.' }] },
+        { label: '바탕 비교 방법을 절차서 한 장으로 만들어 조에 나눈다', fx: { hp: -6, crew: 2 },
+          out: [{ p: 0.6, fx: { crew: 3, skill: 1 }, news: '절차서를 보고 조원들이 같은 방식으로 재기 시작했습니다.' }, { p: 0.4, fx: {}, news: '건마다 조건이 달라 절차서를 두 번 고쳤습니다.' }] }
+      ] }
+  );
+
+  /* 결말 글 조각: g = start(시작 조건) · choice(큰 선택) · stem(줄기) · person(사람) / 사정·목표 줄은 pack.js 가 만든다 */
+  function REL(id) { return function (S) { return (S.rel[id] || 0) >= 4 && !(S.vary && (S.vary.offP || []).indexOf(id) >= 0); }; }
+  function SEE(id, who) { return function (S) { return REL(who)(S) && !!S.chose && S.chose['a:' + id] !== undefined; }; }
+  function PK(id, arr) { return function (S) { var i = CI(id)(S); return arr[i] || ''; }; }
+  D.END_BITS = [
+    { g: 'start', id: 'special', when: SW('way', 'special'), text: '특성화고를 졸업하고 입사해 기초는 있었지만 조원들과 가까워지는 데는 시간이 걸렸습니다.' },
+    { g: 'start', id: 'general', when: SW('way', 'general'), text: '일반고를 졸업하고 입사해 첫 몇 해는 시편이 자주 틀어져 다시 깎는 일이 많았습니다.' },
+    { g: 'start', id: 'moved', when: SW('way', 'moved'), text: '다른 회사를 거쳐 들어와 의뢰 부서와는 처음부터 말이 통했지만 숙련은 새로 쌓았습니다.' },
+    { g: 'start', id: 'study', when: SW('life', 'study'), text: '진학을 준비하며 일해 야간조와 수업, 시험 날짜를 맞추는 일이 많았습니다.' },
+    { g: 'start', id: 'dorm', when: SW('life', 'dorm'), text: '회사 기숙사에서 지내며 조원들과 가까웠지만 쉬는 날에도 일 이야기가 이어졌습니다.' },
+    { g: 'choice', id: 'yoon', when: function (S) { return !!S.flags.coverYoon; }, text: '휴무 주에 {p:senior}의 부탁을 받아 대신 나간 일이 있었고, 그 일을 기억한 {p:senior}가 나중에 야간조 한 번을 대신 서 주었습니다.' },
+    { g: 'choice', id: 'secWarn', when: function (S) { return !!S.flags.securityWarn; }, text: '모니터 속 사진을 개인 휴대폰으로 찍었다가 보안 점검에서 경위서를 쓴 일이 있었습니다.' },
+    { g: 'choice', id: 'noPhoto', when: function (S) { return !!S.flags.noPhoto; }, text: '보안 점검에서 지적 사항이 없었던 덕에 의뢰 부서가 민감한 시료를 맡기기 시작했습니다.' },
+    { g: 'choice', id: 'sleep', when: function (S) { return !!S.flags.sleepFixed; }, text: '건강검진 뒤 야간조 횟수를 줄여 달라고 요청해 조정을 받았습니다.' },
+    { g: 'choice', id: 'handsOn', when: function (S) { return !!S.flags.handsOn; }, text: '자동 계측 장비가 들어왔을 때 직접 써 보며 손으로 잰 값과 비교한 표를 만들어 조원들과 나눴습니다.' },
+    { g: 'choice', id: 'leader', when: function (S) { return !!S.flags.leaderOffer; }, text: '조장 일을 맡은 뒤로 조원들이 휴무와 교대를 먼저 물었고, 제 시료를 찍는 시간은 그만큼 줄었습니다.' },
+    { g: 'choice', id: 'headhunt', when: function (S) { return !!S.flags.headhuntTalk; }, text: '장비 회사 담당자에게 들은 이야기가 사내 신입 교육 자료에 들어갔습니다.' },
+    { g: 'choice', id: 'enrolled', when: function (S) { return !!S.flags.enrolled; }, text: '재직자 전형에 원서를 내고 일과 수업을 같이 다녀 본 시기가 있었습니다.' },
+    { g: 'choice', id: 'cutLine', when: function (S) { return !!S.flags.cutLine && CH('queueBack')(S); }, text: '개발 팀장의 시료를 접수 순서보다 먼저 찍은 일이 몇 해 뒤 접수 기록으로 다시 거론되었습니다.' },
+    { g: 'stem', id: 'maintA', when: CH('maintLog'), text: PK('maintLog', ['건너뛴 점검의 이유를 적고 이후 점검 날짜를 이어서 기록으로 남겼습니다.', '점검을 건너뛴 일을 겪은 뒤 점검 일정표를 새로 만들어 장비 담당에게 넘겼습니다.', '점검을 건너뛴 기록을 기억으로 채웠다가 장비 로그와 맞지 않아 경위서를 썼습니다.']) },
+    { g: 'stem', id: 'maintB', when: function (S) { return CH('pumpPlan')(S) || CH('maintShare')(S); }, text: function (S) { var m = CI('maintShare')(S); return m !== undefined ? ['점검 때 나온 소모품 교체를 챙긴 일로 분석실 현미경 세 대의 공통 점검표를 내가 만들었습니다.', '점검 때 나온 소모품 교체를 챙긴 일로 장비마다 담당이 정하는 점검표의 공통 항목을 맞췄습니다.', '점검 때 나온 소모품 교체를 챙긴 일로 현미경 점검표를 제조사 설명서 기준으로 다시 정리했습니다.'][m] || '' : '점검 때 나온 펌프 소모품 교체 시기를 일정표에 올려 의뢰 일정과 맞췄습니다.'; } },
+    { g: 'stem', id: 'viewA', when: CH('viewAudit'), text: PK('viewAudit', ['닮은 시야만 골라 보냈던 보고서는 품질 부서의 질문을 받고 시야 번호를 모두 적는 쪽으로 정리했습니다.', '닮은 시야만 골라 보냈던 보고서는 같은 시편의 다른 시야를 다시 찍어 비교했습니다.', '닮은 시야만 골라 보냈던 보고서 뒤로 시야를 고르는 기준 문서를 만들어 냈습니다.']) },
+    { g: 'stem', id: 'viewB', when: CH('viewForm'), text: PK('viewForm', ['찍은 그대로 보내고 위치를 설명하던 방식이 보고서 양식의 시야 번호 칸으로 이어졌습니다.', '보고서 양식의 시야 번호 칸은 선택 칸으로 들어갔고 쓰는 사람은 일부였습니다.', '보고서의 시야 번호를 일지에서 자동으로 옮기는 방법을 알아본 일이 있었습니다.']) },
+    { g: 'stem', id: 'gaA', when: function (S) { return !!S.flags.gaNote && CH('edsAsk')(S); }, text: '첫 해 보고서에 갈륨 가능성을 한 줄 적어 둔 일이 몇 해 뒤 같은 조건의 시편을 다시 재는 데 쓰였습니다.' },
+    { g: 'stem', id: 'gaB', when: CH('gaFound'), text: PK('gaFound', ['첫 해 보고서에서 뺀 갈륨 봉우리는 몇 해 뒤 그래프 원본을 보이며 사실대로 설명했습니다.', '첫 해 보고서에서 갈륨을 뺀 일은 몇 해 뒤 의뢰 부서가 원본을 보게 되면서 다시 거론되었습니다.', '첫 해 보고서에서 뺀 갈륨은 몇 해 뒤 새 시편으로 다시 재서 비교 자료를 만들어 정리했습니다.']) },
+    { g: 'stem', id: 'gaC', when: CH('gaProc'), text: PK('gaProc', ['바탕값을 비교한 일을 계기로 모든 EDS 의뢰에 바탕 비교를 넣게 되었습니다.', '바탕값을 비교한 일을 계기로 가공에서 묻을 수 있는 원소가 의심될 때 바탕 비교를 넣었습니다.', '바탕값을 비교한 일을 계기로 비교 방법을 절차서 한 장으로 만들어 조에 나눴습니다.']) },
+    { g: 'person', id: 'leader', when: SEE('leader3', 'leader'), text: '{p:leader}이 교육 담당으로 옮기던 때 후임 조장 이야기를 나눴습니다.' },
+    { g: 'person', id: 'mate', when: SEE('jaemin3', 'jaemin'), text: '입사 날부터 같은 조였던 {p:mate}이 다른 라인으로 옮길 때 따로 인사를 했습니다.' },
+    { g: 'person', id: 'eng', when: SEE('seoyeon3', 'seoyeon'), text: '{p:eng}이 팀장이 되어 처음 분석실에 내려온 날 현미경 앞에서 같이 사진을 보았습니다.' },
+    { g: 'person', id: 'junior', when: SEE('minsu3', 'minsu'), text: '다른 라인으로 옮긴 {p:junior}은 책상 위 메모에 선배가 가르쳐 준 대로 한다고 적었습니다.' }
+  ];
+  /* 갈라지는 줄기에서 본 갈래(첫 화면 회차 줄) */
+  D.BRANCHES = [
+    { id: 'maintA', when: function (S) { return !!S.flags.skipMaint; } },
+    { id: 'maintB', when: function (S) { return !!S.flags.maintDone && !S.flags.skipMaint; } },
+    { id: 'viewA', when: function (S) { return !!S.flags.pickedView; } },
+    { id: 'viewB', when: function (S) { return !S.flags.pickedView && !!(S.flags.viewAll || S.flags.viewCall); } },
+    { id: 'gaA', when: function (S) { return !!S.flags.gaNote; } },
+    { id: 'gaB', when: function (S) { return !!S.flags.gaDropped; } },
+    { id: 'gaC', when: function (S) { return !!S.flags.gaBase; } }
+  ];
+
 
   /* ---------- 자격증 ---------- */
   D.CERTS = [
@@ -741,8 +983,8 @@
       text: '분기 보안 교육에서 지난 경위서 사례가 이름 없이 소개되었습니다. 조원들이 저를 알아보는 눈치였습니다.', fx: { crew: -2, hp: -1 } },
     { id: 'echoNoPhoto', year: 3, week: 8, echo: true, cond: function (S) { return !!S.flags.noPhoto; }, title: '보안 점검',
       text: '분기 보안 점검에서 제 자리는 지적 사항이 없었습니다. 의뢰 부서가 민감한 시료를 맡기기 시작합니다.', fx: { req: 2 } },
-    { id: 'echoYoon', year: 3, week: 12, echo: true, cond: function (S) { return !!S.flags.coverYoon; }, title: '윤 선배의 답례',
-      text: '윤 선배가 지난 휴무 주에 제가 나간 일을 기억하고 야간조 한 번을 대신 서 주었습니다.', fx: { hp: 5, crew: 2 } },
+    { id: 'echoYoon', year: 3, week: 12, echo: true, cond: function (S) { return !!S.flags.coverYoon; }, title: '선배의 답례',
+      text: '같은 조 선배가 지난 휴무 주에 제가 나간 일을 기억하고 야간조 한 번을 대신 서 주었습니다.', fx: { hp: 5, crew: 2 } },
     { id: 'echoLeaderJob', year: 10, week: 6, echo: true, cond: function (S) { return !!S.flags.leaderOffer; }, title: '조장 일',
       text: '조장 일을 맡은 뒤로 조원들이 휴무와 교대를 먼저 저에게 묻습니다. 제 시료는 그만큼 늦게 찍습니다.', fx: { crew: 2, hp: -1 } },
     { id: 'echoHeadTalk', year: 20, week: 6, echo: true, cond: function (S) { return S.path !== 'move' && !!S.flags.headhuntTalk; }, title: '장비 회사에서 들은 이야기',
@@ -751,7 +993,7 @@
       text: '몇 년 뒤에 이야기하자고 답했던 장비 회사 담당자가 안부 메일을 보냈습니다. 저는 지금 자리에서 할 일을 다시 정합니다.', fx: { skill: 1 } },
     { id: 'firstNight', year: 1, week: 3, text: '첫 야간조입니다. 새벽 세 시가 가장 길다는 말을 조장님에게 들었습니다.', fx: { hp: -6 }, spawn: ['handover'] },
     { id: 'firstSolo', year: 2, week: 5, text: '오늘은 옆에 선배가 없습니다. 의뢰서를 받아 시편을 깎고 사진까지 혼자 찍습니다.', fx: { hp: -5, skill: 2 }, spawn: ['urgent'] },
-    { id: 'junior', year: 4, week: 5, text: '신입 사원 정민수 씨가 같은 조에 배정되었습니다. 첫 주 사수가 저입니다.', fx: { hp: -3 }, spawn: ['safety', 'handover'] },
+    { id: 'junior', year: 4, week: 5, text: '신입 사원이 같은 조에 배정되었습니다. 첫 주 사수가 저입니다.', fx: { hp: -3 }, spawn: ['safety', 'handover'] },
     { id: 'newgen', year: 7, week: 10,
       real: '구조가 작아지고 3차원으로 복잡해질수록 시편을 얼마나 잘 깎느냐가 측정값의 정확도를 좌우합니다.',
       text: '새 세대 제품의 의뢰가 들어옵니다. 보아야 할 구조가 이전보다 작고 시편을 깎을 때 조금만 어긋나도 못 씁니다.', fx: { hp: -4 }, spawn: ['redo', 'redo', 'remeasure'] },
