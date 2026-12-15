@@ -5,6 +5,7 @@
   var isNode = typeof module !== 'undefined' && module.exports;
   var D = root.LECTURER_DATA || (isNode && require('./data.js'));
   var ENV = (isNode && process.env) || {};
+  var C0 = root.FPCore || (isNode && require('../engine/core.js'));
   /* 통장 손잡이: 강사료와 고정 지출에 곱하는 값(시험용 LEC_PAY·LEC_FIX 로 바꿔 본다) */
   var PAYK = +ENV.LEC_PAY || 1, PAYK2 = +ENV.LEC_PAY2 || 1, FIXK = +ENV.LEC_FIX || 1, TASKCOIN = ENV.LEC_TC === undefined ? 1 : +ENV.LEC_TC, SKIPK = ENV.LEC_SK === undefined ? 0.5 : +ENV.LEC_SK;
   var K = root.PACKKIT || (isNode && require('../engine/packkit.js'));
@@ -217,12 +218,18 @@
     var pe = pathEnd(S); if (pe && pe.title) return pe.title;
     if (S.rests.length >= 2) return TT.rest; if (S.res.stu >= 70) return TT.stu; if (S.res.req >= 70) return TT.req; if (!S.minusYears && S.coin >= 100) return TT.coin; if (S.res.skill >= 300) return TT.skill; return TT.even;
   };
+  /* v24: 결말 글 = 길 결말 첫 문장(뼈대) + 그 판에서 있었던 일(시작 조건·큰 선택·줄기·사람·올해 사정). 조각은 data.js D.END_BITS */
+  function endText(S, pe) {
+    var C1 = C0 || root.FPCore;
+    return K.endCompose(P, S, { bits: D.END_BITS || [], path: pe ? pe.text : '', fill: function (t) { return C1 ? C1.vFill(P, S, t) : t; },
+      who0: !S.minusYears ? T.endCoinHigh : '' });
+  }
   H.endInfo = function (S) {
     var pe = pathEnd(S), L = [], g = S.hist.filter(function (h) { return h.goal === 'ok'; }).length, n = S.hist.length;
-    if (!S.minusYears) L.push(T.endCoinHigh); else if (S.minusYears >= 3) L.push(T.endCoinLow);
+    if (S.minusYears >= 3) L.push(T.endCoinLow); // v24: 통장이 안 비었던 줄은 결말 글 사람 자리로 옮김
     if (S.rests.length === 1) L.push(T.endRest1); else if (S.rests.length >= 2) L.push(T.endRestN.replace('{n}', S.rests.length));
     if (g >= n * 0.7) L.push(T.endGoalsHigh); else if (g < n * 0.35) L.push(T.endGoalsLow);
-    return { head: T.endHead, text: pe ? pe.text : '', lines: L.slice(0, 2),
+    return { head: T.endHead, text: endText(S, pe), lines: L.slice(0, 2),
       rows: [[T.classesSum, S.cnt.classes + '회'], [T.venues, (S.cnt.venues || 1) + '곳'], [T.bank, r1(S.coin) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번'], [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']] };
   };
   H.top = function () { return ['hp', 'skill', 'req', 'stu']; };
@@ -284,7 +291,7 @@
   P.BAL.dlgMul = 2.4; P.BAL.dlgHp = [[P.STAGES[4].id, 1.4]];
   if (P.BAL.drift) P.BAL.drift.late = [[P.STAGES[Math.floor(P.STAGES.length / 2)].id, 0.05]];
   // v21: 판마다 달라지는 것(엔진 VARY). keep 은 pack 코드나 창 밖에서 쓰는 딜레마라 늘 나온다
-  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.45]], keep: ['taxmay'] };
+  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.45]], keep: ['taxmay', 'contract', 'cutrate', 'doublebook'] };
   P.T.startHead = '이번 판';
   P.START_AXES = [
     { id: 'way', name: '강사가 된 길', opts: [
@@ -312,6 +319,14 @@
     { id: 'trend', name: '새 수업이 유행한 해', text: '새 수업 분야가 인기를 끕니다. 강의력이 더 오르지만 수업 준비가 더 자주 옵니다.', mod: { gainMul: { skill: 1.15 }, rate: { prep: 1.2 } } }
   ];
   P.SCORE = { label: '진행한 수업', get: function (S) { return S.cnt.classes || 0; } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
+  P.CAST = {
+    manager: [{ name: '오 선생님' }, { name: '문 선생님' }, { name: '윤 선생님' }],
+    agency: [{ name: '한 실장님' }, { name: '전 실장님' }, { name: '백 실장님' }],
+    mate: [{ name: '하 강사님' }, { name: '서 강사님' }, { name: '도 강사님' }],
+    student: [{ name: '지안' }, { name: '다온' }, { name: '하온' }],
+    senior: [{ name: '강 선배' }, { name: '민 선배' }, { name: '진 선배' }]
+  };
+  P.BRANCHES = D.BRANCHES || null;
   root.LECTURER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

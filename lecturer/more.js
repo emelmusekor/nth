@@ -33,108 +33,108 @@
   ];
 
   M.PEOPLE = [
-    { id: 'oh', role: 'manager', name: '오 선생님', line: '처음 불러 준 학교의 방과후 담당. 시간표는 늘 하루 일찍 줍니다.' },
-    { id: 'harin', role: 'peer', name: '하린', line: '같이 시작한 강사 동료. 환승 시간표를 서로 돌려 봅니다.' },
-    { id: 'han', role: 'agency', name: '한 실장님', line: '업체 실장. 전화는 짧고 명함은 두껍습니다.' },
-    { id: 'seojun', role: 'learner', name: '서준', line: '맨 앞자리에 앉는 아이. 질문은 늘 세 개입니다.' }
+    { id: 'oh', role: 'manager', name: '{p:manager}', line: '처음 불러 준 학교의 방과후 담당. 시간표는 늘 하루 일찍 줍니다.' },
+    { id: 'harin', role: 'peer', name: '{p:mate}', line: '같이 시작한 강사 동료. 환승 시간표를 서로 돌려 봅니다.' },
+    { id: 'han', role: 'agency', name: '{p:agency}', line: '업체 실장. 전화는 짧고 명함은 두껍습니다.' },
+    { id: 'seojun', role: 'learner', name: '{p:student}', line: '맨 앞자리에 앉는 아이. 질문은 늘 세 개입니다.' }
   ];
 
   M.ARCS = [
-    /* 오 선생님 */
+    /* {p:manager} */
     { id: 'oh1', who: 'oh', stage: 'y1', week: 16, tag: '담당 선생님', title: '교실 열쇠', bubble: 'idea',
-      text: '오 선생님이 교실 열쇠를 내 손에 쥐여 줍니다. 수업 전에 와서 책상을 옮겨도 된다고 합니다.',
+      text: '{p:manager}이 교실 열쇠를 내 손에 쥐여 줍니다. 수업 전에 와서 책상을 옮겨도 된다고 합니다.',
       choices: [
         C('책상은 내가 옮긴다', { hp: -3, req: 2 }),
         C('열쇠를 감사히 받는다', { req: 1 }, null, { flag: 'ohKeep', lean: 'people' }),
         C('규칙을 여쭤본다', { hp: -1, req: 2, skill: 1 })
       ] },
     { id: 'oh2', who: 'oh', stage: 'y5', week: 11, tag: '담당 선생님', title: '전근 소식', bubble: 'cry',
-      text: '오 선생님이 다음 학기에 다른 학교로 옮긴다고 합니다. 새 담당 선생님이 누구일지는 아직 모릅니다.',
+      text: '{p:manager}이 다음 학기에 다른 학교로 옮긴다고 합니다. 새 담당 선생님이 누구일지는 아직 모릅니다.',
       choices: [
         C('인계 메일을 쓴다', { hp: -3, req: 3 }, null, { flag: 'ohMail' }),
         C('새 학교 소개 부탁', { hp: -2 }, [O(0.6, { req: 2, coin: 3 }, '새 학교 공고를 미리 알려 주었습니다.'), O(0.4, {}, '행정실을 먼저 거쳐야 한다고 합니다.')]),
         C('웃으며 보낸다', { hp: 1, req: 1 })
       ] },
     { id: 'oh3', who: 'oh', stage: 'y15', week: 29, tag: '담당 선생님', title: '복도에서 만난 교감', bubble: 'heart',
-      alt: [{ when: function (S) { return S.flags.ohMail; }, text: '교감이 된 오 선생님이 복도에서 먼저 손을 흔듭니다. 전근 때 보낸 인계 메일을 아직 갖고 있다고 합니다.' }],
-      photo: '오 선생님과 처음 만난 교실 앞',
-      text: '교감이 된 오 선생님이 복도에서 먼저 손을 흔듭니다. 처음 열쇠를 받던 날이 떠오릅니다.',
+      alt: [{ when: function (S) { return S.flags.ohMail; }, text: '교감이 된 {p:manager}이 복도에서 먼저 손을 흔듭니다. 전근 때 보낸 인계 메일을 아직 갖고 있다고 합니다.' }],
+      photo: '{p:manager}과 처음 만난 교실 앞',
+      text: '교감이 된 {p:manager}이 복도에서 먼저 손을 흔듭니다. 처음 열쇠를 받던 날이 떠오릅니다.',
       choices: [
         C('차 한 잔 하자고 한다', { hp: -1, coin: -2, req: 3 }),
         C('열쇠고리를 꺼내 보인다', { req: 2, stu: 1 }, null, { when: function (S) { return S.flags.ohKeep; } }),
         C('교실 이야기를 꺼낸다', { req: 2, stu: 1 }, null, { when: function (S) { return !S.flags.ohKeep; } }),
         C('인사만 하고 간다', { hp: 1, req: 1 })
       ] },
-    /* 하린 */
+    /* {p:mate} */
     { id: 'harin1', who: 'harin', stage: 'y2', week: 10, tag: '동료', title: '같은 공고 한 자리', bubble: 'sweat',
-      text: '하린도 이번 공고에 지원했다고 합니다. 모집은 한 자리입니다. 같이 시작한 사이라 말이 어렵습니다.',
+      text: '{p:mate}도 이번 공고에 지원했다고 합니다. 모집은 한 자리입니다. 같이 시작한 사이라 말이 어렵습니다.',
       choices: [
         C('서류를 서로 봐 준다', { hp: -3, req: 1 }, null, { flag: 'harinPaper', lean: 'people' }),
         C('말없이 각자 낸다', { hp: -1 }),
         C('다른 곳을 찾아본다', { hp: -4 }, [O(0.5, { coin: 3, req: 1 }, '다른 학교 공고에서 면접 연락이 왔습니다.'), O(0.5, {}, '공고가 이미 마감된 곳뿐이었습니다.')])
       ] },
-    { id: 'harin2', who: 'harin', stage: 'y7', week: 16, tag: '동료', title: '하린의 소식', bubble: 'ask',
-      alt: [{ when: function (S) { return S.flags.harinPaper; }, text: '하린이 업체 소속 강사로 들어간다고 합니다. 같은 공고에 서류를 봐 주던 때가 떠올라 모임에서 한참을 말없이 앉아 있었습니다.' }],
-      text: '하린이 업체 소속 강사로 들어간다고 합니다. 안정이 필요해서라고 합니다. 모임에서 한참을 말없이 앉아 있었습니다.',
+    { id: 'harin2', who: 'harin', stage: 'y7', week: 16, tag: '동료', title: '{p:mate}의 소식', bubble: 'ask',
+      alt: [{ when: function (S) { return S.flags.harinPaper; }, text: '{p:mate}이 업체 소속 강사로 들어간다고 합니다. 같은 공고에 서류를 봐 주던 때가 떠올라 모임에서 한참을 말없이 앉아 있었습니다.' }],
+      text: '{p:mate}이 업체 소속 강사로 들어간다고 합니다. 안정이 필요해서라고 합니다. 모임에서 한참을 말없이 앉아 있었습니다.',
       choices: [
         C('같이 밥을 먹는다', { coin: -2, hp: 1, req: 1 }),
-        C('업체 얘기를 묻는다', { hp: -2 }, [O(0.7, { req: 1, skill: 1 }, '정산 날짜와 수수료 구조를 알게 되었습니다.'), O(0.3, {}, '하린도 아직 잘 모른다며 웃었습니다.')]),
+        C('업체 얘기를 묻는다', { hp: -2 }, [O(0.7, { req: 1, skill: 1 }, '정산 날짜와 수수료 구조를 알게 되었습니다.'), O(0.3, {}, '{p:mate}도 아직 잘 모른다며 웃었습니다.')]),
         C('소식만 듣고 넘긴다', { hp: 1 })
       ] },
     { id: 'harin3', who: 'harin', stage: 'y20', week: 7, tag: '동료', title: '20번째 송년회', bubble: 'laugh',
-      alt: [{ when: function (S) { return S.flags.harinPaper; }, text: '강사 모임 송년회입니다. 하린이 첫 해 지원서를 들고 와 같이 웃습니다. 서로 서류를 봐 주고도 둘 다 이름 철자를 놓쳤습니다.' }],
-      photo: '하린과 모임 송년회에서 찍은 한 장',
-      text: '강사 모임 송년회입니다. 하린이 첫 해 지원서를 들고 와 같이 웃습니다. 둘 다 이름 철자가 틀려 있습니다.',
+      alt: [{ when: function (S) { return S.flags.harinPaper; }, text: '강사 모임 송년회입니다. {p:mate}이 첫 해 지원서를 들고 와 같이 웃습니다. 서로 서류를 봐 주고도 둘 다 이름 철자를 놓쳤습니다.' }],
+      photo: '{p:mate}과 모임 송년회에서 찍은 한 장',
+      text: '강사 모임 송년회입니다. {p:mate}이 첫 해 지원서를 들고 와 같이 웃습니다. 둘 다 이름 철자가 틀려 있습니다.',
       choices: [
         C('건배사를 한다', { hp: 1, stu: 2 }),
         C('옛 서류를 읽는다', { hp: -1, skill: 1, stu: 1 }),
         C('다음 모임을 약속한다', { req: 2, hp: 1 })
       ] },
-    /* 한 실장님 */
+    /* {p:agency} */
     { id: 'han1', who: 'han', stage: 'y3', week: 19, tag: '업체', title: '두꺼운 명함', bubble: 'note',
-      text: '한 실장님이 업체 소속 강사 연수에 와 보라고 합니다. 연수가 끝나면 학교 두 곳이 기다린다고 합니다.',
+      text: '{p:agency}이 업체 소속 강사 연수에 와 보라고 합니다. 연수가 끝나면 학교 두 곳이 기다린다고 합니다.',
       choices: [
         C('연수에 간다', { hp: -4, req: 2, skill: 1 }, null, { flag: 'hanTrain' }),
         C('조건부터 묻는다', { hp: -1 }, [O(0.6, { req: 1 }, '수수료와 정산일을 서류로 받았습니다.'), O(0.4, {}, '자세한 조건은 연수에서 알려 준다고 합니다.')]),
         C('직접 계약부터 한다', { hp: -2 })
       ] },
     { id: 'han2', who: 'han', stage: 'y10', week: 17, tag: '업체', title: '강사단 책임자', bubble: 'ask',
-      alt: [{ when: function (S) { return S.flags.hanTrain; }, text: '한 실장님이 지점을 낸다며 강사단 책임자를 맡아 달라고 합니다. 연수 때 만난 강사들도 몇 명 있다고 합니다. 수당은 있지만 강사들의 불만도 같이 받게 됩니다.' }],
-      text: '한 실장님이 지점을 낸다며 강사단 책임자를 맡아 달라고 합니다. 수당은 있지만 강사들의 불만도 같이 받게 됩니다.',
+      alt: [{ when: function (S) { return S.flags.hanTrain; }, text: '{p:agency}이 지점을 낸다며 강사단 책임자를 맡아 달라고 합니다. 연수 때 만난 강사들도 몇 명 있다고 합니다. 수당은 있지만 강사들의 불만도 같이 받게 됩니다.' }],
+      text: '{p:agency}이 지점을 낸다며 강사단 책임자를 맡아 달라고 합니다. 수당은 있지만 강사들의 불만도 같이 받게 됩니다.',
       choices: [
         C('맡는다', { hp: -5, req: 3, coin: 3 }, null, { flag: 'hanLead' }),
         C('수당 대신 일감 요청', { hp: -2 }, [O(0.5, { req: 2, coin: 4 }, '학교 두 곳의 수업을 더 받았습니다.'), O(0.5, { req: -1 }, '일감은 아직 정해진 것이 없다고 합니다.')]),
         C('정중히 거절한다', { req: -1, hp: 1 })
       ] },
     { id: 'han3', who: 'han', stage: 'y15', week: 19, tag: '업체', title: '명함 상자', bubble: 'heart',
-      alt: [{ when: function (S) { return S.flags.hanLead; }, text: '한 실장님이 업체를 정리한다며 명함 상자를 건넵니다. 15년 동안 거래한 학교 목록과 강사단 명단이 같이 들어 있습니다.' }],
-      photo: '한 실장님이 건넨 마지막 명함 상자',
-      text: '한 실장님이 업체를 정리한다며 명함 상자를 건넵니다. 15년 동안 거래한 학교 목록이 그 안에 있습니다.',
+      alt: [{ when: function (S) { return S.flags.hanLead; }, text: '{p:agency}이 업체를 정리한다며 명함 상자를 건넵니다. 15년 동안 거래한 학교 목록과 강사단 명단이 같이 들어 있습니다.' }],
+      photo: '{p:agency}이 건넨 마지막 명함 상자',
+      text: '{p:agency}이 업체를 정리한다며 명함 상자를 건넵니다. 15년 동안 거래한 학교 목록이 그 안에 있습니다.',
       choices: [
         C('목록을 받아 잇는다', { hp: -3, coin: 4, req: 2 }),
         C('고마웠다고 인사한다', { hp: 1, req: 2 }, null, { lean: 'people' }),
         C('강사단 명단을 이어 받는다', { hp: -3, stu: 2, skill: 1, req: 2 }, null, { when: function (S) { return S.flags.hanLead; } }),
         C('학교 몇 곳만 소개받는다', { hp: -3, stu: 2, skill: 1, req: 2 }, null, { when: function (S) { return !S.flags.hanLead; } })
       ] },
-    /* 서준 */
+    /* {p:student} */
     { id: 'seojun1', who: 'seojun', stage: 'y2', week: 33, tag: '수강생', title: '질문이 열 개', bubble: 'ask',
-      text: '서준이는 맨 앞자리에 앉아 매번 질문을 세 개씩 합니다. 오늘은 열 개입니다. 수업이 십 분 밀렸습니다.',
+      text: '{p:student}이는 맨 앞자리에 앉아 매번 질문을 세 개씩 합니다. 오늘은 열 개입니다. 수업이 십 분 밀렸습니다.',
       choices: [
         C('하나씩 답한다', { hp: -3, stu: 2 }),
         C('쉬는 시간에 답한다', { hp: -2, stu: 1 }),
         C('칠판에 질문 칸', { hp: -3, stu: 1, skill: 2 }, null, { flag: 'seoBoard' })
       ] },
-    { id: 'seojun2', who: 'seojun', stage: 'y7', week: 25, tag: '수강생', title: '고학년이 된 서준', bubble: 'idea',
-      alt: [{ when: function (S) { return S.flags.seoBoard; }, text: '서준이가 후배들 앞에서 설명을 도와줍니다. 칠판 질문 칸에 후배들의 질문을 대신 적어 주고 있습니다. 말투가 내 말투와 꼭 닮았습니다.' }],
-      text: '서준이가 후배들 앞에서 설명을 도와줍니다. 말투가 내 말투와 꼭 닮았습니다.',
+    { id: 'seojun2', who: 'seojun', stage: 'y7', week: 25, tag: '수강생', title: '고학년이 된 {p:student}', bubble: 'idea',
+      alt: [{ when: function (S) { return S.flags.seoBoard; }, text: '{p:student}이가 후배들 앞에서 설명을 도와줍니다. 칠판 질문 칸에 후배들의 질문을 대신 적어 주고 있습니다. 말투가 내 말투와 꼭 닮았습니다.' }],
+      text: '{p:student}이가 후배들 앞에서 설명을 도와줍니다. 말투가 내 말투와 꼭 닮았습니다.',
       choices: [
         C('조교 역할을 맡긴다', { hp: -1, stu: 3 }),
         C('웃으며 지켜본다', { hp: 1, stu: 2 }),
         C('말투를 슬쩍 고쳐 준다', { stu: 1, skill: 1 })
       ] },
     { id: 'seojun3', who: 'seojun', stage: 'y20', week: 19, tag: '수강생', title: '보조 강사 지원서', bubble: 'star',
-      photo: '서준이 보낸 보조 강사 지원서',
-      text: '서준이 대학생이 되어 보조 강사 지원서를 보냈습니다. 자기소개 칸에 첫 수업 때 맨 앞자리였다고 적었습니다.',
+      photo: '{p:student}이 보낸 보조 강사 지원서',
+      text: '{p:student}이 대학생이 되어 보조 강사 지원서를 보냈습니다. 자기소개 칸에 첫 수업 때 맨 앞자리였다고 적었습니다.',
       choices: [
         C('면접관을 자청한다', { hp: -3, stu: 3, req: 1 }),
         C('추천서를 써 준다', { hp: -2, stu: 2, req: 2 }, null, { lean: 'people' }),
