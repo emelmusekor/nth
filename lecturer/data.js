@@ -403,6 +403,18 @@
     y15: { text: '강의력 345', kind: 'res', id: 'skill', target: 345 },
     y20: { text: '담당자 신뢰 70', kind: 'res', id: 'req', target: 70 }
   };
+  /* v28 새 판의 올해 목표(옛 저장본은 위 GOALS + pack 의 GOAL_FIX). 고른 창이 움직이는 담당자 신뢰·강의력·통장을 번갈아 둔다 */
+  D.GOALS2 = {
+    y1: { text: '담당자 신뢰 85', kind: 'res', id: 'req', target: 85 },
+    y2: { text: '강의력 90', kind: 'res', id: 'skill', target: 90 },
+    y3: { text: '통장 130만 원 이상으로 해 넘기기', kind: 'coin', target: 130 },
+    y4: { text: '담당자 신뢰 90', kind: 'res', id: 'req', target: 90 },
+    y5: { text: '강의력 180', kind: 'res', id: 'skill', target: 180 },
+    y7: { text: '통장 190만 원 이상으로 해 넘기기', kind: 'coin', target: 190 },
+    y10: { text: '담당자 신뢰 90', kind: 'res', id: 'req', target: 90 },
+    y15: { text: '강의력 400', kind: 'res', id: 'skill', target: 400 },
+    y20: { text: '담당자 신뢰 95', kind: 'res', id: 'req', target: 95 }
+  };
 
   /* ---------- 현장의 딜레마 ---------- */
   /* fx: 바로 적용, out: 확률 갈래 [{p, fx, news, flag}], note: 결과 미리보기 끝에 붙는 한 줄 */

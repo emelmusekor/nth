@@ -134,7 +134,7 @@
 
   P.DILEMMAS.forEach(function (d) { if (d.cond === undefined) delete d.cond; });
   var H = P.hooks;
-  H.start = function (S) { S.coin = PAY.start || 0; S.cnt.venues = 1; };
+  H.start = function (S) { S.gv = 2; S.coin = PAY.start || 0; S.cnt.venues = 1; }; // v28 gv: 새 목표
   H.yearOpen = function (S) {
     S.yr.in = 0; S.yr.out = 0; S.yr.minCoin = S.coin; S.yrClasses = 0;
     if (S.si > 0) S.openLines.push([T.req, Math.round(S.res.req) + ' · ' + T.keepReq], [T.stu, Math.round(S.res.stu) + ' · ' + T.keepStu]);
@@ -276,6 +276,10 @@
     if (t !== undefined && t !== g.target) { g.text = g.text.replace(String(g.target), String(t)); g.target = t; }
     P.GOALS[k] = goalFrom(g);
   });
+  /* v28: 새 판(S.gv 2)은 GOALS2, 옛 저장본은 위 P.GOALS */
+  var G2 = {}; if (D.GOALS2) Object.keys(D.GOALS2).forEach(function (k) { var x = goalFrom(D.GOALS2[k]); x.key = D.GOALS2[k].kind === 'coin' ? 'coin' : D.GOALS2[k].id; G2[k] = x; });
+  P.goalFor = function (S, id) { return (S && S.gv && G2[id]) || P.GOALS[id] || null; };
+  H.goalWhy = function (S, info) { return K.goalWhy(S, info, { req: [T.req, ''], skill: [T.skill, ''], coin: ['통장', '만 원'] }); };
   P.yearTitle = function (st) { return st.year + T.year; };
   P.yearLabel = function (y) { return y + T.year; };
   /* 할 일마다 주인공이 걸어갈 자리(교구 챙기기는 집 상자 → 길 → 교실 문) */

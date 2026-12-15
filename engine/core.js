@@ -1135,7 +1135,7 @@
   /* v28: 해 끝 화면의 목표 줄 아래 한 줄. 고른 창이 올해 목표 수치를 얼마나 움직였는지(묶음 hooks.goalWhy 가 있으면 그것) */
   var GW_K = ['dilemma', 'event', 'pathEvent', 'low', 'arc', 'custom', 'day'];
   function goalWhy(P, S, g) {
-    var gw = S.yr.gw || { n: 0, by: {} }, ks = Object.keys(gw.by).filter(function (k) { return k && Math.abs(gw.by[k]) >= 0.5; }).sort(function (a, b) { return Math.abs(gw.by[b]) - Math.abs(gw.by[a]); });
+    var gw = S.yr.gw || { n: 0, by: {} }, up = gw.n >= 0, ks = Object.keys(gw.by).filter(function (k) { return k && (up ? gw.by[k] >= 0.5 : gw.by[k] <= -0.5); }).sort(function (a, b) { return up ? gw.by[b] - gw.by[a] : gw.by[a] - gw.by[b]; }); // 합과 같은 쪽으로 가장 크게 움직인 창
     var info = { ok: S.yr.goal === 'ok', n: gw.n, top: ks.slice(0, 2).map(function (k) { return [k, gw.by[k]]; }), goal: g };
     if (P.hooks.goalWhy) return P.hooks.goalWhy(S, info) || '';
     return '';

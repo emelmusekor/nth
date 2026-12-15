@@ -108,6 +108,21 @@
       .map(function (p) { return p.filter(Boolean).join(' '); }).filter(Boolean).join('\n');
   };
   K.slotKnow = function (id, name, text) { return { id: id, name: name, icon: 'flag', text: text, mod: { slots: 1 } }; };
+  /* v28: 해 끝 화면 목표 줄 아래 한 줄(엔진 hooks.goalWhy 에서 부름). info = 엔진 goalWhy 정보, M = { 수치키: [이름, 단위] }, 목표 객체에 key(수치키)가 있어야 함.
+     고른 창이 움직인 몫이 작으면(작음 = small, 기본 0.5) "일로 채웠습니다" / "모자란 …" 만 */
+  K.GW = { ok: '고른 창으로 {m} {n}', okTop: '고른 창으로 {m} {n} · 가장 큰 것 「{t}」 {d}', okNone: '고른 창과 상관없이 일로 채웠습니다',
+    fail: '모자란 {m} {gap}', failSome: '모자란 {m} {gap} · 고른 창으로 {n}', failTop: '모자란 {m} {gap} · 고른 창으로 {n}, 가장 큰 것 「{t}」 {d}' };
+  K.goalWhy = function (S, info, M, small) {
+    var g = info.goal, k = g && g.key, mu = k && M[k]; if (!mu) return '';
+    var com = function (v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+    var sg = function (v) { v = Math.round(v); return (v >= 0 ? '+' : '−') + com(Math.abs(v)) + mu[1]; };
+    var top = info.top[0], o = { m: mu[0], n: sg(info.n), t: top ? top[0] : '', d: top ? sg(top[1]) : '' };
+    var big = Math.abs(info.n) >= (small || 0.5), f = function (t) { return t.replace(/\{(\w+)\}/g, function (x, y) { return o[y] !== undefined ? o[y] : x; }); };
+    if (info.ok) return f(big ? (top ? K.GW.okTop : K.GW.ok) : K.GW.okNone);
+    var cur = 0; try { cur = g.cur(S); } catch (e) {}
+    o.gap = com(Math.max(1, Math.round(g.target - cur))) + mu[1];
+    return f(big ? (top ? K.GW.failTop : K.GW.failSome) : K.GW.fail);
+  };
   root.PACKKIT = K;
   if (typeof module !== 'undefined' && module.exports) module.exports = K;
 })(typeof window !== 'undefined' ? window : globalThis);
