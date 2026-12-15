@@ -247,13 +247,13 @@
   /* ---------- 학기 카드(중견 이후) ---------- */
   D.CARDS.push(
     { id: 'head', name: '부장 업무', icon: 'flag', cost: 1.5, from: 8,
-      gain: { perf: 0.25, bonus: 0.006 }, eff: '근무성적에 반영되고 보직교사 가산점이 월 0.027점(만점 2.0)씩 쌓입니다',
+      gain: { perf: 0.25, bonus: 0.006 }, eff: '근무성적에 반영되고 보직교사 가산점이 다달이 조금씩 쌓입니다',
       risk: '공문이 30% 늘고 교감과 동료 사이에서 조정할 일이 생깁니다' },
     { id: 'phd', name: '대학원 박사과정', icon: 'cap', cost: 1.8, from: 8,
       gain: { skill: 0.4 }, eff: '학기를 마칠 때마다 논문 진도가 쌓이고 박사를 마치면 연구 점수 +3입니다',
       risk: '계절제 수업과 논문 때문에 방학 회복이 줄어듭니다' },
     { id: 'nat', name: '전국 연구대회', icon: 'medal', cost: 1.7, from: 11, sem: 2,
-      gain: { skill: 0.4 }, eff: '시도 대회 입상 뒤 전국 대회에 나가고 전국 1등급이면 연구 점수 1.5입니다',
+      gain: { skill: 0.4 }, eff: '시도 대회 입상 뒤 전국 대회에 나가고 전국 1등급이면 연구 점수를 받습니다',
       risk: '같은 연구로는 대회 한 곳만 점수가 되고 입상하지 못하면 점수가 없습니다' },
     { id: 'mentor', name: '후배 멘토링', icon: 'team', cost: 0.9, from: 8,
       gain: { staff: 0.3, kid: 0.05 }, eff: '후배 신뢰가 10주에 +3 오르고 학교 일을 나눠 받기 쉬워집니다',
@@ -747,7 +747,7 @@
     { id: 'mentorlog', name: '후배 노트', icon: 'book', text: '후배 멘토링 카드의 동료 신뢰 상승이 1.5배가 됩니다.' },
     { id: 'reportform', name: '보고서 틀', icon: 'check', text: '연구대회와 연구학교 카드에 드는 체력이 25% 줄어듭니다.' },
     { id: 'lessonbank', name: '수업 은행', icon: 'board', text: '수업 준비에 드는 체력이 40% 줄어듭니다.' },
-    { id: 'weekendoff', name: '주말은 쉼', icon: 'rest', text: '학기 중 주마다 체력이 0.8 더 돌아옵니다.' },
+    { id: 'weekendoff', name: '주말은 쉼', icon: 'rest', text: '학기 중 5주에 체력이 4 더 돌아옵니다.' },
     { id: 'yearphoto', name: '학년말 단체 사진', icon: 'star', text: '이듬해 시작할 때 아이들 신뢰가 5 높게 시작합니다.' }
   );
 

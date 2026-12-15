@@ -18,14 +18,14 @@
   };
 
   M.SHOP = [
-    { id: 'plant', name: '책상 화분', price: 3, fromStage: 'y1', line: '물을 주는 일이 하루에 한 번 쉬는 시간입니다.', eff: '주마다 체력 +0.15', mod: { regen: 0.15 } },
+    { id: 'plant', name: '책상 화분', price: 3, fromStage: 'y1', line: '물을 주는 일이 하루에 한 번 쉬는 시간입니다.', eff: '7주에 체력 +1', mod: { regen: 0.15 } },
     { id: 'mug', name: '텀블러', price: 4, fromStage: 'y1', line: '수업 사이 목을 적시는 물 한 모금.', eff: '학부모·수강생 문의에 드는 체력 8% 줄어듦', mod: { cost: { ask: 0.92 } } },
     { id: 'planner', name: '벽 달력 일정표', price: 5, fromStage: 'y1', line: '학교마다 색깔 스티커를 붙여 놓았습니다.', eff: '담당자 연락 마감 +1주', mod: { dueTask: { contact: 1 } } },
     { id: 'shoes', name: '편한 구두', price: 9, fromStage: 'y2', line: '하루에 계단을 사백 칸 오르내립니다.', eff: '교구 챙기기·이동 일이 8% 덜 생김', mod: { rate: { gear: 0.92 } } },
     { id: 'cart', name: '접이식 수레', price: 14, fromStage: 'y2', line: '펼치면 교구 상자 세 개가 얌전히 앉습니다.', eff: '교구 챙기기·이동에 드는 체력 15% 줄어듦', mod: { cost: { gear: 0.85 } } },
     { id: 'sticker', name: '강의 평가 스티커판', price: 6, fromStage: 'y2', line: '수업 끝나고 별 하나씩 붙이고 나갑니다.', eff: '해 첫 주 수강생 반응 +4', mod: { start: { stu: 4 } } },
     { id: 'kit', name: '교구 상자 세트', price: 20, fromStage: 'y3', line: '칸마다 이름표가 붙은 제대로 된 상자.', eff: '수강생 반응 8주에 +1', mod: { gain: { stu: 0.12 } } },
-    { id: 'mic', name: '무선 마이크', price: 18, fromStage: 'y3', line: '뒷줄까지 닿는 목소리를 큰 힘 없이.', eff: '주마다 체력 +0.2', mod: { regen: 0.2 } },
+    { id: 'mic', name: '무선 마이크', price: 18, fromStage: 'y3', line: '뒷줄까지 닿는 목소리를 큰 힘 없이.', eff: '5주에 체력 +1', mod: { regen: 0.2 } },
     { id: 'carrier', name: '튼튼한 캐리어', price: 24, fromStage: 'y4', line: '계단 모서리에도 바퀴가 끄떡없습니다.', eff: '빨리 넘길 때 생기는 위험 15% 줄어듦', mod: { risk: 0.85 } },
     { id: 'laptop', name: '새 노트북', price: 36, fromStage: 'y5', line: '슬라이드가 한 번에 열리는 기쁨.', eff: '수업 준비에 드는 체력 10% 줄어듦', mod: { cost: { prep: 0.9 } } },
     { id: 'beam', name: '휴대용 빔', price: 32, fromStage: 'y7', line: '낡은 교실 벽도 스크린이 됩니다.', eff: '강의력 8주에 +1', mod: { gain: { skill: 0.12 } } },

@@ -17,12 +17,12 @@
   };
 
   M.SHOP = [
-    { id: 'succulent', name: '책상 다육이', price: 3, fromStage: 'y1', line: '물은 한 달에 한 번. 나보다 관리가 쉽습니다.', eff: '주마다 체력 +0.15', mod: { regen: 0.15 } },
+    { id: 'succulent', name: '책상 다육이', price: 3, fromStage: 'y1', line: '물은 한 달에 한 번. 나보다 관리가 쉽습니다.', eff: '7주에 체력 +1', mod: { regen: 0.15 } },
     { id: 'snack', name: '간식 상자', price: 5, fromStage: 'y1', line: '야간조 새벽 세 시에 손이 먼저 갑니다.', eff: '조원 신뢰 10주에 +1', mod: { gain: { crew: 0.1 } } },
-    { id: 'calendar', name: '교대 달력', price: 4, fromStage: 'y1', line: '다음 휴무 주에 동그라미를 쳐 둡니다.', eff: '야간조 주 체력 회복 +0.5', mod: { shiftRegen: { night: 0.5 } } },
+    { id: 'calendar', name: '교대 달력', price: 4, fromStage: 'y1', line: '다음 휴무 주에 동그라미를 쳐 둡니다.', eff: '야간조 주 두 번에 체력 회복 +1', mod: { shiftRegen: { night: 0.5 } } },
     { id: 'boots', name: '새 안전화', price: 10, fromStage: 'y2', line: '발이 편하면 안전 교육도 덜 졸립니다.', eff: '안전 교육에 드는 체력 10% 줄어듦', mod: { cost: { safety: 0.9 } } },
-    { id: 'pillow', name: '목베개', price: 6, fromStage: 'y2', line: '오후조 끝나고 지하철에서 쓰러지지 않게.', eff: '오후조 주 체력 회복 +0.4', mod: { shiftRegen: { aft: 0.4 } } },
-    { id: 'massager', name: '목 안마기', price: 18, fromStage: 'y3', line: '현미경 앞에서 굽은 목에게 주는 선물.', eff: '주마다 체력 +0.25', mod: { regen: 0.25 } },
+    { id: 'pillow', name: '목베개', price: 6, fromStage: 'y2', line: '오후조 끝나고 지하철에서 쓰러지지 않게.', eff: '오후조 주 5번에 체력 회복 +2', mod: { shiftRegen: { aft: 0.4 } } },
+    { id: 'massager', name: '목 안마기', price: 18, fromStage: 'y3', line: '현미경 앞에서 굽은 목에게 주는 선물.', eff: '4주에 체력 +1', mod: { regen: 0.25 } },
     { id: 'radio', name: '휴게 자리 라디오', price: 10, fromStage: 'y3', line: '주파수는 조원들이 투표로 정했습니다.', eff: '인수인계 일지에 드는 체력 10% 줄어듦', mod: { cost: { handover: 0.9 } } },
     { id: 'mini', name: '현미경 미니어처', price: 9, fromStage: 'y4', line: '책상 위에서 진짜 현미경을 올려다봅니다.', eff: '숙련 10주에 +1', mod: { gain: { skill: 0.1 } } },
     { id: 'crewphoto', name: '조 단체 사진', price: 7, fromStage: 'y4', line: '다들 방진복이라 누가 누군지 눈만 봅니다.', eff: '해 첫 주 조원 신뢰 +4', mod: { start: { crew: 4 } } },

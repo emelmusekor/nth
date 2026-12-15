@@ -354,7 +354,7 @@
     { id: 'invcard', name: '수사 공부', icon: 'book', cost: 0.6, from: 4, until: 6,
       gain: { inv: 1, skill: 0.2 }, eff: '수사 공부 주마다 +1(수사경과 시험에 들어감)', risk: '야간 근무 뒤에도 법 조문을 읽습니다' },
     { id: 'mentor', name: '후배 가르치기', icon: 'kid', cost: 0.55, from: 9,
-      gain: { team: 0.25, skill: 0.2 }, eff: '팀 신뢰 4주에 +1, 판단력 +0.2', risk: '내 기록은 퇴근 뒤에 씁니다' }
+      gain: { team: 0.25, skill: 0.2 }, eff: '팀 신뢰 4주에 +1, 판단력 5주에 +1', risk: '내 기록은 퇴근 뒤에 씁니다' }
   ];
 
   /* ---------- 근무 방식(2년차부터), 승진 방식(4년차부터) ---------- */
@@ -380,7 +380,7 @@
 
   /* ---------- 노하우 ---------- */
   D.KNOWHOW = [
-    { id: 'nightSleep', name: '야간 뒤 잠 규칙', icon: 'moon', text: '야간 근무 주에 체력이 0.6 더 돌아옵니다.', mod: { shiftRegen: { night: 0.6 } } },
+    { id: 'nightSleep', name: '야간 뒤 잠 규칙', icon: 'moon', text: '야간 근무 주 5번에 체력이 3 더 돌아옵니다.', mod: { shiftRegen: { night: 0.6 } } },
     { id: 'paperTpl', name: '보고서 틀', icon: 'doc', text: '기록·보고에 드는 체력이 30% 줄어듭니다.', mod: { cost: { paper: 0.7 } } },
     { id: 'radioFirst', name: '무전 먼저', icon: 'bell', text: '코드1 신고 마감이 1주 늘어납니다.', mod: { dueTask: { c1: 1 } } },
     { id: 'careOrder', name: '보호조치 순서', icon: 'moon', text: '주취자 신고에 드는 체력이 25% 줄어듭니다.', mod: { cost: { drunk: 0.75 } } },
@@ -390,7 +390,7 @@
     { id: 'memo', name: '인계 메모', icon: 'note', text: '빨리 처리한 일의 뒤탈과 다시 오는 신고가 25% 줄어듭니다.', mod: { risk: 0.75 } },
     { id: 'askTeam', name: '팀원에게 묻기', icon: 'team', text: '팀 신뢰가 8주에 1씩 올라갑니다.', mod: { gain: { team: 0.12 } } },
     { id: 'faces', name: '동네 얼굴 익히기', icon: 'heart', text: '시민 신뢰가 8주에 1씩 올라갑니다.', mod: { gain: { cit: 0.12 } } },
-    { id: 'restWhole', name: '휴무는 통째로', icon: 'sun', text: '휴무 주에 체력이 1.5 더 돌아옵니다.', mod: { shiftRegen: { rest: 1.5 } } },
+    { id: 'restWhole', name: '휴무는 통째로', icon: 'sun', text: '휴무 주 2번에 체력이 3 더 돌아옵니다.', mod: { shiftRegen: { rest: 1.5 } } },
     { id: 'trainPlan', name: '훈련 일정 묶기', icon: 'run', text: '교육·훈련 마감이 1주 늘어납니다.', mod: { dueTask: { train: 1 } } }
   ];
 
@@ -605,7 +605,7 @@
       text: '집에 아이가 태어났습니다. 팀은 이미 한 명이 비어 있고, 내가 육아휴직을 내면 남은 넷이 야간을 나눠 섭니다.',
       choices: [
         { label: '육아휴직을 낸다', fx: { hp: 20, team: -5 }, flag: 'parental', note: '다음 승진 한 해 늦음', lean: 'self' },
-        { label: '휴직을 미룬다', fx: { team: 3 }, flag: 'y_delayBaby', note: '올해 남은 기간 회복 −0.25', lean: 'team' },
+        { label: '휴직을 미룬다', fx: { team: 3 }, flag: 'y_delayBaby', note: '올해 남은 기간 4주에 회복 −1', lean: 'team' },
         { label: '내근을 신청한다', fx: { hp: 2 }, out: [{ p: 0.3, fx: { hp: 8 }, flag: 'babyInside', news: '내근이 받아들여져 저녁에 집에 갈 수 있게 되었습니다.' }, { p: 0.7, fx: { eval: -1 }, news: '내근 자리가 나지 않았습니다.' }], lean: 'perf' }
       ] },
     { id: 'p_parent', year: 4, week: 40, tag: '가족', cond: ONE,
@@ -692,7 +692,7 @@
       text: '같은 지구대에서 9년째입니다. 다른 경찰서로 옮길 기회가 왔습니다. 동네 골목과 단골 신고 집을 다 압니다.',
       choices: [
         { label: '옮긴다', fx: { hp: 5, cit: -8 }, flag: 'moved9', note: '새 구역 · 동네를 처음부터 익힘', lean: 'self' },
-        { label: '남는다', fx: { cit: 2 }, flag: 'y_stayLong', note: '올해 남은 기간 회복 −0.12', lean: 'cit' },
+        { label: '남는다', fx: { cit: 2 }, flag: 'y_stayLong', note: '올해 남은 기간 8주에 회복 −1', lean: 'cit' },
         { label: '남되 내년 순환을 미리 신청한다', fx: { eval: 2, team: -2 }, lean: 'perf' }
       ] },
     { id: 'p_mentor', year: 9, week: 42, tag: '사수',
@@ -740,7 +740,7 @@
       text: '우리 팀에 새 교대 체계 시범을 해 보자는 제안이 왔습니다. 쉬는 날은 늘지만 한 조의 인원이 줄어듭니다.',
       alt: [{ when: function (S) { return S.path === 'inv'; }, text: '우리 수사팀에 당직 체계를 바꿔 보자는 제안이 왔습니다. 쉬는 날은 늘지만 한 조의 인원이 줄어듭니다.' }],
       choices: [
-        { label: '시범에 참여한다', fx: { team: 2 }, flag: 'y_newShift', note: '휴무 회복 +1.2 · 신고 겹침 +', lean: 'self' },
+        { label: '시범에 참여한다', fx: { team: 2 }, flag: 'y_newShift', note: '휴무 주 5번에 회복 +6 · 신고 겹침 +', lean: 'self' },
         { label: '기존 체계를 유지한다', fx: { team: 1, eval: 1 }, lean: 'team' },
         { label: '팀원 의견을 모아 올린다', fx: { hp: -4, eval: 2 }, flag: 'shiftVote', lean: 'rule' }
       ] },
@@ -776,7 +776,7 @@
       title: '대체 인력 없는 휴직',
       text: '팀원 한 명이 육아휴직을 냅니다. 대체 인력은 오지 않습니다. 남은 팀원 넷이 근무표를 나눠야 합니다.',
       choices: [
-        { label: '승인하고 빈자리를 내가 메운다', fx: { team: 5 }, flag: 'y_fillIn', note: '올해 남은 기간 회복 −0.35', lean: 'team' },
+        { label: '승인하고 빈자리를 내가 메운다', fx: { team: 5 }, flag: 'y_fillIn', note: '올해 남은 기간 3주에 회복 −1', lean: 'team' },
         { label: '시기를 조정해 달라고 한다', fx: { team: -4, hp: 1 }, out: [{ p: 0.4, fx: {}, flag: 'leaveHurt', news: '그 팀원이 다른 부서로 옮기겠다고 했습니다.' }, { p: 0.6, fx: {} }], lean: 'perf' },
         { label: '승인하고 인력을 요청한다', fx: { hp: -2 }, out: [{ p: 0.3, fx: { team: 3 }, news: '석 달 뒤 대체 인력 한 명이 왔습니다.' }, { p: 0.7, fx: { team: -2 }, news: '인력 요청은 다음 인사 때로 밀렸습니다.' }], honest: true, lean: 'rule' }
       ] },
@@ -938,14 +938,14 @@
       { id: 'local', name: '지역 길', icon: 'room',
         gain: '누리지구대에 남습니다. 근무가 규칙적이고 동네를 압니다.',
         eff: '시민 신뢰·팀 신뢰가 15% 더 오름',
-        risk: '같은 신고가 반복되고, 주마다 회복 −0.15',
+        risk: '같은 신고가 반복되고, 7주에 회복 −1',
         need: null,
         mod: { gainMul: { cit: 1.15, team: 1.15 }, regen: -0.15 },
         events: [],
         ending: '6년차부터 같은 지구대에서 순찰팀을 지켰습니다.' },
       { id: 'riot', name: '기동 길', icon: 'flag',
         gain: '한결기동대로 갑니다. 팀이 단단하고 몸이 단련됩니다.',
-        eff: '팀 신뢰 20% 더 오름, 주마다 회복 +0.25',
+        eff: '팀 신뢰 20% 더 오름, 4주에 회복 +1',
         risk: '대기가 길고 비상근무가 잦습니다.',
         need: { text: '체력 70', hp: 70 },
         mod: { gainMul: { team: 1.2 }, regen: 0.25 },
@@ -992,7 +992,7 @@
       title: '떠나는 사람들',
       text: '수사 부서를 떠나는 사람이 늘었습니다. 옆자리 둘이 지구대로 돌아갔고 그 사건이 내게 왔습니다.',
       choices: [
-        { label: '남는다', fx: { skill: 3, hp: -3 }, flag: 'y_invStay', note: '올해 남은 기간 회복 −0.12', lean: 'rule' },
+        { label: '남는다', fx: { skill: 3, hp: -3 }, flag: 'y_invStay', note: '올해 남은 기간 8주에 회복 −1', lean: 'rule' },
         { label: '지구대로 돌아간다', fx: { hp: 10, eval: -3 }, toPath: 'local', note: '길이 지역 길로 바뀜', lean: 'self' },
         { label: '남는 대신 사건 재배당을 요구한다', fx: { team: -3, hp: 2 }, lean: 'team' }
       ] },

@@ -258,7 +258,7 @@
       gain: { rs: 0.7 }, eff: '연구력 10주에 +7',
       risk: '읽기만 길어지면 원고가 늦어집니다' },
     { id: 'write', name: '원고 쓰기', icon: 'doc', cost: 1.6, from: 1,
-      gain: { rs: 0.4, ms: 1 }, eff: '원고 진도 주마다 +1, 연구력 +0.4',
+      gain: { rs: 0.4, ms: 1 }, eff: '원고 진도 주마다 +1, 연구력 5주에 +2',
       risk: '쓰는 동안 본업 마감과 부딪히면 체력이 더 듭니다' },
     { id: 'class', name: '수업 듣기', icon: 'cap', cost: 1.4, from: 1, course: true,
       gain: { rs: 0.5, adv: 0.1 }, eff: '연구력 2주에 +1, 학점이 쌓입니다',
@@ -325,14 +325,14 @@
     { id: 'abstract5', name: '초록 먼저 쓰기', icon: 'doc', text: '학회 초록에 드는 체력이 30% 줄어듭니다.' },
     { id: 'oneliner', name: '질문 한 줄 카드', icon: 'flag', text: '연구력이 5주에 1 더 오릅니다.' },
     { id: 'early', name: '메일은 미리 보고', icon: 'phone', text: '지도교수 메일의 마감이 1주 늘어납니다.' },
-    { id: 'clockout', name: '퇴근 후 90분만', icon: 'rest', text: '학기 중 주마다 체력이 0.6 더 돌아옵니다.' },
+    { id: 'clockout', name: '퇴근 후 90분만', icon: 'rest', text: '학기 중 5주에 체력이 3 더 돌아옵니다.' },
     { id: 'pilot', name: '예비 조사 먼저', icon: 'team', text: '설문·면담 자료 수집에서 빨리 넘길 때 생기는 위험이 절반이 됩니다.' },
     { id: 'logbook', name: '분석 기록장', icon: 'check', text: '재분석이 필요한 사건이 25% 덜 생깁니다.' },
     { id: 'vacplan', name: '방학 원고 계획', icon: 'sun', text: '방학 회복이 주마다 3 늘어납니다.' },
     { id: 'peer', name: '동료 읽기 모임', icon: 'team', text: '심사 판정에서 수정 후 게재가 나올 확률이 조금 오릅니다.' },
     { id: 'bossbrief', name: '팀장님께 먼저 말하기', icon: 'cert', text: '본업 마감이 겹칠 때 본업 신뢰가 덜 깎입니다.' },
     { id: 'template', name: '답변서 양식', icon: 'doc', text: '심사 답변서 마감이 1주 늘어납니다.' },
-    { id: 'walk', name: '점심 산책 20분', icon: 'star', text: '학기 중 주마다 체력이 0.4 더 돌아오고 본업 신뢰가 천천히 오릅니다.' }
+    { id: 'walk', name: '점심 산책 20분', icon: 'star', text: '학기 중 5주에 체력이 2 더 돌아오고 본업 신뢰가 천천히 오릅니다.' }
   ];
 
   /* ---------- 심사 판정 문구 ---------- */

@@ -28,14 +28,14 @@
   M.WALLET = { name: '통장', unit: '만 원', perYear: function (S) { var t = [120, 130, 140, 170, 180, 220, 240, 270, 300]; return t[Math.max(0, Math.min(t.length - 1, S.si | 0))]; }, note: '봉급에서 생활비를 빼고 남는 돈이 반기마다 들어옵니다.' };
 
   M.SHOP = [
-    { id: 'plant', name: '책상 화분', price: 5, fromStage: 'y1', line: '행정반 책상 모서리에 초록색 화분을 하나 놓았습니다.', eff: '주마다 체력 +0.15', mod: { regen: 0.15 } },
+    { id: 'plant', name: '책상 화분', price: 5, fromStage: 'y1', line: '행정반 책상 모서리에 초록색 화분을 하나 놓았습니다.', eff: '7주에 체력 +1', mod: { regen: 0.15 } },
     { id: 'mug', name: '큰 머그컵', price: 5, fromStage: 'y1', line: '보고서를 쓰는 동안 차가 오래 식지 않습니다.', eff: '행정·보고에 드는 체력 8% 줄어듦', mod: { cost: { paper: 0.92 } } },
     { id: 'kettle', name: '전기 주전자', price: 8, fromStage: 'y1', line: '면담하러 온 병사에게 따뜻한 차를 바로 내줄 수 있습니다.', eff: '면담에 드는 체력 10% 줄어듦', mod: { cost: { talk: 0.9 } } },
     { id: 'lamp', name: '책상 스탠드', price: 10, fromStage: 'y1', line: '밤에 보고서를 볼 때 눈이 덜 아픕니다.', eff: '행정·보고 마감 +1주', mod: { dueTask: { paper: 1 } } },
     { id: 'fan', name: '선풍기', price: 8, fromStage: 'y1', line: '여름 작업 뒤 땀을 식히는 용도로 행정반에 두었습니다.', eff: '작업·시설에 드는 체력 8% 줄어듦', mod: { cost: { work: 0.92 } } },
     { id: 'heater', name: '작은 난로', price: 12, fromStage: 'y2', line: '겨울 당직실 발밑이 따뜻해집니다.', eff: '당직에 드는 체력 10% 줄어듦', mod: { cost: { duty: 0.9 } } },
     { id: 'boots', name: '새 전투화', price: 15, fromStage: 'y2', line: '밑창이 새것이라 훈련장에서 덜 미끄러집니다.', eff: '교육훈련에 드는 체력 10% 줄어듦', mod: { cost: { drill: 0.9 } } },
-    { id: 'chair', name: '허리 받치는 의자', price: 40, fromStage: 'y3', line: '보고서를 세 시간 써도 허리가 버팁니다.', eff: '주마다 체력 +0.2', mod: { regen: 0.2 } },
+    { id: 'chair', name: '허리 받치는 의자', price: 40, fromStage: 'y3', line: '보고서를 세 시간 써도 허리가 버팁니다.', eff: '5주에 체력 +1', mod: { regen: 0.2 } },
     { id: 'bike', name: '출퇴근 자전거', price: 50, fromStage: 'y3', line: '관사에서 부대까지 자전거로 다닙니다.', eff: '집안일 10% 덜 생김', mod: { rate: { family: 0.9 } } },
     { id: 'coffee', name: '커피 메이커', price: 30, fromStage: 'y5', line: '야간 순찰 뒤 아침에도 정신이 듭니다.', eff: '빨리 넘길 때 생기는 위험 10% 줄어듦', mod: { risk: 0.9 } },
     { id: 'mat', name: '운동 매트와 덤벨', price: 25, fromStage: 'y5', line: '숙소 바닥에 매트를 깔고 퇴근 뒤 운동을 합니다.', eff: '해 첫 주 체력 +4', mod: { start: { hp: 4 } } },

@@ -33,18 +33,18 @@
   M.WALLET = { name: '통장', unit: '만 원', perYear: function (S) { var t = [110, 120, 140, 150, 180, 200, 230, 250, 280]; return t[Math.max(0, Math.min(t.length - 1, S.si | 0))]; }, note: '봉급에서 생활비를 빼고 남는 돈이 반기마다 들어옵니다.' };
 
   M.SHOP = [
-    { id: 'plant', name: '책상 화분', price: 5, fromStage: 'y1', line: '지구대 내 자리 모서리에 작은 화분을 하나 놓았습니다.', eff: '주마다 체력 +0.15', mod: { regen: 0.15 } },
+    { id: 'plant', name: '책상 화분', price: 5, fromStage: 'y1', line: '지구대 내 자리 모서리에 작은 화분을 하나 놓았습니다.', eff: '7주에 체력 +1', mod: { regen: 0.15 } },
     { id: 'mug', name: '큰 머그컵', price: 5, fromStage: 'y1', line: '보고서를 쓰는 동안 차가 오래 식지 않습니다.', eff: '기록·보고에 드는 체력 8% 줄어듦', mod: { cost: { paper: 0.92 } } },
     { id: 'kettle', name: '전기 주전자', price: 8, fromStage: 'y1', line: '민원실에 온 사람에게 따뜻한 물을 바로 내줄 수 있습니다.', eff: '민원·습득물에 드는 체력 10% 줄어듦', mod: { cost: { desk: 0.9 } } },
     { id: 'lamp', name: '책상 스탠드', price: 10, fromStage: 'y1', line: '밤에 보고서를 볼 때 눈이 덜 아픕니다.', eff: '기록·보고 마감 +1주', mod: { dueTask: { paper: 1 } } },
     { id: 'fan', name: '선풍기', price: 8, fromStage: 'y1', line: '여름 단속을 마치고 들어와 땀을 식히는 용도로 두었습니다.', eff: '교통에 드는 체력 8% 줄어듦', mod: { cost: { road: 0.92 } } },
-    { id: 'heater', name: '작은 난로', price: 12, fromStage: 'y2', line: '겨울 야간에 지구대 발밑이 따뜻해집니다.', eff: '야간 주 회복 +0.3', mod: { shiftRegen: { night: 0.3 } } },
+    { id: 'heater', name: '작은 난로', price: 12, fromStage: 'y2', line: '겨울 야간에 지구대 발밑이 따뜻해집니다.', eff: '야간 주 10번에 회복 +3', mod: { shiftRegen: { night: 0.3 } } },
     { id: 'shoes', name: '새 근무화', price: 15, fromStage: 'y2', line: '밑창이 새것이라 오래 서 있어도 발이 덜 아픕니다.', eff: '긴급 신고에 드는 체력 8% 줄어듦', mod: { cost: { c1: 0.92 } } },
-    { id: 'cushion', name: '허리 쿠션', price: 30, fromStage: 'y4', line: '순찰차 운전석에 쿠션을 깔았습니다.', eff: '주마다 체력 +0.2', mod: { regen: 0.2 } },
-    { id: 'bike', name: '출퇴근 자전거', price: 45, fromStage: 'y4', line: '집에서 지구대까지 자전거로 다닙니다.', eff: '비번 주 회복 +0.4', mod: { shiftRegen: { off: 0.4 } } },
+    { id: 'cushion', name: '허리 쿠션', price: 30, fromStage: 'y4', line: '순찰차 운전석에 쿠션을 깔았습니다.', eff: '5주에 체력 +1', mod: { regen: 0.2 } },
+    { id: 'bike', name: '출퇴근 자전거', price: 45, fromStage: 'y4', line: '집에서 지구대까지 자전거로 다닙니다.', eff: '비번 주 5번에 회복 +2', mod: { shiftRegen: { off: 0.4 } } },
     { id: 'coffee', name: '커피 메이커', price: 30, fromStage: 'y6', line: '야간 근무가 끝난 아침에도 정신이 듭니다.', eff: '빨리 넘길 때 생기는 위험 10% 줄어듦', mod: { risk: 0.9 } },
     { id: 'mat', name: '운동 매트와 아령', price: 25, fromStage: 'y6', line: '집 바닥에 매트를 깔고 퇴근 뒤 운동을 합니다.', eff: '해 첫 주 체력 +4', mod: { start: { hp: 4 } } },
-    { id: 'frame', name: '가족 사진 액자', price: 20, fromStage: 'y6', line: '책상 위에서 가족 사진이 나를 바라봅니다.', eff: '휴무 주 회복 +0.3', mod: { shiftRegen: { rest: 0.3 } } },
+    { id: 'frame', name: '가족 사진 액자', price: 20, fromStage: 'y6', line: '책상 위에서 가족 사진이 나를 바라봅니다.', eff: '휴무 주 10번에 회복 +3', mod: { shiftRegen: { rest: 0.3 } } },
     { id: 'shelf', name: '책장', price: 90, fromStage: 'y9', line: '법령집과 교육 자료를 칸마다 정리해 꽂았습니다.', eff: '교육·훈련 마감 +1주', mod: { dueTask: { train: 1 } } }
   ];
 

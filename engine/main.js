@@ -9,7 +9,7 @@
     done: '마쳤습니다', from: '에서', to: '로', slow: '일이 오면 1×로', auto: '자동', autoOn: '자동 켬', autoIn: '초 뒤 자동으로 고릅니다', readIn: '초 뒤 넘어갑니다 · 누르면 바로', pickTag: '고르기', lightTag: '자동으로 고름', goalTag: '목표', autoStop: '내가 고르기', terms: '용어 도감', termNew: '새 용어', termLocked: '아직 못 본 용어', nearLimit: '한계가 가깝습니다',
     navDeep: '기록', navBook: '도감', album: '사진첩', albumEmpty: '아직 찍은 사진이 없습니다.', shopHead: '가게', shopDone: '다 봤습니다',
     owned: '들임', locked2: '아직', relUp: '사이가 가까워졌습니다', relDown: '사이가 조금 멀어졌습니다', rel: '관계', people: '함께한 사람들',
-    prev: '앞', next: '뒤', deco: '방에 들인 것', wallet: '지갑' };
+    prev: '앞', next: '뒤', same: '그대로', runs: '끝낸 판', combos: '만난 조건', seenD: '만난 고민', paths: '가 본 길', ends: '본 칭호', sit: '올해 사정', deco: '방에 들인 것', wallet: '지갑' };
   var lastSp = 1, P, DEF, S, host, speed = 1, acc = 0, last = 0, sheet = null, pickBuf = null, sel = null, opts = {};
   var C = root.FPCore;
   // 소리 파일이 불리지 않아도 게임은 멈추지 않는다.
@@ -25,6 +25,22 @@
   function icon(n) { return UI.icon(ic(n)); }
   function save() { try { if (S && !S.ended) localStorage.setItem(P.save, JSON.stringify(S)); } catch (e) {} }
   function load() { try { var s = JSON.parse(localStorage.getItem(P.save) || 'null'); return s && s.v === 2 ? C.fix(P, s) : null; } catch (e) { return null; } }
+  /* v21: 회차 기록(모드마다): 끝낸 판 수, 만난 고민, 본 칭호, 가 본 길, 고른 시작 조건 */
+  function metaKey() { return 'jobtycoon.meta.' + P.id; }
+  function meta() { var z = { runs: 0, seen: {}, ends: {}, paths: {}, starts: {} }; try { var m = JSON.parse(localStorage.getItem(metaKey()) || 'null'); return m && typeof m === 'object' ? m : z; } catch (e) { return z; } }
+  function metaSave(m) { try { localStorage.setItem(metaKey(), JSON.stringify(m)); } catch (e) {} }
+  function metaSeen(end) {
+    if (!S || !S.vary) return; var m = meta(); m.seen = m.seen || {}; m.ends = m.ends || {}; m.paths = m.paths || {}; m.starts = m.starts || {};
+    Object.keys(S.fired || {}).forEach(function (k) { if (/^[dap]:/.test(k) && !(S.vary.drop[k] || (S.vary.dead || {})[k])) m.seen[k] = 1; });
+    if (end) { m.runs = (m.runs || 0) + 1; m.ends[end] = 1; if (S.path) m.paths[S.path] = 1; if (S.vary.start) m.starts[S.vary.start] = 1; }
+    metaSave(m);
+  }
+  function metaTotal() { var n = 0; (P.DILEMMAS || []).forEach(function (d) { if (d.stage !== 'never') n++; }); ((P.MORE && P.MORE.ARCS) || []).forEach(function () { n++; }); if (P.CROSS) P.CROSS.paths.forEach(function (p) { n += (p.events || []).length; }); return n; }
+  function metaLine() {
+    var m = meta(), seen = Object.keys(m.seen || {}).length; if (!m.runs && !seen && !m.combos) return '';
+    var paths = P.CROSS ? P.CROSS.paths.length : 0, cb = (P.START_AXES || []).reduce(function (a, ax) { return a * ax.opts.length; }, 1);
+    return '<div class="tmeta">' + [E.runs + ' ' + (m.runs || 0), E.seenD + ' ' + Math.min(seen, metaTotal()) + ' / ' + metaTotal(), paths ? E.paths + ' ' + Object.keys(m.paths || {}).length + ' / ' + paths : '', P.START_AXES ? E.combos + ' ' + Object.keys(m.combos || {}).length + ' / ' + cb : '', E.ends + ' ' + Object.keys(m.ends || {}).length].filter(Boolean).map(esc).join(' · ') + '</div>';
+  }
   function records() { try { return JSON.parse(localStorage.getItem('jobtycoon.records') || '[]'); } catch (e) { return []; } }
   function T(k) { return P.T[k] || ''; }
   function josa(w, j) { return root.PACKKIT ? PACKKIT.josa(w, j) : w + j; }
@@ -84,14 +100,15 @@
       '<div class="tb"><button class="btn pri" data-go="new">' + esc(T('start')) + '</button>' +
       (sv ? '<button class="btn dark" data-go="cont">' + esc(T('cont')) + '<small>' + esc(C.dateText(P, sv)) + '</small></button>' : '') + '</div>' +
       (rec.length ? '<div class="trec"><b>' + esc(T('records')) + '</b>' + rec.map(function (r) { return '<div>' + esc(r.title) + (r.date ? ' <small>' + esc(r.date) + '</small>' : '') + '</div>'; }).join('') + '</div>' : '') +
-      '<a class="back" href="' + (opts.home || '../index.html') + '">' + E.home + '</a></div>';
+      metaLine() + '<a class="back" href="' + (opts.home || '../index.html') + '">' + E.home + '</a></div>';
     $('full').className = 'on dim';
     top(); leftPanel(); newsBar(); glow();
   }
   function blankRes() { var r = {}; P.RES.forEach(function (x) { r[x.id] = x.start; }); return r; }
   function begin(cont) {
-    S = cont ? load() : C.newGame(P, (Date.now() & 0x7fffffff) | 1);
-    if (!S) S = C.newGame(P, (Date.now() & 0x7fffffff) | 1);
+    var m0 = meta(), mo = { runs: m0.runs || 0, last: m0.last }; // v21: 끝낸 판 수(조건 열기), 직전 판 조건 조합(다시 뽑지 않게)
+    S = cont ? load() : null;
+    if (!S) { S = C.newGame(P, (Date.now() & 0x7fffffff) | 1, mo); if (S.vary && S.vary.start) { m0.last = S.vary.start; m0.combos = m0.combos || {}; m0.combos[S.vary.start] = 1; metaSave(m0); } }
     $('full').className = ''; $('full').innerHTML = '';
     speed = 1; last = performance.now(); acc = 0;
     host.sigReady = false; host.shown = {};
@@ -143,9 +160,9 @@
     if (S.tasks.some(function (t) { return t.flash; })) { SFX.play('bad'); bub(hero(), Math.random() < 0.5 ? 'cry' : 'angry', 1400); }
     if (S.coinPops) { // 통장 모드: 들어온 돈과 나간 돈을 따로 띄운다
       var cp = S.coinPops; S.coinPops = null;
-      if (cp[0] > 0) { pop(hero(), '+' + C.r1(cp[0]), 'coin'); SFX.play('coin'); }
-      if (cp[1] < 0) setTimeout(function () { pop(hero(), '' + C.r1(cp[1]), 'coin'); }, 650);
-    } else if (S.coin > coin0) { pop(hero(), '+' + C.r1(S.coin - coin0), 'coin'); SFX.play('coin'); }
+      if (cp[0] > 0) { pop(hero(), '+' + Math.round(cp[0]), 'coin'); SFX.play('coin'); }
+      if (cp[1] < 0) setTimeout(function () { pop(hero(), '' + Math.round(cp[1]), 'coin'); }, 650);
+    } else if (S.coin > coin0) { pop(hero(), '+' + Math.round(S.coin - coin0), 'coin'); SFX.play('coin'); }
     if (hp1 < 25 && hp1 > 0 && !S.yr.lowWarn) { // 한계가 가까우면 한 번 1×로 돌아오고 알린다
       S.yr.lowWarn = 1; if (speed > 1) limBack = speed; speed = 1; acc = 0; limUntil = performance.now() + 5000; // 5초 동안 1×로 알리고 고른 배속으로 돌아간다
       S.news.unshift({ d: C.dateText(P, S), t: E.nearLimit, c: 'warn' }); SFX.play('bad');
@@ -246,7 +263,7 @@
       var c = C.find(P.CNT, id) || { name: id };
       return { id: id, icon: c.icon || 'star', label: c.name, val: (src.cnt[id] || 0), fmt: function (v) { return Math.round(v) + (c.unit || ''); } };
     }).map(function (s) { s.icon = ic(s.icon); return s; });
-    if (S && P.MORE && P.MORE.WALLET) stats.push({ id: 'coin', icon: 'hobong', label: P.MORE.WALLET.name || E.wallet, val: S.coin || 0, bad: P.coinMain && S.coin < 0, fmt: function (v) { var u = P.MORE.WALLET.unit || ''; return phone() ? Math.round(v) + u.replace(/\s*원$/, '') : C.r1(v) + u; } });
+    if (S && P.MORE && P.MORE.WALLET) stats.push({ id: 'coin', icon: 'hobong', label: P.MORE.WALLET.name || E.wallet, val: S.coin || 0, bad: P.coinMain && S.coin < 0, fmt: function (v) { var u = P.MORE.WALLET.unit || ''; return phone() ? Math.round(v) + u.replace(/\s*원$/, '') : Math.round(v) + u; } });
     var when = S ? whenText() : { text: P.TITLE.title };
     var tutNow = !S || C.tutOn(P, S);
     if (S && !tutNow && S.tasks.length && !S.fired.autoHint) { S.fired.autoHint = 1; autoBlink = performance.now() + 1700; } // 안내 뒤 첫 할 일이 오면 한 번 반짝
@@ -287,7 +304,7 @@
     var g = C.goalNow(P, S);
     if (g && !C.tutOn(P, S)) {
       var pct = Math.max(0, Math.min(1, g.cur / g.target));
-      nodes.push(UI.card({ cls: 'goalc', head: E.goalHead, html: '<p class="goal' + (g.state === 'ok' ? ' ok' : '') + '">' + esc(g.text) + (g.state === 'ok' ? ' · ' + E.goalOk : '') + '</p><div class="gbar"><i style="width:' + (g.state === 'ok' ? 100 : Math.round(pct * 100)) + '%"></i>' + (g.state === 'ok' ? '' : '<span>' + Math.round(Math.min(g.cur, g.target)) + ' / ' + g.target + '</span>') + '</div>' }));
+      nodes.push(UI.card({ cls: 'goalc', head: E.goalHead, html: '<p class="goal' + (g.state === 'ok' ? ' ok' : '') + '">' + esc(g.text) + (g.state === 'ok' ? ' · ' + E.goalOk : '') + '</p><div class="gbar"><i style="width:' + (g.state === 'ok' ? 100 : Math.round(pct * 100)) + '%"></i>' + (g.state === 'ok' ? '' : '<span>' + Math.round(Math.min(g.cur, g.target)) + ' / ' + g.target + '</span>') + '</div>' + (C.vSit && C.vSit(P, S) ? '<p class="sit">' + esc((T('sitHead') || E.sit) + ' · ' + C.vSit(P, S).name) + '</p>' : '') }));
     }
     if (S.sick) nodes.push(UI.card({ head: E.sickNow, what: S.sick + E.week }));
     if (S.cards.length) {
@@ -302,7 +319,7 @@
       var K = P.TASKS[t.k];
       var node = UI.task({ id: t.id, icon: ic(K.icon), kind: (C.goalTask && C.goalTask(P, S, t) ? E.goalTag + ' · ' : '') + (t.big ? T('bigTag') + ' · ' : '') + K.name, title: t.title, left: Math.max(0, (t.left + 1) / (t.due + 1)),
         weeks: t.over ? T('overdue') : Math.max(1, Math.ceil(t.left + 1)) + T('weeksLeft'), good: T('taskGood'), quick: T('taskQuick'),
-        goodCost: hpName() + ' −' + Math.abs(C.taskCost(P, S, t, 'good')), quickCost: hpName() + ' −' + Math.abs(C.taskCost(P, S, t, 'quick')) }); // 줄어드는 것이 체력임을 단추에 적는다
+        goodCost: costTxt(C.taskCost(P, S, t, 'good')), quickCost: costTxt(C.taskCost(P, S, t, 'quick')) }); // 줄어드는 것이 체력임을 단추에 적는다
       if (t.big) node.classList.add('big');
       if (t.over) { node.classList.add('over'); if (!shook[t.id]) { shook[t.id] = 1; node.classList.add('shake'); } }
       if (!S.fired.hint && nodes.filter(function (n) { return n.classList && n.classList.contains('task'); }).length === 0) {
@@ -575,7 +592,7 @@
   /* 사람 이야기: 딜레마와 같은 창에 이름·말풍선·관계 */
   VIEWS.arc = function (q) {
     var d = C.lookup(P, S, q), pp = C.person(P, d.who) || { name: '', role: '' }, rel = S.rel[d.who] === undefined ? 2 : S.rel[d.who];
-    var ch = d.choices.map(function (c) { return { label: c.label, pv: UI.pv(C.choicePreview(P, c)) }; });
+    var ch = d.choices.map(function (c) { return { label: c.label, pv: UI.pv(C.choicePreview(P, c)), off: c.off }; });
     var body = '<div class="who"><div class="face">' + esc(String(pp.name).slice(0, 1)) + '</div><div class="say"><span class="nm">' + esc(pp.name) + hearts(rel) + '</span>' + esc(fill(d.text)) + '</div></div>';
     UI.dialog({ title: d.title, tags: [{ t: d.tag || pp.name, cls: 'kind' }], body: body, choices: ch });
     $('dialog').className = 'panel dlg story';
@@ -621,7 +638,7 @@
     var M = P.MORE, W = M.WALLET || {};
     function draw() {
       var list = C.shopList(P, S).slice().sort(function (a, b) { return a.price - b.price; });
-      var html = '<div class="wallet">' + icon('hobong') + '<b>' + esc(W.name || E.wallet) + ' ' + C.r1(S.coin) + esc(W.unit || '') + '</b></div>' +
+      var html = '<div class="wallet">' + icon('hobong') + '<b>' + esc(W.name || E.wallet) + ' ' + Math.round(S.coin) + esc(W.unit || '') + '</b></div>' +
         (W.note ? '<p class="dim">' + esc(W.note) + '</p>' : '') + (P.hooks.shopNote ? '<p class="dim">' + esc(P.hooks.shopNote(S) || '') + '</p>' : '') + '<div class="shop">' + list.map(function (x) {
           var own = S.deco.indexOf(x.id) >= 0, poor = !own && x.price > S.coin;
           return '<button class="si' + (own ? ' own' : '') + (poor ? ' poor' : '') + '" data-buy="' + x.id + '"' + (own ? ' disabled' : '') + '><span class="ph" data-ico="' + x.id + '"></span><span class="sx"><b>' + esc(x.name) + '</b><span>' + esc(x.eff) + '</span><em>' + esc(x.line) + '</em></span><span class="pr">' + (own ? E.owned : x.price + esc(W.unit || '')) + '</span></button>';
@@ -642,7 +659,7 @@
     var real = cl(d.real);
     if (real) tags.push({ t: T('realTag'), cls: 'real' });
     var ch = (d.choices || [{ label: T('ok'), fx: d.fx, out: d.out }]).map(function (c) { return { label: c.label, pv: UI.pv(C.choicePreview(P, c)) }; });
-    UI.dialog({ title: d.title || stageName(S.si), tags: tags, real: real, body: '<p>' + esc(fill(d.text)) + '</p>', choices: ch });
+    UI.dialog({ title: d.title || stageName(S.si), tags: tags, real: real, body: (d.text ? '<p>' + esc(fill(d.text)) + '</p>' : '') + (d.rows ? '<div class="srows">' + d.rows.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b>' + (r[2] ? '<small>' + esc(r[2]) + '</small>' : '') + '</div>'; }).join('') + '</div>' : ''), choices: ch });
     $('dialog').className = 'panel dlg' + (q.kind === 'note' ? ' note' : '');
     if (q.kind === 'note') { $('dialog').querySelectorAll('.pv').forEach(function (x) { x.remove(); }); SFX.play(q.first ? 'year' : 'good'); }
     else SFX.play('page');
@@ -675,6 +692,7 @@
     VIEWS._assignDraw = draw; draw();
   };
   /* v18: 주마다 값은 정수로 보인다. 1보다 작으면 "4주에 −1"처럼 몇 주에 1인지로 적는다 */
+  function costTxt(v) { var a = Math.round(Math.abs(v)); return a ? hpName() + ' −' + a : hpName() + ' ' + E.same; } // v21: 0이면 '체력 그대로'
   function wkAmt(v) {
     var a = Math.abs(v), sg = v > 0 ? '−' : '+', n;
     if (a < 0.05) return { n: 0, txt: '0' };
@@ -775,6 +793,7 @@
       var gq = C.goalCount(P, S);
       rec.push({ mode: P.id, modeName: P.TITLE.title, title: (le && le.pre ? le.pre + ' · ' : '') + ttl, goals: gq.ok + '/' + gq.all, path: path ? path.name : '', date: d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() });
       try { localStorage.setItem('jobtycoon.records', JSON.stringify(rec.slice(-30))); localStorage.removeItem(P.save); } catch (e) {}
+      metaSeen((le && le.pre ? le.pre + ' · ' : '') + ttl);
     }
     var tl = '<div class="tl">' + P.STAGES.map(function (st, i) {
       var h = S.hist.filter(function (x) { return x.si === i; })[0] || {};
@@ -815,7 +834,7 @@
   }
   function peopleRows() {
     if (!P.MORE || !P.MORE.PEOPLE) return '';
-    return '<div class="rows">' + P.MORE.PEOPLE.map(function (pp) {
+    return '<div class="rows">' + P.MORE.PEOPLE.filter(function (pp) { return !(S.vary && (S.vary.offP || []).indexOf(pp.id) >= 0); }).map(function (pp) { // v21: 이 판에 나오지 않은 사람은 빼고
       var r = S.rel[pp.id], log = (S.arcLog || {})[pp.id] || [];
       return '<div><span>' + esc(pp.name) + (r === undefined ? '' : hearts(r)) + '</span><b>' + esc(log.length ? log[log.length - 1] : pp.line) + '</b></div>';
     }).join('') + '</div>';
@@ -855,7 +874,7 @@
     }
     if (id === 'growth' && P.MORE) {
       var W = P.MORE.WALLET || {};
-      html += '<div class="sec">' + esc(W.name || E.wallet) + ' · ' + C.r1(S.coin || 0) + esc(W.unit || '') + '</div>' +
+      html += '<div class="sec">' + esc(W.name || E.wallet) + ' · ' + Math.round(S.coin || 0) + esc(W.unit || '') + '</div>' +
         '<div class="sec">' + E.deco + '</div><p>' + (S.deco.length ? S.deco.map(function (id) { var x = C.find(P.MORE.SHOP, id); return esc(x ? x.name : id); }).join(' · ') : '<span class="dim">' + esc(T('none') || E.none) + '</span>') + '</p>' +
         '<div class="sec">' + E.people + '</div>' + peopleRows();
     }

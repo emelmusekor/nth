@@ -293,7 +293,7 @@
     { id: 'pt', name: '체력단련', icon: 'run', cost: -0.6, from: 1,
       gain: { eval: 0.05 }, eff: '체력 5주에 +3, 평정 조금', risk: '아침 일과 전 한 시간이 사라집니다' },
     { id: 'talktime', name: '면담 시간 고정', icon: 'heart', cost: 0.9, from: 1,
-      gain: { trust: 0.3, safe: 0.2 }, mod: { rate: { paper: 1.15 } }, eff: '신뢰 10주에 +3, 안전 +0.2', risk: '그 시간만큼 행정이 밀려 보고 일이 15% 늘어납니다' },
+      gain: { trust: 0.3, safe: 0.2 }, mod: { rate: { paper: 1.15 } }, eff: '신뢰 10주에 +3, 안전 5주에 +1', risk: '그 시간만큼 행정이 밀려 보고 일이 15% 늘어납니다' },
     { id: 'tactics', name: '전술 공부', icon: 'cap', cost: 1.0, from: 1,
       gain: { skill: 0.9 }, eff: '지휘력 10주에 +9', risk: '퇴근 뒤 교범을 펴는 밤이 늘어납니다' },
     { id: 'safety', name: '안전 점검 강화', icon: 'check', cost: 0.9, from: 1,
@@ -307,7 +307,7 @@
     { id: 'share', name: '부사관과 업무 나누기', icon: 'team', cost: 0.5, from: 5,
       gain: { trust: 0.05 }, mod: { cost: { paper: 0.8, check: 0.85 } }, eff: '행정에 드는 체력 20%, 점검에 드는 체력 15% 줄어듦', risk: '부사관들의 일이 그만큼 늘어납니다' },
     { id: 'mentor', name: '후배 장교 가르치기', icon: 'kid', cost: 0.9, from: 12,
-      gain: { trust: 0.25, skill: 0.2 }, eff: '신뢰 4주에 +1, 지휘력 +0.2', risk: '내 일을 밤에 합니다' }
+      gain: { trust: 0.25, skill: 0.2 }, eff: '신뢰 4주에 +1, 지휘력 5주에 +1', risk: '내 일을 밤에 합니다' }
   ];
 
   /* ---------- 지휘 방식(2년차부터), 사는 곳(5년차부터) ---------- */
@@ -349,7 +349,7 @@
     { id: 'checkList', name: '점검 순서표', icon: 'check', text: '점검에 드는 체력이 30% 줄어듭니다.', mod: { cost: { check: 0.7 } } },
     { id: 'ncoTrust', name: '부사관에게 묻기', icon: 'team', text: '신뢰가 7주에 1씩 올라갑니다.', mod: { gain: { trust: 0.15 } } },
     { id: 'safeEye', name: '사고 나기 전에 보는 눈', icon: 'bulb', text: '안전이 5주에 1씩 올라갑니다.', mod: { gain: { safe: 0.2 } } },
-    { id: 'sleepRule', name: '당직 다음 날은 일찍', icon: 'sun', text: '주마다 체력이 0.3 더 돌아옵니다.', mod: { regen: 0.3 } },
+    { id: 'sleepRule', name: '당직 다음 날은 일찍', icon: 'sun', text: '10주에 체력이 3 더 돌아옵니다.', mod: { regen: 0.3 } },
     { id: 'holiday', name: '연휴는 통째로', icon: 'medal', text: '설 연휴 주마다 체력이 3 더 돌아옵니다.', mod: { vacRegen: 3 } },
     { id: 'workSplit', name: '작업은 나눠서', icon: 'wrench', text: '작업·시설 일이 25% 덜 생깁니다.', mod: { rate: { work: 0.75 } } },
     { id: 'callSun', name: '일요일 저녁 전화', icon: 'room', text: '가족이 7주에 1씩 올라갑니다.', mod: { gain: { fam: 0.15 } } },

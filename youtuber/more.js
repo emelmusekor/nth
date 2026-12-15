@@ -14,11 +14,11 @@
   M.WALLET = { name: '통장', unit: '만 원', perYear: function () { return 0; }, note: '월급과 채널 수입이 달마다 들어오고 생활비가 나갑니다.' };
 
   M.SHOP_ALL = [
-    { id: 'plant', name: '책상 화분', price: 2, fromStage: 'y1', line: '편집 화면 옆에 초록색 하나를 놓았습니다.', eff: '주마다 체력 +0.15', mod: { regen: 0.15 } },
+    { id: 'plant', name: '책상 화분', price: 2, fromStage: 'y1', line: '편집 화면 옆에 초록색 하나를 놓았습니다.', eff: '7주에 체력 +1', mod: { regen: 0.15 } },
     { id: 'mug', name: '큰 머그컵', price: 2, fromStage: 'y1', line: '커피 두 잔이 한 번에 들어갑니다.', eff: '댓글·커뮤니티에 드는 체력 8% 줄어듦', mod: { cost: { reply: 0.92 } } },
     { id: 'ringlight', name: '링 조명', price: 5, fromStage: 'y1', line: '얼굴 그림자가 줄어듭니다.', eff: '썸네일·제목 마감 +1주', mod: { dueTask: { thumb: 1 } } },
     { id: 'curtain', name: '암막 커튼', price: 6, fromStage: 'y2', line: '낮에도 같은 밝기로 찍을 수 있습니다.', eff: '촬영에 드는 체력 8% 줄어듦', mod: { cost: { shoot: 0.92 } } },
-    { id: 'chair', name: '허리 받치는 의자', price: 30, fromStage: 'y3', line: '편집을 세 시간 해도 허리가 버팁니다.', eff: '주마다 체력 +0.2', mod: { regen: 0.2 } },
+    { id: 'chair', name: '허리 받치는 의자', price: 30, fromStage: 'y3', line: '편집을 세 시간 해도 허리가 버팁니다.', eff: '5주에 체력 +1', mod: { regen: 0.2 } },
     { id: 'monitor2', name: '두 번째 모니터', price: 25, fromStage: 'y3', line: '한쪽에는 타임라인, 한쪽에는 원본 영상.', eff: '편집에 드는 체력 10% 줄어듦', mod: { cost: { edit: 0.9 } } },
     { id: 'softbox', name: '소프트박스 조명 두 개', price: 18, fromStage: 'y4', line: '그림자가 부드럽게 퍼집니다.', eff: '촬영 일이 8% 덜 생김', mod: { rate: { shoot: 0.92 } } },
     { id: 'backdrop', name: '배경 선반 꾸미기', price: 12, fromStage: 'y4', line: '화면 뒤에 소품 선반을 짜 넣었습니다.', eff: '해 첫 주 시청자 신뢰 +2', mod: { start: { trust: 2 } } },
@@ -35,7 +35,7 @@
     { id: 'rack', name: '스쿼트 랙', price: 30, fromStage: 'y2', field: 'fitness', line: '집에서도 무거운 중량을 찍을 수 있습니다.', eff: '촬영에 드는 체력 10% 줄어듦', mod: { cost: { shoot: 0.9 } } },
     { id: 'mirror', name: '전신 거울', price: 8, fromStage: 'y3', field: 'fitness', line: '자세를 바로 확인하며 찍습니다.', eff: '촬영 일이 8% 덜 생김', mod: { rate: { shoot: 0.92 } } },
     { id: 'capture', name: '캡처 보드', price: 16, fromStage: 'y2', field: 'game', line: '화면과 목소리를 따로 받아 둡니다.', eff: '편집에 드는 체력 10% 줄어듦', mod: { cost: { edit: 0.9 } } },
-    { id: 'gchair', name: '게이밍 의자', price: 22, fromStage: 'y3', field: 'game', line: '라이브를 두 시간 해도 덜 뻐근합니다.', eff: '주마다 체력 +0.15', mod: { regen: 0.15 } }
+    { id: 'gchair', name: '게이밍 의자', price: 22, fromStage: 'y3', field: 'game', line: '라이브를 두 시간 해도 덜 뻐근합니다.', eff: '7주에 체력 +1', mod: { regen: 0.15 } }
   ];
 
   M.PEOPLE = [

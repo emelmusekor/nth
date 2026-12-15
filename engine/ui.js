@@ -87,7 +87,7 @@
     d.innerHTML = '<div class="hd">' + esc(o.title) + '</div>' +
       (o.tags ? '<div class="tags">' + o.tags.map(function (t) { return '<span class="tag ' + (t.cls || '') + '">' + esc(t.t) + '</span>'; }).join('') + '</div>' : '') +
       '<div class="body">' + (o.body || '') + '</div>' + (o.real ? '<div class="realbox">' + esc(o.real) + '</div>' : '') +
-      (o.choices ? '<div class="choices">' + o.choices.map(function (c, i) { return '<button class="choice" data-choice="' + i + '"><b>' + (i + 1) + '.</b>' + esc(c.label) + '<span class="pv">' + c.pv + '</span></button>'; }).join('') + '</div>' : '') +
+      (o.choices ? '<div class="choices">' + o.choices.map(function (c, i) { return '<button class="choice' + (c.off ? ' off' : '') + '" data-choice="' + i + '"' + (c.off ? ' disabled' : '') + '><b>' + (i + 1) + '.</b>' + esc(c.label) + '<span class="pv">' + c.pv + '</span></button>'; }).join('') + '</div>' : '') +
       (o.foot || '');
     d.style.display = 'block'; v.style.display = 'block';
   };

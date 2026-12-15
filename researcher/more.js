@@ -16,7 +16,7 @@
   };
 
   M.SHOP = [
-    { id: 'pot', name: '전기포트와 컵라면 선반', price: 3, fromStage: 'm1', line: '야식 메뉴가 세 가지에서 아홉 가지가 됐습니다.', eff: '주마다 체력 +0.15', mod: { regen: 0.15 } },
+    { id: 'pot', name: '전기포트와 컵라면 선반', price: 3, fromStage: 'm1', line: '야식 메뉴가 세 가지에서 아홉 가지가 됐습니다.', eff: '7주에 체력 +1', mod: { regen: 0.15 } },
     { id: 'blanket', name: '무릎 담요', price: 4, fromStage: 'm1', line: '발끝부터 따뜻해지면 글이 한 줄 더 나옵니다.', eff: '방학 주마다 체력 +2', mod: { vacRegen: 2 } },
     { id: 'lamp', name: '무드등', price: 5, fromStage: 'm1', line: '천장 불은 끄고 이것만 켜 두는 밤.', eff: '본업 보고서에 드는 체력 8% 줄어듦', mod: { cost: { report: 0.92 } } },
     { id: 'keyboard', name: '기계식 키보드', price: 9, fromStage: 'm2', line: '소리가 커서 가족 몰래는 못 씁니다.', eff: '학회 초록에 드는 체력 10% 줄어듦', mod: { cost: { abstract: 0.9 } } },
@@ -25,8 +25,8 @@
     { id: 'monitor', name: '보조 모니터', price: 18, fromStage: 'd1', line: '논문 두 편을 나란히 놓고 읽는 사치.', eff: '수업 발제에 드는 체력 10% 줄어듦', mod: { cost: { seminar: 0.9 } } },
     { id: 'coffee', name: '커피 머신', price: 15, fromStage: 'd1', line: '메일 첫 줄이 또렷해지는 아침 한 잔.', eff: '지도교수 메일을 제대로 하면 지도교수 신뢰 +1', mod: { goodBonus: { mail: { adv: 1 } } } },
     { id: 'headphone', name: '헤드폰', price: 14, fromStage: 'd1', line: '옆집 공사 소리가 사라졌습니다.', eff: '심사 답변서에 드는 체력 10% 줄어듦', mod: { cost: { reply: 0.9 } } },
-    { id: 'board', name: '화이트보드', price: 12, fromStage: 'd2', line: '연구 질문을 크게 쓰니 덜 막막합니다.', eff: '자료 수집을 제대로 하면 연구력 +0.5', mod: { goodBonus: { survey: { rs: 0.5 } } } },
-    { id: 'chair', name: '좋은 의자', price: 30, fromStage: 'd2', line: '허리가 투표해서 정했습니다.', eff: '주마다 체력 +0.25', mod: { regen: 0.25 } },
+    { id: 'board', name: '화이트보드', price: 12, fromStage: 'd2', line: '연구 질문을 크게 쓰니 덜 막막합니다.', eff: '자료 수집을 두 번 제대로 하면 연구력 +1', mod: { goodBonus: { survey: { rs: 0.5 } } } },
+    { id: 'chair', name: '좋은 의자', price: 30, fromStage: 'd2', line: '허리가 투표해서 정했습니다.', eff: '4주에 체력 +1', mod: { regen: 0.25 } },
     { id: 'cat', name: '따라온 고양이와 방석', price: 20, fromStage: 'comp', line: '화상 회의에 꼬리가 나온 날, 팀장님이 먼저 웃었습니다.', eff: '본업 신뢰 10주에 +1', mod: { gain: { job: 0.1 } } }
   ];
 

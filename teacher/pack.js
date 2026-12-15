@@ -333,6 +333,36 @@
   P.BAL.cardSems = [['y20', [0]]]; // 20년차부터 노하우 창은 1학기에만(한 판 길이)
   P.BAL.dlgMul = 2; P.BAL.dlgHp = [[P.STAGES[4].id, 1.8]];
   if (P.BAL.drift) P.BAL.drift.late = [[P.STAGES[Math.floor(P.STAGES.length / 2)].id, 0.05]];
+  // v21: 판마다 달라지는 것(엔진 VARY). keep 은 늘 나오는 딜레마. 부장·대학원·연구학교 권유가 빠진 판은 그 카드가 열리지 않는다(판마다 다른 기회)
+  P.VARY = { rate: 0.55, people: 3, days: 0.5, jitter: 2, dlgK: 1.3, weekK: [['y2', 1.1]],
+    keep: ['master_app', 'inspector_exam'] }; // 길(수석·장학사)이 정해진 뒤 그 길을 잇는 딜레마
+  T.startHead = '이번 판';
+  // 시작 조건: 판마다 축마다 하나씩 뽑힘(직전 판과 같은 조합은 피함). unlock 은 한 판을 끝내야 뽑히기 시작
+  P.START_AXES = [
+    { id: 'way', name: '교사가 된 길', opts: [
+      { id: 'fresh', name: '졸업하고 바로 발령', text: '처음이라 서툴지만 힘이 남아 체력이 조금 빨리 돌아옵니다.', mod: { regen: 0.2 }, prefer: ['record', 'night'] },
+      { id: 'temp', name: '기간제 교사 1년 뒤', text: '수업력을 조금 갖고 시작합니다. 일을 안다고 공문이 더 자주 옵니다.', fx: { skill: 12, staff: 4 }, mod: { rate: { doc: 1.15 } }, prefer: ['openclass', 'gongmunDue'] },
+      { id: 'career', name: '회사에 다니다 온', text: '공문은 빨리 끝내지만 생활지도는 처음이라 더 힘듭니다.', fx: { par: 4 }, mod: { cost: { doc: 0.8, guide: 1.15 } }, prefer: ['attendFix', 'bonus'] }
+    ] },
+    { id: 'home', name: '사는 곳', opts: [
+      { id: 'parents', name: '부모님 집에서 출퇴근', text: '집안일을 덜어 학기 중에 덜 지칩니다. 방학에는 집안 일이 많아 덜 쉽니다.', mod: { regen: 0.15, vacRegen: -2 } },
+      { id: 'alone', name: '학교 근처에서 혼자', text: '학기 중에는 덜 쉬어지지만 방학에는 크게 쉽니다. 먼 학교 제안을 받습니다.', mod: { regen: -0.2, vacRegen: 3 }, prefer: ['farschool'] },
+      { id: 'kids', name: '아이를 키우며', unlock: 1, text: '체력이 덜 돌아옵니다. 부모 마음을 알아 학부모 문의가 덜 힘들고 학부모 신뢰가 걸린 선택의 손익이 커집니다.', fx: { par: 5 }, mod: { regen: -0.15, cost: { parent: 0.8 } }, dlg: { par: 1.2 }, prefer: ['night'] }
+    ] },
+    { id: 'mate', name: '동학년', opts: [
+      { id: 'warm', name: '잘 챙겨 주는 동학년', text: '동학년 모임이 덜 힘들고 교직원 신뢰를 조금 갖고 시작합니다. 부탁도 받습니다.', fx: { staff: 5 }, mod: { cardCost: { team: 0.6 } }, prefer: ['favor'] },
+      { id: 'strict', name: '꼼꼼한 학년 부장님', text: '서류를 자주 고쳐 공문이 더 오지만, 교직원 신뢰가 걸린 선택의 손익이 커집니다.', mod: { rate: { doc: 1.1 } }, dlg: { staff: 1.3 }, prefer: ['sgrec', 'gongmunDue'] },
+      { id: 'apart', name: '서로 바쁜 동학년', text: '서로 간섭하지 않아 체력은 덜 들지만 교직원 신뢰가 낮게 시작합니다. 같이 하자는 일이 적습니다.', fx: { staff: -4 }, mod: { regen: 0.1 }, avoid: ['favor', 'openclass'] }
+    ] }
+  ];
+  P.SITS = [
+    { id: 'budget', name: '학교 예산이 줄어든 해', text: '학교 예산이 줄었습니다. 공문은 조금 덜 오지만 연수와 연구로 오르는 수업력이 줄어듭니다.', mod: { rate: { doc: 0.85 }, gainMul: { skill: 0.85 } } },
+    { id: 'big', name: '학생 수가 많은 해', text: '반 학생 수가 늘었습니다. 생활지도와 학부모 문의가 더 자주 오고, 아이들 신뢰가 걸린 선택의 손익이 커집니다.', mod: { rate: { guide: 1.2, parent: 1.15 } }, dlg: { kid: 1.3 } },
+    { id: 'newcur', name: '새 교육과정이 들어온 해', text: '새 교육과정이 들어와 수업 준비가 자주 옵니다. 그만큼 수업력도 더 오릅니다.', mod: { rate: { prep: 1.3 }, gainMul: { skill: 1.15 } } },
+    { id: 'flu', name: '독감이 도는 해', text: '겨울 내내 독감이 돌았습니다. 체력이 덜 돌아오고 결석 처리 공문이 늘어납니다.', mod: { regen: -0.25, rate: { doc: 1.1 } } },
+    { id: 'goodteam', name: '동학년 손발이 맞는 해', text: '동학년 선생님들과 손발이 잘 맞습니다. 동학년 모임이 덜 힘들고, 교직원 신뢰가 걸린 선택의 손익이 커집니다.', mod: { cardCost: { team: 0.5 } }, dlg: { staff: 1.3 } },
+    { id: 'lessdoc', name: '공문이 줄어든 해', text: '교육청이 학교로 보내는 공문을 줄였습니다. 공문이 덜 오고 체력이 조금 더 돌아옵니다.', mod: { rate: { doc: 0.7 }, regen: 0.15 } }
+  ];
   root.TEACHER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

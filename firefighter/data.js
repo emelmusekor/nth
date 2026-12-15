@@ -325,7 +325,7 @@
     { id: 'pt', name: '체력 단련', icon: 'run', cost: -0.6, from: 1,
       gain: { skill: 0.1 }, eff: '체력 5주에 +3', risk: '비번 날 아침 두 시간이 사라집니다' },
     { id: 'rsc', name: '구조 훈련 반', icon: 'bolt', cost: 0.6, from: 1, until: 4,
-      gain: { rsc: 1, ready: 0.12, skill: 0.15 }, eff: '구조 훈련 주마다 +1(구조 길 조건), 준비 +0.12', risk: '휴무 날 훈련탑에 나갑니다' },
+      gain: { rsc: 1, ready: 0.12, skill: 0.15 }, eff: '구조 훈련 주마다 +1(구조 길 조건), 준비 8주에 +1', risk: '휴무 날 훈련탑에 나갑니다' },
     { id: 'emt', name: '구급 교육', icon: 'heart', cost: 0.5, from: 1, until: 4,
       gain: { emt: 1, skill: 0.15 }, eff: '구급 교육 주마다 +1(구급 길 조건)', risk: '당번 뒤에도 교재를 폅니다' },
     { id: 'gearHabit', name: '장비 정비 습관', icon: 'flag', cost: 0.45, from: 1,
@@ -341,14 +341,14 @@
     { id: 'exam', name: '승진시험 공부', icon: 'cap', cost: 0.7, from: 4,
       gain: { study: 1, skill: 0.1 }, eff: '시험 공부 주마다 +1(승진시험에 들어감)', risk: '비번·휴무 날에 책을 폅니다' },
     { id: 'mentor', name: '후배 가르치기', icon: 'kid', cost: 0.55, from: 9,
-      gain: { team: 0.25, skill: 0.2 }, eff: '팀 신뢰 4주에 +1, 숙련 +0.2', risk: '내 일지는 퇴근 뒤에 씁니다' }
+      gain: { team: 0.25, skill: 0.2 }, eff: '팀 신뢰 4주에 +1, 숙련 5주에 +1', risk: '내 일지는 퇴근 뒤에 씁니다' }
   ];
 
   /* ---------- 비번 쓰는 법(2년차부터), 승진 방식(4년차부터) ---------- */
   D.OFFS = [
-    { id: 'rest', name: '비번은 쉰다', warn: '비번 주 회복 +0.8, 준비는 그대로 줄어듦', shiftRegen: { off: 0.8 } },
-    { id: 'drill', name: '비번 훈련 모임', warn: '준비 10주에 +3, 팀 신뢰 +0.05, 비번 주 회복 −0.8', shiftRegen: { off: -0.8 }, gainMod: { ready: 0.3, team: 0.05 } },
-    { id: 'half', name: '반은 쉬고 반은 훈련', warn: '준비 8주에 +1, 비번 주 회복 −0.3', shiftRegen: { off: -0.3 }, gainMod: { ready: 0.13 } }
+    { id: 'rest', name: '비번은 쉰다', warn: '비번 주 5번에 회복 +4, 준비는 그대로 줄어듦', shiftRegen: { off: 0.8 } },
+    { id: 'drill', name: '비번 훈련 모임', warn: '준비 10주에 +3, 팀 신뢰 20주에 +1, 비번 주 5번에 회복 −4', shiftRegen: { off: -0.8 }, gainMod: { ready: 0.3, team: 0.05 } },
+    { id: 'half', name: '반은 쉬고 반은 훈련', warn: '준비 8주에 +1, 비번 주 10번에 회복 −3', shiftRegen: { off: -0.3 }, gainMod: { ready: 0.13 } }
   ];
   D.PROMOS = [
     { id: 'review', name: '근속·심사 기다림', warn: '평정 72를 넘으면 심사로 일찍 오를 수 있고, 아니면 근속 연한대로' },
@@ -367,7 +367,7 @@
 
   /* ---------- 노하우 ---------- */
   D.KNOWHOW = [
-    { id: 'dutySleep', name: '당번 뒤 잠 규칙', icon: 'moon', text: '당번 주에 체력이 0.6 더 돌아옵니다.', mod: { shiftRegen: { duty: 0.6 } } },
+    { id: 'dutySleep', name: '당번 뒤 잠 규칙', icon: 'moon', text: '당번 주 5번에 체력이 3 더 돌아옵니다.', mod: { shiftRegen: { duty: 0.6 } } },
     { id: 'logTpl', name: '구급 일지 틀', icon: 'doc', text: '보고·구급 일지에 드는 체력이 30% 줄어듭니다.', mod: { cost: { paper: 0.7 } } },
     { id: 'bellOrder', name: '출동 벨 순서', icon: 'bell', text: '구급 출동 마감이 1주 늘어납니다.', mod: { dueTask: { ems: 1 } } },
     { id: 'minorTalk', name: '취객 응대 요령', icon: 'moon', text: '비응급·취객 구급에 드는 체력이 25% 줄어듭니다.', mod: { cost: { minor: 0.75 } } },
@@ -377,7 +377,7 @@
     { id: 'memo', name: '인계 메모', icon: 'note', text: '빨리 처리한 일의 뒤탈이 25% 줄어듭니다.', mod: { risk: 0.75 } },
     { id: 'askTeam', name: '팀원에게 묻기', icon: 'team', text: '팀 신뢰가 8주에 1씩 올라갑니다.', mod: { gain: { team: 0.12 } } },
     { id: 'faces', name: '동네 얼굴 익히기', icon: 'heart', text: '시민 신뢰가 8주에 1씩 올라갑니다.', mod: { gain: { cit: 0.12 } } },
-    { id: 'restWhole', name: '휴무는 통째로', icon: 'sun', text: '휴무 주에 체력이 1.5 더 돌아옵니다.', mod: { shiftRegen: { rest: 1.5 } } },
+    { id: 'restWhole', name: '휴무는 통째로', icon: 'sun', text: '휴무 주 2번에 체력이 3 더 돌아옵니다.', mod: { shiftRegen: { rest: 1.5 } } },
     { id: 'drillPlan', name: '훈련 일정 묶기', icon: 'run', text: '훈련 마감이 1주 늘어납니다.', mod: { dueTask: { drill: 1 } } }
   ];
 
@@ -924,7 +924,7 @@
         ending: '4년차부터 구급차를 탔습니다.' },
       { id: 'admin', name: '예방 길', icon: 'doc',
         gain: '소방서 예방과로 갑니다. 평일 낮에 일합니다.',
-        eff: '주마다 회복 +0.3, 큰 출동이 줄어듦',
+        eff: '10주에 회복 +3, 큰 출동이 줄어듦',
         risk: '준비가 빨리 줄고 수당이 적어 통장이 덜 찹니다. 센터장 심사에 불리합니다.',
         need: null, mod: { regen: 0.3 },
         ending: '4년차부터 예방과에서 일했습니다.' }

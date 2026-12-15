@@ -48,6 +48,7 @@
     if (S.path && P.CROSS) { var p = find(P.CROSS.paths, S.path); if (p && p.mod) list.push(p.mod); }
     Object.keys(S.flags).forEach(function (f) { if (P.FLAGS && P.FLAGS[f]) list.push(P.FLAGS[f]); });
     if (P.MORE && S.deco) S.deco.forEach(function (id) { var x = find(P.MORE.SHOP, id); if (x && x.mod) list.push(x.mod); }); // 방에 들인 물건
+    if (S.vary) { vStarts(P, S).forEach(function (o) { if (o.mod) list.push(o.mod); }); var vy = vSit(P, S); if (vy && vy.mod) list.push(vy.mod); } // v21: 시작 조건, 그 해의 사정
     var m = { slots: 0, rate: {}, cost: {}, regen: 0, vacRegen: 0, shiftRegen: {}, due: 0, risk: 1, gain: {}, gainMul: {}, goodBonus: {}, dueTask: {}, cardCost: {} };
     list.forEach(function (x) {
       Object.keys(x.rate || {}).forEach(function (k) { m.rate[k] = (m.rate[k] || 1) * x.rate[k]; });
@@ -65,8 +66,133 @@
     return m;
   }
 
+  /* ---------- v21: 판마다 달라지는 것(변주) ----------
+     P.VARY(없으면 기본값, false 면 끔) = { rate: 대표 해마다 보이는 딜레마 비율, min: 해마다 최소 수, people: 한 판에 나오는 사람 수,
+       days: 행사 날 비율, jitter: 홀로 선 딜레마 주 흔들기(±주), keep: [늘 나오는 창 id], weekK: 한 주 길이 배율(새 판만) }
+     P.START_AXES = [{id, name, opts:[{id, name, text, fx, mod, prefer[], avoid[], unlock(끝낸 판 수)}]}] 시작 조건: 축마다 하나씩 판마다 뽑힘(직전 판 조합은 피함)
+     P.SITS = [{id, name, text, mod, dlg{수치: 배율}, start{수치: +}, cond(S)}] 그 해의 사정(둘째 대표 해부터 해마다 하나)
+     P.CAST = {역할: [{name, mul{수치: 배율}}]} 글의 {p:역할} 자리에 판마다 다른 사람(창에 cast: 역할)
+     옛 저장본(S.vary 없음)은 예전 그대로 돈다. 계획은 S.vary 에 저장되어 이어 하면 같은 전개가 된다. */
+  function V(P) { return P.VARY === false ? null : (P.VARY || {}); }
+  function vKeyOf(kind, id) { return ({ dilemma: 'd', event: 'e', arc: 'a', day: 'y', pathEvent: 'p' }[kind] || kind) + ':' + id; }
+  function vSets(x) { var o = []; function c(y) { if (!y) return; if (y.flag) o.push(y.flag); if (y.fx && y.fx.flag) o.push(y.fx.flag); (y.out || []).forEach(function (u) { if (u.flag) o.push(u.flag); if (u.fx && u.fx.flag) o.push(u.fx.flag); }); } c(x); (x.choices || []).forEach(c); (x.steps || []).forEach(function (s) { (s.choices || []).forEach(c); }); return o; }
+  function vFns(d) { var o = []; if (typeof d.cond === 'function') o.push(d.cond); (d.alt || []).forEach(function (a) { if (typeof a.when === 'function') o.push(a.when); }); (d.choices || []).forEach(function (c) { if (typeof c.when === 'function') o.push(c.when); }); (d.steps || []).forEach(function (s) { (s.choices || []).forEach(function (c) { if (typeof c.when === 'function') o.push(c.when); }); }); return o; }
+  /* 깃발 → 그 깃발을 놓을 수 있는 창 열쇠 목록(묶음마다 한 번) */
+  function vSrc(P) {
+    if (P._vsrc) return P._vsrc;
+    var o = {}, M = P.MORE || {}, stg = {};
+    function add(key, x) { if (x.stage !== undefined && x.stage !== null && x.stage !== 'never') stg[key] = sidx(P, x.stage); vSets(x).forEach(function (f) { (o[f] = o[f] || []).indexOf(key) < 0 && o[f].push(key); }); }
+    P._vstg = stg;
+    (P.DILEMMAS || []).forEach(function (d) { add('d:' + d.id, d); });
+    (P.EVENTS || []).forEach(function (d) { add('e:' + d.id, d); });
+    (M.ARCS || []).forEach(function (d) { add('a:' + d.id, d); });
+    (M.DAYS || []).forEach(function (d) { add('y:' + d.id, d); });
+    if (P.CROSS) P.CROSS.paths.forEach(function (p) { (p.events || []).forEach(function (d) { add('p:' + d.id, d); }); });
+    P._vsrc = o; return o;
+  }
+  /* 지금 상태에서 창의 조건·글 바꾸기가 읽는 깃발(읽는 것을 기록하는 대리 객체로 한 번 돌려 봄) */
+  function vReads(P, S, d) {
+    var acc = {}, fns = vFns(d); if (!fns.length || typeof Proxy === 'undefined') return acc;
+    var real = S.flags;
+    S.flags = new Proxy(real, { get: function (t, k) { if (typeof k === 'string') acc[k] = 1; return t[k]; } });
+    try { fns.forEach(function (fn) { try { fn(S); } catch (e) {} }); } finally { S.flags = real; }
+    return acc;
+  }
+  /* 이 판에서 이 창을 낼지: 계획에서 빠졌거나, 읽는 깃발을 놓을 창이 모두 빠졌으면 내지 않는다(앞 창 없이 그 결과를 말하지 않게) */
+  function vGate(P, S, key, d) {
+    var v = S.vary; if (!v) return true;
+    if (v.drop[key]) return false;
+    var src = vSrc(P), rd = vReads(P, S, d), dead = v.dead || {}, stg = P._vstg || {};
+    // 놓는 창이 이 판에서 빠졌거나(drop·dead), 그 해가 이미 지났는데 나오지 않았으면 "없음"
+    function gone(k) { return v.drop[k] || dead[k] || (stg[k] !== undefined && stg[k] < S.si && !S.fired[k] && !S.fired[k + ':' + stg[k]]); }
+    for (var f in rd) {
+      var s = src[f]; if (!s || !s.length) continue;
+      if (s.some(function (k) { return v.drop[k] || dead[k]; }) && s.every(gone)) { v.dead = dead; dead[key] = 1; return false; } // 빠진 창 때문에 앞뒤가 끊기는 경우만(예전 판에서도 생기던 경우는 그대로)
+    }
+    return true;
+  }
+  function vWeek(S, key, w) { var v = S.vary; return v && v.wk && v.wk[key] !== undefined ? v.wk[key] : w; }
+  /* 시작 조건: P.START_AXES = [{id, name, opts:[{id, name, text, fx, mod, prefer[], avoid[], unlock}]}]. 축마다 하나씩 뽑힌 것 */
+  function vStarts(P, S) { var v = S.vary, o = []; if (!v || !v.starts) return o; (P.START_AXES || []).forEach(function (ax) { var x = find(ax.opts, v.starts[ax.id]); if (x) o.push(x); }); return o; }
+  function vStart(P, S) { return vStarts(P, S)[0] || null; }
+  function vSit(P, S) { return S.vary && S.vary.sitNow ? find(P.SITS, S.vary.sitNow) : null; }
+  function shuffleIn(S, a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd(S) * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  /* 한 판의 계획: 어떤 딜레마·사람·행사 날이 빠지는지, 홀로 선 딜레마의 주 */
+  function vPlan(P, S) {
+    var Vc = V(P), v = S.vary; if (!Vc || !v) return;
+    var keep = {}; (Vc.keep || []).forEach(function (id) { keep[id] = 1; });
+    var prefer = {}, avoid = {};
+    vStarts(P, S).forEach(function (st) { (st.prefer || []).forEach(function (id) { prefer[id] = 1; }); (st.avoid || []).forEach(function (id) { avoid[id] = 1; }); });
+    var rate = Vc.rate === undefined ? 0.6 : Vc.rate, mn = Vc.min === undefined ? 2 : Vc.min, drop = {}, src = vSrc(P), setters = {};
+    Object.keys(src).forEach(function (f) { src[f].forEach(function (k) { setters[k] = 1; }); });
+    // 대표 해마다 딜레마(고르는 사건 포함)
+    var by = {}, first = null;
+    (P.DILEMMAS || []).forEach(function (d) { if (d.stage === undefined || d.stage === 'never' || sidx(P, d.stage) >= P.STAGES.length) return; (by[d.stage] = by[d.stage] || []).push({ k: 'd:' + d.id, id: d.id, d: d }); });
+    (P.EVENTS || []).forEach(function (e) { if (!e.choices || e.stage === undefined) return; (by[e.stage] = by[e.stage] || []).push({ k: 'e:' + e.id, id: e.id, d: e }); });
+    var s0 = (by[P.STAGES[0].id] || []).slice().sort(function (a, b) { return a.d.week - b.d.week; }); if (s0[0]) first = s0[0].k; // 첫 해 첫 딜레마(안내 중에 오는 것)는 늘 나온다
+    Object.keys(by).forEach(function (sg) {
+      var L = by[sg], n = L.length, want = Math.min(n, Math.max(mn, Math.round(n * (sg === P.STAGES[0].id && Vc.rate0 !== undefined ? Vc.rate0 : rate)))); // rate0: 첫 해만 다른 비율(손 뗀 판의 첫 해 길이를 지키려고)
+      var cand = shuffleIn(S, L.filter(function (x) { return !keep[x.id] && !prefer[x.id] && x.k !== first; }));
+      cand.forEach(function (x) { if (avoid[x.id]) { drop[x.k] = 1; n--; } });
+      cand = cand.filter(function (x) { return !avoid[x.id]; });
+      while (n > want && cand.length) { drop[cand.shift().k] = 1; n--; }
+    });
+    // 사람: 한 판에 나오는 사람 수
+    var M = P.MORE || {}, PE = (M.PEOPLE || []).map(function (p) { return p.id; }), keepWho = {};
+    (M.ARCS || []).forEach(function (a) { if (keep[a.id]) keepWho[a.who] = 1; });
+    var np = Vc.people === undefined ? PE.length - 1 : Vc.people, pc = shuffleIn(S, PE.filter(function (id) { return !keepWho[id]; })), offP = [];
+    while (PE.length - offP.length > np && pc.length) offP.push(pc.shift());
+    (M.ARCS || []).forEach(function (a) { if (offP.indexOf(a.who) >= 0) drop['a:' + a.id] = 1; });
+    // 행사 날
+    var DY = (M.DAYS || []).filter(function (d) { return !keep[d.id]; }), dr = Vc.days === undefined ? 0.6 : Vc.days, nd = DY.length - Math.round(DY.length * dr);
+    shuffleIn(S, DY.slice()).slice(0, Math.max(0, nd)).forEach(function (d) { drop['y:' + d.id] = 1; });
+    // 홀로 선 딜레마(깃발을 놓지도 읽지도 않음)는 같은 반기 안에서 ±jitter 주 흔든다(첫 해 빼고)
+    var J = Vc.jitter === undefined ? 2 : Vc.jitter, wk = {}, sems = P.CAL.sems, W = WPY(P);
+    if (J > 0) (P.DILEMMAS || []).forEach(function (d) {
+      var k = 'd:' + d.id; if (drop[k] || d.stage === P.STAGES[0].id || d.stage === 0 || setters[k] || vFns(d).length || typeof d.week !== 'number') return;
+      var lo = 1, hi = W - 2; sems.forEach(function (x, i) { if (d.week >= x.at) { lo = Math.max(1, x.at + 1); hi = Math.min(W - 2, (sems[i + 1] ? sems[i + 1].at : W) - 2); } });
+      var nw = clamp(d.week + Math.round((rnd(S) * 2 - 1) * J), lo, Math.max(lo, hi)); if (nw !== d.week) wk[k] = nw;
+    });
+    // 사람 끼우기: 역할마다 한 사람
+    var cast = {}; Object.keys(P.CAST || {}).forEach(function (r) { var L = P.CAST[r]; if (L && L.length) cast[r] = Math.floor(rnd(S) * L.length); });
+    v.drop = drop; v.wk = wk; v.offP = offP; v.cast = cast; v.planned = 1;
+  }
+  /* 그 해의 사정: 둘째 대표 해부터 해마다 하나. 한 판 안에서는 다 쓸 때까지 겹치지 않고, 바로 앞 해와는 늘 다르다 */
+  function vYear(P, S) {
+    var v = S.vary; if (!v) return; v.sitNow = null;
+    var Vc = V(P) || {}; if (!P.SITS || !P.SITS.length || S.si < (Vc.sitFrom === undefined ? 1 : Vc.sitFrom)) return;
+    v.sitUsed = v.sitUsed || [];
+    var ok = P.SITS.filter(function (x) { return !x.cond || x.cond(S); }); if (!ok.length) return;
+    var last = v.sitUsed[v.sitUsed.length - 1], fresh = ok.filter(function (x) { return v.sitUsed.indexOf(x.id) < 0; });
+    if (!fresh.length) fresh = ok.filter(function (x) { return x.id !== last; });
+    if (!fresh.length) fresh = ok;
+    var x = fresh[Math.floor(rnd(S) * fresh.length)];
+    v.sitNow = x.id; v.sitUsed.push(x.id); (v.sitLog = v.sitLog || {})[S.si] = x.id;
+    if (x.start) Object.keys(x.start).forEach(function (r) { if (r === 'coin') S.coin = r1((S.coin || 0) + x.start[r]); else if (isRes(P, r)) S.res[r] = clampRes(P, r, S.res[r] + x.start[r]); });
+    S.queue.unshift({ kind: 'note', head: (P.T.sitHead || '올해 사정') + ' · ' + x.name, text: x.text, sit: x.id });
+    news(P, S, (P.T.sitHead || '올해 사정') + ' · ' + x.name, 'year');
+  }
+  /* 시작 조건 뽑기: 축마다 하나(끝낸 판 수 unlock 을 채운 것 가운데). 직전 판과 같은 조합은 다시 뽑는다.
+     환경(node) 에서 o.force = {축: 조건} 이면 그것으로. 뽑은 뒤 이번 판 조건을 알려 주는 읽기 창을 맨 앞에 둔다. */
+  function vDrawStarts(P, S, o) {
+    var AX = P.START_AXES; if (!AX || !AX.length) return;
+    var runs = S.vary.runs || 0, force = (o && o.force) || {}, last = o && o.last, pick, key, tries = 0;
+    do {
+      pick = {}; AX.forEach(function (ax) { var ok = ax.opts.filter(function (x) { return !x.unlock || runs >= x.unlock; }); var f = find(ok, force[ax.id]); pick[ax.id] = (f || ok[Math.floor(rnd(S) * ok.length)] || ax.opts[0]).id; });
+      key = AX.map(function (ax) { return pick[ax.id]; }).join('.');
+    } while (last && key === last && ++tries < 12);
+    S.vary.starts = pick; S.vary.start = key;
+    var rows = [];
+    vStarts(P, S).forEach(function (x, i) { if (x.fx) applyFx(P, S, intFx(P, x.fx)); rows.push([AX[i].name, x.name, x.text || '']); });
+    S.queue.unshift({ kind: 'note', head: P.T.startHead || '이번 판', text: '', rows: rows, origin: 1 });
+    news(P, S, (P.T.startHead || '이번 판') + ' · ' + rows.map(function (r) { return r[1]; }).join(' · '), 'year');
+  }
+  /* {p:역할} 자리 채우기와 역할 사람의 손익 배율 */
+  function vCastName(P, S, r) { var L = P.CAST && P.CAST[r], i = S.vary && S.vary.cast ? S.vary.cast[r] : undefined; return L && i !== undefined ? L[i] : null; }
+  function vFill(P, S, t) { if (!t || !S.vary || !P.CAST || String(t).indexOf('{p:') < 0) return t; return String(t).replace(/\{p:(\w+)\}/g, function (m0, r) { var c = vCastName(P, S, r); return c ? c.name : m0; }); }
+
   /* ---------- 상태 ---------- */
-  function newGame(P, seed) {
+  function newGame(P, seed, o) {
     var S = {
       v: 2, pack: P.id, rs: (seed || (Date.now() & 0x7fffffff)) | 0, seed: seed || 0,
       si: 0, w: 0, res: {}, cnt: {}, tasks: [], tid: 0, tut: 0,
@@ -78,8 +204,10 @@
     (P.CNT || []).forEach(function (c) { S.cnt[c.id] = c.start || 0; });
     fix(P, S);
     (P.ASSIGN.groups || []).forEach(function (g) { S.assign[g.id] = g.first || (g.opts[0] && g.opts[0].id); });
+    if (V(P)) S.vary = { v: 1, seed: S.rs, runs: (o && o.runs) || 0, drop: {}, wk: {}, offP: [], cast: {} }; // v21: 새 판만(옛 저장본은 S.vary 가 없어 예전 그대로)
     if (P.hooks.start) P.hooks.start(S, api(P, S));
     yearOpen(P, S, true);
+    if (S.vary) { vDrawStarts(P, S, o); vPlan(P, S); }
     return S;
   }
   /* 4차 상태: 지갑·물건·사진첩·주말 기록·사람 관계. 예전 저장에도 빈 값으로 채운다. */
@@ -140,6 +268,7 @@
     // 지갑: 한 해 몫을 반씩, 해 첫 주와 둘째 반기에 넣는다
     if (P.MORE && P.MORE.WALLET && P.MORE.WALLET.perYear) { S.yr.pay = Math.max(0, +P.MORE.WALLET.perYear(S, api(P, S)) || 0); S.coin = r1(S.coin + S.yr.pay / 2); S.yr.coinIn = S.yr.pay / 2; }
     if (P.hooks.yearOpen) P.hooks.yearOpen(S, api(P, S));
+    if (S.vary) vYear(P, S); // v21: 그 해의 사정
     S.yr.start = copy(S.res);
     // 해 첫 주: 배정 고르기 → 학기 카드
     var st = P.STAGES[S.si];
@@ -420,19 +549,20 @@
       S.queue.push({ kind: 'low', id: l.res });
     });
   }
-  function weekMatch(P, S, x) {
-    if (x.week !== S.w) return false;
+  function weekMatch(P, S, x, key) {
+    if ((key ? vWeek(S, key, x.week) : x.week) !== S.w) return false;
     if (x.stage !== undefined) return x.stage === P.STAGES[S.si].id || x.stage === S.si;
     return false;
   }
   function fireWeek(P, S) {
     var st = P.STAGES[S.si];
     (P.DILEMMAS || []).forEach(function (d) {
-      if (!S.fired['d:' + d.id] && weekMatch(P, S, d) && (!d.cond || d.cond(S))) { S.fired['d:' + d.id] = 1; S.queue.push({ kind: 'dilemma', id: d.id }); }
+      if (!S.fired['d:' + d.id] && weekMatch(P, S, d, 'd:' + d.id) && (!d.cond || d.cond(S))) { S.fired['d:' + d.id] = 1; if (vGate(P, S, 'd:' + d.id, d)) S.queue.push({ kind: 'dilemma', id: d.id }); }
     });
     (P.EVENTS || []).forEach(function (e) {
       if (S.fired['e:' + e.id] || !weekMatch(P, S, e) || (e.cond && !e.cond(S))) return;
       S.fired['e:' + e.id] = 1;
+      if (!vGate(P, S, 'e:' + e.id, e)) return; // v21: 이 판에서 빠진 창, 또는 앞 창이 빠져 말이 안 되는 소식
       if (e.choices) S.queue.push({ kind: 'event', id: e.id });
       else {
         var efx = applyFx(P, S, e.echo ? intFx(P, e.fx) : e.fx); if (e.spawn) spawnList(P, S, e.spawn); if (e.flag) S.flags[e.flag] = true; news(P, S, e.text, 'event');
@@ -445,7 +575,7 @@
       var p = find(P.CROSS.paths, S.path);
       (p.events || []).forEach(function (e) {
         if (S.fired['p:' + e.id] || !weekMatch(P, S, e)) return;
-        S.fired['p:' + e.id] = 1; S.queue.push({ kind: 'pathEvent', id: e.id });
+        S.fired['p:' + e.id] = 1; if (vGate(P, S, 'p:' + e.id, e)) S.queue.push({ kind: 'pathEvent', id: e.id });
       });
     }
     fireMore(P, S);
@@ -484,9 +614,10 @@
     var M = P.MORE; if (!M || S.yr.rest) return;
     (M.ARCS || []).forEach(function (a) {
       if (S.fired['a:' + a.id] || !moreMatch(P, S, a) || (a.cond && !a.cond(S))) return;
-      S.fired['a:' + a.id] = 1; put(S, { kind: 'arc', id: a.id });
+      S.fired['a:' + a.id] = 1; if (vGate(P, S, 'a:' + a.id, a)) put(S, { kind: 'arc', id: a.id });
     });
     (M.DAYS || []).forEach(function (d) {
+      if (S.vary && S.vary.drop['y:' + d.id]) return; // v21: 이 판에 없는 행사 날
       if (S.fired['y:' + d.id + ':' + S.si] || !moreMatch(P, S, d) || (d.cond && !d.cond(S)) || (P.hooks.dayOk && !P.hooks.dayOk(S, d))) return;
       S.fired['y:' + d.id + ':' + S.si] = 1;
       if (!S._tutNow && dayAgain(P, S, d)) return; // 이미 겪은 같은 행사 날은 한 줄 소식으로 지나간다
@@ -587,8 +718,9 @@
     // 누른 만큼 달력이 넘어갑니다. 안내 중에는 할 일이 쌓이지 않고 딜레마만 옵니다.
     if (!auto) for (var w = w0; w < w1; w++) {
       (P.DILEMMAS || []).forEach(function (d) {
-        if (!S.fired['d:' + d.id] && weekMatch(P, S, d) && (!d.cond || d.cond(S))) {
+        if (!S.fired['d:' + d.id] && weekMatch(P, S, d, 'd:' + d.id) && (!d.cond || d.cond(S))) {
           S.fired['d:' + d.id] = 1;
+          if (!vGate(P, S, 'd:' + d.id, d)) return;
           if (!S.fired.tutDlg) { S.fired.tutDlg = 1; S.queue.push({ kind: 'dilemma', id: d.id }); } // 안내 중에는 첫 딜레마 하나만
           else (S.defer = S.defer || []).push({ kind: 'dilemma', id: d.id });
         }
@@ -750,7 +882,11 @@
     var out = 1; v.forEach(function (x) { if (sidx(P, x[0]) <= S.si) out = x[1]; }); return out;
   }
   /* v18: 한 주 길이 배율. BAL.weekK 가 숫자면 그대로, [[단계 id, 배율], …] 이면 그 단계부터. 없으면 1(전과 같음). 화면(main.js)과 sim 이 함께 쓴다 */
-  function weekK(P, S) { var v = P.BAL && P.BAL.weekK; if (!v) return 1; return S ? stageVal(P, S, v) : (typeof v === 'number' ? v : 1); }
+  function weekK(P, S) {
+    var v = P.BAL && P.BAL.weekK, k = !v ? 1 : S ? stageVal(P, S, v) : (typeof v === 'number' ? v : 1);
+    var Vc = V(P); if (S && S.vary && Vc && Vc.weekK) k *= stageVal(P, S, Vc.weekK); // v21: 딜레마를 덜 보는 새 판은 한 주를 조금 길게(옛 저장본은 그대로)
+    return k;
+  }
   function scaleFx(P, fx, mul, hm) {
     if (!fx) return fx; var hp = hpId(P), o = {};
     Object.keys(fx).forEach(function (k) {
@@ -764,15 +900,21 @@
   function dress(P, S, q, d) {
     if (!d || !d.choices || DLG_K.indexOf(q.kind) < 0) return d;
     var alt = (d.alt || []).filter(function (a) { return !a.when || a.when(S); })[0];
-    var mul = stageVal(P, S, P.BAL.dlgMul), hm = stageVal(P, S, P.BAL.dlgHp);
-    if (!alt && mul === 1 && hm === 1 && !d.choices.some(function (c) { return c.when; })) return d;
+    var mul = stageVal(P, S, P.BAL.dlgMul) * (S.vary && V(P) && V(P).dlgK ? V(P).dlgK : 1), hm = stageVal(P, S, P.BAL.dlgHp); // v21: 딜레마를 덜 보는 새 판은 한 창의 손익을 조금 크게(dlgK)
+    var sy = vSit(P, S), sd = sy && sy.dlg ? Object.assign({}, sy.dlg) : null; vStarts(P, S).forEach(function (x) { if (x.dlg) { sd = sd || {}; Object.keys(x.dlg).forEach(function (k) { sd[k] = (sd[k] || 1) * x.dlg[k]; }); } }); var cm = d.cast ? (vCastName(P, S, d.cast) || {}).mul : null; // v21: 그 해의 사정·끼운 사람이 손익을 바꾼다
+    if (cm) { sd = sd ? Object.assign({}, sd) : {}; Object.keys(cm).forEach(function (k) { sd[k] = (sd[k] || 1) * cm[k]; }); }
+    var cast = S.vary && P.CAST && /\{p:/.test(String(d.text || '') + (d.title || '') + d.choices.map(function (c) { return c.label; }).join(''));
+    if (!alt && mul === 1 && hm === 1 && !sd && !cast && !d.choices.some(function (c) { return c.when; })) return d;
     var o = {}; Object.keys(d).forEach(function (k) { o[k] = d[k]; });
     if (alt) { if (alt.text) o.text = alt.text; if (alt.title) o.title = alt.title; }
+    if (cast) { o.text = vFill(P, S, o.text); o.title = vFill(P, S, o.title); }
+    function sit(fx) { if (!sd || !fx) return fx; var r = {}; Object.keys(fx).forEach(function (k) { var v = fx[k]; r[k] = typeof v === 'number' && sd[k] && isRes(P, k) ? rI(v * sd[k]) : v; }); return r; }
     o.choices = d.choices.filter(function (c) { return !c.when || c.when(S); }).map(function (c) {
-      if (mul === 1 && hm === 1) return c;
+      if (mul === 1 && hm === 1 && !sd && !cast) return c;
       var x = {}; Object.keys(c).forEach(function (k) { x[k] = c[k]; });
-      x.fx = scaleFx(P, c.fx, mul, hm);
-      if (c.out) x.out = c.out.map(function (u) { var y = {}; Object.keys(u).forEach(function (k) { y[k] = u[k]; }); y.fx = scaleFx(P, u.fx, mul, hm); return y; });
+      if (cast) x.label = vFill(P, S, c.label);
+      x.fx = sit(scaleFx(P, c.fx, mul, hm));
+      if (c.out) x.out = c.out.map(function (u) { var y = {}; Object.keys(u).forEach(function (k) { y[k] = u[k]; }); y.fx = sit(scaleFx(P, u.fx, mul, hm)); if (cast && u.news) y.news = vFill(P, S, u.news); return y; });
       return x;
     });
     return o;
@@ -848,7 +990,7 @@
     if (q.kind === 'pathEvent') return find(find(P.CROSS.paths, S.path).events, q.id);
     if (q.kind === 'custom') return P.hooks.custom[q.id].view(S, q.data, api(P, S));
     if (q.kind === 'low') return find((P.LOW || []).map(function (l) { l.id = l.res; return l; }), q.id);
-    if (q.kind === 'note') return { title: q.head, text: q.text, choices: [{ label: P.T.ok || '', fx: {} }] };
+    if (q.kind === 'note') return { title: q.head, text: q.text, rows: q.rows, choices: [{ label: P.T.ok || '', fx: {} }] };
     if (q.kind === 'arc') return find(P.MORE.ARCS, q.id);
     if (q.kind === 'day') { var dy = find(P.MORE.DAYS, q.id), sp = dy.steps[q.step || 0]; return { title: dy.name, tag: dy.name, text: sp.text, choices: sp.choices, day: dy, step: q.step || 0, last: (q.step || 0) >= dy.steps.length - 1 }; }
     if (q.kind === 'weekend') { var WK = P.MORE.WEEKEND; return { title: WK.head, choices: q.opts.map(function (id) { var o = find(WK.opts, id); return { label: o.name, fx: o.fx, icon: o.icon, id: o.id }; }) }; }
@@ -1090,6 +1232,7 @@
     WPY: WPY, r1: r1, clamp: clamp, rnd: rnd, groupOpen: groupOpen, stageOf: stageOf, resName: resName,
     slots: slots, tutOn: tutOn, goalNow: goalNow, goalCount: goalCount, goalCheck: goalCheck,
     fix: fix, buy: buy, shopList: shopList, photo: photo, hold: hold, sidx: sidx, person: person,
+    vSit: vSit, vStart: vStart, vStarts: vStarts, vSrc: vSrc, vReads: vReads, vPlan: vPlan,
     lightPick: lightPick, lightSec: lightSec, weekK: weekK, rI: rI, intFx: intFx, leanPre: leanPre, leansOf: leansOf, leanTop: leanTop, endTitle: endTitle, leanEnd: leanEnd, goalTask: goalTask, quickRisk: quickRisk
   };
   root.FPCore = FPCore;

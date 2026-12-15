@@ -526,7 +526,7 @@
     { id: 'paperday', name: '서류는 월말에', icon: 'check', text: '협찬·정산에 드는 체력이 30% 줄어듭니다.', mod: { cost: { paper: 0.7 } } },
     { id: 'opening', name: '첫 30초 다듬기', icon: 'bulb', text: '시청자 신뢰가 5주에 1씩 올라갑니다.', mod: { gain: { trust: 0.2 } } },
     { id: 'voice', name: '내 말투 정리', icon: 'kid', text: '캐릭터가 5주에 1씩 올라갑니다.', mod: { gain: { chara: 0.2 } } },
-    { id: 'restday', name: '쉬는 날 지키기', icon: 'sun', text: '주마다 체력이 0.3 더 돌아옵니다.', mod: { regen: 0.3 } },
+    { id: 'restday', name: '쉬는 날 지키기', icon: 'sun', text: '10주에 체력이 3 더 돌아옵니다.', mod: { regen: 0.3 } },
     { id: 'vacfull', name: '휴가는 통째로', icon: 'medal', text: '휴가 주마다 체력이 3 더 돌아옵니다.', mod: { vacRegen: 3 } },
     { id: 'shortsfirst', name: '쇼츠로 미리 보여 주기', icon: 'phone', text: '쇼츠에 드는 체력이 40% 줄어듭니다.', mod: { cost: { shorts: 0.6 } } },
     { id: 'contacts', name: '연락처 정리', icon: 'team', text: '인맥이 5주에 1씩 올라갑니다.', mod: { gain: { net: 0.2 } } }

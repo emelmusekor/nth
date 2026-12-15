@@ -361,7 +361,7 @@
     { id: 'faq', name: '자주 묻는 질문 고정 글', icon: 'doc', text: '평가·제보 답하기가 25% 덜 생깁니다.', mod: { rate: { reply: 0.75 } } },
     { id: 'paperday', name: '서류는 월말에', icon: 'check', text: '서류·정산에 드는 체력이 30% 줄어듭니다.', mod: { cost: { paper: 0.7 } } },
     { id: 'pitchdeck', name: '소개 자료 틀', icon: 'bulb', text: '지원서·외주가 통과되면 통장 +8을 더 받습니다.', mod: { goodBonus: { pitch: { coin: 8 } } } },
-    { id: 'restday', name: '쉬는 날 지키기', icon: 'sun', text: '주마다 체력이 0.3 더 돌아옵니다.', mod: { regen: 0.3 } },
+    { id: 'restday', name: '쉬는 날 지키기', icon: 'sun', text: '10주에 체력이 3 더 돌아옵니다.', mod: { regen: 0.3 } },
     { id: 'commitmsg', name: '변경 기록 남기기', icon: 'doc', text: '코드 상태가 5주에 1씩 올라갑니다.', mod: { gain: { code: 0.2 } } },
     { id: 'firstmin', name: '첫 1분 다듬기', icon: 'star', text: '플레이어 반응이 5주에 1씩 올라갑니다.', mod: { gain: { fans: 0.2 } } },
     { id: 'vacfull', name: '휴가는 통째로', icon: 'medal', text: '휴가 주마다 체력이 3 더 돌아옵니다.', mod: { vacRegen: 3 } },
