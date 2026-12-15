@@ -114,7 +114,7 @@ button.chip.on { background: var(--amber); color: var(--amber-ink); }
         var rb = btn(reported[c.id] ? '신고함' : '신고', 'dark rp', function () {
           if (reported[c.id] || !confirm('이 카드를 신고할까요?')) return;
           rb.disabled = true;
-          A.api('POST', 'report', { id: c.id }).then(function (j) {
+          A.api('POST', 'report', { id: c.id }, true).then(function (j) {
             if (j.ok) { reported[c.id] = 1; try { localStorage.setItem('nth.reported', JSON.stringify(reported)); } catch (e) {} rb.textContent = '신고함'; }
             else { rb.disabled = false; alert(j.error || '연결이 안 됩니다.'); }
           });
