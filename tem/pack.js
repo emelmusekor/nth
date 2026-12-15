@@ -104,7 +104,7 @@
       if (v === 2 && u > 0 && u < w - 1) return C.slate4; if (v === 4 && u > 0 && u < w - 2) return C.slate4; if (u === w - 2 && v === h - 2) return C.amb2; return C.white; }, C.slate2, null));
     return c; }; });
   var H = P.hooks;
-  H.start = function (S) { S.certs = []; S.yrShots = 0; };
+  H.start = function (S) { S.gv = 2; S.certs = []; S.yrShots = 0; }; // v28 gv: 새 목표
   H.yearOpen = function (S) {
     S.yrShots = 0; S.examTried = {};
     if (S.si > 0) S.openLines.push([T.req, Math.round(S.res.req) + ' · ' + T.keepReq], [T.crew, Math.round(S.res.crew) + ' · ' + T.keepCrew]);
@@ -278,6 +278,13 @@
     y20: gl(T.crew + ' 93', function (S) { return S.res.crew; }, 93),
     y25: gl(T.req + ' 80', function (S) { return S.res.req; }, 80)
   };
+  /* v28: 새 판(S.gv 2)은 4년차·15년차의 "제대로 마친 일"(고르는 창과 무관) 대신 고르는 창이 가르는 숙련도·의뢰 신뢰. 옛 저장본은 위 목표 */
+  var GK = { y1: 'req', y2: 'skill', y3: 'crew', y7: 'skill', y10: 'req', y20: 'crew', y25: 'req' }, G2 = {};
+  Object.keys(P.GOALS).forEach(function (k) { G2[k] = Object.assign({}, P.GOALS[k], { key: GK[k] || '' }); });
+  G2.y4 = Object.assign(gl(T.skill + ' 230', function (S) { return S.res.skill; }, 230), { key: 'skill' });
+  G2.y15 = Object.assign(gl(T.req + ' 82', function (S) { return S.res.req; }, 82), { key: 'req' });
+  P.goalFor = function (S, id) { return (S && S.gv ? G2[id] : P.GOALS[id]) || null; };
+  H.goalWhy = function (S, info) { return K.goalWhy(S, info, { req: [T.req, ''], skill: [T.skill, ''], crew: [T.crew, ''] }); };
   P.yearTitle = function (st) { return st.year + T.year; };
   P.yearLabel = function (y) { return y + T.year; };
   P.actorsShown = function (S) { return { requester: S.tasks.some(function (t) { return t.k === 'urgent' || t.k === 'remeasure'; }) }; };
