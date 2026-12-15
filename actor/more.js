@@ -34,13 +34,16 @@
   function has(f) { return function (S) { return !!(S.flags && S.flags[f]); }; }
   function lacks(f) { return function (S) { return !(S.flags && S.flags[f]); }; }
   function start(axis, v) { return function (S) { return !!(S.vary && S.vary.starts && S.vary.starts[axis] === v); }; }
+  /* v30: 행사 날은 그 일을 한 판에만. 무대에 선 적(dilemmas.js 의 STAGED), 영상 작품을 찍은 적 */
+  function staged(S) { var D = root.ACTOR_DATA; return D && D.STAGED ? D.STAGED(S) : true; }
+  function filmed(S) { var f = S.flags || {}, k = S.kinds || {}; return !!(f.shortFilm || f.festAward || k.film) || S.path === 'media'; }
 
   var M = {};
 
   M.WALLET = {
     name: '통장', unit: '만 원',
     perYear: function () { return 0; },
-    note: '달마다 생계 일 수입이 들어오고 월세 몫이 나갑니다. 출연료는 작품이 끝나고 한두 달 뒤에 들어옵니다.'
+    note: '달마다 생계 일 수입이 들어오고 고정 지출이 나갑니다. 출연료는 일을 마치고 몇 주 뒤에 들어옵니다.'
   };
 
   M.SHOP = [
@@ -83,7 +86,7 @@
       ],
       choices: [
         C('광고를 하고 연극은 포기', { hp: -3, coin: 15, range: -2 }, null, { flag: 'peerKept', lean: 'self' }),
-        C('연극을 하고 광고를 넘긴다', { hp: -4, skill: 2, range: 3, rep: 1 }, null, { flag: 'peerGave', lean: 'people' }),
+        C('연극을 하고 광고는 {p:peer}에게 넘긴다', { hp: -4, skill: 2, range: 3, rep: 1 }, null, { flag: 'peerGave', lean: 'people' }),
         C('제작팀에 일정을 묻는다', { hp: -2, rep: 1 }, [O(0.5, { coin: 12, range: 1 }, '촬영을 하루 옮겨 주어 두 곳을 다 갔습니다.'), O(0.5, { rep: -3 }, '일정은 바꿀 수 없다는 답이 왔습니다.')], { lean: 'rule' })
       ] },
     { id: 'peer3', who: 'peer', stage: 'y13', week: 2, tag: '동기 배우', title: '대기실에서 다시', bubble: 'laugh',
@@ -106,10 +109,10 @@
       choices: [
         C('알바를 바꿔 구경 간다', { hp: -4, skill: 3, coin: -5, rep: 1 }, null, { flag: 'seniorWatch', lean: 'craft' }),
         C('알바를 끝내고 늦게 간다', { hp: -5, skill: 1, coin: 6 }, null, { flag: 'seniorLate', lean: 'self' }),
-        C('다음 연습 일정을 묻는다', { hp: -1, rep: 2 }, null, { lean: 'rule' })
+        C('다음 연습 일정을 묻는다', { hp: -1, rep: 1 }, null, { lean: 'rule' })
       ] },
     { id: 'senior2', who: 'senior', stage: 'y7', week: 8, tag: '선배 배우', title: '같은 역만 온다', bubble: 'note',
-      text: '{p:senior}가 요즘 내게 같은 결의 역만 들어온다고 말합니다. 소극장 오디션이 이번 주에 있습니다.',
+      text: '{p:senior}가 요즘 나한테 같은 결의 역만 들어온다고 짚습니다. 소극장 오디션이 이번 주에 있습니다.',
       alt: [
         { when: has('seniorWatch'), text: '연습을 보러 오던 때를 기억하는 {p:senior}가 요즘 같은 결의 역만 들어온다고 짚습니다. 소극장 오디션이 이번 주에 있습니다.' },
         { when: has('seniorLate'), text: '늦게 와서 뒷자리에 앉던 나를 기억하는 {p:senior}가 같은 결의 역만 들어온다고 짚습니다. 소극장 오디션이 이번 주에 있습니다.' }
@@ -124,13 +127,13 @@
       text: '{p:senior}가 이번 시즌을 끝으로 무대에서 내려옵니다. 자기 배역을 이어서 맡을 후배를 찾고 있습니다.',
       alt: [
         { when: has('seniorStage'), text: '소극장 오디션에 오라고 말해 주던 {p:senior}가 이번 시즌을 끝으로 무대에서 내려옵니다. 배역을 이을 후배를 찾습니다.' },
-        { when: has('seniorKeep'), text: '내가 들어온 일부터 하던 때도 지켜본 {p:senior}가 이번 시즌을 끝으로 내려옵니다. 배역을 이을 후배를 찾습니다.' }
+        { when: has('seniorKeep'), text: '내가 받은 일부터 하던 때도 지켜본 {p:senior}가 이번 시즌을 끝으로 내려옵니다. 배역을 이을 후배를 찾습니다.' }
       ],
       choices: [
         C('그 배역을 내가 맡는다', { hp: -6, skill: 3, range: 2, coin: -5 }, null, { lean: 'craft', when: has('seniorStage') }),
         C('그 배역 오디션을 본다', { hp: -5, skill: 2, range: 1, rep: -1 }, null, { lean: 'craft', when: lacks('seniorStage') }),
         C('후배 이름을 적어 건넨다', { hp: -1, rep: 3 }, null, { lean: 'people' }),
-        C('출연료부터 극단과 정한다', { hp: -2, coin: 10, rep: 1 }, null, { lean: 'rule' })
+        C('출연료를 먼저 정하고 마지막 시즌에 함께 선다', { hp: -2, coin: 10, rep: 1 }, null, { lean: 'rule' })
       ] },
     /* {p:boss} */
     { id: 'boss1', who: 'boss', stage: 'y1', week: 23, tag: '카페 사장님', title: '다음 달 근무표', bubble: 'note',
@@ -156,14 +159,14 @@
       ] },
     { id: 'boss3', who: 'boss', stage: 'y10', week: 23, tag: '카페 사장님', title: '마지막 영업일', bubble: 'heart',
       photo: '{p:boss}의 카페 앞에서 찍은 한 장',
-      text: '{p:boss}이 카페를 정리하고 동네를 옮긴다고 합니다. 마지막 영업일이 내 공연 둘째 날과 같습니다.',
+      text: '예전에 알바하던 카페의 {p:boss}이 카페를 정리하고 동네를 옮긴다고 합니다. 마지막 영업일에 나는 일정이 잡혀 있습니다.',
       alt: [
-        { when: has('bossBend'), text: '근무를 바꿔 촬영에 보내 주던 {p:boss}이 카페를 정리하고 동네를 옮깁니다. 마지막 영업일이 내 공연 둘째 날입니다.' },
-        { when: has('bossKeep'), text: '근무를 지키던 나를 믿고 가게를 맡기던 {p:boss}이 카페를 정리합니다. 마지막 영업일이 내 공연 둘째 날입니다.' }
+        { when: has('bossBend'), text: '근무를 바꿔 촬영에 보내 주던 {p:boss}이 카페를 정리하고 동네를 옮깁니다. 마지막 영업일에 나는 일정이 잡혀 있습니다.' },
+        { when: has('bossKeep'), text: '근무를 지키던 나를 믿고 가게를 맡기던 {p:boss}이 카페를 정리합니다. 마지막 영업일에 나는 일정이 잡혀 있습니다.' }
       ],
       choices: [
-        C('공연 전에 들러 인사한다', { hp: -3, rep: 1, coin: -2 }, null, { lean: 'people' }),
-        C('초대권을 보내 드린다', { hp: -1, rep: 2, coin: -4 }, null, { lean: 'craft' }),
+        C('일정 전에 들러 인사한다', { hp: -3, rep: 1, coin: -2 }, null, { lean: 'people' }),
+        C('내가 나온 작품의 초대권을 보내 드린다', { hp: -1, rep: 2, coin: -4 }, null, { lean: 'craft' }),
         C('다음 일자리를 소개받는다', { hp: -2, coin: 9 }, null, { lean: 'self' })
       ] },
     /* {p:dir} */
@@ -178,9 +181,9 @@
         C('무대 뒤 일부터 돕는다', { hp: -5, rep: 2, range: 1, skill: 1 }, null, { flag: 'dirCrew', lean: 'people' })
       ] },
     { id: 'dir2', who: 'dir', stage: 'y7', week: 39, tag: '극단 연출', title: '객원 출연 제안', bubble: 'note',
-      text: '{p:dir}이 극단 다락 정기 공연에 객원으로 서 달라고 합니다. 들어온 일 사이 두 달을 비워야 합니다.',
+      text: '{p:dir}이 극단 다락 정기 공연에 객원으로 서 달라고 합니다. 다른 일 없이 두 달을 비워야 합니다.',
       alt: [
-        { when: has('dirAud'), text: '오디션을 보던 때부터 지켜본 {p:dir}이 정기 공연에 객원으로 서 달라고 합니다. 들어온 일 사이 두 달을 비워야 합니다.' },
+        { when: has('dirAud'), text: '오디션을 보던 때부터 지켜본 {p:dir}이 정기 공연에 객원으로 서 달라고 합니다. 다른 일 없이 두 달을 비워야 합니다.' },
         { when: has('dirAsk'), text: '출연료를 먼저 묻던 나를 기억하는 {p:dir}이 이번엔 조건표를 내밉니다. 정기 공연 객원, 두 달을 비워야 합니다.' },
         { when: has('dirCrew'), text: '무대 뒤를 돕던 나를 아는 {p:dir}이 정기 공연에 객원으로 서 달라고 합니다. 두 달을 비워야 합니다.' }
       ],
@@ -199,7 +202,7 @@
       ],
       choices: [
         C('연출을 맡는다', { hp: -7, skill: 3, rep: 3, coin: -8 }, null, { lean: 'craft' }),
-        C('출연료표부터 짠다', { hp: -3, rep: 3, coin: 6 }, null, { lean: 'rule' }),
+        C('출연료표부터 짠다', { hp: -3, rep: 1, coin: 6 }, null, { lean: 'rule' }),
         C('식구들 의견부터 듣는다', { hp: -4, rep: 2, coin: 3, range: 1 }, null, { lean: 'people' }),
         C('두 달 연습 때처럼 같이 선다', { hp: -5, skill: 2, range: 2 }, null, { lean: 'craft', when: has('dirJoin') })
       ] }
@@ -208,15 +211,15 @@
   M.WEEKEND = {
     weeks: [14, 38], head: '쉬는 날',
     opts: [
-      { id: 'sleep', name: '푹 자기', icon: 'rest', track: 'rest', fx: { hp: 8 }, bubble: 'sleepy',
-        lines: ['알람을 끄고 점심때까지 잤습니다.', '대본을 펴지 않고 하루를 보냈습니다.', '일어나 보니 창밖이 어두웠습니다.'] },
+      { id: 'sleep', name: '푹 자기', icon: 'rest', track: 'rest', fx: { hp: 7, rep: -1 }, bubble: 'sleepy',
+        lines: ['알람을 끄고 점심때까지 잤습니다. 오디션 문자 하나를 늦게 봤습니다.', '대본을 펴지 않고 하루를 보냈습니다. 단체방 연락에 늦게 답했습니다.', '일어나 보니 창밖이 어두웠습니다. 부재중 전화가 하나 있었습니다.'] },
       { id: 'walk', name: '산책과 영화 한 편', icon: 'sun', track: 'hobby', fx: { hp: 5, coin: -2 }, bubble: 'music',
         lines: ['새솔동 천변을 한 시간 걷고 극장에 들어갔습니다.', '영화 속 단역의 표정을 끝까지 따라 보았습니다.', '엔딩 크레딧이 끝날 때까지 앉아 있었습니다.'] },
       { id: 'watch', name: '다른 극단 공연 보기', icon: 'cap', track: 'learn', fx: { skill: 2, hp: -2, coin: -3 }, bubble: 'idea',
-        lines: ['다른 극단 공연을 맨 앞줄에서 보았습니다.', '조연이 대사 없이 서 있는 장면이 오래 남았습니다.', '공연 뒤 극장 앞에서 대사 한 줄을 속으로 따라 해 보았습니다.'] },
-      { id: 'call', name: '가족·친구와 저녁', icon: 'heart', track: 'people', fx: { hp: 4, coin: -3 }, bubble: 'heart',
+        lines: ['다른 극단 공연을 맨 앞줄에서 보았습니다.', '조연이 대사 없이 서 있는 장면을 수첩에 적었습니다.', '공연 뒤 극장 앞에서 대사 한 줄을 속으로 따라 해 보았습니다.'] },
+      { id: 'call', name: '가족·친구와 저녁', icon: 'heart', track: 'people', fx: { hp: 4, coin: -3, rep: 1 }, bubble: 'heart',
         lines: ['요즘 어떤 일을 하느냐는 질문에 세 번 설명했습니다.', '친구가 내 프로필 사진을 휴대폰에 저장해 두었다고 했습니다.', '식당을 나오니 해가 이미 져 있었습니다.'] },
-      { id: 'gym', name: '운동하기', icon: 'star', track: 'rest', fx: { hp: 6, coin: -1 }, bubble: 'sweat',
+      { id: 'gym', name: '운동하기', icon: 'star', track: 'rest', fx: { hp: 6, coin: -3 }, bubble: 'sweat',
         lines: ['복식 호흡을 하며 러닝머신을 걸었습니다.', '스트레칭 시간이 달리기 시간보다 길었습니다.', '샤워를 하고 나오니 목이 조금 풀려 있었습니다.'] },
       { id: 'extra', name: '하루짜리 보조출연', icon: 'team', track: 'people', fx: { coin: 8, hp: -4, rep: 1 }, bubble: 'laugh',
         lines: ['새벽 콜타임에 맞춰 촬영장에 도착했습니다.', '대기 시간에 옆자리 사람과 도시락을 나눠 먹었습니다.', '카메라 뒤쪽을 두 번 지나가는 일로 하루가 끝났습니다.'] }
@@ -224,10 +227,10 @@
   };
 
   M.HOBBY_END = {
-    hobby: '쉬는 날 보러 다닌 영화는 어느새 역을 읽는 눈이 되어 있었습니다.',
-    people: '같이 밥을 먹던 사람들이 일이 끊긴 달에도 연락을 주었습니다.',
-    learn: '다른 극단의 공연을 보러 다닌 시간이 역의 폭을 넓혀 주었습니다.',
-    rest: '쉬는 날을 지킨 덕에 20년 동안 목이 버텨 주었습니다.'
+    hobby: '쉬는 날에는 천변을 걷고 영화를 한 편씩 보았습니다.',
+    people: '쉬는 날에는 가족이나 친구와 저녁을 먹었습니다.',
+    learn: '쉬는 날에는 다른 극단의 공연을 보러 다녔습니다.',
+    rest: '쉬는 날에는 잠을 푹 자거나 운동을 했습니다.'
   };
 
   M.DAYS = [].concat(
@@ -246,54 +249,54 @@
           { text: '지정 대사를 읽은 뒤, 같은 대사를 다른 감정으로 한 번 더 해 보라는 요청이 옵니다.',
             choices: [C('요청대로 바꿔 본다', { hp: -3, skill: 2, range: 1 }), C('내 해석으로 다시 한다', { hp: -2, skill: 1, rep: 1 }), C('이유를 먼저 묻는다', { hp: -1, rep: 1, range: 1 })] }
         ] },
-      { id: 'opening', stages: ['y2'], week: 18, name: '첫 공연 날', dress: 'costume', photo: '분장실 거울 앞에서', news: '첫 공연이 끝났습니다. 객석은 절반쯤 찼고 박수는 길었습니다.',
+      { id: 'opening', stages: ['y2'], week: 18, cond: staged, name: '개막 날', dress: 'costume', photo: '분장실 거울 앞에서', news: '개막 공연이 끝났습니다. 객석은 절반쯤 찼습니다.',
         steps: [
-          { text: '첫 공연 날, 분장실 거울 앞에서 분장을 합니다. 개막까지 삼십 분이 남았습니다.',
-            choices: [C('대사를 한 번 더 훑는다', { hp: -2, skill: 2 }), C('무대를 미리 돌아본다', { hp: -1, rep: 1, coin: -1 }), C('동료들과 인사한다', { hp: 2, rep: 1, skill: -1 })] },
+          { text: '연극 개막 날, 분장실 거울 앞에서 분장을 합니다. 막이 오르기까지 삼십 분이 남았습니다.',
+            choices: [C('대사를 한 번 더 훑는다', { hp: -2, skill: 2 }), C('무대를 미리 돌아본다', { hp: -1, skill: 1, rep: 1 }), C('동료들과 인사한다', { hp: 1, rep: 1 })] },
           { text: '막이 내리고 커튼콜입니다. 객석 박수 소리 속에서 인사 순서가 돌아옵니다.',
-            choices: [C('깊게 인사한다', { hp: 1, rep: 1 }), C('동료 손을 잡는다', { rep: 2, hp: -1 }), C('객석을 천천히 본다', { skill: 1, hp: -1 })] }
+            choices: [C('깊게 인사한다', { hp: 1, rep: 1 }), C('동료 손을 잡는다', { rep: 2, hp: -1 }), C('객석을 보며 동선을 되짚는다', { skill: 1, hp: -1 })] }
         ] },
-      { id: 'opening', stages: ['y7'], week: 18, name: '첫 공연 날', dress: 'costume', photo: '전구가 하나 나간 분장실 거울', news: '첫 공연이 끝났습니다. 거울 전구는 다음 날 새것으로 바뀌었습니다.',
+      { id: 'opening', stages: ['y7'], week: 18, cond: staged, name: '개막 날', dress: 'costume', photo: '전구가 하나 나간 분장실 거울', news: '개막 공연이 끝났습니다. 거울 전구는 다음 날 새것으로 바뀌었습니다.',
         steps: [
-          { text: '조연으로 서는 극단 공연 첫날입니다. 분장실 거울 앞 전구 하나가 나가 있습니다.',
+          { text: '조연으로 서는 연극의 개막 날입니다. 분장실 거울 앞 전구 하나가 나가 있습니다.',
             choices: [C('전구부터 갈아 끼운다', { hp: -2, rep: 2 }), C('밝은 쪽 거울을 쓴다', { hp: -1, skill: 1 }), C('분장은 짧게 하고 쉰다', { hp: 3, rep: -1 })] },
           { text: '공연 중 상대 배우가 대사를 건너뛰었습니다. 장면이 잠깐 비어 버렸습니다.',
             choices: [C('대사를 이어서 받친다', { hp: -3, skill: 2, rep: 1 }), C('말 없이 기다려 본다', { hp: -1, rep: -1, skill: 1 }), C('내 대사로 길을 돌린다', { hp: -2, range: 2 })] }
         ] },
-      { id: 'opening', stages: ['y13'], week: 18, name: '첫 공연 날', dress: 'costume', photo: '후배와 나란히 선 분장실', news: '첫 공연이 끝났습니다. 분장실에서 후배가 먼저 인사를 건넸습니다.',
+      { id: 'opening', stages: ['y13'], week: 18, cond: staged, name: '개막 날', dress: 'costume', photo: '후배와 나란히 선 분장실', news: '개막 공연이 끝났습니다. 분장실에서 후배가 먼저 인사를 건넸습니다.',
         steps: [
-          { text: '선배 자리에서 서는 첫 공연입니다. 분장실에서 후배가 대본을 들고 다시 와 묻습니다.',
+          { text: '후배들과 함께 서는 연극의 개막 날입니다. 분장실에서 후배가 대본을 들고 다시 와 묻습니다.',
             choices: [C('같이 장면을 맞춰 준다', { hp: -3, rep: 2 }), C('한마디만 해 준다', { hp: -1, rep: 1 }), C('내 준비를 마저 한다', { hp: 1, skill: 1, rep: -1 })] },
-          { text: '커튼콜에서 후배가 내 쪽으로 반 걸음 비켜 서 줍니다. 박수가 길어집니다.',
+          { text: '커튼콜에서 후배가 내 쪽으로 반 걸음 비켜 서 줍니다.',
             choices: [C('후배를 앞으로 보낸다', { rep: 3, hp: -1 }), C('같이 한 걸음 나간다', { rep: 2, hp: 1 }), C('내 자리에서 인사한다', { skill: 1, hp: 2, rep: -1 })] }
         ] },
-      { id: 'festival', stages: ['y5'], week: 30, name: '새솔영화제 무대 인사', dress: 'formal', photo: '상영관 앞에 선 무대 인사', news: '영화제 상영이 끝났습니다. 극장 로비에서 명함을 두 장 받았습니다.',
+      { id: 'festival', stages: ['y5'], week: 30, cond: filmed, name: '새솔영화제 무대 인사', dress: 'formal', photo: '상영관 앞에 선 무대 인사', news: '영화제 상영이 끝났습니다. 극장 로비에서 명함을 두 장 받았습니다.',
         steps: [
           { text: '새솔영화제에서 내가 나온 단편 영화가 상영됩니다. 상영이 끝나면 무대 인사를 해야 합니다.',
             choices: [C('인사말을 외워 둔다', { hp: -2, skill: 1 }), C('관객석에서 같이 본다', { hp: -1, rep: 1 }), C('로비에서 숨을 고른다', { hp: 2, rep: -1 })] },
           { text: '무대 인사에서 감독이 내 이름을 소개합니다. 관객 몇 분이 질문 쪽지를 들었습니다.',
-            choices: [C('질문에 길게 답한다', { hp: -3, rep: 2 }), C('짧게 인사만 한다', { hp: 1, rep: 1, skill: -1 }), C('감독 이야기를 돌려 말한다', { hp: -1, rep: 1, range: 1 })] }
+            choices: [C('질문에 길게 답한다', { hp: -3, rep: 2 }), C('짧게 인사만 한다', { hp: 2 }), C('감독 이야기를 돌려 말한다', { hp: -1, rep: 1, range: 1 })] }
         ] },
-      { id: 'festival', stages: ['y10'], week: 30, name: '새솔영화제 무대 인사', dress: 'formal', photo: '질문 쪽지가 쌓인 무대 인사', news: '영화제 무대 인사가 끝났습니다. 질문 쪽지 한 장을 수첩에 끼웠습니다.',
+      { id: 'festival', stages: ['y10'], week: 30, cond: filmed, name: '새솔영화제 무대 인사', dress: 'formal', photo: '질문 쪽지가 쌓인 무대 인사', news: '영화제 무대 인사가 끝났습니다. 질문 쪽지 한 장을 수첩에 끼웠습니다.',
         steps: [
-          { text: '새솔영화제 상영 뒤 무대 인사입니다. 이번엔 객석에서 질문을 직접 받는다고 합니다.',
+          { text: '내가 조연으로 나온 영화가 새솔영화제에서 상영됩니다. 상영 뒤 무대 인사에서는 객석 질문을 직접 받는다고 합니다.',
             choices: [C('예상 질문을 적어 둔다', { hp: -2, skill: 1 }), C('감독과 답을 맞춘다', { hp: -1, rep: 1 }), C('받는 대로 답한다', { hp: 1, range: 1, rep: -1 })] },
-          { text: '한 관객이 단편 속 내 역할이 지난번과 다른 이유를 묻습니다. 답이 짧으면 어색해집니다.',
-            choices: [C('연습 과정을 설명한다', { hp: -3, rep: 1, skill: 1 }), C('다른 결이 좋았다고 말한다', { hp: -1, range: 2 }), C('감독에게 마이크를 넘긴다', { hp: 1, rep: -1 })] }
+          { text: '한 관객이 이번 역할을 어떻게 준비했는지 묻습니다. 답이 짧으면 어색해집니다.',
+            choices: [C('연습 과정을 설명한다', { hp: -3, rep: 1, skill: 1 }), C('인물을 어떻게 읽었는지 말한다', { hp: -1, range: 2 }), C('감독에게 마이크를 넘긴다', { hp: 1, rep: -1 })] }
         ] },
       { id: 'festival', stages: ['y16'], week: 30, name: '새솔영화제 무대 인사', dress: 'formal', photo: '후배 곁에 선 무대 인사', news: '영화제 무대 인사가 끝났습니다. 후배가 내 쪽을 보며 웃었습니다.',
         steps: [
-          { text: '새솔영화제에서 후배가 주연한 단편에 내가 조연으로 나옵니다. 무대 인사 순서가 돌아옵니다.',
+          { text: '지난봄 후배가 부탁해 그 후배가 주연한 단편 영화에 조연으로 나왔습니다. 그 영화가 새솔영화제에서 상영되고 무대 인사 순서가 돌아옵니다.',
             choices: [C('후배를 먼저 소개한다', { rep: 2, hp: -1 }), C('내 역할만 이야기한다', { skill: 1, hp: 1 }), C('감독과 함께 서자 한다', { rep: 1, hp: -2, range: 1 })] },
           { text: '객석에서 후배가 떨리는 목소리로 첫 질문에 답합니다. 마이크가 내 쪽으로 옵니다.',
-            choices: [C('말을 이어 받쳐 준다', { hp: -2, rep: 3 }), C('웃으며 기다려 준다', { hp: 1, rep: 1 }), C('내 첫 영화제를 이야기한다', { hp: -1, skill: 1, range: 1 })] }
+            choices: [C('말을 이어 받쳐 준다', { hp: -2, rep: 3 }), C('웃으며 기다려 준다', { hp: 1, rep: 1 }), C('처음 촬영장에 갔던 날을 이야기한다', { hp: -1, skill: 1, range: 1 })] }
         ] },
-      { id: 'curtain', stages: ['y20'], week: 44, name: '20년차 기념 무대', dress: 'formal', photo: '기념 무대 막이 오르기 전', news: '기념 무대가 끝났습니다. 대기실 거울 앞에 꽃다발이 쌓여 있었습니다.',
+      { id: 'curtain', stages: ['y20'], week: 44, name: '20년차 기념 무대', dress: 'formal', photo: '기념 무대 막이 오르기 전', news: '기념 무대가 끝났습니다. 대기실 거울 앞에 꽃다발이 놓여 있었습니다.',
         steps: [
-          { text: '20년차 기념 무대 날입니다. 막이 오르기 전 객석에 지난 극단 식구들이 앉아 있습니다.',
-            choices: [C('대본을 마지막으로 훑는다', { hp: -2, skill: 2 }), C('식구들과 먼저 인사한다', { hp: -1, rep: 2 }), C('무대 뒤에서 호흡만 한다', { hp: 2, rep: -1 })] },
+          { text: '20년차 기념 무대 날입니다. 막이 오르기 전 객석에 그동안 함께 일한 사람들이 앉아 있습니다.',
+            choices: [C('대본을 마지막으로 훑는다', { hp: -2, skill: 2 }), C('아는 얼굴들과 먼저 인사한다', { hp: -1, rep: 2 }), C('무대 뒤에서 호흡만 한다', { hp: 2, rep: -1 })] },
           { text: '공연이 끝나고 객석이 일어섭니다. 한마디를 해 달라고 합니다.',
-            choices: [C('함께한 이름을 부른다', { hp: -1, rep: 3 }), C('짧게 인사만 한다', { hp: 2, rep: 1, skill: -1 }), C('다음 작품 이야기를 한다', { hp: -2, skill: 2, range: 1 })] }
+            choices: [C('함께한 이름을 부른다', { hp: -1, rep: 3 }), C('짧게 인사만 한다', { hp: 2, rep: 1 }), C('다음 작품 이야기를 한다', { hp: -2, skill: 2, range: 1 })] }
         ] }
     ])
   );

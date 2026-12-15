@@ -2091,6 +2091,8 @@
     var Pe = put(sg % 2 ? SPEC_PEER : SPEC_PEERB, PP[0], PP[1], PP[2], 'peer');
     Pe.after = function (b, p, now) { var B = bodyOf(b, p, now, Pe); if (!B) return; var k; if (!B.front) { for (k = 14; k < 22; k++) { B.px(4, k, C.amb3); B.px(11, k, C.amb3); B.px(7, k, C.amb2); B.px(8, k, C.amb2); } } else { for (k = 13; k < 19; k++) { B.px(3, k, C.amb2); B.px(12, k, C.amb2); } } };
     host.peer = Pe; if (sg > 3) host.crew.push(Pe);
+    // v30: 연습실(1~2년차 방)에는 거울 앞에서 같이 연습하는 수강생 한 명(첫 화면 카드에도 사람이 보이게)
+    if (rk === 'studio') { var Tr = put(civSpec(4), 30, 40, false, null); Tr.pose = 'back0'; host.crew.push(Tr); }
     // 선배: 마당 벤치 곁, 겨울엔 목도리
     var Sn = put(SPEC_SEN, 186, 58, true, 'senior');
     Sn.after = function (b, p, now) { var B = bodyOf(b, p, now, Sn); if (!B || seasonName() !== 'winter') return; for (var k = 4; k < 12; k++) { B.px(k, 12, C.red2); B.px(k, 13, C.red1); } if (B.front) { B.px(5, 14, C.red2); B.px(5, 15, C.red2); } };

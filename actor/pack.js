@@ -124,8 +124,26 @@
 
   /* ---------- 돈 ---------- */
   function lifeStart(S) { var l = starts(S).life; return PAY.fixed[l] !== undefined ? l : 'rent'; }
+  /* v30: 부모님 집 판의 압박. 월세 대신 집에 내는 생활비가 출연작이 적은 해마다 늘고, 출연작이 많은 해에 줄어든다(PAY.home) */
+  var HM = Object.assign({ step: 0, good: 0, goodCame: 0, cap: 0, promise: 0, help: 0, bad: 2, okW: 3, floor: 0 }, PAY.home, (function () { try { return JSON.parse(ENV.ACT_HOME || '{}'); } catch (e) { return {}; } })());
+  if (ENV.ACT_PFIX) PAY.fixed.parents = +ENV.ACT_PFIX;
+  function homeNow(S) {
+    if (lifeStart(S) !== 'parents' || !starts(S).life) return 0;
+    return rI((S.homeAdd || 0) + (S.flags && S.flags.homeHelp ? HM.help : 0));
+  }
+  function homeYear(S, A) {
+    if (lifeStart(S) !== 'parents' || !starts(S).life || S.si >= ST.length - 1) return;
+    var w = yrN(S, 'works'), ok = (S.yr.bigOk || 0) > 0 || w >= HM.okW, h0 = S.homeAdd || 0, h = h0;
+    if (S.promBad === 1) { S.promBad = 2; h0 = h = h0 + HM.promise; S.homeAdd = h; } // 3년 약속: 소식은 e_promise3b 가 이미 냄
+    if (ok) h = Math.max(0, h - (S.flags.parentsCame ? HM.goodCame : HM.good));
+    else if (w < HM.bad && (S.coin || 0) >= -HM.floor) h = Math.min(HM.cap, h + (S.flags.homeHelp ? HM.step / 2 : HM.step)); // 통장이 많이 마이너스인 해에는 더 올리지 않는다
+    else if (w < HM.bad && h > 0 && (S.coin || 0) < -HM.floor) h = Math.max(0, h - HM.step / 2); // 통장이 비면 집에서 사정을 봐 준다
+    S.homeAdd = h;
+    if (h > h0) A.news(fill(T.homeUp, { n: w, d: rI(h - h0), h: homeNow(S) }), 'warn');
+    else if (h < h0) A.news(fill(ok ? T.homeDown : T.homeEase, { d: rI(h0 - h), h: homeNow(S) }), 'good');
+  }
   function fixedNow(S) {
-    var f = PAY.fixed[lifeStart(S)] + PAY.fixedAdd[phaseOf(S)];
+    var f = PAY.fixed[lifeStart(S)] + PAY.fixedAdd[phaseOf(S)] + homeNow(S);
     if (starts(S).way === 'school' && phaseOf(S) <= 1) f += PAY.loan;
     if (starts(S).base === 'local') f -= 6;
     return rI(f * FIXK);
@@ -193,7 +211,7 @@
     var r = A.rnd() * tot; for (var i = 0; i < L.length; i++) { r -= L[i][1]; if (r <= 0) return L[i][0].id; }
     return L.length ? L[L.length - 1][0].id : 'bit';
   }
-  function askP(S) { return clamp(Math.round((0.25 + S.res.rep * 0.006) * 100) / 100, 0.25, 0.8); }
+  function askP(S) { return clamp(Math.round((0.3 + S.res.rep * 0.006) * 100) / 100, 0.3, 0.85); }
   /* 직접 띄우는 창은 엔진이 이름 자리({p:역할})를 채우지 않으므로 여기서 채운다 */
   function castFill(S, v) {
     if (!C0 || !C0.vFill) return v;
@@ -210,7 +228,7 @@
     var ch = [
       { label: busy ? OC.takeBusy : OC.take, fx: take, out: [{ p: 1, delay: 5, fx: { coin: pay } }], note: busy ? OC.noteBusy : fill(OC.noteTake, { n: S.path === 'voice' ? Math.max(1, Math.round(ln / 2)) : ln }), lean: 'self', act: 'take' },
       { label: OC.open, fx: { skill: 2, hp: -1 }, note: fill(OC.noteOpen, { p: Math.round(B.big.open * 100) }), lean: 'craft', act: 'open' },
-      { label: OC.ask, fx: { hp: -3 }, out: [{ p: p, fx: Object.assign({}, ask, { coin: rI(pay * 1.3) }) }, { p: Math.round((1 - p) * 100) / 100, fx: { rep: -2 } }], note: OC.noteAsk, lean: 'rule', act: 'ask' },
+      { label: OC.ask, fx: { hp: -3 }, out: [{ p: p, fx: Object.assign({}, ask, { coin: rI(pay * 1.3) }) }, { p: Math.round((1 - p) * 100) / 100, fx: {} }], note: fill(OC.noteAsk, { o: Math.round(B.big.open * 100) }), lean: 'rule', act: 'ask' },
       { label: OC.pass, fx: { hp: 1 }, out: [{ p: 0.6, delay: 10, fx: { rep: 2, aud: 1 } }, { p: 0.4, fx: {} }], note: OC.notePass, lean: 'people', act: 'pass' }
     ];
     return castFill(S, { title: T.offerHead + ' · ' + o.name, tag: T.offerTag, text: txt, choices: ch, cast: 'peer' });
@@ -241,7 +259,7 @@
     else if (c.act === 'ask') {
       res = A.fx({ hp: -3 });
       if (A.rnd() < c.out[0].p) { takeOffer(S, A, o, 1.3).forEach(function (x) { res.push(x); }); S.flags.written = true; S.askOk = (S.askOk || 0) + 1; lines.push(T.askOk); }
-      else { A.fx({ rep: -2 }).forEach(function (x) { res.push(x); }); lines.push(T.askNo); S.lastOff = 'ask'; }
+      else { S.open = 1; lines.push(T.askNo); S.lastOff = 'ask'; } // v30: 못 받으면 일정이 비어 다음 큰 오디션 준비에 씀
     } else {
       res = A.fx(c.fx); relUp(S, 'peer', 1); S.flags.passPeer = true; S.passN = (S.passN || 0) + 1; S.lastOff = 'pass';
       if (A.rnd() < 0.6) S.later.push({ at: S.w + 10, fx: { rep: 2, aud: 1 }, news: C0 ? C0.vFill(P, S, T.peerBack) : T.peerBack });
@@ -263,10 +281,10 @@
   }
   function bigView(S, d) {
     var busy = locked(S), list = busy ? BG.lockChoices : BG.choices, ph = phaseOf(S);
-    var txt = (busy ? BG.locked : S.open ? BG.open : '') + fill(BG.text[Math.min(BG.text.length - 1, Math.max(0, ph - 1))], { w: d.w });
+    var txt = (busy ? BG.locked : S.open ? BG.open : '') + fill(BG.text[Math.min(BG.text.length - 1, Math.max(0, ph - 1))], { w: d.w }) + (BG.okLine ? fill(BG.okLine, { n: S.path === 'voice' ? Math.round(B.big.lock / 2) : B.big.lock }) : '');
     var ch = list.map(function (c) {
       var x = { label: c.label, fx: Object.assign({}, c.fx), lean: c.lean, skip: c.skip };
-      if (!c.skip) { var p = bigP(S, c); x.p = p; x.out = [{ p: p, fx: Object.assign({}, BG.okFx) }, { p: Math.round((1 - p) * 100) / 100, fx: Object.assign({}, BG.badFx) }]; x.note = fill(BG.okNote, { n: S.path === 'voice' ? Math.round(B.big.lock / 2) : B.big.lock }); }
+      if (!c.skip) { var p = bigP(S, c); x.p = p; x.out = [{ p: p, fx: Object.assign({}, BG.okFx) }, { p: Math.round((1 - p) * 100) / 100, fx: Object.assign({}, BG.badFx) }]; if (BG.okNote) x.note = fill(BG.okNote, { n: S.path === 'voice' ? Math.round(B.big.lock / 2) : B.big.lock }); }
       return x;
     });
     return castFill(S, { title: T.bigHead, tag: T.bigTag, text: txt, choices: ch, cast: 'peer' });
@@ -330,6 +348,7 @@
     var bw = y < 2 ? [] : S.path === 'media' ? B.bigMedia : B.bigWeeks;
     S.yr.bigAt = bw.map(function (w) { return jit(A, w); }).sort(function (a, b) { return a - b; });
     if (S.si > 0) S.openLines.push([T.rep, rI(S.res.rep) + ''], [T.range, rI(S.res.range) + '']);
+    if (homeNow(S) > 0) S.openLines.push([T.homeRow, fill(T.homeRowVal, { h: homeNow(S) })]);
     if (S.si > FORK_SI && !S.path) A.queue({ kind: 'cross' });
   };
   H.tut = function (S, t, A) {
@@ -356,7 +375,10 @@
   };
   H.week = function (S, A) {
     bind(S);
-    if (S.flags.calm && S.w >= 4 + 13) delete S.flags.calm;
+    if (S.flags.calm && S.w >= 4 + (+ENV.ACT_CALM || B.calmWeeks || 13)) delete S.flags.calm;
+    /* v30: 첫해 안내 뒤 몇 주가 지나도 할 일이 하나도 없으면 알바 근무 하나가 온다(손 뗀 판이 쓰러지는 때가 너무 늦어지는 꼬리를 줄임) */
+    if (S.si === 0 && !A.tutOn() && S.w >= (+ENV.ACT_FLOOR || B.firstTaskBy || 99) && !S.tasks.length && !S.firstFloor) { S.firstFloor = 1; A.spawn('parttime'); }
+    if (S.flags.promise3 && S.promBad === undefined && yearOf(S) === 3 && S.w >= K.w0(44)) S.promBad = (S.cnt.works || 0) < 5 ? 1 : 0; // e_promise3·e_promise3b 와 같은 때 정함
     if (locked(S)) {
       S.flags.locked = true;
       if (A.rnd() < B.lockTask && S.w + 1 < (S.lockUntil || 0)) A.spawn(S.lockUntil - S.w <= 2 ? 'shoot' : (S.lockTask || 'shoot'));
@@ -388,6 +410,7 @@
   }
   H.yearClose = function (S, A) {
     if (S.yr.minus || (S.coin || 0) < 0) S.minusYears = (S.minusYears || 0) + 1;
+    homeYear(S, A);
     if (S.si >= ST.length - 1 && !S.endKind) S.endKind = endKindOf(S);
   };
   H.skip = function (S, n, info, lines, habit) {
@@ -453,6 +476,7 @@
     if (S.open) rows.push([T.openNow, fill(T.openYes, { p: Math.round(B.big.open * 100) })]);
     var tt = topType(S); rows.push([T.typeNow, tt ? TYPE_NAME[tt] || tt : T.typeNone]);
     if ((S.cnt.teach || 0) > 0) rows.push([T.teach, rI(S.cnt.teach) + '달']);
+    if (homeNow(S) > 0) rows.push([T.homeRow, fill(T.homeRowVal, { h: homeNow(S) })]);
     return rows;
   };
   H.shopNote = function (S) { return fill(T.shopNote, { f: fixedNow(S), s: sideNow(S) }); };
@@ -511,7 +535,7 @@
   var MO = root.ACTOR_MORE || (isNode && (function () { try { return require('./more.js'); } catch (e) { return null; } })()) || null;
   P.MORE = MO;
   // v21: 판마다 달라지는 것. keep 은 줄기의 시작 창과 pack 이 따로 세는 창
-  P.VARY = { rate: 0.3, rate0: 0.65, min: 1, people: 2, days: 0.45, jitter: 2, dlgK: 1.15, weekK: B.weekK, keep: ['a_academy', 'a_unpaid'] };
+  P.VARY = { rate: 0.3, rate0: 0.65, min: 1, people: 2, days: 0.45, jitter: 2, dlgK: 1.15, weekK: B.weekK, keep: ['a_unpaid'] }; // v30: 기획사 수업료 창은 판마다 나올지 갈림
   P.T.startHead = '이번 판';
   P.START_AXES = [
     { id: 'way', name: '배우가 된 길', opts: [
@@ -520,7 +544,7 @@
       { id: 'child', name: '아역 출신', text: '현장 평판이 높게 시작하지만 어릴 때 역의 인상 때문에 역의 폭이 낮습니다.', fx: { rep: 6, range: -4, skill: 8 }, prefer: ['w_child', 'a_type'], unlock: 1 }
     ] },
     { id: 'life', name: '생활', opts: [
-      { id: 'parents', name: '부모님 집에서', text: '고정 지출이 달마다 52만 원으로 적습니다. 가족과 관련된 선택이 자주 옵니다.', prefer: ['w_parents', 'a_family'] },
+      { id: 'parents', name: '부모님 집에서', text: '고정 지출이 달마다 50만 원으로 가장 적게 시작합니다. 출연작이 3편이 안 되는 해가 지나면 집에 내는 생활비가 늘고, 4편 이상이거나 큰 역을 맡은 해에는 줄어듭니다.', prefer: ['w_parents', 'a_family'] },
       { id: 'rent', name: '혼자 월세', text: '고정 지출이 달마다 56만 원입니다. 알바 근무가 조금 더 자주 옵니다.', mod: { rate: { parttime: 1.15 } }, prefer: ['w_rent'] },
       { id: 'family', name: '집에 생활비를 보탬', text: '고정 지출이 달마다 59만 원으로 가장 큽니다. 모아 둔 돈 30만 원을 더 들고 시작합니다.', fx: { coin: 30 }, prefer: ['w_family'] }
     ] },
