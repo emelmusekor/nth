@@ -261,9 +261,9 @@
       text: '밤 9시 40분, 개인 휴대폰으로 민수 어머니 전화가 옵니다. 낮에 있었던 다툼 이야기입니다.',
       choices: [
         { label: '받는다', fx: { par: 6, hp: -8 }, note: '이후 밤 전화가 잦아짐', flag: 'nightCalls' },
-        { label: '내일 아침 학교 전화로 다시 건다', fx: { hp: -2 },
+        { label: '내일 아침 학교 전화로 다시 건다', fx: { hp: -2 }, flag: 'nightMorning',
           out: [{ p: 0.7, fx: { par: 2 }, news: '아침 통화로 차분하게 이야기를 나눴습니다.' }, { p: 0.3, fx: { par: -5 }, news: '민수 어머니가 서운하다고 하셨습니다.' }] },
-        { label: '받지 않고 다음 날 교감 선생님께 알려 학교 창구로 넘긴다', fx: { hp: -1, par: -2, staff: 1 }, lean: 'rule',
+        { label: '받지 않고 다음 날 교감 선생님께 알려 학교 창구로 넘긴다', fx: { hp: -1, par: -2, staff: 1 }, lean: 'rule', flag: 'nightSchool',
           out: [{ p: 0.7, fx: { par: 1 }, flag: 'nightTeam', news: '민원대응팀이 민수 어머니와 낮 시간에 통화를 잡아 주었습니다.' }, { p: 0.3, fx: { par: -3 }, news: '민수 어머니가 담임에게 직접 말하고 싶었다며 서운해하셨습니다.' }] }
       ] },
     { id: 'duty', year: 1, week: 45, tag: '업무분장',

@@ -1,10 +1,11 @@
 /* 첫 발령 묶음: teacher/data.js + data_late.js 의 문구를 엔진 모양(engine/PACK.md)으로 엮는다. 문구는 data 파일에만 있다. */
 (function (root) {
   'use strict';
-  var D = root.FP_DATA, K = root.PACKKIT;
+  var D = root.FP_DATA, K = root.PACKKIT, C0 = root.FPCore;
   var isNode = typeof module !== 'undefined' && module.exports;
   if (!D && isNode) { D = require('./data.js'); root.FP_DATA = D; require('./data_late.js'); }
   if (!K && isNode) K = require('../engine/packkit.js');
+  if (!C0 && isNode) C0 = require('../engine/core.js');
   var T = Object.assign({}, K.T, D.T), B = Object.assign({}, D.BAL, { stages: [0, 36, 90, 160, 255, 370] }), ST = D.STAGES;
   function find(a, id) { for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
   function sidx(id) { return K.stageIndex(ST, id); }
@@ -19,7 +20,7 @@
     lessonbank: { cost: { prep: 0.6 } }, weekendoff: { regen: 0.8 }, yearphoto: { start: { kid: 5 } }
   };
   var CMOD = { team: { cost: { all: 0.85 } }, rschool: { rate: { doc: 1.3 } }, head: { rate: { doc: 1.3 } }, mentor: { regen: -0.2 } };
-  var FLAGS = { recordHabit: { risk: 0.8 }, nightCalls: { rate: { parent: 1.15 } }, farSchool: { regen: -0.4 }, near: { regen: 0.3 }, owedFav: {}, sapanRep: {}, sapanQuiet: { rate: { guide: 1.1 } } };
+  var FLAGS = { recordHabit: { risk: 0.8 }, nightCalls: { rate: { parent: 1.15 } }, farSchool: { regen: -0.4 }, near: { regen: 0.3 }, owedFav: {}, sapanRep: {}, sapanQuiet: { rate: { guide: 1.1 } }, parChat: { rate: { parent: 1.1 } }, sapanLead: { rate: { guide: 1.05, doc: 1.1 } }, sapanLate: { risk: 0.9 } };
 
   var cards = D.CARDS.map(function (c) {
     var x = Object.assign({}, c);
@@ -250,15 +251,20 @@
   H.ending = function (S) {};
   function endLines(S) {
     var L = [], g = S.hist.filter(function (h) { return h.goal === 'ok'; }).length, n = S.hist.length;
-    if (S.res.kid >= 65) L.push(T.endKidHigh); else if (S.res.kid < 35) L.push(T.endKidLow);
+    if (S.res.kid < 35) L.push(T.endKidLow); // v24: 높을 때 줄은 결말 글 사람 자리로 옮김
     if (S.rests.length === 1) L.push(T.endRest1); else if (S.rests.length >= 2) L.push(T.endRestN.replace('{n}', S.rests.length));
-    if (g >= n * 0.7) L.push(T.endGoalsHigh); else if (g < n * 0.35) L.push(T.endGoalsLow);
     return L.slice(0, 2);
+  }
+  /* v24: 결말 글 = 길 결말 첫 문장(뼈대) + 그 판에서 있었던 일(시작 조건·큰 선택·줄기·사람·올해 사정). 조각은 data_late.js D.END_BITS */
+  function endText(S, pe) {
+    var C1 = C0 || root.FPCore;
+    return K.endCompose(P, S, { bits: D.END_BITS || [], path: pe ? pe.text : '', fill: function (t) { return C1 ? C1.vFill(P, S, t) : t; },
+      who0: S.res.kid >= 65 && ['lead', 'office'].indexOf(S.path) < 0 ? T.endKidHigh : '' });
   }
   H.endInfo = function (S) {
     var pe = pathEnd(S), p = promo(S);
     return {
-      head: T.endHead, text: pe ? pe.text : '', lines: endLines(S),
+      head: T.endHead, text: endText(S, pe), lines: endLines(S),
       rows: [[T.taughtSum, S.cnt.taught + '명'], [T.promo, p.total + ' / 210'], [T.hobong, S.cnt.hobong + '호봉'],
         [T.restYears, S.rests.length + ''], [T.sickCount, S.sickTotal + '번'], [T.knowOwned, S.know.length + '장']]
     };
@@ -334,7 +340,7 @@
   P.BAL.dlgMul = 2; P.BAL.dlgHp = [[P.STAGES[4].id, 1.8]];
   if (P.BAL.drift) P.BAL.drift.late = [[P.STAGES[Math.floor(P.STAGES.length / 2)].id, 0.05]];
   // v21: 판마다 달라지는 것(엔진 VARY). keep 은 늘 나오는 딜레마. 부장·대학원·연구학교 권유가 빠진 판은 그 카드가 열리지 않는다(판마다 다른 기회)
-  P.VARY = { rate: 0.55, people: 3, days: 0.5, jitter: 2, dlgK: 1.3, weekK: [['y2', 1.1]],
+  P.VARY = { rate: 0.55, people: 3, days: 0.5, jitter: 2, dlgK: 1.3, weekK: [['y2', 1.03]],
     keep: ['master_app', 'inspector_exam'] }; // 길(수석·장학사)이 정해진 뒤 그 길을 잇는 딜레마
   T.startHead = '이번 판';
   // 시작 조건: 판마다 축마다 하나씩 뽑힘(직전 판과 같은 조합은 피함). unlock 은 한 판을 끝내야 뽑히기 시작
@@ -363,6 +369,15 @@
     { id: 'goodteam', name: '동학년 손발이 맞는 해', text: '동학년 선생님들과 손발이 잘 맞습니다. 동학년 모임이 덜 힘들고, 교직원 신뢰가 걸린 선택의 손익이 커집니다.', mod: { cardCost: { team: 0.5 } }, dlg: { staff: 1.3 } },
     { id: 'lessdoc', name: '공문이 줄어든 해', text: '교육청이 학교로 보내는 공문을 줄였습니다. 공문이 덜 오고 체력이 조금 더 돌아옵니다.', mod: { rate: { doc: 0.7 }, regen: 0.15 } }
   ];
+  // v24: 판마다 바뀌는 사람 이름({p:역할}), 갈래 기록, 줄기 시작 창은 늘 나옴
+  P.CAST = {
+    senior: [{ name: '윤 선생님' }, { name: '한 선생님' }, { name: '문 선생님' }, { name: '서 선생님' }],
+    head: [{ name: '박 부장님' }, { name: '임 부장님' }, { name: '하 부장님' }],
+    junior: [{ name: '정 선생님' }, { name: '강 선생님' }, { name: '유 선생님' }],
+    chief: [{ name: '안 선생님' }, { name: '조 선생님' }, { name: '배 선생님' }]
+  };
+  P.BRANCHES = D.BRANCHES || null;
+  P.VARY.keep = P.VARY.keep.concat(['night', 'sapan']);
   root.TEACHER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

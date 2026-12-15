@@ -76,6 +76,37 @@
     goodHint: '체력이 더 들고 신뢰나 실력이 오릅니다.', quickHint: '체력이 덜 들지만 오르는 것이 없고, 가끔 더 큰 일이 되어 돌아옵니다.',
     from: '에서 ', to: '로', slots: '칸', locked: '잠김', needNow: '지금', grade: '등급', goalsSum: '이룬 목표', yearWord: '해'
   };
+  /* v24: 결말 글 조립. bits = [{id, g: 묶음, when(S), text: 글 또는 fn(S)}], o = {order: [묶음...], quota: {묶음: 수}, fill(t)}.
+     묶음마다 조건이 맞는 글 가운데 판 씨앗으로 섞어 quota 개를 고른다(같은 판은 늘 같은 글). 돌려주는 것: [{g, id, text}] */
+  K.endBits = function (S, bits, o) {
+    o = o || {}; var seed = String((S.vary && S.vary.seed) || S.seed || S.rs || 0), out = [];
+    function h(id) { var x = 2166136261, t = seed + ':' + id; for (var i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = (x * 16777619) >>> 0; } return x; }
+    (o.order || []).forEach(function (g) {
+      var ok = bits.filter(function (b) { if (b.g !== g) return false; try { return !b.when || !!b.when(S); } catch (e) { return false; } });
+      ok.sort(function (a, b) { return (b.pri || 0) - (a.pri || 0) || h(a.id) - h(b.id); });
+      ok.slice(0, (o.quota && o.quota[g]) || 1).forEach(function (b) { var t = typeof b.text === 'function' ? b.text(S) : b.text; if (t) out.push({ g: g, id: b.id, text: o.fill ? o.fill(t) : t }); });
+    });
+    return out;
+  };
+  /* v24: 올해 사정 두 개를 한 문장으로("…해와 …해가 있었습니다.") */
+  K.sitLine = function (P, S) {
+    var lg = (S.vary && S.vary.sitLog) || {}, nm = [];
+    Object.keys(lg).forEach(function (k) { (P.SITS || []).forEach(function (x) { if (x.id === lg[k] && nm.indexOf(x.name) < 0) nm.push(x.name); }); });
+    if (nm.length < 2) return '';
+    var sd = (S.vary.seed || 0) >>> 0, a = nm[sd % nm.length], rest = nm.filter(function (x) { return x !== a; }), b = rest[(sd >>> 4) % rest.length];
+    return K.josa(a, '과') + ' ' + K.josa(b, '이') + ' 있었습니다.';
+  };
+  /* v24: 결말 글 짜기. o = {bits, path(길 결말 글: 첫 문장만 씀), fill(t), who0(사람 조각이 없을 때 한 줄), q{start,choice,stem,person}}
+     문단 셋: [시작 조건 · 길] [큰 선택 · 줄기] [사람 · 올해 사정]. 문단은 \n 으로 나뉜다 */
+  K.endCompose = function (P, S, o) {
+    var q = Object.assign({ start: 1, choice: 1, stem: 1, person: 1 }, o.q || {});
+    var b = K.endBits(S, o.bits || [], { order: ['start', 'choice', 'stem', 'person'], quota: q, fill: o.fill });
+    function of(g) { return b.filter(function (x) { return x.g === g; }).map(function (x) { return x.text; }); }
+    var p1 = o.path ? String(o.path).split(/(?<=[다요]\.)\s+/)[0] : '';
+    var who = of('person'); if (!who.length && o.who0) who = [o.who0];
+    return [of('start').concat([p1]), of('choice').concat(of('stem')), who.concat([K.sitLine(P, S)])]
+      .map(function (p) { return p.filter(Boolean).join(' '); }).filter(Boolean).join('\n');
+  };
   K.slotKnow = function (id, name, text) { return { id: id, name: name, icon: 'flag', text: text, mod: { slots: 1 } }; };
   root.PACKKIT = K;
   if (typeof module !== 'undefined' && module.exports) module.exports = K;

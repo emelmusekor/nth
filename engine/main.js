@@ -9,7 +9,7 @@
     done: '마쳤습니다', from: '에서', to: '로', slow: '일이 오면 1×로', auto: '자동', autoOn: '자동 켬', autoIn: '초 뒤 자동으로 고릅니다', readIn: '초 뒤 넘어갑니다 · 누르면 바로', pickTag: '고르기', lightTag: '자동으로 고름', goalTag: '목표', autoStop: '내가 고르기', terms: '용어 도감', termNew: '새 용어', termLocked: '아직 못 본 용어', nearLimit: '한계가 가깝습니다',
     navDeep: '기록', navBook: '도감', album: '사진첩', albumEmpty: '아직 찍은 사진이 없습니다.', shopHead: '가게', shopDone: '다 봤습니다',
     owned: '들임', locked2: '아직', relUp: '사이가 가까워졌습니다', relDown: '사이가 조금 멀어졌습니다', rel: '관계', people: '함께한 사람들',
-    prev: '앞', next: '뒤', same: '그대로', runs: '끝낸 판', combos: '만난 조건', seenD: '만난 고민', paths: '가 본 길', ends: '본 칭호', sit: '올해 사정', deco: '방에 들인 것', wallet: '지갑' };
+    prev: '앞', next: '뒤', same: '그대로', runs: '끝낸 판', combos: '만난 조건', seenD: '만난 고민', branches: '본 갈래', paths: '가 본 길', ends: '본 칭호', sit: '올해 사정', deco: '방에 들인 것', wallet: '지갑' };
   var lastSp = 1, P, DEF, S, host, speed = 1, acc = 0, last = 0, sheet = null, pickBuf = null, sel = null, opts = {};
   var C = root.FPCore;
   // 소리 파일이 불리지 않아도 게임은 멈추지 않는다.
@@ -32,6 +32,7 @@
   function metaSeen(end) {
     if (!S || !S.vary) return; var m = meta(); m.seen = m.seen || {}; m.ends = m.ends || {}; m.paths = m.paths || {}; m.starts = m.starts || {};
     Object.keys(S.fired || {}).forEach(function (k) { if (/^[dap]:/.test(k) && !(S.vary.drop[k] || (S.vary.dead || {})[k])) m.seen[k] = 1; });
+    if (end && P.BRANCHES) { m.br = m.br || {}; P.BRANCHES.forEach(function (b) { try { if (b.when(S)) m.br[b.id] = 1; } catch (e) {} }); } // v24: 갈라지는 줄기에서 본 갈래
     if (end) { m.runs = (m.runs || 0) + 1; m.ends[end] = 1; if (S.path) m.paths[S.path] = 1; if (S.vary.start) m.starts[S.vary.start] = 1; }
     metaSave(m);
   }
@@ -39,7 +40,7 @@
   function metaLine() {
     var m = meta(), seen = Object.keys(m.seen || {}).length; if (!m.runs && !seen && !m.combos) return '';
     var paths = P.CROSS ? P.CROSS.paths.length : 0, cb = (P.START_AXES || []).reduce(function (a, ax) { return a * ax.opts.length; }, 1);
-    return '<div class="tmeta">' + [E.runs + ' ' + (m.runs || 0), E.seenD + ' ' + Math.min(seen, metaTotal()) + ' / ' + metaTotal(), paths ? E.paths + ' ' + Object.keys(m.paths || {}).length + ' / ' + paths : '', P.START_AXES ? E.combos + ' ' + Object.keys(m.combos || {}).length + ' / ' + cb : '', E.ends + ' ' + Object.keys(m.ends || {}).length].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' · ') + '</div>';
+    return '<div class="tmeta">' + [E.runs + ' ' + (m.runs || 0), E.seenD + ' ' + Math.min(seen, metaTotal()) + ' / ' + metaTotal(), paths ? E.paths + ' ' + Object.keys(m.paths || {}).length + ' / ' + paths : '', P.START_AXES ? E.combos + ' ' + Object.keys(m.combos || {}).length + ' / ' + cb : '', P.BRANCHES ? E.branches + ' ' + Object.keys(m.br || {}).filter(function (k) { return P.BRANCHES.some(function (b) { return b.id === k; }); }).length + ' / ' + P.BRANCHES.length : '', E.ends + ' ' + Object.keys(m.ends || {}).length].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' · ') + '</div>';
   }
   function records() { try { return JSON.parse(localStorage.getItem('jobtycoon.records') || '[]'); } catch (e) { return []; } }
   function T(k) { return P.T[k] || ''; }
@@ -572,7 +573,7 @@
     $('full').className = ''; $('full').innerHTML = '';
     if (r && r.lines && r.lines.length && q.kind !== 'skip') { r.lines.forEach(function (l) { UI.toast(l, 3600); }); }
     if (r && r.rel) {
-      var pp = C.person(P, r.rel.who), ra = roleActor(pp && pp.role);
+      var pp = C.person(P, r.rel.who, S), ra = roleActor(pp && pp.role);
       if (r.rel.to !== r.rel.from) { UI.toast((pp ? pp.name + ' · ' : '') + (r.rel.to > r.rel.from ? E.relUp : E.relDown), 3200); bub(ra, r.rel.to > r.rel.from ? 'heart' : 'sweat', 1600); }
       if (walked && host.walkOut) { try { host.walkOut(walked); } catch (e) {} }
       walked = null;
@@ -592,7 +593,7 @@
   function hearts(n) { var h = '<span class="relbar">'; for (var i = 0; i < 5; i++) h += '<i class="' + (i < n ? 'on' : '') + '"></i>'; return h + '</span>'; }
   /* 사람 이야기: 딜레마와 같은 창에 이름·말풍선·관계 */
   VIEWS.arc = function (q) {
-    var d = C.lookup(P, S, q), pp = C.person(P, d.who) || { name: '', role: '' }, rel = S.rel[d.who] === undefined ? 2 : S.rel[d.who];
+    var d = C.lookup(P, S, q), pp = C.person(P, d.who, S) || { name: '', role: '' }, rel = S.rel[d.who] === undefined ? 2 : S.rel[d.who];
     var ch = d.choices.map(function (c) { return { label: c.label, pv: UI.pv(C.choicePreview(P, c)), off: c.off }; });
     var body = '<div class="who"><div class="face">' + esc(String(pp.name).slice(0, 1)) + '</div><div class="say"><span class="nm">' + esc(pp.name) + hearts(rel) + '</span>' + esc(fill(d.text)) + '</div></div>';
     UI.dialog({ title: d.title, tags: [{ t: d.tag || pp.name, cls: 'kind' }], body: body, choices: ch });
@@ -751,7 +752,7 @@
     $('full').className = 'on';
     $('full').innerHTML = '<div class="skipbox"><div class="cal"><div class="ring"></div><div class="pg" id="calpg">' + esc(yLabel(a, info.from)) + '</div></div>' +
       '<div class="sk"><div class="arrow">' + esc(yTitle(info.from)) + E.from + '<br><b>' + esc(yTitle(info.to)) + '</b>' + josa(yTitle(info.to), '로').slice(yTitle(info.to).length) + '</div>' +
-      (info.text ? '<p>' + esc(info.text) + '</p>' : '') +
+      (info.text ? String(info.text).split('\n').filter(Boolean).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') : '') +
       (lines.length ? '<div class="rows">' + lines.slice(0, 5).map(function (l, i) { return '<div data-trim="' + (10 + i) + '"><span>' + esc(l[0]) + '</span><b>' + esc(l[1]) + '</b></div>'; }).join('') + '</div>' : '') +
       '<p class="goal">' + esc(info.to.goal || '') + '</p><button class="btn pri" data-skip="go">' + esc(T('skipGo') || T('next')) + '</button></div></div>';
     autoArm('skip');
@@ -810,7 +811,7 @@
       '<div class="ttl">' + (le && le.pre ? '<small class="lean">' + esc(le.pre) + '</small>' : '') + esc(ttl) + '</div>' +
       '<div class="grade" title="' + gc.ok + ' / ' + gc.all + '">' + (stars ? '★★★★★'.slice(0, stars) + '<s>' + '★★★★★'.slice(0, 5 - stars) + '</s>' : '') + '<span>' + E.grade + ' ' + gc.ok + ' / ' + gc.all + (tc ? ' · ' + E.terms + ' ' + tc.n + ' / ' + tc.all : '') + '</span></div>' +
       (path ? '<div class="pathn">' + icon(path.icon) + esc(path.name) + '</div>' : '') +
-      (info.text ? '<p>' + esc(info.text) + '</p>' : '') + ((info.lines || []).length ? '<p class="more">' + info.lines.map(esc).join(' ') + '</p>' : '') +
+      (info.text ? String(info.text).split('\n').filter(Boolean).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') : '') + ((info.lines || []).length ? '<p class="more">' + info.lines.map(esc).join(' ') + '</p>' : '') +
       '<div class="sec">' + E.timeline + '</div>' + tl +
       '<div class="legend"><span class="rest"><i></i>' + esc(T('restYearMark')) + '</span><span class="sick"><i></i>' + esc(T('sickCount')) + '</span></div>' +
       '<div class="sec">' + E.records + '</div><div class="rows">' + info.rows.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div>' +
@@ -836,7 +837,7 @@
   }
   function peopleRows() {
     if (!P.MORE || !P.MORE.PEOPLE) return '';
-    return '<div class="rows">' + P.MORE.PEOPLE.filter(function (pp) { return !(S.vary && (S.vary.offP || []).indexOf(pp.id) >= 0); }).map(function (pp) { // v21: 이 판에 나오지 않은 사람은 빼고
+    return '<div class="rows">' + P.MORE.PEOPLE.filter(function (pp) { return !(S.vary && (S.vary.offP || []).indexOf(pp.id) >= 0); }).map(function (p0) { var pp = C.person(P, p0.id, S) || p0; // v21: 이 판에 나오지 않은 사람은 빼고(v24: 이름은 그 판의 사람)
       var r = S.rel[pp.id], log = (S.arcLog || {})[pp.id] || [];
       return '<div><span>' + esc(pp.name) + (r === undefined ? '' : hearts(r)) + '</span><b>' + esc(log.length ? log[log.length - 1] : pp.line) + '</b></div>';
     }).join('') + '</div>';

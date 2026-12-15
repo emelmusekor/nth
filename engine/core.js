@@ -127,7 +127,7 @@
     Object.keys(src).forEach(function (f) { src[f].forEach(function (k) { setters[k] = 1; }); });
     // 대표 해마다 딜레마(고르는 사건 포함)
     var by = {}, first = null;
-    (P.DILEMMAS || []).forEach(function (d) { if (d.stage === undefined || d.stage === 'never' || sidx(P, d.stage) >= P.STAGES.length) return; (by[d.stage] = by[d.stage] || []).push({ k: 'd:' + d.id, id: d.id, d: d }); });
+    (P.DILEMMAS || []).forEach(function (d) { if (d.vfix || d.stage === undefined || d.stage === 'never' || sidx(P, d.stage) >= P.STAGES.length) return; (by[d.stage] = by[d.stage] || []).push({ k: 'd:' + d.id, id: d.id, d: d }); });
     (P.EVENTS || []).forEach(function (e) { if (!e.choices || e.stage === undefined) return; (by[e.stage] = by[e.stage] || []).push({ k: 'e:' + e.id, id: e.id, d: e }); });
     var s0 = (by[P.STAGES[0].id] || []).slice().sort(function (a, b) { return a.d.week - b.d.week; }); if (s0[0]) first = s0[0].k; // 첫 해 첫 딜레마(안내 중에 오는 것)는 늘 나온다
     Object.keys(by).forEach(function (sg) {
@@ -188,8 +188,8 @@
     news(P, S, (P.T.startHead || '이번 판') + ' · ' + rows.map(function (r) { return r[1]; }).join(' · '), 'year');
   }
   /* {p:역할} 자리 채우기와 역할 사람의 손익 배율 */
-  function vCastName(P, S, r) { var L = P.CAST && P.CAST[r], i = S.vary && S.vary.cast ? S.vary.cast[r] : undefined; return L && i !== undefined ? L[i] : null; }
-  function vFill(P, S, t) { if (!t || !S.vary || !P.CAST || String(t).indexOf('{p:') < 0) return t; return String(t).replace(/\{p:(\w+)\}/g, function (m0, r) { var c = vCastName(P, S, r); return c ? c.name : m0; }); }
+  function vCastName(P, S, r) { var L = P.CAST && P.CAST[r], i = S && S.vary && S.vary.cast ? S.vary.cast[r] : undefined; return L && L.length ? L[i !== undefined && L[i] ? i : 0] : null; } // v24: 뽑힌 사람이 없으면(옛 저장본) 첫 사람
+  function vFill(P, S, t) { if (!t || !P.CAST || String(t).indexOf('{p:') < 0) return t; return String(t).replace(/\{p:(\w+)\}/g, function (m0, r) { var c = vCastName(P, S, r); return c ? c.name : m0; }); }
 
   /* ---------- 상태 ---------- */
   function newGame(P, seed, o) {
@@ -695,7 +695,7 @@
     if (sum < 0) d--;
     return clamp(d, -1, 2);
   }
-  function person(P, id) { return find(P.MORE && P.MORE.PEOPLE, id); }
+  function person(P, id, S) { var p = find(P.MORE && P.MORE.PEOPLE, id); if (!p || !P.CAST || String(p.name).indexOf('{p:') < 0) return p; var o = {}; Object.keys(p).forEach(function (k) { o[k] = p[k]; }); o.name = vFill(P, S, p.name); o.line = vFill(P, S, p.line); return o; } // v24: 이름 자리({p:역할})는 그 판의 사람
 
   /* ---------- 카드 비용 ---------- */
   function cardCost(P, S, ids) {
@@ -903,16 +903,17 @@
     var mul = stageVal(P, S, P.BAL.dlgMul) * (S.vary && V(P) && V(P).dlgK ? V(P).dlgK : 1), hm = stageVal(P, S, P.BAL.dlgHp); // v21: 딜레마를 덜 보는 새 판은 한 창의 손익을 조금 크게(dlgK)
     var sy = vSit(P, S), sd = sy && sy.dlg ? Object.assign({}, sy.dlg) : null; vStarts(P, S).forEach(function (x) { if (x.dlg) { sd = sd || {}; Object.keys(x.dlg).forEach(function (k) { sd[k] = (sd[k] || 1) * x.dlg[k]; }); } }); var cm = d.cast ? (vCastName(P, S, d.cast) || {}).mul : null; // v21: 그 해의 사정·끼운 사람이 손익을 바꾼다
     if (cm) { sd = sd ? Object.assign({}, sd) : {}; Object.keys(cm).forEach(function (k) { sd[k] = (sd[k] || 1) * cm[k]; }); }
-    var cast = S.vary && P.CAST && /\{p:/.test(String(d.text || '') + (d.title || '') + d.choices.map(function (c) { return c.label; }).join(''));
+    var cast = P.CAST && /\{p:/.test(String(d.text || '') + (d.title || '') + (d.tag || '') + d.choices.map(function (c) { return c.label + (c.note || '') + (c.out || []).map(function (u) { return u.news || ''; }).join(''); }).join(''));
     if (!alt && mul === 1 && hm === 1 && !sd && !cast && !d.choices.some(function (c) { return c.when; })) return d;
     var o = {}; Object.keys(d).forEach(function (k) { o[k] = d[k]; });
     if (alt) { if (alt.text) o.text = alt.text; if (alt.title) o.title = alt.title; }
-    if (cast) { o.text = vFill(P, S, o.text); o.title = vFill(P, S, o.title); }
+    if (cast) { o.text = vFill(P, S, o.text); o.title = vFill(P, S, o.title); o.tag = vFill(P, S, o.tag); }
     function sit(fx) { if (!sd || !fx) return fx; var r = {}; Object.keys(fx).forEach(function (k) { var v = fx[k]; r[k] = typeof v === 'number' && sd[k] && isRes(P, k) ? rI(v * sd[k]) : v; }); return r; }
-    o.choices = d.choices.filter(function (c) { return !c.when || c.when(S); }).map(function (c) {
-      if (mul === 1 && hm === 1 && !sd && !cast) return c;
-      var x = {}; Object.keys(c).forEach(function (k) { x[k] = c[k]; });
-      if (cast) x.label = vFill(P, S, c.label);
+    o.choices = d.choices.map(function (c, i) { return [c, i]; }).filter(function (ci) { return !ci[0].when || ci[0].when(S); }).map(function (ci) {
+      var c = ci[0];
+      var x = {}; Object.keys(c).forEach(function (k) { x[k] = c[k]; }); x._i = ci[1]; // v24: 원래 번호(결말 글이 읽음)
+      if (mul === 1 && hm === 1 && !sd && !cast) return x;
+      if (cast) { x.label = vFill(P, S, c.label); if (c.note) x.note = vFill(P, S, c.note); }
       x.fx = sit(scaleFx(P, c.fx, mul, hm));
       if (c.out) x.out = c.out.map(function (u) { var y = {}; Object.keys(u).forEach(function (k) { y[k] = u[k]; }); y.fx = sit(scaleFx(P, u.fx, mul, hm)); if (cast && u.news) y.news = vFill(P, S, u.news); return y; });
       return x;
@@ -1014,13 +1015,15 @@
     }
     return { fx: res, lines: lines };
   }
+  /* v24: 고른 선택지(원래 번호)를 창 열쇠로 적어 둔다. 결말 글·갈라지는 줄기가 읽는다(S.chose['d:id']) */
+  function noteChose(S, q, c, a) { if (q.id === undefined) return; S.chose = S.chose || {}; S.chose[vKeyOf(q.kind, q.id)] = c && c._i !== undefined ? c._i : (a || 0); }
   /* 대기열 맨 앞 창에 답한다. a 는 창마다 다르다(고른 번호, 카드 목록, 배정 묶음 등). */
   function answer(P, S, a) {
     var q = S.queue.shift(); if (!q) return null;
     if (q.id !== undefined && ['dilemma', 'event', 'pathEvent', 'arc', 'low', 'custom'].indexOf(q.kind) >= 0) { S.seenN = S.seenN || {}; S.seenN[q.kind + ':' + q.id] = (S.seenN[q.kind + ':' + q.id] || 0) + 1; } // v18: 같은 창에 답한 횟수(묶음이 두 번째부터 글을 바꿀 때)
     var A = api(P, S), r = { fx: [], lines: [] };
     if (q.kind === 'dilemma' || q.kind === 'event' || q.kind === 'pathEvent' || q.kind === 'low') {
-      var d = lookup(P, S, q), c = (d.choices || [{ fx: d.fx, out: d.out }])[a || 0];
+      var d = lookup(P, S, q), c = (d.choices || [{ fx: d.fx, out: d.out }])[a || 0]; noteChose(S, q, c, a);
       if (P.TERMS) learn(P, S, [d.title, d.text, d.tag].concat((d.choices || []).map(function (x) { return x.label; })).join(' '));
       if (d.title && q.kind !== 'event') news(P, S, d.title, 'event');
       if (d.choices) leanCount(P, S, d, a);
@@ -1028,7 +1031,7 @@
       r.lines.forEach(function (l) { news(P, S, l, 'event'); });
       if (P.hooks.dilemmaDone) P.hooks.dilemmaDone(S, d, a, A);
     } else if (q.kind === 'arc') {
-      var ar = lookup(P, S, q), ac = ar.choices[a || 0];
+      var ar = lookup(P, S, q), ac = ar.choices[a || 0]; noteChose(S, q, ac, a);
       if (P.TERMS) learn(P, S, [ar.title, ar.text].concat(ar.choices.map(function (x) { return x.label; })).join(' '));
       news(P, S, ar.title, 'event');
       leanCount(P, S, ar, a);
@@ -1039,7 +1042,7 @@
       S.rel[who] = clamp(before + relDelta(P, ac), 0, 5);
       (S.arcLog[who] = S.arcLog[who] || []).push(ac.label);
       r.rel = { who: who, from: before, to: S.rel[who] };
-      if (ar.photo) photo(P, S, ar.photo);
+      if (ar.photo) photo(P, S, vFill(P, S, ar.photo));
     } else if (q.kind === 'day') {
       var dv = lookup(P, S, q), dc = dv.choices[a || 0];
       if (P.TERMS) learn(P, S, dv.text + ' ' + dv.choices.map(function (x) { return x.label; }).join(' '));
@@ -1232,7 +1235,7 @@
     WPY: WPY, r1: r1, clamp: clamp, rnd: rnd, groupOpen: groupOpen, stageOf: stageOf, resName: resName,
     slots: slots, tutOn: tutOn, goalNow: goalNow, goalCount: goalCount, goalCheck: goalCheck,
     fix: fix, buy: buy, shopList: shopList, photo: photo, hold: hold, sidx: sidx, person: person,
-    vSit: vSit, vStart: vStart, vStarts: vStarts, vSrc: vSrc, vReads: vReads, vPlan: vPlan,
+    vSit: vSit, vFill: vFill, castName: vCastName, vStart: vStart, vStarts: vStarts, vSrc: vSrc, vReads: vReads, vPlan: vPlan,
     lightPick: lightPick, lightSec: lightSec, weekK: weekK, rI: rI, intFx: intFx, leanPre: leanPre, leansOf: leansOf, leanTop: leanTop, endTitle: endTitle, leanEnd: leanEnd, goalTask: goalTask, quickRisk: quickRisk
   };
   root.FPCore = FPCore;
