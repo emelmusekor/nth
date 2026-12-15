@@ -40,7 +40,9 @@
   }
   function kindOf(S) { return (S && S.st && S.st.kind) || 'snack'; }
   function menuWord(S) { return T.menuWord[kindOf(S)] || '떡볶이'; }
-  function fillMenu(t, S) { if (typeof t !== 'string' || t.indexOf('{menu}') < 0) return t; return fill(t, { menu: menuWord(S || cur) }); }
+  var SPOT_W = { street: '대로변', alley: '골목 끝', shared: '공유주방' }; // v33: 직함·결말의 가게 자리 낱말
+  function spotWord(S) { var s = S || cur; return SPOT_W[(s && s.st && s.st.spot) || 'alley'] || '골목 끝'; }
+  function fillMenu(t, S) { if (typeof t !== 'string' || (t.indexOf('{menu}') < 0 && t.indexOf('{spot}') < 0)) return t; return fill(t, { menu: menuWord(S || cur), spot: spotWord(S) }); }
   /* {menu} 가 든 글은 읽는 순간 업종 낱말로 채운다(선택지 이름·결과 글까지) */
   function live(o, seen) {
     if (!o || typeof o !== 'object') return o;
@@ -57,8 +59,8 @@
   /* 단계: 0 개업(1~2) 1 자리 잡기(3~4) 2 길(6~8) 3 넘길 것(10~12) 4 마지막(15) */
   function phaseOf(S) { var y = S ? yearOf(S) : 1; return y <= 2 ? 0 : y <= 4 ? 1 : y <= 8 ? 2 : y <= 12 ? 3 : 4; }
   function postFor(S, si) {
-    var id = ST0[si].id, p = D.POSTS[id]; if (typeof p === 'string') return S && S.chef ? '남의 가게 주방장' : p;
-    var k = S && S.chef ? 'chef' : S && S.path; return p[(k && p[k]) ? k : 'none'] || p.none;
+    var id = ST0[si].id, p = D.POSTS[id]; if (typeof p === 'string') return S && S.chef ? '남의 가게 주방장' : fillMenu(p, S);
+    var k = S && S.chef ? 'chef' : S && S.path; return fillMenu(p[(k && p[k]) ? k : 'none'] || p.none, S);
   }
   function stName(i) { var S = cur; if (S && S.nameAt && S.nameAt[i] && i < S.si) return S.nameAt[i]; return postFor(S && i === S.si ? S : null, i); }
   var STAGES = ST0.map(function (st, i) {
@@ -457,7 +459,7 @@
   });
   D.CHEF.letters.forEach(function (x) { LET.push({ text: x.t, ok: function (S) { return !!S.chef && letOk(x, S); } }); });
   D.CHEF.tired.forEach(function (x) { LET.push({ text: x.t, ok: function (S) { return !!S.chef && letOk(x, S) && tired(S); } }); });
-  H.letter = function (S, A) { return { head: T.letter, text: K.letter(S, A, LET) }; };
+  H.letter = function (S, A) { bind(S); return { head: T.letter, text: fillMenu(K.letter(S, A, LET), S) }; };
   H.yearRows = function (S) {
     var on = (S.yr.rest === true ? 0 : yrN(S, 'orders')) + T.orderUnit;
     if (S.chef) return [[D.CHEF.yearOrders, on], [D.CHEF.yearIn, Math.round(S.yr.in || 0) + T.bankUnit], [T.yearOut, Math.round(S.yr.out || 0) + T.bankUnit], [T.yearBank, Math.round(S.coin) + T.bankUnit]];
@@ -479,14 +481,14 @@
     return 'keep';
   }
   H.pathShown = function (S) { return S.chef ? 'chef' : null; }; // v32: 남의 주방은 숨은 길로 보임(엔진 C.pathOf)
-  H.title = function (S) { var k = endKindOf(S); return D.TITLES[k] || ''; };
+  H.title = function (S) { var k = endKindOf(S); return fillMenu(D.TITLES[k] || '', S); };
   H.endInfo = function (S) {
     var k = endKindOf(S), o = { y: S.endY || yearOf(S), c: S.chefY || 3 }, L = [];
     var cl = Math.round(S.cnt.closes || 0); if (cl) L.push(fill(END.closeN, { n: cl }));
     L.push(fill(S.chefY ? D.CHEF.orders : END.orders, { n: Math.round(S.cnt.orders || 0) }));
     if (S.rests.length === 1) L.push(END.rest1); else if (S.rests.length >= 2) L.push(fill(END.restN, { n: S.rests.length }));
     var pe = (S.pathPicked || (S.path && !S.chefY)) && { keep: END.pathKeep, second: END.pathSecond, brand: END.pathBrand, fran: END.pathFran }[S.path];
-    var main = fill(END[k] || '', o) + (k === 'chef' && S.flags.chefHead ? D.CHEF.endHead : '');
+    var main = fill(fillMenu(END[k] || '', S), o) + (k === 'chef' && S.flags.chefHead ? D.CHEF.endHead : '');
     return { head: T.endHead, text: (main + (pe && (k === 'pass' || k === 'close' || k === 'reopen') ? ' ' + pe : '')).trim(), lines: L.slice(0, 3),
       rows: [[T.orders, Math.round(S.cnt.orders || 0) + T.orderUnit], [T.star, Math.round(S.res.star) + ''], [T.bank, Math.round(S.coin) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번'],
         [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']] };
@@ -577,7 +579,7 @@
       return x;
     });
     ['ARCS', 'WEEKEND', 'SHOP'].forEach(function (k) { if (MO[k]) live(MO[k]); });
-    if (MO.ARCS) MO.ARCS = MO.ARCS.map(function (a) { var x = Object.assign({}, a); x.cond = noChef(a.cond); return x; });
+    if (MO.ARCS) MO.ARCS.forEach(function (a) { a.cond = noChef(a.cond); }); // 사본을 만들면 {menu} 읽기(getter)가 불러온 때 값으로 굳는다
     if (MO.WEEKEND) (function (WK) {
       var C2 = D.CHEF, work = WK.opts.map(function (o) { return o.id !== 'open' ? o : Object.assign({}, o, { name: C2.weekendWork.name, lines: C2.weekendWork.lines }); }), base = WK.opts, head = WK.head;
       MO.WEEKEND = Object.assign({}, WK);

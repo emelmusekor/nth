@@ -44,7 +44,7 @@
     { id: 'radio', name: '주방 라디오', price: 10, fromStage: 'y2', line: '점심 몰림 때 라디오 소리가 있으면 손이 덜 급합니다.', eff: '점심 주문 몰림에 드는 체력 8% 줄어듦', mod: { cost: { lunch: 0.92 } } },
     { id: 'heater', name: '작은 난로', price: 15, fromStage: 'y2', line: '겨울 아침 밑손질 때 발밑을 데웁니다.', eff: '5주에 체력 +1', mod: { regen: 0.2 } },
     { id: 'knife', name: '좋은 칼', price: 40, fromStage: 'y3', line: '날이 잘 서서 손질이 빨라집니다. 숫돌도 같이 샀습니다.', eff: '밑손질·발주에 드는 체력 12% 줄어듦', mod: { cost: { prep: 0.88 } } },
-    { id: 'light', name: '간판 조명', price: 35, fromStage: 'y3', line: '골목에서 간판 글씨가 밤에도 또렷하게 보입니다.', eff: '해 첫 주 노출 +3', mod: { start: { reach: 3 } } },
+    { id: 'light', name: '메뉴 사진 조명', price: 35, fromStage: 'y3', line: '메뉴 사진을 찍을 때 쓰는 작은 조명입니다. 사진이 밝게 나옵니다.', eff: '해 첫 주 노출 +3', mod: { start: { reach: 3 } } },
     { id: 'lamp', name: '책상 스탠드', price: 12, fromStage: 'y4', line: '집에서 밤에 정산 장부를 볼 때 눈이 덜 아픕니다.', eff: '정산·세금 마감 +1주', mod: { dueTask: { books: 1 } } },
     { id: 'shelf', name: '책장', price: 80, fromStage: 'y6', line: '레시피 노트와 장부, 위생 서류를 칸마다 나눠 꽂았습니다.', eff: '메뉴 사진·가격 마감 +1주', mod: { dueTask: { menu: 1 } } }
   ];
@@ -143,7 +143,7 @@
         C('이체 확인 방법을 정해 둔다', { hp: -1, coin: 2, bond: -1 }, null, { lean: 'margin' })
       ] },
     { id: 'ho3', who: 'ho', stage: 'y10', week: 44, tag: '단골', title: '처음 온 가게', bubble: 'heart', cond: notChef,
-      text: '702호 어르신이 처음으로 가게에 직접 찾아옵니다. 전화로만 주문하다가 간판을 보고 안이 궁금해졌다고 합니다.',
+      text: '702호 어르신이 처음으로 가게에 직접 찾아옵니다. 전화로만 주문하다가 어떤 곳에서 만드는지 궁금해졌다고 합니다.',
       choices: [
         C('자리에 앉히고 차를 낸다', { hp: -2, bond: 3, coin: -2 }, null, { lean: 'people' }),
         C('주방을 보여 드린다', { hp: -3, clean: 3, star: 1 }, null, { lean: 'taste' }),
