@@ -489,7 +489,7 @@
     if (dl.scrollHeight - dl.scrollTop - dl.clientHeight <= 6) { if (h) h.classList.remove('on'); return; }
     if (!h) { h = document.createElement('button'); h.type = 'button'; h.className = 'morehint'; h.dataset.down = '1'; h.textContent = E.moreDown; }
     var cd = dl.querySelector('#autocd');
-    if (cd && cd.parentNode === dl) { if (h.nextSibling !== cd) dl.insertBefore(h, cd); h.style.bottom = cd.offsetHeight + 'px'; }
+    if (cd && cd.parentNode === dl && getComputedStyle(cd).position === 'sticky') { if (h.nextSibling !== cd) dl.insertBefore(h, cd); h.style.bottom = cd.offsetHeight + 'px'; }
     else { if (dl.lastChild !== h) dl.appendChild(h); h.style.bottom = '0px'; }
     h.classList.add('on');
   }

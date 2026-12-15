@@ -513,3 +513,6 @@ body.ui15 #cam { zoom: 1.5; } body.ui2 #cam { zoom: 2; }
   #dialog .autocd .btn { min-height: 32px; }
 }
 #dialog.hold [data-choice] { opacity: .45; transition: opacity .3s; }
+@media (max-height: 560px) {
+  #dialog .autocd { position: static; box-shadow: none; } /* v33: 낮은 화면에서는 남은 시간 줄이 선택지를 덮지 않게 창 글 맨 끝에 둔다 */
+}
