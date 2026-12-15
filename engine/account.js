@@ -11,7 +11,7 @@
   var SRC = (doc.currentScript && doc.currentScript.src) || '';
   var SITE = SRC ? SRC.replace(/engine\/account\.js(\?.*)?$/, '') : '../';
   var BOARD = SITE + 'board/';
-  var VER = 'v25';
+  var VER = 'v34';
   var RUNS_KEY = 'nth.acct.runs', RUNS_MAX = 40;
 
   // 별명 낱말. 서버 account/functions/_nickwords.js 와 같은 목록(바꿀 때 함께 고친다).
@@ -26,13 +26,20 @@
     past: '이 기기 기록 {n}판 올리기', pastDone: '이 기기 기록을 올렸습니다.', busy: '잠시만요…',
     eNet: '연결이 안 됩니다. 잠시 뒤에 다시 해 주세요.', ePw: '비밀번호는 6자 이상입니다.', ePw2: '두 비밀번호가 다릅니다.', eNick: '별명을 적어 주세요.',
     endLocal: '이 판은 이 기기에만 남았습니다.', endBusy: '기록을 올리는 중입니다.', endOk: '내 기록에 올렸습니다.', endFail: '올리지 못했습니다. 다음에 다시 올립니다.',
-    barLogin: '로그인 · 가입', barRec: '기록'
+    barLogin: '로그인 · 가입', barRec: '기록',
+    // v34: 연표·선택 통계·공유
+    tl: '연표', tlNone: '연표가 없는 판입니다.', tlLoad: '불러오는 중…', year: '{y}년차', cross: '갈림길: {t}', goal: '목표 이룸: {t}', goalOnly: '목표 이룸', sick: '병가', rest: '쉬어 간 해', end: '결말: {t}',
+    pct: '이 선택을 고른 사람 {n}%',
+    share: '공유', send: '보내기', save: '그림 저장', copy: '주소 복사', saved: '그림을 저장했습니다.', copied: '주소를 복사했습니다.', savedCopied: '그림을 저장하고 주소를 복사했습니다.',
+    copyFail: '주소: {u}', goals: '이룬 목표 {a} / {b}', made: '그림을 만드는 중…'
   };
+  var HOME = 'https://emelmusekor.github.io/nth/', GAME = 'N년차';
 
   function get(k) { try { return root.localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { if (v === null || v === undefined) root.localStorage.removeItem(k); else root.localStorage.setItem(k, v); } catch (e) {} }
   function rnd(n) { return Math.floor(Math.random() * n); }
   function cut(s, n) { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) : s; }
+  function ell(s, n) { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; } // v34: 연표 글은 잘린 자리에 말줄임
   function int(v, lo, hi) { v = Math.round(Number(v) || 0); return Math.max(lo, Math.min(hi, v)); }
   function ymd(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function normNick(s) { return String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim(); }
@@ -90,11 +97,14 @@
       stats: { playSec: sec, rs: (S.rs || 0) % 1e9, rests: (S.rests || []).length, sick: S.sickTotal || 0 }, clientVer: VER
     };
   }
-  var endSt = '';
+  var endSt = '', lastEnd = null;
   function endStatus(s) { endSt = s; var el = doc.getElementById('nthEndSt'); if (el) el.textContent = s; }
   function ended(P, S, x) {
-    var a = runs(), m = me(), e = { k: (S.rs || 0) + '-' + Date.now(), p: payload(P, S, x), acc: m ? m.nick : null, id: null, at: Date.now() };
-    a.push(e); saveRuns(a);
+    var p = payload(P, S, x);
+    try { p.timeline = compose(P, S, p.endingTitle, p.years); } catch (er) {} // v34: 연표(없어도 기록은 그대로)
+    var a = runs(), m = me(), e = { k: (S.rs || 0) + '-' + Date.now(), p: p, acc: m ? m.nick : null, id: null, at: Date.now() };
+    a.push(e); saveRuns(a); lastEnd = e;
+    flushVotes(true);
     if (!m) { endStatus(M.endLocal); return; }
     endStatus(M.endBusy);
     upload(e.k).then(function (okk) { endStatus(okk ? M.endOk : M.endFail); });
@@ -143,7 +153,17 @@
     '.nth-sw .btn.on{background:var(--good,#7dd35a);color:#14301a}.nth-act{display:flex;gap:6px;margin-top:12px}.nth-act>*{flex:1;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}' +
     '.nth-endrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0;padding:6px 8px;background:var(--panel2,#22262f);font-size:var(--fs2,14px);color:var(--dim,#a9b4c2)}' +
     '.nth-endrow .btn{min-height:36px;padding:4px 10px;font-size:var(--fs2,14px);white-space:nowrap;text-decoration:none}' +
-    '.nth-bar{display:flex;gap:8px;justify-content:center;margin:10px 0 0}.nth-bar .btn{font:15px "Galmuri14",monospace;min-height:36px;padding:4px 12px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}';
+    '.nth-bar{display:flex;gap:8px;justify-content:center;margin:10px 0 0}.nth-bar .btn{font:15px "Galmuri14",monospace;min-height:36px;padding:4px 12px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}' +
+    // v34: 결말의 연표·공유 단추, 연표 창, 공유 창, 고른 뒤 한 줄
+    '.nth-endbtns{display:flex;gap:6px;margin:6px 0 0}.nth-endbtns .btn{flex:1;min-height:40px;font:15px "Galmuri14",monospace;cursor:pointer}' +
+    '.nth-sub{margin:-4px 0 10px;font-size:14px;color:var(--dim,#a9b4c2)}' +
+    '.nth-tl{display:flex;flex-direction:column;gap:2px}.nth-tlr{display:flex;gap:8px;padding:6px 6px;background:var(--panel2,#22262f);border-left:4px solid var(--line,#454e5e)}' +
+    '.nth-tlr.end{border-left-color:var(--amber,#f5b21a);margin-top:4px}.nth-tly{flex:none;width:52px;font:14px/1.5 "Galmuri14",monospace;color:var(--amber,#f5b21a)}' +
+    '.nth-tlr>div{flex:1;min-width:0}.nth-tlr p{margin:0;font-size:15px;line-height:1.45;overflow-wrap:anywhere}.nth-tlr p+p{margin-top:2px}' +
+    '.nth-tl .k-x{color:var(--info,#8fc8f0)}.nth-tl .k-g{color:var(--good,#7dd35a)}.nth-tl .k-r{color:var(--bad,#ff6a4e)}.nth-tl .k-l{color:var(--dim,#a9b4c2);font-size:14px}.nth-tl .k-e{color:#fffbea;font-family:"Galmuri14",monospace}' +
+    '.nth-card{display:block;width:100%;height:auto;image-rendering:pixelated;border:2px solid #10141c;margin:2px 0 4px}' +
+    '.nth-act .btn{padding:6px 6px;font-size:15px}' +
+    '#toast .nth-pct{font-size:13px;color:var(--dim,#a9b4c2);padding:2px 8px}';
   function css() { if (doc.getElementById('nthCss')) return; var s = doc.createElement('style'); s.id = 'nthCss'; s.textContent = CSS; doc.head.appendChild(s); }
   function el(tag, cls, text, attrs) {
     var e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text;
@@ -154,7 +174,7 @@
   var ov = null, view = 'signup', draft = null;
   function newDraft() { return { a: ADJ[rnd(ADJ.length)], n: NOUN[rnd(NOUN.length)], d: 10 + rnd(990) }; }
   function draftNick() { return draft.a + ' ' + draft.n + ' ' + draft.d; }
-  function open(v) {
+  function ensureOv() {
     css();
     if (!ov) {
       ov = el('div', 'nth-ov', null, { id: 'nthAcct', role: 'dialog', 'aria-modal': 'true' });
@@ -162,6 +182,9 @@
       ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); e.stopPropagation(); });
       doc.body.appendChild(ov);
     }
+  }
+  function open(v) {
+    ensureOv();
     view = v || (me() ? 'me' : 'signup');
     if (!draft) draft = newDraft();
     draw();
@@ -297,6 +320,215 @@
     }
   };
 
+  /* ---------- v34: 인생 연표 ----------
+     main.js answer() 가 고르기 전(pre)·뒤(post)에 부른다. 판 상태 S.tl 에 짧은 흔적만 쌓고(저장본에 같이 남음),
+     결말에서 해마다 한두 줄로 묶는다(compose). 재료: 갈림길, 고른 창(제목·고른 것·깃발이 새로 생겼는지·결과 소식),
+     해 끝의 목표, S.hist(쉰 해·병가·해 끝 요약 줄). 엔진의 난수·수치는 건드리지 않는다. */
+  var TL_KIND = { dilemma: 'd', event: 'e', pathEvent: 'p', low: 'l', arc: 'a', day: 'y', custom: 'c' };
+  var VOTE_KIND = { dilemma: 1, event: 1, pathEvent: 1, low: 1, arc: 1, day: 1 };
+  var ID_OK = /^[A-Za-z0-9_.:\-]{1,40}$/;
+  function txt(n) { return n ? String(n.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
+  function labelOf(b) { // 선택지 단추의 바로 아래 글만(번호 "1.", 미리보기, "자동으로 고름" 표시는 빼고)
+    if (!b) return '';
+    return Array.prototype.filter.call(b.childNodes, function (x) { return x.nodeType === 3; }).map(function (x) { return x.nodeValue; }).join(' ').replace(/\s+/g, ' ').trim();
+  }
+  function voteKey(q, S) {
+    if (!VOTE_KIND[q.kind] || q.id === undefined) return null;
+    var id = String(q.id), k = q.kind === 'pathEvent' ? 'p:' + S.path + '.' + id : q.kind === 'day' ? 'y:' + id + '.' + (q.step || 0) : TL_KIND[q.kind] + ':' + id;
+    return ID_OK.test(k) ? k : null;
+  }
+  function pre(P, S, q, a, auto) {
+    if (!q || !S) return null;
+    if (P && P.id) loadStats(P.id);
+    var x = { k: q.kind, si: S.si, auto: !!auto, nf: Object.keys(S.flags || {}).length };
+    if (q.kind === 'cross') { var p = P.CROSS && (P.CROSS.paths || []).filter(function (z) { return z.id === a; })[0]; x.t = p ? p.name : ''; return x; }
+    if (q.kind === 'yearEnd') { try { var g = root.FPCore.goalNow(P, S); if (g && g.state === 'ok') x.g = g.text; } catch (e) {} return x; }
+    if (!TL_KIND[q.kind] || typeof a !== 'number') return null;
+    var d = doc.getElementById('dialog'), bs = d ? d.querySelectorAll('[data-choice]') : [];
+    if (bs.length < 2) return null; // 고르는 창만(읽기 창은 빼고)
+    x.t = txt(d.querySelector('.hd')); x.c = labelOf(d.querySelector('[data-choice="' + a + '"]'));
+    var oi = a;
+    if (q.kind !== 'custom' && q.kind !== 'day') try { var dd = root.FPCore.lookup(P, S, q), ch = dd && dd.choices && dd.choices[a]; if (ch && ch._i !== undefined) oi = ch._i; } catch (e) {}
+    x.oi = oi; x.v = voteKey(q, S);
+    return x;
+  }
+  function post(P, S, x, r) {
+    if (!x || !S) return;
+    var tl = S.tl = Array.isArray(S.tl) ? S.tl : [];
+    if (x.k === 'yearEnd') { if (x.g) tl.push({ s: x.si, k: 'g', t: cut(x.g, 60) }); return; }
+    if (x.k === 'cross') { if (x.t) tl.push({ s: x.si, k: 'x', t: cut(x.t, 40) }); return; }
+    var e = { s: x.si, k: 'c', t: ell(x.t, 30), c: ell(x.c, 40) };
+    if (Object.keys(S.flags || {}).length > x.nf) e.f = 1; // 이 선택이 흔적(깃발)을 남겼다
+    if (x.auto) e.a = 1;
+    var ln = r && r.lines && r.lines[0]; if (typeof ln === 'string' && ln) e.n = ell(ln, 36);
+    tl.push(e);
+    if (tl.length > 700) { var i = tl.findIndex(function (z) { return z.k === 'c' && !z.f; }); tl.splice(i >= 0 ? i : 0, 1); }
+    if (!x.auto && x.v) { queueVote(P.id, x.v, x.oi); showPct(P.id, x.v, x.oi); }
+  }
+  // 결말에서 부른다. [{y, m, id, t}] (서버 규칙: 120줄, 80자, 연차 순서)
+  function compose(P, S, title, years) {
+    var out = [], tl = Array.isArray(S.tl) ? S.tl : [], hist = S.hist || [], T = P.T || {};
+    var n = Math.min(S.si + 1, P.STAGES.length), cap = n * 3 + 1 <= 120 ? 3 : 2, prevY = 1;
+    for (var i = 0; i < n; i++) {
+      var st = P.STAGES[i] || {}, y = Math.max(prevY, Math.min(years, int(st.year || i + 1, 1, 60))), c = [];
+      prevY = y;
+      tl.forEach(function (e, j) {
+        if (e.s !== i) return;
+        if (e.k === 'x') c.push([0, j, 'x', fill(M.cross, { t: e.t })]);
+        else if (e.k === 'g') c.push([2, j, 'g', fill(M.goal, { t: e.t })]);
+        else if (e.k === 'c') c.push([e.f ? 1 : e.a ? 5 : 4, j, e.f ? 'f' : 'c', e.t + ' → ' + e.c + (e.f && e.n ? ' · ' + e.n : '')]);
+      });
+      var h = hist.filter(function (z) { return z.si === i; })[0];
+      if (h) {
+        if (h.goal === 'ok' && !c.some(function (z) { return z[2] === 'g'; })) c.push([2, 1e6, 'g', M.goalOnly]); // 옛 저장본: 목표 글 없이
+        if (h.rest) c.push([3, 1e6 + 1, 'r', T.restYearMark || M.rest]);
+        else if (h.sick) c.push([3, 1e6 + 2, 'r', T.sickCount || M.sick]);
+        if (h.line) c.push([6, 1e6 + 3, 'l', String(h.line)]);
+      }
+      c.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+      c.slice(0, cap).sort(function (a, b) { return a[1] - b[1]; }).forEach(function (z) { out.push({ y: y, m: 0, id: z[2], t: ell(z[3], 80) }); });
+    }
+    out = out.filter(function (z) { return z.t; }).slice(0, 119);
+    out.push({ y: Math.max(prevY, int(years, 1, 60)), m: 0, id: 'e', t: ell(fill(M.end, { t: title }), 80) });
+    return out;
+  }
+
+  /* ---------- v34: 선택 통계 ----------
+     고른 뒤에만 "이 선택을 고른 사람 n%" 한 줄(표본 20 미만이면 안 보임). 보낼 것은 이 기기에 모아 두었다가
+     30개가 차거나 판이 끝나거나 다음에 페이지를 열 때 한 번에 보낸다. 보내는 값: 모드·창 id·원래 선택지 번호뿐(로그인 토큰도 안 붙임). */
+  var VQ = 'nth.votes', STAT = {}, statAsked = {}, vBusy = false, vFailAt = 0;
+  function statMin() { var n = LOCAL ? parseInt(get('nth.statMin'), 10) : NaN; return n > 0 ? n : 20; } // 시험할 때만 로컬에서 낮춘다
+  function loadStats(mode) {
+    if (!mode || statAsked[mode]) return; statAsked[mode] = 1;
+    api('GET', 'choices?mode=' + encodeURIComponent(mode)).then(function (j) { if (j && j.ok && j.items) STAT[mode] = j.items; });
+  }
+  function showPct(mode, key, oi) {
+    var it = STAT[mode] && STAT[mode][key]; if (!it || !(it.total >= statMin())) return;
+    var o = (it.opts || []).filter(function (z) { return z.opt === oi; })[0], pc = Math.round(((o ? o.n : 0) / it.total) * 100);
+    setTimeout(function () {
+      var box = doc.getElementById('toast'); if (!box) return;
+      css(); var d = el('div', 'nth-pct', fill(M.pct, { n: pc })); box.appendChild(d);
+      setTimeout(function () { d.remove(); }, 3600);
+    }, 60);
+  }
+  function vq() { try { var o = JSON.parse(get(VQ) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  function queueVote(mode, key, oi) {
+    var q = vq(), a = q[mode] = Array.isArray(q[mode]) ? q[mode] : [];
+    a.push([key, oi]); if (a.length > 200) a.splice(0, a.length - 200); // 서버가 오래 안 닿아도 끝없이 쌓이지 않게
+    set(VQ, JSON.stringify(q));
+    if (a.length >= 30) flushVotes();
+  }
+  function flushVotes(force) {
+    if (vBusy || (!force && Date.now() - vFailAt < 120000)) return;
+    var q = vq(), mode = Object.keys(q).filter(function (m) { return Array.isArray(q[m]) && q[m].length; })[0];
+    if (!mode) return;
+    var batch = q[mode].slice(0, 40); vBusy = true;
+    api('POST', 'votes', { mode: mode, items: batch.map(function (z) { return { d: z[0], o: z[1] }; }) }).then(function (j) {
+      vBusy = false;
+      if (j.ok || j.status === 400 || j.status === 413) { // 받았거나, 다시 보내도 안 받을 값이면 뺀다
+        var q2 = vq(); q2[mode] = (Array.isArray(q2[mode]) ? q2[mode] : []).slice(batch.length); if (!q2[mode].length) delete q2[mode];
+        set(VQ, JSON.stringify(q2));
+        if (force && Object.keys(q2).length) flushVotes(true);
+      } else vFailAt = Date.now(); // 서버가 안 닿으면 2분 동안 다시 보내지 않는다(게임은 기다리지 않음)
+    });
+  }
+
+  /* ---------- v34: 연표 창, 공유 ---------- */
+  var JOB = null;
+  function jobs() { // 직업 이름은 첫 화면 index.html 의 JOBS 에서 읽는다(기록 화면과 같은 방식)
+    if (JOB) return JOB;
+    JOB = root.fetch(SITE + 'index.html').then(function (r) { return r.text(); }).then(function (t) {
+      var o = {}, re = /\{\s*id:\s*'([a-z0-9_]+)',\s*job:\s*'([^']+)'/g, m; while ((m = re.exec(t))) o[m[1]] = m[2]; return o;
+    }).catch(function () { return {}; });
+    return JOB;
+  }
+  function sheet(title, sub) {
+    ensureOv(); ov.textContent = ''; var box = el('div', 'nth-box'); ov.appendChild(box);
+    var hd = el('div', 'nth-hd'); hd.appendChild(el('b', null, title)); hd.appendChild(btn(M.close, 'dark sm', close)); box.appendChild(hd);
+    if (sub) box.appendChild(el('p', 'nth-sub', sub));
+    return box;
+  }
+  function cardOf(p, extra) { var c = { mode: p.mode, years: p.years, stars: p.stars, endingTitle: p.endingTitle, goalsOk: p.goalsOk, goalsAll: p.goalsAll, score: p.score, scoreLabel: p.scoreLabel, path: p.path }; if (extra) Object.keys(extra).forEach(function (k) { c[k] = extra[k]; }); return c; }
+  // tl: 배열 또는 배열을 돌려주는 Promise
+  function showTimeline(card, tl) {
+    var box = sheet(M.tl, [card.job, fill(M.year, { y: card.years }), card.endingTitle].filter(Boolean).join(' · '));
+    var list = el('div', 'nth-tl'); list.appendChild(el('p', 'nth-note', M.tlLoad)); box.appendChild(list);
+    Promise.resolve(tl).then(function (a) {
+      list.textContent = '';
+      if (!Array.isArray(a) || !a.length) { list.appendChild(el('p', 'nth-note', M.tlNone)); return; }
+      var last = null, row = null, body = null;
+      a.forEach(function (e) {
+        if (!e || !e.t) return;
+        if (e.y !== last || e.id === 'e') { last = e.y; row = el('div', 'nth-tlr' + (e.id === 'e' ? ' end' : '')); row.appendChild(el('span', 'nth-tly', e.id === 'e' ? '' : fill(M.year, { y: e.y }))); body = el('div'); row.appendChild(body); list.appendChild(row); }
+        body.appendChild(el('p', 'k-' + String(e.id || 'c').replace(/[^a-z]/g, ''), e.t));
+      });
+    }, function () { list.textContent = ''; list.appendChild(el('p', 'nth-note', M.eNet)); });
+  }
+  function imgP(src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
+  function fontP() { try { return Promise.all(['24px "Galmuri14"', '24px "Galmuri11"'].map(function (f) { return doc.fonts.load(f); })).catch(function () {}); } catch (e) { return Promise.resolve(); } }
+  // 결과 카드 그림(720×720, 2배로 그린 도트 모양). 별명·날짜·기기 정보는 넣지 않는다.
+  function drawCard(card) {
+    return Promise.all([imgP(SITE + 'og.png'), imgP(SITE + card.mode + '/favicon.png'), fontP()]).then(function (r) {
+      var og = r[0], ic = r[1], W = 720, cv = doc.createElement('canvas'); cv.width = W; cv.height = W;
+      var g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+      g.fillStyle = '#2f5d27'; g.fillRect(0, 0, W, W);
+      if (og) { g.drawImage(og, 0, 460, 360, 60, 0, 0, W, 120); g.drawImage(og, 700, 562, 360, 60, 0, W - 120, W, 120); } // 첫 화면 그림의 숲(카드가 없는 아래쪽)을 정수 2배로
+      function bevel(x, y, w, h, fill, hi, lo) { g.fillStyle = '#10141c'; g.fillRect(x - 4, y - 4, w + 8, h + 8); g.fillStyle = 'rgba(10,10,20,.75)'; g.fillRect(x + 4, y + h + 4, w + 2, 6); g.fillRect(x + w + 4, y + 4, 6, h + 6); g.fillStyle = fill; g.fillRect(x, y, w, h); g.fillStyle = hi; g.fillRect(x, y, w, 4); g.fillRect(x, y, 4, h); g.fillStyle = lo; g.fillRect(x, y + h - 4, w, 4); g.fillRect(x + w - 4, y, 4, h); }
+      function t(s, x, y, size, color, font, align) { g.font = size + 'px "' + (font || 'Galmuri14') + '", monospace'; g.fillStyle = '#10141c'; g.textAlign = align || 'left'; g.textBaseline = 'top'; g.fillText(s, x + 2, y + 2); g.fillStyle = color; g.fillText(s, x, y); }
+      function wrap(s, max, size) { g.font = size + 'px "Galmuri14", monospace'; var out = [], cur = ''; String(s).split(' ').forEach(function (w) { var n = cur ? cur + ' ' + w : w; if (g.measureText(n).width > max && cur) { out.push(cur); cur = w; } else cur = n; }); if (cur) out.push(cur); return out; }
+      // 제목 띠
+      bevel(220, 34, 280, 64, '#22262f', '#454e5e', '#16162a'); t(GAME, W / 2, 46, 40, '#fffbea', 'Galmuri14', 'center');
+      // 본문 판
+      var X = 56, Y = 132, PW = W - 112, PH = 452; bevel(X, Y, PW, PH, '#2b313a', '#6b7688', '#16162a');
+      g.fillStyle = '#2f6b3a'; g.fillRect(X + 28, Y + 28, 120, 120); g.fillStyle = '#10141c'; g.fillRect(X + 28, Y + 28, 120, 4); g.fillRect(X + 28, Y + 144, 120, 4); g.fillRect(X + 28, Y + 28, 4, 120); g.fillRect(X + 144, Y + 28, 4, 120);
+      if (ic) g.drawImage(ic, X + 40, Y + 40, 96, 96);
+      t(card.job || '', X + 172, Y + 36, 32, '#f5b21a');
+      t(fill(M.year, { y: card.years }), X + 172, Y + 84, 48, '#fffbea');
+      var ty = Y + 176; wrap(card.endingTitle || '', PW - 56, 32).slice(0, 3).forEach(function (l) { t(l, X + 28, ty, 32, '#fffbea'); ty += 44; });
+      var sN = Math.max(0, Math.min(5, card.stars | 0)); g.font = '32px "Galmuri14", monospace';
+      var sx = X + 28; for (var i = 0; i < 5; i++) { t('★', sx, ty + 6, 32, i < sN ? '#ffe27a' : '#4b5566'); sx += 38; }
+      ty += 58;
+      t(fill(M.goals, { a: card.goalsOk, b: card.goalsAll }), X + 28, ty, 28, '#f1ecdd', 'Galmuri11'); ty += 40;
+      if (card.scoreLabel) { t(card.scoreLabel + ' ' + Math.round(Number(card.score) || 0).toLocaleString('ko-KR'), X + 28, ty, 28, '#f1ecdd', 'Galmuri11'); ty += 40; }
+      if (card.path && ty < Y + PH - 40) t(cut(card.path, 22), X + 28, ty, 24, '#a9b4c2', 'Galmuri11');
+      // 주소 띠
+      bevel(110, W - 104, W - 220, 52, '#22262f', '#454e5e', '#16162a'); t(HOME.replace(/^https:\/\//, '').replace(/\/$/, ''), W / 2, W - 92, 24, '#8fc8f0', 'Galmuri11', 'center');
+      return cv;
+    });
+  }
+  function shareText(card) { return GAME + ' · ' + [card.job, fill(M.year, { y: card.years }), '「' + card.endingTitle + '」', fill(M.goals, { a: card.goalsOk, b: card.goalsAll })].filter(Boolean).join(' '); }
+  function copyText(s) {
+    if (root.navigator.clipboard && root.isSecureContext) return root.navigator.clipboard.writeText(s).then(function () { return true; }, function () { return legacyCopy(s); });
+    return Promise.resolve(legacyCopy(s));
+  }
+  function legacyCopy(s) { try { var ta = el('textarea'); ta.value = s; ta.style.cssText = 'position:fixed;left:-999px;top:0'; doc.body.appendChild(ta); ta.select(); var ok = doc.execCommand('copy'); ta.remove(); return !!ok; } catch (e) { return false; } }
+  function saveBlob(blob, name) { var u = URL.createObjectURL(blob), a = el('a', null, null, { href: u, download: name }); doc.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
+  function shareCard(card) {
+    var box = sheet(M.share, null), st = el('p', 'nth-note', M.made); box.appendChild(st);
+    jobs().then(function (J) { if (!card.job) card.job = J[card.mode] || ''; return drawCard(card); }).then(function (cv) {
+      cv.toBlob(function (blob) {
+        if (!blob || !ov) return;
+        st.remove();
+        var im = el('img', 'nth-card', null, { alt: shareText(card), src: cv.toDataURL('image/png') }); box.appendChild(im);
+        var msg = el('div', 'nth-err nth-ok', '', { role: 'status' });
+        var name = 'nth-' + card.mode + '-' + card.years + '.png', file = null, text = shareText(card);
+        try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
+        var nav = root.navigator, can = !!(file && nav.share && nav.canShare && nav.canShare({ files: [file] }));
+        var act = el('div', 'nth-act');
+        if (can) act.appendChild(btn(M.send, 'pri', function () {
+          nav.share({ files: [file], title: GAME, text: text + '\n' + HOME }).then(function () { msg.textContent = ''; }, function (e) { if (e && e.name === 'AbortError') return; saveBlob(blob, name); copyText(HOME).then(function (ok) { msg.textContent = ok ? M.savedCopied : M.saved + ' ' + fill(M.copyFail, { u: HOME }); }); });
+        }));
+        act.appendChild(btn(M.save, can ? 'dark' : 'pri', function () { saveBlob(blob, name); msg.textContent = M.saved; }));
+        act.appendChild(btn(M.copy, 'dark', function () { copyText(text + '\n' + HOME).then(function (ok) { msg.textContent = ok ? M.copied : fill(M.copyFail, { u: HOME }); }); }));
+        box.appendChild(act); box.appendChild(msg);
+      }, 'image/png');
+    }).catch(function () { st.textContent = M.eNet; });
+  }
+  // 결말 화면 단추 한 줄(연표·공유)
+  function endBtns() { return '<div class="nth-endbtns"><button class="btn dark" type="button" data-nth="tl">' + M.tl + '</button><button class="btn dark" type="button" data-nth="share">' + M.share + '</button></div>'; }
+  function withJob(card, fn) { jobs().then(function (J) { if (!card.job) card.job = J[card.mode] || ''; fn(card); }); }
+  function openTimeline(card, tl) { withJob(card, function (c) { showTimeline(c, tl); }); }
+
   /* ---------- 결말 화면 한 줄, 첫 화면 단추 ---------- */
   function endRow() {
     var m = me();
@@ -313,15 +545,23 @@
     });
   }
   doc.addEventListener('click', function (e) {
+    var n = e.target.closest && e.target.closest('[data-nth]');
+    if (n && lastEnd) { // v34: 결말 화면의 연표·공유
+      e.preventDefault(); e.stopPropagation();
+      var card = cardOf(lastEnd.p);
+      if (n.getAttribute('data-nth') === 'tl') openTimeline(card, lastEnd.p.timeline || []); else shareCard(card);
+      return;
+    }
     var t = e.target.closest && e.target.closest('[data-acct]'); if (!t) return;
     e.preventDefault(); open(t.getAttribute('data-acct') === 'open' ? null : t.getAttribute('data-acct'));
   });
-  function init() { css(); bars(); if (me()) flush(); }
+  function init() { css(); bars(); if (me()) flush(); if (root.NTH_PACK && root.NTH_PACK.id) loadStats(root.NTH_PACK.id); setTimeout(function () { flushVotes(); }, 3000); }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 
   root.NTH_ACCT = {
     API: API, BOARD: BOARD, SITE: SITE, ADJ: ADJ, NOUN: NOUN,
     me: me, api: api, open: open, close: close, onChange: function (f) { subs.push(f); },
-    ended: ended, endRow: endRow, runs: runs, flush: flush, pastCount: pastCount, payload: payload
+    ended: ended, endRow: endRow, runs: runs, flush: flush, pastCount: pastCount, payload: payload,
+    pre: pre, post: post, compose: compose, endBtns: endBtns, showTimeline: openTimeline, share: function (c) { shareCard(c); }, cardOf: cardOf, flushVotes: flushVotes
   };
 })(typeof window !== 'undefined' ? window : globalThis);

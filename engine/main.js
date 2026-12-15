@@ -67,6 +67,7 @@
     addEventListener('resize', re);
     if (root.ResizeObserver) { var rt; new ResizeObserver(function () { clearTimeout(rt); rt = setTimeout(re, 60); }).observe($('stage')); }
     bind();
+    root.NTH_PACK = P; // v34: account.js 가 선택 통계를 미리 받아 둘 모드
     if (!root.NTH_ACCT && MAIN_SRC) { var as = document.createElement('script'); as.src = MAIN_SRC.replace(/main\.js(\?.*)?$/, 'account.js'); document.body.appendChild(as); } // v25 계정(가입·기록 올리기). 없어도 게임은 그대로
     requestAnimationFrame(loop);
     title();
@@ -575,7 +576,9 @@
   }
   function autoTick(now) { var b = document.querySelector('#autocd b'); if (b) { var n = Math.max(1, Math.ceil((autoDue - now) / 1000)); if (b.textContent !== String(n)) b.textContent = n; } var i = document.querySelector('#autocd i'); if (i) i.style.width = Math.max(0, (autoDue - now) / AUTO_WAIT * 100) + '%'; }
   function autoClear() { autoDue = 0; autoKind = null; readMode = false; readHold = 0; var c = $('autocd'); if (c) c.remove(); }
-  function autoDecide() {
+  var autoNow = 0; // v34: 자동 넘김으로 고르는 중(선택 통계에 넣지 않는다)
+  function autoDecide() { autoNow = 1; try { autoDecide0(); } finally { autoNow = 0; } }
+  function autoDecide0() {
     var kind = autoKind, ro = readMode; autoClear();
     if (ro && kind !== 'skip') { var b1 = $('dialog') && $('dialog').querySelector(lightIdx >= 0 ? '[data-choice="' + lightIdx + '"]' : '[data-choice], [data-know]'); if (b1) { shownAt = 0; b1.click(); } return; }
     if (kind === 'skip') { if ($('full').className.indexOf('on') >= 0) { $('full').className = ''; $('full').innerHTML = ''; openKind = null; render(); } return; }
@@ -586,8 +589,10 @@
   }
   function closeDialog() { lightIdx = -1; autoClear(); UI.dialog(null); $('dialog').className = 'panel'; openKind = null; }
   function answer(a, after) {
-    var b = snap(), q = C.head(S);
+    var b = snap(), q = C.head(S), lg = null;
+    if (root.NTH_ACCT && NTH_ACCT.pre) try { lg = NTH_ACCT.pre(P, S, q, a, autoNow); } catch (e) {} // v34: 연표·선택 통계(고른 창·고른 것)
     var r = C.answer(P, S, a);
+    if (lg) try { NTH_ACCT.post(P, S, lg, r); } catch (e) {}
     closeDialog();
     $('full').className = ''; $('full').innerHTML = '';
     if (r && r.lines && r.lines.length && q.kind !== 'skip') { r.lines.forEach(function (l) { UI.toast(l, 3600); }); }
@@ -840,6 +845,7 @@
       (hobbyLine() ? '<p class="more">' + esc(hobbyLine()) + '</p>' : '') +
       ((S.album || []).length ? '<div class="sec">' + E.album + '</div>' + flipper() : '') +
       (root.NTH_ACCT ? NTH_ACCT.endRow() : '') + // v25: 계정 한 줄
+      (root.NTH_ACCT && NTH_ACCT.endBtns ? NTH_ACCT.endBtns() : '') + // v34: 연표·공유 단추
       '<div class="foot"><button class="btn pri" data-end="new">' + esc(T('newGame')) + '</button><a class="btn dark" href="' + (opts.home || '../index.html') + '">' + E.otherJob + '</a></div></div>';
     SFX.play('year');
   };
