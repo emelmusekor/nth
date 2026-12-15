@@ -113,7 +113,7 @@ body.home { background: #2f6b3a; }
 
   /* 직업 목록: 장면이 있는 것만 카드로 만든다. 새 직업은 여기에 한 줄 보탠다. */
   function stLabel(D, si) { var st = D && D.STAGES && D.STAGES[si]; if (!st) return ''; return st.year ? st.year + '년차' : st.name; }
-  var HOLD = ['police', 'firefighter', 'semi'];
+  var HOLD = [];
   var JOBS = [
     { id: 'teacher', job: '교사', D: window.FP_DATA, def: window.TEACHER_SCENE, pop: { kids: 12, tx: 12, ty: 66 },
       state: { desks: 1, rule: 1, prep: 1, lesson: 1, board: 5, eval: 1, guide: 1, parent: 1, neis: 1, stage: 4, art: 7 } },
