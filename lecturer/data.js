@@ -1047,7 +1047,7 @@
     { g: 'start', id: 'kids', when: SW('life', 'kids'), text: '아이를 키우며 수업 일정을 짜서 시간표를 정할 때마다 가족의 하루를 먼저 놓고 보았습니다.' },
     { g: 'choice', id: 'freeFavor', when: FL('freeFavor'), text: '공개 수업 날 특강을 무료로 해 준 일을 학교가 기억해 이듬해 외부 강사 명단에 이름이 먼저 올랐습니다.' },
     { g: 'choice', id: 'taxLate', when: FL('taxLate'), text: '5월 세금 신고를 한 번 미뤄 가산세 안내문을 받은 뒤로는 영수증을 달마다 한 곳에 모았습니다.' },
-    { g: 'choice', id: 'insured', when: FL('insured'), text: '고용보험에 가입해 두어 다쳐서 쉬었던 때에도 수입 걱정이 덜했습니다.' },
+    { g: 'choice', id: 'insured', when: FL('insured'), text: '고용보험에 가입해 다치거나 일이 끊길 때를 대비했습니다.' },
     { g: 'choice', id: 'sharedPlan', when: FL('sharedPlan'), text: '넘겨준 교안을 새 강사가 첫 수업에 그대로 쓴 일이 있었고 그 이야기가 모임에 퍼졌습니다.' },
     { g: 'choice', id: 'hourlyIn', when: FL('hourlyIn'), text: '학교가 시급제로 바뀐 해에는 수입이 줄었지만 달마다 들어오는 돈이 일정해졌습니다.' },
     { g: 'choice', id: 'coding', when: FL('codingCert'), text: '새 분야 연수를 듣고 수료한 일을 계기로 학교 코딩반을 맡게 되었습니다.' },

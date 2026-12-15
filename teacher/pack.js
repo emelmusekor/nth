@@ -266,7 +266,7 @@
     return {
       head: T.endHead, text: endText(S, pe), lines: endLines(S),
       rows: [[T.taughtSum, S.cnt.taught + '명'], [T.promo, p.total + ' / 210'], [T.hobong, S.cnt.hobong + '호봉'],
-        [T.restYears, S.rests.length + ''], [T.sickCount, S.sickTotal + '번'], [T.knowOwned, S.know.length + '장']]
+        [T.restYears, (S.rests.length + (S.flags.leaveRest ? 1 : 0)) + ''], [T.sickCount, S.sickTotal + '번'], [T.knowOwned, S.know.length + '장']]
     };
   };
   H.top = function (S) {
