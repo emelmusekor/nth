@@ -1167,6 +1167,227 @@
     { id: 'alert', src: '보도', title: '명절의 특별경계', body: '설·추석 연휴에는 모든 관서가 특별경계근무에 들어갑니다. 2026년 설을 앞두고는 1월 19일부터 2월 15일까지 다중이용시설 불시 단속이 있었습니다.' }
   ];
 
+  /* ---------- v24: 판마다 다른 글 ----------
+   * 1) 시작 조건별 첫 해 창 9개(vfix) 2) 갈라지는 줄기 셋: 미리 채운 점검표(f_hose → 2·16년차), 일주일에 세 번(f_old → 9년차), 불시 점검 건수(f_quota → 20년차)
+   * 3) 결말 글 조각 D.END_BITS, 갈래 기록 D.BRANCHES */
+  function SW(ax, id) { return function (S) { return !!(S.vary && S.vary.starts && S.vary.starts[ax] === id); }; }
+  function CH(S, id) { return S.chose ? S.chose['d:' + id] : undefined; }
+  function hoseA(S) { return CH(S, 'f_hose') === 0; }
+  function hoseB(S) { var c = CH(S, 'f_hose'); return c !== undefined && c !== 0; }
+  function oldAct(S) { return !!(S.flags && (S.flags.oldLink || S.flags.oldKang)); }
+  D.DILEMMAS.push(
+    /* 시작 조건: 소방관이 된 길 */
+    { id: 'st_gong', year: 1, week: 31, tag: '훈련', vfix: true, cond: SW('way', 'gong'),
+      title: '필기로만 아는 착용 순서',
+      text: '공기호흡기 착용 순서는 시험 때 외워 필기로는 막힘이 없습니다. 손으로 하면 마스크 끈에서 매번 멈춥니다. 이번 달 장비 착용 평가가 있습니다.',
+      choices: [
+        { label: '비번마다 센터에 나와 혼자 착용 연습을 한다', fx: { hp: -5, ready: 4 }, lean: 'rule' },
+        { label: '선임에게 한 번만 시범을 보여 달라고 청한다', fx: { hp: -2, team: 2, ready: 2 }, lean: 'team' },
+        { label: '순서를 그림으로 그려 사물함에 붙이고 평가에 나간다', fx: { hp: -1, ready: 1, eval: -1 }, lean: 'self' }
+      ] },
+    { id: 'st_emt', year: 1, week: 31, tag: '구급', vfix: true, cond: SW('way', 'emt'),
+      title: '구급을 믿고 맡기는 팀장',
+      text: '응급구조사로 일했던 경력을 아는 팀장이 이번 달 구급 출동은 내가 맡으라고 합니다. 진압 장비 훈련은 그만큼 줄어듭니다. 다음 달 합동 훈련이 걱정입니다.',
+      choices: [
+        { label: '구급을 맡고 진압 훈련은 비번에 따로 받는다', fx: { hp: -6, skill: 2, ready: 2 }, lean: 'self' },
+        { label: '구급도 진압 훈련도 반반씩 하겠다고 말한다', fx: { hp: -3, team: -1, ready: 2 }, lean: 'rule' },
+        { label: '구급은 맡고 합동 훈련에서는 맨 뒤에서 배우겠다고 미리 말해 둔다', fx: { hp: -2, team: 1, ready: -2 }, lean: 'team' }
+      ] },
+    { id: 'st_mil', year: 1, week: 31, tag: '시민', vfix: true, cond: SW('way', 'mil'),
+      title: '짧게 끊는 말투',
+      text: '의무소방 때 몸에 밴 짧은 말투로 대피 안내를 하자 한 주민이 명령하는 것 같다며 불쾌해했습니다. 장비 다루는 일은 팀에서 가장 빠른 편입니다. 팀장이 그 이야기를 들었습니다.',
+      choices: [
+        { label: '주민에게 직접 찾아가 말투를 사과한다', fx: { hp: -3, cit: 3 }, lean: 'cit' },
+        { label: '안내 문구를 외워 같은 문장으로만 말한다', fx: { hp: -2, ready: 1, cit: 1 }, lean: 'rule' },
+        { label: '선임의 안내를 곁에서 듣고 말투를 따라 해 본다', fx: { hp: -3, team: 2, skill: 1 }, lean: 'team' }
+      ] },
+    /* 시작 조건: 몸과 생활 */
+    { id: 'st_swim', year: 1, week: 37, tag: '훈련', vfix: true, cond: SW('habit', 'swim'),
+      title: '비번 체력 훈련 기록',
+      text: '수영과 운동 습관 덕에 체력 훈련 기록이 팀에서 앞쪽입니다. 팀원이 비번 날 기록 경쟁을 하자고 합니다. 훈련은 이미 자주 있고 쉬는 날이 줄어듭니다.',
+      choices: [
+        { label: '경쟁에 나가 기록을 낸다', fx: { hp: -6, ready: 3, team: 2 }, lean: 'perf' },
+        { label: '기록은 내지 않고 팀원 자세만 봐 준다', fx: { hp: -3, team: 3 }, lean: 'team' },
+        { label: '비번은 쉬겠다고 하고 평소 훈련만 한다', fx: { hp: 3, team: -2 }, lean: 'self' }
+      ] },
+    { id: 'st_light', year: 1, week: 37, tag: '당번', vfix: true, cond: SW('habit', 'light'),
+      title: '벨이 울린 새벽 뒤',
+      text: '잠이 얕아 출동 벨이 울리면 누구보다 빨리 일어나지만 돌아온 뒤에는 잠이 오지 않습니다. 오늘도 새벽 두 시 출동 뒤 아침 점검까지 눈을 붙이지 못했습니다.',
+      choices: [
+        { label: '점검까지 버티고 비번에 몰아 잔다', fx: { hp: -6, ready: 2 }, lean: 'rule' },
+        { label: '팀장에게 말하고 아침 점검을 한 시간 늦춘다', fx: { hp: -1, team: -1, ready: -1 }, lean: 'self',
+          out: [{ p: 0.6, fx: { hp: 3 }, news: '한 시간 눈을 붙이고 점검을 마쳤습니다.' }, { p: 0.4, fx: { eval: -3 }, news: '점검 시간이 밀려 다음 팀에 인계가 늦었습니다.' }] },
+        { label: '선임에게 새벽 출동 뒤 쉬는 방법을 묻는다', fx: { hp: -2, team: 2, skill: 1 }, lean: 'team' }
+      ] },
+    { id: 'st_town', year: 1, week: 37, tag: '안전교육', vfix: true, cond: SW('habit', 'town'),
+      title: '동네 모임에서 온 교육 부탁',
+      text: '동네 모임 활동으로 알게 된 분들이 이번 달에만 안전교육을 세 곳에서 부탁했습니다. 모두 당번 다음 날 낮입니다. 센터 교육 담당은 두 곳까지만 나가라고 합니다.',
+      choices: [
+        { label: '세 곳 모두 나간다', fx: { hp: -8, cit: 5 }, lean: 'cit' },
+        { label: '두 곳만 나가고 한 곳은 자료를 보낸다', fx: { hp: -4, cit: 2, eval: 1 }, lean: 'rule' },
+        { label: '동료와 나눠 한 곳씩 맡아 달라고 부탁한다', fx: { hp: -2, cit: 1, team: -1 }, lean: 'team',
+          out: [{ p: 0.6, fx: { team: 2 }, news: '동료 한 명이 한 곳을 맡아 주었습니다.' }, { p: 0.4, fx: { cit: -2 }, news: '한 곳에서는 교육이 취소되었습니다.' }] }
+      ] },
+    /* 시작 조건: 같은 센터 */
+    { id: 'st_seo', year: 1, week: 43, tag: '점검', vfix: true, cond: SW('mate', 'seo'),
+      title: '사소한 이상 하나',
+      text: '꼼꼼한 팀장의 점검 지시로 장비를 하나씩 보다가 손잡이가 조금 헐거운 도구를 찾았습니다. 쓰는 데는 지장이 없어 보입니다. 보고하면 팀장이 전 장비를 다시 보라고 할 것 같습니다.',
+      choices: [
+        { label: '바로 보고하고 전 장비 재점검에 들어간다', fx: { hp: -5, ready: 4, team: -1 }, lean: 'rule' },
+        { label: '그 도구만 수리를 올리고 보고는 일지에 적는다', fx: { hp: -2, ready: 1, eval: 1 }, lean: 'rule' },
+        { label: '선임에게 먼저 보여 팀장께 같이 말씀드리자고 한다', fx: { hp: -2, team: 2, ready: 2 }, lean: 'team' }
+      ] },
+    { id: 'st_young', year: 1, week: 43, tag: '팀', vfix: true, cond: SW('mate', 'young'),
+      title: '젊은 팀의 회식 자리',
+      text: '젊은 팀이라 비번 날 회식이 잦고 이야기도 편합니다. 오늘은 어제 출동 이야기를 안주 삼아 나누는데 막내가 현장에서 실수한 장면을 웃음거리로 꺼냅니다. 막내는 웃고 있지만 표정이 굳어 있습니다.',
+      choices: [
+        { label: '웃음을 거두고 그날 상황을 같이 복기하자고 말한다', fx: { hp: -3, team: 2, skill: 1 }, lean: 'team' },
+        { label: '분위기를 깨지 않고 자리가 끝난 뒤 막내를 따로 본다', fx: { hp: -3, team: 3 }, lean: 'team' },
+        { label: '그냥 같이 웃고 넘어간다', fx: { hp: 1, team: -2 }, lean: 'self' }
+      ] },
+    { id: 'st_far', year: 1, week: 43, tag: '구조', vfix: true, cond: SW('mate', 'far'),
+      title: '지원이 멀리 있는 산길',
+      text: '외곽 센터라 산길 고립 신고가 잦습니다. 오늘은 등산객 한 명이 발목을 다쳐 내려오지 못한다는 신고입니다. 구조대 지원은 40분 뒤에 닿습니다.',
+      choices: [
+        { label: '지원을 기다리지 않고 우리 대원끼리 올라간다', fx: { hp: -6, skill: 2, cit: 2 }, lean: 'cit' },
+        { label: '들것과 보온 장비를 챙겨 올라가고 지원은 중간에서 합류시킨다', fx: { hp: -4, ready: 2, team: 1 }, lean: 'rule' },
+        { label: '전화로 위치와 상태를 확인해 대기시키고 지원과 함께 올라간다', fx: { hp: -2, eval: 1, cit: -1 }, lean: 'rule' }
+      ] },
+
+    /* 줄기 1 · 미리 채운 점검표 — 갈래 A: 선임 말대로 체크함(f_hose 1번) */
+    { id: 's1_a2', year: 2, week: 16, tag: '점검', vfix: true, cond: hoseA,
+      title: '틀린 것으로 드러난 칸',
+      text: '작년 서 소방장 말대로 미리 체크해 둔 점검표 가운데 공기호흡기 압력계 칸이 이번 점검에서 틀린 것으로 드러났습니다. 소방서 점검반이 다음 주 센터에 옵니다.',
+      choices: [
+        { label: '점검반이 오기 전에 새로 점검해 두고 표를 고친다', fx: { hp: -4, ready: 3 }, lean: 'perf',
+          out: [{ p: 0.4, fx: { eval: -6 }, news: '고친 표의 날짜가 맞지 않는다는 지적을 받았습니다.' }, { p: 0.6, fx: {}, news: '점검반은 별말 없이 지나갔습니다.' }] },
+        { label: '센터장에게 먼저 말하고 해당 장비부터 다시 점검한다', fx: { hp: -6, ready: 9, eval: -1 }, flag: 's1Told', lean: 'rule', note: '뒤에서 팀 점검표 관행을 다시 만남' },
+        { label: '서 소방장과 같이 정리해 함께 보고한다', fx: { hp: -2, team: 2, ready: 2 }, lean: 'team' }
+      ] },
+    { id: 's1_a16', year: 16, week: 20, tag: '점검', vfix: true, cond: hoseA,
+      title: '이어져 온 체크 습관',
+      text: '팀장이 되어 보니 신임들이 점검표를 미리 체크하는 관행이 아직 남아 있습니다. 내가 신임이던 때와 같은 방식입니다. 소방서 점검은 다음 달입니다.',
+      alt: [{ when: function (S) { return !!(S.flags && S.flags.s1Told); }, text: '팀장이 되어 보니 신임들이 점검표를 미리 체크하는 관행이 아직 남아 있습니다. 2년차에 센터장에게 직접 말씀드렸던 일이 떠오릅니다. 소방서 점검은 다음 달입니다.' }],
+      choices: [
+        { label: '체크 전에 장비를 손으로 확인하는 순서를 표에 적는다', fx: { hp: -3, ready: 3, team: 1 }, lean: 'team' },
+        { label: '하루를 잡아 전 팀 점검표를 다시 점검한다', fx: { hp: -7, ready: 9, team: -2 }, lean: 'rule' },
+        { label: '관행은 두고 점검 날에만 대비한다', fx: { hp: 1, ready: -3, eval: 1 }, lean: 'perf' }
+      ] },
+    /* 갈래 B: 직접 점검·사유 기재·같이 점검(f_hose 2·3·4번) */
+    { id: 's1_b2', year: 2, week: 16, tag: '점검', vfix: true, cond: hoseB,
+      title: '점검 방식을 물어 온 점검반',
+      text: '소방서 점검반이 센터를 다녀가며 작년 내가 쓴 점검표가 센터에서 가장 자세했다고 합니다. 칸마다 사진을 남기는 방식을 센터 점검표에 넣을지 의견을 내라고 합니다.',
+      choices: [
+        { label: '확인자 서명 칸만 넣자고 한다', fx: { hp: -1, ready: 2, eval: 1 }, lean: 'rule' },
+        { label: '사진 기록을 넣은 개정안을 만든다', fx: { hp: -5, ready: 8, eval: 1 }, flag: 's1Photo', lean: 'rule', note: '뒤에서 소방서 표준안 이야기로 이어짐' },
+        { label: '개정은 선임들이 정하라고 하고 점검만 한다', fx: { hp: 1, ready: -2, team: 1 }, lean: 'self' }
+      ] },
+    { id: 's1_b16', year: 16, week: 20, tag: '점검', vfix: true, cond: hoseB,
+      title: '표본으로 뽑힌 우리 팀 점검표',
+      text: '소방서에서 팀마다 점검표 표본을 내라고 합니다. 꼼꼼히 쓰는 습관이 몸에 밴 우리 팀 표가 눈에 띕니다. 칸이 많아 번거롭다는 말이 팀에서 나옵니다.',
+      alt: [{ when: function (S) { return !!(S.flags && S.flags.s1Photo); }, text: '소방서에서 사진 기록 방식을 표준안 후보로 올렸습니다. 팀마다 의견을 내라고 합니다. 칸이 많아 번거롭다는 말이 팀에서 나옵니다.' }],
+      choices: [
+        { label: '표를 팀원들과 같이 고쳐 소방서에 낸다', fx: { hp: -4, team: 3, ready: 2 }, lean: 'team' },
+        { label: '사진 기록을 팀원 모두 하도록 정한다', fx: { hp: -5, ready: 8, team: -2 }, lean: 'rule' },
+        { label: '우리 팀 방식이라며 표본은 사양한다', fx: { hp: 1, ready: -1, eval: -2 }, lean: 'self' }
+      ] },
+
+    /* 줄기 2 · 일주일에 세 번 — 갈래 A: 복지 연계·의용소방대 방문(oldLink·oldKang) */
+    { id: 's2_a9', year: 9, week: 36, tag: '반복 신고', vfix: true, cond: oldAct,
+      title: '사례 회의에 와 달라는 연락',
+      text: '4년차에 돌봄과 안부 방문으로 이어 둔 어르신 건으로 복지사 {p:liaison}가 연락해 왔습니다. 그 어르신 일로 사례 회의를 하는데 구급 출동을 해 본 대원이 같이 앉아 달라고 합니다. 당번 다음 날 낮입니다.',
+      choices: [
+        { label: '혼자 참석해 출동 기록을 설명한다', fx: { hp: -5, cit: 4 }, lean: 'cit' },
+        { label: '구급대원 한 명과 같이 간다', fx: { hp: -4, team: 7, cit: 2 }, lean: 'team' },
+        { label: '출동 기록을 서면으로 정리해 보낸다', fx: { hp: -1, eval: 1, cit: 1 }, lean: 'rule' }
+      ] },
+    /* 갈래 B: 이송·전화 안내·연계가 이어지지 않음 */
+    { id: 's2_b9', year: 9, week: 36, tag: '반복 신고', vfix: true, cond: function (S) { return CH(S, 'f_old') !== undefined && !oldAct(S); },
+      title: '구급 일지에 계속 오르는 집',
+      text: '4년차에 만난 혼자 사는 어르신 집이 센터 구급 일지에 올해도 여러 번 올라옵니다. {p:chief}이 반복 신고 대응안을 내라고 합니다. 구급대원들은 그 집 출동을 두고 의견이 갈립니다.',
+      choices: [
+        { label: '이송 기준 안내문을 만들어 구급대에 돌린다', fx: { hp: -3, eval: 2, team: 1 }, lean: 'rule' },
+        { label: '구청 복지 담당과 합동 방문을 잡는다', fx: { hp: -5, cit: 3, team: 6 }, lean: 'cit' },
+        { label: '지금처럼 출동 순번대로 간다', fx: { hp: -2, cit: 1, team: -2 }, lean: 'self' }
+      ] },
+
+    /* 줄기 3 · 불시 점검 건수 — 갈래 A: 쉬운 곳으로 채움(quotaEasy) */
+    { id: 's3_a20', year: 20, week: 34, tag: '평정', vfix: true, cond: function (S) { return !!(S.flags && S.flags.quotaEasy); },
+      title: '굳어 버린 점검 건수',
+      text: '근무성적 평정 자료의 점검 실적란이 6년차에 쉬운 곳만 돌아 채운 건수 그대로 이어져 있습니다. {p:chief}은 건수가 안정적이라며 올해도 같은 방식으로 하라고 합니다.',
+      choices: [
+        { label: '위험 순위표로 점검 순서를 바꾸자고 {p:chief}께 말씀드린다', fx: { hp: -3, eval: -3, cit: 2 }, lean: 'rule',
+          out: [{ p: 0.5, fx: { eval: 4 }, news: '다음 분기부터 순위표 기준으로 점검하기로 했습니다.' }, { p: 0.5, fx: {}, news: '검토해 보겠다는 말만 들었습니다.' }] },
+        { label: '그대로 제출한다', fx: { hp: -3, eval: 8, cit: -4 }, lean: 'perf' },
+        { label: '오래된 상가 비중을 늘리고 건수가 줄어든 이유를 적는다', fx: { hp: -5, eval: -1, cit: 3 }, lean: 'cit' }
+      ] },
+    /* 갈래 B: 오래된 상가 위주·순위표(quota 2·3번) */
+    { id: 's3_a24', year: 24, week: 18, tag: '간담회', vfix: true, cond: function (S) { return !!(S.flags && S.flags.quotaEasy) && !S.endKind; },
+      title: '상가 간담회',
+      text: '상가 모임 간담회에서 불시 점검이 늘 쉬운 곳에만 몰린다는 말이 나옵니다. 6년차 이후 쉬운 곳 위주로 채워 온 점검표가 근거로 나옵니다. 올해 점검 계획에 이 의견을 넣을지 정해야 합니다.',
+      choices: [
+        { label: '서면으로 답하고 기존 계획을 유지한다', fx: { cit: -4, eval: 3 }, lean: 'perf' },
+        { label: '점검 구역을 넓히는 계획으로 바꾸고 상가 모임과 같이 돈다', fx: { hp: -6, cit: 10, team: -1 }, lean: 'cit' },
+        { label: '상가 의견은 받고 계획은 팀장들과 다시 정한다', fx: { hp: -2, team: 2, cit: 1 }, lean: 'team' }
+      ] },
+    { id: 's3_b24', year: 24, week: 18, tag: '간담회', vfix: true, cond: function (S) { return (CH(S, 'f_quota') === 1 || CH(S, 'f_quota') === 2) && !S.endKind; },
+      title: '상가 간담회',
+      text: '상가 모임 간담회에서 점검 건수가 적다는 불만과 오래된 건물까지 봐 줘서 고맙다는 말이 함께 나옵니다. 센터는 위험한 곳을 먼저 돌아 왔습니다. 올해 점검 계획에 상가 의견을 어디까지 넣을지 정해야 합니다.',
+      choices: [
+        { label: '센터 판단대로 계획을 유지한다', fx: { cit: -2, team: 2 }, lean: 'team' },
+        { label: '점검 기록을 상가 모임에 공개하고 의견을 받아 계획에 넣는다', fx: { hp: -5, cit: 10, eval: -1 }, lean: 'cit' },
+        { label: '점검 건수를 조금 늘리는 쪽으로 맞춘다', fx: { hp: -1, cit: 1, eval: 3 }, lean: 'perf' }
+      ] },
+    { id: 's3_b20', year: 20, week: 34, tag: '평정', vfix: true, cond: function (S) { return CH(S, 'f_quota') === 1 || CH(S, 'f_quota') === 2; },
+      title: '건수가 모자란 센터',
+      text: '20년차 평정 자료에서 우리 센터 불시 점검 건수가 소방서 평균보다 낮습니다. 6년차부터 위험한 곳을 먼저 도는 방식이라 한 곳에 시간이 오래 듭니다. 팀원 둘이 승진 심사를 앞두고 있습니다.',
+      choices: [
+        { label: '승진 심사를 앞둔 두 팀원의 기록부터 {p:chief}께 설명드린다', fx: { hp: -2, team: 3, eval: -2 }, lean: 'team' },
+        { label: '점검 사유와 걸린 시간을 따로 정리해 평정 의견에 적는다', fx: { hp: -6, eval: 7, team: 1 }, lean: 'rule' },
+        { label: '쉬운 곳을 늘려 건수를 채운다', fx: { hp: -3, eval: 4, cit: -3 }, lean: 'perf' }
+      ] }
+  );
+  D.FLAGS.s1Photo = { gainMul: { ready: 1.05 } };   // s1_b2 사진 기록: 준비가 조금 더 잘 오름
+  D.FLAGS.s1Told = {};                              // s1_a16 글(alt)과 결말 글이 읽음
+
+  function F(k) { return function (S) { return !!(S.flags && S.flags[k]); }; }
+  function REL(id) { return function (S) { return (S.rel[id] || 0) >= 4 && !(S.vary && (S.vary.offP || []).indexOf(id) >= 0); }; }
+  function SEEN(id) { return function (S) { return !!S.chose && S.chose[id] !== undefined; }; }
+  D.END_BITS = [
+    { g: 'start', id: 'gong', when: SW('way', 'gong'), text: '공채로 들어와 보고와 일지는 처음부터 익숙했고, 현장 장비는 몇 해에 걸쳐 손에 익혔습니다.' },
+    { g: 'start', id: 'emt', when: SW('way', 'emt'), text: '응급구조사로 일하다 소방관이 되어 구급 출동은 처음부터 자신 있었고, 화재와 구조 장비는 늦게 익혔습니다.' },
+    { g: 'start', id: 'mil', when: SW('way', 'mil'), text: '의무소방으로 복무한 경험으로 장비는 빨리 익혔고, 시민 응대는 시간을 들여 배웠습니다.' },
+    { g: 'start', id: 'far', when: SW('mate', 'far'), text: '외곽 센터에서 시작해 산길과 도로 구조 출동을 일찍 겪었습니다.' },
+    { g: 'choice', id: 'alarmOrder', pri: -1, when: F('alarmOrder'), text: '출동 벨이 울리면 방화복을 순서대로 다 입고 타는 습관이 첫해에 붙었습니다.' },
+    { g: 'choice', id: 'kidsClass', when: F('kidsClass'), text: '어린이집 소화기 교육을 맡아 아이들 질문을 받은 해가 있었습니다.' },
+    { g: 'choice', id: 'hitReport', when: F('hitReport'), text: '구급차 안에서 밀쳐진 일을 폭행 피해로 신고한 적이 있습니다.' },
+    { g: 'choice', id: 'parental', when: F('parental'), text: '아이가 태어난 해에는 육아휴직을 내 팀이 당번을 나눠 섰습니다.' },
+    { g: 'choice', id: 'moved12', when: F('moved12'), text: '12년차에 다른 시 소방서로 옮겨 관내를 처음부터 다시 익혔습니다.' },
+    { g: 'choice', id: 'coughFiled', when: F('coughFiled'), text: '기침이 낫지 않아 공상을 신청했고 그때 모은 출동 기록은 센터에 남았습니다.' },
+    { g: 'choice', id: 'unionTalk', when: F('unionTalk'), text: '휴일 근무 수당을 함께 청구할 때는 설명 모임을 열어 후배들에게 절차를 말해 주었습니다.' },
+    { g: 'choice', id: 'bGear', when: F('y_bGear'), text: '센터장이 된 해의 예산은 낡은 장비를 바꾸는 데 썼습니다.' },
+    { g: 'choice', id: 'bRest', when: F('y_bRest'), text: '센터장이 된 해의 예산은 대원 휴게실을 고치는 데 썼습니다.' },
+    { g: 'choice', id: 'bEdu', when: F('y_bEdu'), text: '센터장이 된 해의 예산은 안전교육 차량을 들이는 데 썼습니다.' },
+    { g: 'stem', id: 'hoseA', when: function (S) { return hoseA(S) && SEEN('d:s1_a2')(S); }, text: '1년차에 미리 체크해 둔 점검표는 2년차 점검에서 틀린 칸으로 돌아왔습니다.' },
+    { g: 'stem', id: 'hoseB', when: function (S) { return hoseB(S) && SEEN('d:s1_b2')(S); }, text: '1년차 점검표를 미루지 않고 쓴 방식은 2년차에 소방서 점검반의 눈에 띄었습니다.' },
+    { g: 'stem', id: 'oldA', when: SEEN('d:s2_a9'), text: '4년차에 돌봄으로 이어 둔 어르신 건은 9년차에 사례 회의 요청으로 돌아왔습니다.' },
+    { g: 'stem', id: 'oldB', when: SEEN('d:s2_b9'), text: '4년차에 만난 어르신 집은 9년차에도 구급 일지에 올라 대응안을 내야 했습니다.' },
+    { g: 'stem', id: 'quotaA', when: SEEN('d:s3_a20'), text: '6년차에 쉬운 곳으로 채운 점검 건수는 20년차 평정 때까지 이어졌습니다.' },
+    { g: 'stem', id: 'quotaB', when: SEEN('d:s3_b20'), text: '6년차부터 위험한 곳을 먼저 돈 센터는 20년차 평정에서 점검 건수가 낮게 보였습니다.' },
+    { g: 'person', id: 'seo', when: function (S) { return REL('seo')(S) && SEEN('a:seo3')(S); }, text: '퇴직한 서 소방경은 센터 훈련 방침이 어떻게 쓰이는지 가끔 물어 왔습니다.' },
+    { g: 'person', id: 'munQuit', when: function (S) { return REL('mun')(S) && SEEN('a:mun3q')(S); }, text: '소방을 그만둔 문과는 안전교육 일 이야기를 가끔 나눴습니다.' },
+    { g: 'person', id: 'munStay', when: function (S) { return REL('mun')(S) && SEEN('a:mun3s')(S); }, text: '같은 센터 문과는 합동 훈련 날짜를 맞추며 지냈습니다.' },
+    { g: 'person', id: 'kang', when: function (S) { return REL('kang')(S) && SEEN('a:kang3')(S); }, text: '의용소방대 강 대장은 축제 안전 점검 때마다 센터 의견을 먼저 구했습니다.' },
+    { g: 'person', id: 'jin', when: function (S) { return REL('jin')(S) && SEEN('a:jin3')(S); }, text: '센터에 드나들던 고등학생이던 진은 같은 팀 팀원이 되어 구조 자격 시험을 치렀습니다.' }
+  ];
+  D.BRANCHES = [
+    { id: 'hoseA', when: hoseA }, { id: 'hoseB', when: hoseB },
+    { id: 'oldA', when: function (S) { return CH(S, 'f_old') !== undefined && oldAct(S); } },
+    { id: 'oldB', when: function (S) { return CH(S, 'f_old') !== undefined && !oldAct(S); } },
+    { id: 'quotaA', when: F('quotaEasy') },
+    { id: 'quotaB', when: function (S) { return CH(S, 'f_quota') === 1 || CH(S, 'f_quota') === 2; } }
+  ];
+
   root.FIREFIGHTER_DATA = D;
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
 })(typeof window !== 'undefined' ? window : globalThis);
