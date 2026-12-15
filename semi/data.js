@@ -377,14 +377,14 @@
       pe: { text: '공정 단계 맡기: 교육 3건(품질 40 이상)', kind: 'solo', target: 3 }, cs: { text: '혼자 현장 나가기: 교육 3건(품질 40 이상)', kind: 'solo', target: 3 } },
     y2: { op: { text: '품질 시험 4건', kind: 'yr', id: 'chk', target: 4 }, eq: { text: '미룬 정기 점검 1건 이하로 한 해', kind: 'debt', max: 1, target: 1 },
       pe: { text: '평가 결과 2건 받기', kind: 'evals', target: 2 }, cs: { text: '고객 다운타임 12시간 이하로 한 해', kind: 'max', id: 'down', max: 12, target: 1 } },
-    y4: { all: { text: '{team} 72', kind: 'res', id: 'team', target: 72 } },
+    y4: { op: { text: '{team} 78', kind: 'res', id: 'team', target: 78 }, eq: { text: '{team} 82', kind: 'res', id: 'team', target: 82 }, pe: { text: '{team} 80', kind: 'res', id: 'team', target: 80 }, cs: { text: '{team} 84', kind: 'res', id: 'team', target: 84 } },
     y6: { all: { text: '숙련 4단계', kind: 'lv', target: 4 } },
     y9: { op: { text: '개선 제안 3건', kind: 'cnt', id: 'imp', target: 3 }, eq: { text: '장비 정지 1건 이하로 한 해', kind: 'max', id: 'downs', max: 1, target: 1 },
-      pe: { text: '품질 72', kind: 'res', id: 'safe', target: 72 }, cs: { text: '고객 신뢰 74', kind: 'res', id: 'team', target: 74 } },
-    y12: { deep: { text: '숙련 5단계', kind: 'lv', target: 5 }, lead: { text: '{team} 74', kind: 'res', id: 'team', target: 74 }, move: { text: '올해 교육 4건', kind: 'yr', id: 'edu', target: 4 } },
-    y16: { all: { text: '품질 70', kind: 'res', id: 'safe', target: 70 } },
-    y20: { all: { text: '{out} 68', kind: 'res', id: 'out', target: 68 } },
-    y25: { all: { text: '{team} 74', kind: 'res', id: 'team', target: 74 } }
+      pe: { text: '품질 82', kind: 'res', id: 'safe', target: 82 }, cs: { text: '고객 신뢰 90', kind: 'res', id: 'team', target: 90 } },
+    y12: { deep: { text: '숙련 5단계', kind: 'lv', target: 5 }, lead: { text: '{team} 86', kind: 'res', id: 'team', target: 86 }, move: { text: '올해 교육 3건', kind: 'yr', id: 'edu', target: 3 } },
+    y16: { op: { text: '품질 76', kind: 'res', id: 'safe', target: 76 }, eq: { text: '품질 76', kind: 'res', id: 'safe', target: 76 }, pe: { text: '품질 78', kind: 'res', id: 'safe', target: 78 }, cs: { text: '품질 74', kind: 'res', id: 'safe', target: 74 } },
+    y20: { op: { text: '{out} 68', kind: 'res', id: 'out', target: 68 }, eq: { text: '{out} 71', kind: 'res', id: 'out', target: 71 }, pe: { text: '평가 결과 4건 받기', kind: 'evals', target: 4 }, cs: { text: '{out} 68', kind: 'res', id: 'out', target: 68 } },
+    y25: { op: { text: '{team} 85', kind: 'res', id: 'team', target: 85 }, eq: { text: '{team} 88', kind: 'res', id: 'team', target: 88 }, pe: { text: '{team} 85', kind: 'res', id: 'team', target: 85 }, cs: { text: '{team} 90', kind: 'res', id: 'team', target: 90 } }
   };
 
   /* ---------- 9년차 갈림길(6월) ---------- */
@@ -416,6 +416,12 @@
     self: { name: '나와 가족', pre: '자기 삶을 지킨', line: '어려운 자리에서 내 몸과 가족을 먼저 챙겼습니다.' },
     even: { name: '두루', pre: '', line: '' }
   };
+  /* v18: 앞말과 칭호가 부딪치는 조합은 앞말을 빼거나 바꾼다(멈출 줄 아는 · 사고 조사 뒤…, 자기 삶을 지킨 · 몸을 먼저 챙긴…) */
+  D.LEAN.fix = {};
+  ['팹 오퍼레이터', '설비 엔지니어', '공정 엔지니어', 'CS 엔지니어'].forEach(function (j) {
+    D.LEAN.fix['safe|사고 조사 뒤 현장을 떠난 ' + j] = '';
+    for (var y = 1; y <= 25; y++) D.LEAN.fix['self|' + y + '년차에 몸을 먼저 챙긴 ' + j] = '';
+  });
 
   /* ---------- 바닥에 닿으면 오는 면담(한 해에 한 번씩) ---------- */
   D.LOW = [

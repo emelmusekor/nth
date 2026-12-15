@@ -129,7 +129,7 @@
     regen: 2.0, vacRegen: 2.0, stageRegen: B.stageRegen, taskDue: 6,
     pendingStress: B.pendingStress, monthBusy: B.monthBusy,
     sickWeeks: D.COLLAPSE.sickWeeks || 3, sickHp: B.sickHp, sickRegen: 14, leaveHp: B.leaveHp, leaveTo: 'sem', yearHp: 75, firstBusy: 0.95,
-    rateMul: 1.0, rateCap: 0.62, pileAt: 2, termGain: 1, overStress: 0, overSteps: [2, 5, 11, 19], autoWait: 1, autoGood: 78, autoCards: 1, autoGoalW: 1.5,
+    rateMul: 1.0, rateCap: 0.62, pileAt: 2, termGain: 1, overStress: 0, overSteps: [2, 5, 11, 19], autoWait: 1, autoGood: 78, autoCards: 1, autoGoalW: 1, // v18: 자동이 올해 목표 카드만 골라 손으로 한 판보다 목표를 더 이루던 것(공정 엔지니어)을 줄임
     drift: { ids: ['safe', 'team', 'out'], to: 55, rate: 0.02, late: [['y16', 0.03]] },
     missMul: 1.35, cardMul: 1.0, overlapFrom: 4, overlapRate: 0.15, slots: 3, tutFx: { hp: -1, skill: 2 }, low: []
   };
