@@ -82,7 +82,7 @@
     var sc = score(P, S), sec = Math.round((S.playMs || 0) / 1000);
     var starts = ''; try { starts = (C.vStarts ? C.vStarts(P, S) : []).map(function (o) { return o.name; }).join(' · '); } catch (e) {}
     var opts = { played: ymd() };
-    if (starts) opts.start = cut(starts, 30);
+    if (starts) opts.start = cut(starts, 80); // v34: 서버가 80자까지 받음(예전 30자에서 잘림)
     if (sec) opts.min = Math.max(1, Math.round(sec / 60));
     return {
       mode: P.id, path: cut(x.path, 30), opts: opts, years: int(S.endY || st.year || S.si + 1, 1, 45), stars: int(stars, 0, 5),
