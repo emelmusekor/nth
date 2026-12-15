@@ -380,6 +380,18 @@
     y16: { text: '중령 진급', kind: 'ltc', target: 1 },
     y20: { text: '대대 신뢰 70', kind: 'res', id: 'trust', target: 70, alt: { text: '평정 70', kind: 'res', id: 'eval', target: 70 } }
   };
+  /* v28 새 판의 올해 목표(옛 저장본은 위 GOALS). 1·2·5·7·20년차를 고르는 창이 가르는 신뢰·평정·안전으로, 선발·진급 해는 그대로 */
+  D.GOALS2 = {
+    y1: { text: '소대 신뢰 78', kind: 'res', id: 'trust', target: 78 },
+    y2: { text: '평정 66', kind: 'res', id: 'eval', target: 66 },
+    y3: { text: '장기복무 선발', kind: 'sel', target: 1, alt: { text: '중대 신뢰 60', kind: 'res', id: 'trust', target: 60 } },
+    y5: { text: '중대 안전 94', kind: 'res', id: 'safe', target: 94 },
+    y7: { text: '평정 80', kind: 'res', id: 'eval', target: 80 },
+    y10: { text: '소령 진급', kind: 'maj', target: 1 },
+    y12: { text: '연합연습 사고 0건과 평정 70', kind: 'ufs', target: 1, alt: { text: '소령 진급', kind: 'maj', target: 1 } },
+    y16: { text: '중령 진급', kind: 'ltc', target: 1 },
+    y20: { text: '대대 신뢰 80', kind: 'res', id: 'trust', target: 80, alt: { text: '평정 70', kind: 'res', id: 'eval', target: 70 } }
+  };
 
   /* ---------- 딜레마 ---------- */
   function FL(f) { return function (S) { return !!(S.flags && S.flags[f]); }; }

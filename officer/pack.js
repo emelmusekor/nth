@@ -324,6 +324,7 @@
 
   /* ---------- 흐름 ---------- */
   H.start = function (S) {
+    S.gv = 2; // v28: 새 목표
     S.rank = '2lt'; S.lean = { rule: 0, people: 0, mission: 0, self: 0 }; S.covers = []; S.found = 0; S.honest = 0; S.honestPaid = 0; S.block = 0;
     S.gapUsed = []; S.accUsed = []; S.nameAt = {}; S.cap = B.cap[0]; S.short = 4;
     bind(S);
@@ -541,6 +542,18 @@
       cur: function (S) { bind(S); var x = gAlt(id, S) && g0.alt ? g0.alt : g0; return gCur(x, S); }
     };
   });
+  /* v28: 새 판(S.gv 2)은 GOALS2, 옛 저장본은 위 P.GOALS */
+  var G2 = {};
+  if (D.GOALS2) Object.keys(D.GOALS2).forEach(function (id) {
+    var g0 = D.GOALS2[id];
+    function g() { return gAlt(id, cur) && g0.alt ? g0.alt : g0; }
+    G2[id] = {
+      get text() { return g().text; }, get target() { return g().target; }, get atEnd() { return g().kind === 'noAcc'; }, get key() { var x = g(); return x.kind === 'res' ? x.id : ''; },
+      cur: function (S) { bind(S); var x = gAlt(id, S) && g0.alt ? g0.alt : g0; return gCur(x, S); }
+    };
+  });
+  P.goalFor = function (S, id) { if (S) bind(S); return (S && S.gv && G2[id]) || P.GOALS[id] || null; };
+  H.goalWhy = function (S, info) { bind(S); return K.goalWhy(S, info, { trust: [T.trust, ''], eval: [T.eval, ''], safe: [T.safe, ''] }); };
   P.yearTitle = function (st) { return st.year + T.year; };
   P.yearLabel = function (y) { return y + T.year; };
   P.SPOT = { drill: 'field_spot', check: 'store_spot', duty: 'duty_spot', talk: 'talk_spot', paper: 'desk', work: 'field_spot2', family: 'home_phone',
