@@ -132,8 +132,8 @@
     ride: { used: 18, lease: 36, ev: 32 },
     fuel: { used: 20, lease: 18, ev: 7 },
     ins: { time: 5, full: 8, plate: 7, up: 3, dtg: -1 },
-    path: { app: 1.1, branch: 1.08, prep: 0.9 },
-    shopWeek: 57, shopPaid: 6, shopOther: 10, leadMul: 0.15, bossWeek: 110, ownerWeek: 105, garageWeek: 80, nxJobWeek: 52,
+    path: { app: 1.1, branch: 1.08, prep: 1.05 },
+    shopWeek: 57, shopPaid: 6, shopOther: 10, leadMul: 0.15, bossWeek: 110, ownerWeek: 105, garageWeek: 80, nxJobWeek: 60,
     apps: { one: 1, two: 1.08, sub: 0.95 },
     extra: { union: 1, evSpare: 3, newBike: 20, twoBikes: 6, evNew: 5, rentUp: 8, rentHalf: 4, rentFar: -7 },
     restMul: 0.8
@@ -907,7 +907,7 @@
       text: '동네 이륜차 정비소에서 견습 자리를 제안합니다. 월급은 지금 콜 수입보다 적지만 기술을 배웁니다.',
       alt: [{ when: FL('nxCoach'), text: '교통안전 교육 기관에서 보조 강사 자리를 제안합니다. 월급은 지금 콜 수입보다 적지만 강의를 배웁니다.' }],
       choices: [
-        { label: '들어간다', fx: { study: 4, skill: 2, coin: -5 }, flag: 'nxJob', note: '주 수입이 52만 원으로 정해짐', lean: 'calc' },
+        { label: '들어간다', fx: { study: 4, skill: 2, coin: -5 }, flag: 'nxJob', note: '주 수입이 60만 원으로 정해짐', lean: 'calc' },
         { label: '콜을 계속한다', fx: { coin: 6, hp: -4 }, lean: 'call' },
         { label: '주말만 나간다', fx: { study: 2, hp: -4, coin: 2 }, lean: 'self' },
         { label: '라이더들 정비 상담을 맡는다', fx: { rep: 4, study: 1, hp: -2 }, lean: 'people' }
