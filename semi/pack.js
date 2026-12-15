@@ -376,6 +376,7 @@
 
   /* ---------- 흐름 ---------- */
   H.start = function (S, A) {
+    S.gv = 2; // v28: 새 목표
     S.lean = {}; S.leanN = {}; S.passes = []; S.found = 0; S.foundLate = 0; S.stopN = 0; S.stopPaid = 0;
     S.nameAt = {}; S.home = 'one'; S.pmDebt = 0; S.ev = []; S.job = null; S.job0 = null;
     bind(S);
@@ -553,8 +554,8 @@
   };
 
   /* ---------- 올해 목표 ---------- */
-  function gOf(id, S) {
-    var g = D.GOALS[id], x = g[jobOf(S)] || g.all || g[(S && S.path) || 'deep'] || g.deep;
+  function gOf(id, S, src) {
+    var g = (src || D.GOALS)[id], x = g[jobOf(S)] || g.all || g[(S && S.path) || 'deep'] || g.deep;
     return Object.assign({}, x, { text: fill(x.text, names(S)) });
   }
   function gCur(g, S) {
@@ -576,6 +577,16 @@
       cur: function (S) { bind(S); return gCur(gOf(id, S), S); }
     };
   });
+  /* v28: 새 판은 D.GOALS2(있는 해만), 옛 저장본은 위 P.GOALS */
+  var G2C = {};
+  P.goalFor = function (S, id) {
+    bind(S);
+    if (!S || !S.gv || !(D.GOALS2 || {})[id]) return P.GOALS[id] || null;
+    var ck = id + '|' + jobOf(S) + '|' + (S.path || ''); if (G2C[ck]) return G2C[ck];
+    var x = gOf(id, S, D.GOALS2);
+    return (G2C[ck] = { text: x.text, target: x.target, key: x.id, cur: function (S2) { return S2.res[x.id]; } });
+  };
+  H.goalWhy = function (S, info) { var N = names(S); return K.goalWhy(S, info, { safe: ['품질', ''], team: [N.team || '신뢰', ''], skill: [T.skill, ''], out: [N.out || '성과', ''] }); };
   P.yearTitle = function (st) { return st.year + T.year; };
   P.yearLabel = function (y) { return y + T.year; };
   P.SPOT = { lot: 'tool', check: 'tool2', alarm: 'tool', defect: 'tool2', log: 'desk', trouble: 'tool', pm: 'tool2', part: 'rack', vend: 'meet', hist: 'desk', preq: 'meet', down: 'tool',

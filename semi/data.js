@@ -390,6 +390,17 @@
     y25: { op: { text: '{team} 85', kind: 'res', id: 'team', target: 85 }, eq: { text: '{team} 88', kind: 'res', id: 'team', target: 88 }, pe: { text: '{team} 85', kind: 'res', id: 'team', target: 85 }, cs: { text: '{team} 90', kind: 'res', id: 'team', target: 90 } }
   };
 
+  /* v28: 새 판(S.gv 2) 목표. 고르는 창이 가르는 품질·신뢰·숙련으로 바꾼 해만 적고, 나머지 해(1·12년차)는 D.GOALS. 정책 8 × 100판으로 맞춤 */
+  D.GOALS2 = {
+    y2: { op: { text: '품질 80', kind: 'res', id: 'safe', target: 80 }, eq: { text: '품질 76', kind: 'res', id: 'safe', target: 76 }, pe: { text: '품질 80', kind: 'res', id: 'safe', target: 80 }, cs: { text: '품질 72', kind: 'res', id: 'safe', target: 72 } },
+    y4: { op: { text: '숙련 188', kind: 'res', id: 'skill', target: 188 }, eq: { text: '숙련 200', kind: 'res', id: 'skill', target: 200 }, pe: { text: '숙련 205', kind: 'res', id: 'skill', target: 205 }, cs: { text: '숙련 198', kind: 'res', id: 'skill', target: 198 } },
+    y6: { op: { text: '품질 88', kind: 'res', id: 'safe', target: 88 }, eq: { text: '품질 80', kind: 'res', id: 'safe', target: 80 }, pe: { text: '품질 84', kind: 'res', id: 'safe', target: 84 }, cs: { text: '품질 78', kind: 'res', id: 'safe', target: 78 } },
+    y9: { op: { text: '숙련 375', kind: 'res', id: 'skill', target: 375 }, eq: { text: '숙련 392', kind: 'res', id: 'skill', target: 392 }, pe: { text: '숙련 395', kind: 'res', id: 'skill', target: 395 }, cs: { text: '숙련 395', kind: 'res', id: 'skill', target: 395 } },
+    y16: { op: { text: '품질 80', kind: 'res', id: 'safe', target: 80 }, eq: { text: '품질 78', kind: 'res', id: 'safe', target: 78 }, pe: { text: '품질 86', kind: 'res', id: 'safe', target: 86 }, cs: { text: '품질 74', kind: 'res', id: 'safe', target: 74 } },
+    y20: { op: { text: '숙련 712', kind: 'res', id: 'skill', target: 712 }, eq: { text: '숙련 740', kind: 'res', id: 'skill', target: 740 }, pe: { text: '숙련 740', kind: 'res', id: 'skill', target: 740 }, cs: { text: '숙련 745', kind: 'res', id: 'skill', target: 745 } },
+    y25: { op: { text: '품질 72', kind: 'res', id: 'safe', target: 72 }, eq: { text: '{team} 86', kind: 'res', id: 'team', target: 86 }, pe: { text: '품질 76', kind: 'res', id: 'safe', target: 76 }, cs: { text: '품질 72', kind: 'res', id: 'safe', target: 72 } }
+  };
+
   /* v23: 체력을 아끼는 선택(지금 체력 +1 이상)은 그해 목표 수치를 조금 내려놓는다(6년차 목표는 숙련 단계라 숙련 −8). 대표 해 id: 수치(직군마다면 객체). pack 이 딜레마·이야기 선택지 fx 에 더함 */
   D.GOAL_REST = { amt: -3, y4: 'team', y6: { k: 'skill', amt: -8 }, y9: { pe: 'safe', cs: 'team' }, y16: 'safe', y20: 'out', y25: 'team' };
 
