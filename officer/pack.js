@@ -588,6 +588,7 @@
     { id: 'train', name: '훈련이 많은 해', text: '훈련이 자주 와 힘들지만 지휘력이 더 오릅니다.', mod: { rate: { drill: 1.25 }, gainMul: { skill: 1.15 } } },
     { id: 'audit', name: '감사가 있는 해', text: '보고 일이 크게 늘고 평정이 걸린 선택의 손익이 커집니다.', mod: { rate: { paper: 1.25 } }, dlg: { eval: 1.3 } }
   ];
+  P.SCORE = { label: '마친 훈련', get: function (S) { return Math.round(S.cnt.drills || 0); } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   root.OFFICER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

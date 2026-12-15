@@ -378,6 +378,7 @@
   };
   P.BRANCHES = D.BRANCHES || null;
   P.VARY.keep = P.VARY.keep.concat(['night', 'sapan']);
+  P.SCORE = { label: '승진 점수', get: function (S) { return promo(S).total; } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   root.TEACHER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

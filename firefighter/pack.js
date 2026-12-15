@@ -584,6 +584,7 @@
     { id: 'drill', name: '훈련이 많은 해', text: '훈련이 자주 와 힘들지만 숙련이 더 오릅니다.', mod: { rate: { drill: 1.3 }, cost: { drill: 1.1 }, gainMul: { skill: 1.15 } } },
     { id: 'safeyr', name: '안전 점검이 많은 해', text: '안전교육·점검이 늘어 시민 신뢰가 더 오르지만 보고·일지도 늘어납니다.', mod: { rate: { safety: 1.4, paper: 1.15 }, gainMul: { cit: 1.2 } } }
   ];
+  P.SCORE = { label: '잘 마친 큰 출동', get: function (S) { return Math.round(S.cnt.bigOk || 0); } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   root.FIREFIGHTER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

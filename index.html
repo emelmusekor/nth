@@ -56,7 +56,7 @@ body.home { background: #2f6b3a; }
 <body class="home">
 <canvas id="bg"></canvas><div id="bgdim"></div>
 <div class="home-in">
-  <header class="home-top"><h1 aria-label="N년차"><span style="transform:translateY(0)">N</span><span style="transform:translateY(-0.1429em)">년</span><span style="transform:translateY(-0.2858em)">차</span></h1><br><p>어떤 일부터 시작해 볼까요?</p></header>
+  <header class="home-top"><h1 aria-label="N년차"><span style="transform:translateY(0)">N</span><span style="transform:translateY(-0.1429em)">년</span><span style="transform:translateY(-0.2858em)">차</span></h1><br><p>어떤 일부터 시작해 볼까요?</p><div data-nth-bar></div></header>
   <main class="jobs" id="jobs"></main>
 </div>
 <script>window.__err = []; window.onerror = function (m, s, l) { window.__err.push(m + ' @' + l); };</script>
@@ -221,5 +221,6 @@ body.home { background: #2f6b3a; }
   var tm; addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(paintBg, 150); });
 })();
 </script>
+<script src="engine/account.js"></script>
 </body>
 </html>

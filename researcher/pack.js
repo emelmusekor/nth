@@ -278,6 +278,7 @@
     { id: 'quiet', name: '조용히 지나간 해', text: '큰일이 없습니다. 체력이 조금 빨리 돌아오고 보고서도 덜 옵니다.', mod: { regen: 0.15, rate: { report: 0.85 } } },
     { id: 'shaky', name: '회사가 어수선한 해', text: '조직이 개편됩니다. 본업 신뢰가 조금 떨어진 채 시작하고 이 신뢰가 걸린 선택의 손익이 커집니다.', start: { job: -5 }, dlg: { job: 1.3 } }
   ];
+  P.SCORE = { label: '게재 논문', get: function (S) { return S.cnt.pub || 0; } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   root.RESEARCHER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

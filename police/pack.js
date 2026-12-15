@@ -695,6 +695,7 @@
     { id: 'strictyr', name: '평가가 엄한 해', text: '기록·보고가 늘고 평정이 걸린 선택의 손익이 커집니다. 평정은 더 잘 오릅니다.', mod: { rate: { paper: 1.25 }, gainMul: { eval: 1.2 } }, dlg: { eval: 1.3 } },
     { id: 'edu', name: '교육이 많은 해', text: '교육·훈련이 자주 오고 힘들지만 판단력이 더 오릅니다.', mod: { rate: { train: 1.4 }, cost: { train: 1.1 }, gainMul: { skill: 1.15 } } }
   ];
+  P.SCORE = { label: '처리한 신고', get: function (S) { return (S.doneAll || 0) + (S.yr && !S.yr.doneAdded ? (S.yr.good || 0) : 0); } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   root.POLICE_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

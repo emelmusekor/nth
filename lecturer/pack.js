@@ -311,6 +311,7 @@
     { id: 'paper', name: '서류가 늘어난 해', text: '청구와 세금 서류가 늘었습니다. 담당자와 연락할 일이 많아 담당자 신뢰가 더 오릅니다.', mod: { rate: { bill: 1.3 }, gainMul: { req: 1.1 } } },
     { id: 'trend', name: '새 수업이 유행한 해', text: '새 수업 분야가 인기를 끕니다. 강의력이 더 오르지만 수업 준비가 더 자주 옵니다.', mod: { gainMul: { skill: 1.15 }, rate: { prep: 1.2 } } }
   ];
+  P.SCORE = { label: '진행한 수업', get: function (S) { return S.cnt.classes || 0; } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   root.LECTURER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

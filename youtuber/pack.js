@@ -564,6 +564,7 @@
     { id: 'crowd', name: '같은 분야 채널이 늘어난 해', text: '같은 분야 채널이 많이 생겼습니다. 편집에 더 공을 들여야 하고, 인맥이 걸린 선택의 손익이 커집니다.', mod: { cost: { edit: 1.15 } }, dlg: { net: 1.3 } },
     { id: 'meetups', name: '크리에이터 모임이 잦은 해', text: '근처에서 크리에이터 모임이 자주 열립니다. 모임 카드가 덜 힘들고 인맥이 더 오릅니다.', mod: { cardCost: { meetup: 0.5 }, gainMul: { net: 1.3 } } }
   ];
+  P.SCORE = { label: '구독자', get: function (S) { return Math.round(S.res.subs || 0); } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   root.YOUTUBER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

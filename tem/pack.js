@@ -308,6 +308,7 @@
     { id: 'audits', name: '안전 점검이 잦은 해', text: '안전 교육이 자주 있습니다. 힘들지만 조원 신뢰가 조금 더 오릅니다.', mod: { rate: { safety: 1.3 }, gainMul: { crew: 1.1 } } },
     { id: 'rookies', name: '신입이 많이 들어온 해', text: '신입이 늘어 조원 신뢰가 조금 오른 채 시작하지만 인수인계 일지가 더 자주 옵니다.', start: { crew: 4 }, mod: { rate: { handover: 1.2 } } }
   ];
+  P.SCORE = { label: '찍은 시료', get: function (S) { return S.cnt.shots || 0; } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   root.TEM_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

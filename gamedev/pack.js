@@ -343,6 +343,7 @@
     { id: 'aitool', name: '도구가 좋아진 해', text: '개발 도구가 좋아졌습니다. 기능 만들기가 가볍지만 버그가 더 자주 나옵니다.', mod: { cost: { make: 0.85 }, rate: { bug: 1.2 } } },
     { id: 'support', name: '지원사업이 늘어난 해', text: '지원 공고가 많습니다. 통장이 늘어난 채 시작하지만 지원서와 서류가 더 자주 옵니다.', start: { coin: 20 }, mod: { rate: { pitch: 1.2, paper: 1.2 } } }
   ];
+  P.SCORE = { label: '판매 수익', get: function (S) { return Math.round(S.salesSum || 0); } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   root.GAMEDEV_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -12,6 +12,7 @@
     prev: '앞', next: '뒤', same: '그대로', runs: '끝낸 판', combos: '만난 조건', seenD: '만난 고민', branches: '본 갈래', paths: '가 본 길', ends: '본 칭호', sit: '올해 사정', deco: '방에 들인 것', wallet: '지갑' };
   var lastSp = 1, P, DEF, S, host, speed = 1, acc = 0, last = 0, sheet = null, pickBuf = null, sel = null, opts = {};
   var C = root.FPCore;
+  var MAIN_SRC = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) || ''; // v25 계정: account.js 를 같은 폴더에서 부른다
   // 소리 파일이 불리지 않아도 게임은 멈추지 않는다.
   if (!root.SFX) root.SFX = { on: false, play: function () {}, set: function () {} };
   var SFX = root.SFX;
@@ -66,6 +67,7 @@
     addEventListener('resize', re);
     if (root.ResizeObserver) { var rt; new ResizeObserver(function () { clearTimeout(rt); rt = setTimeout(re, 60); }).observe($('stage')); }
     bind();
+    if (!root.NTH_ACCT && MAIN_SRC) { var as = document.createElement('script'); as.src = MAIN_SRC.replace(/main\.js(\?.*)?$/, 'account.js'); document.body.appendChild(as); } // v25 계정(가입·기록 올리기). 없어도 게임은 그대로
     requestAnimationFrame(loop);
     title();
   }
@@ -123,6 +125,7 @@
   /* ---------- 흐름 ---------- */
   function loop(now) {
     var dt = Math.min(100, now - last); last = now;
+    if (S && !S.ended && !document.hidden) S.playMs = (S.playMs || 0) + dt; // v25: 걸린 시간(화면을 보고 있던 시간)
     if (S) {
       if (S.sick > 0 && C.hold) C.hold(P, S);
       var q = C.head(S);
@@ -796,6 +799,7 @@
       rec.push({ mode: P.id, modeName: P.TITLE.title, title: (le && le.pre ? le.pre + ' · ' : '') + ttl, goals: gq.ok + '/' + gq.all, path: path ? path.name : '', date: d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() });
       try { localStorage.setItem('jobtycoon.records', JSON.stringify(rec.slice(-30))); localStorage.removeItem(P.save); } catch (e) {}
       metaSeen((le && le.pre ? le.pre + ' · ' : '') + ttl);
+      if (root.NTH_ACCT) try { NTH_ACCT.ended(P, S, { title: (le && le.pre ? le.pre + ' · ' : '') + ttl, path: path ? path.name : '' }); } catch (e) {} // v25: 계정 기록(로그인했으면 올림)
     }
     var tl = '<div class="tl">' + P.STAGES.map(function (st, i) {
       if (i > S.si) return ''; // fix3: 일찍 끝난 판은 끝난 해까지만
@@ -818,6 +822,7 @@
       (P.MORE && P.MORE.PEOPLE ? '<div class="sec">' + E.people + '</div>' + peopleRows() : '') +
       (hobbyLine() ? '<p class="more">' + esc(hobbyLine()) + '</p>' : '') +
       ((S.album || []).length ? '<div class="sec">' + E.album + '</div>' + flipper() : '') +
+      (root.NTH_ACCT ? NTH_ACCT.endRow() : '') + // v25: 계정 한 줄
       '<div class="foot"><button class="btn pri" data-end="new">' + esc(T('newGame')) + '</button><a class="btn dark" href="' + (opts.home || '../index.html') + '">' + E.otherJob + '</a></div></div>';
     SFX.play('year');
   };

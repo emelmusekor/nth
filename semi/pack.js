@@ -634,6 +634,7 @@
     { id: 'audit', name: '감사가 많은 해', text: '품질 시험과 일지가 늘지만 품질이 더 잘 오릅니다.', mod: { rate: { check: 1.3, log: 1.2 }, gainMul: { safe: 1.2 } } },
     { id: 'newproc', name: '새 공정을 들인 해', text: '교육이 자주 와 숙련이 더 오르지만 품질이 걸린 선택의 손익이 커집니다.', mod: { rate: { edu: 1.3 }, gainMul: { skill: 1.2 } }, dlg: { safe: 1.3 } }
   ];
+  P.SCORE = { label: '라인을 세운 횟수', get: function (S) { return S.stopN || 0; } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   root.SEMI_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);
