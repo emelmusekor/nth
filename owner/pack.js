@@ -516,6 +516,7 @@
       cur: function (S) { bind(S); return gCur(gOf(id, S), S); }
     };
   });
+  P.SCORE = { label: T.orders, get: function (S) { return Math.round(S.cnt.orders || 0); } }; // v32 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   P.yearTitle = function (st) { return st.year + T.year; };
   P.yearLabel = function (y) { return y + T.year; };
   P.SPOT = { lunch: ['tablet', 'wok', 'pack'], dinner: ['tablet', 'wok', 'pack'], pickup: 'pickup', review: 'desk', prep: 'fridge', wash: 'sink', books: 'desk', menu: 'tablet', staff: 'desk',

@@ -469,6 +469,7 @@
       cur: function (S) { bind(S); return gCur(gOf(id, S), S); }
     };
   });
+  P.SCORE = { label: T.calls, get: function (S) { return Math.round(S.cnt.calls || 0); } }; // v32 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   P.yearTitle = function (st) { return st.year + T.year; };
   P.yearLabel = function (y) { return y + T.year; };
   P.SPOT = { call: ['shop1', 'apt'], far: ['shop2', 'road', 'apt'], bundle: ['shop1', 'shop2', 'apt'], wait: 'shop2', apt: 'apt', storm: 'road', maint: 'fix', book: 'desk', desk: 'desk', learn: 'desk',
