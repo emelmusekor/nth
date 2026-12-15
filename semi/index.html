@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>첫 웨이퍼 · N년차</title>
+<meta name="description" content="반도체 회사의 오퍼레이터·설비·공정·장비 CS 엔지니어 가운데 한 자리로 들어가, 라인을 세울지 넘길지 정하며 25년을 보내는 게임입니다.">
+<meta property="og:title" content="첫 웨이퍼 · N년차">
+<meta property="og:description" content="반도체 회사의 오퍼레이터·설비·공정·장비 CS 엔지니어 가운데 한 자리로 들어가, 라인을 세울지 넘길지 정하며 25년을 보내는 게임입니다.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://emelmusekor.github.io/nth/og.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preload" href="../engine/fonts/Galmuri11.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../engine/fonts/Galmuri14.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../engine/style.css">
+</head>
+<body>
+<div id="root" style="height:100%"></div>
+<script>window.__err = []; window.onerror = function (m, s, l) { window.__err.push(m + ' @' + l); };</script>
+<script src="../engine/palette.js"></script>
+<script src="../engine/iso.js"></script>
+<script src="../engine/people.js"></script>
+<script src="../engine/icons.js"></script>
+<script src="../engine/scene.js"></script>
+<script src="../engine/life.js"></script>
+<script src="../engine/ui.js"></script>
+<script src="../engine/sound.js"></script>
+<script src="../engine/core.js"></script>
+<script src="../engine/packkit.js"></script>
+<script src="data.js"></script>
+<script src="dilemmas.js"></script>
+<script src="more.js"></script>
+<script src="pack.js"></script>
+<script src="scene.js"></script>
+<script src="../engine/main.js"></script>
+<script>
+JOB.boot({ pack: 'SEMI_PACK', scene: 'SEMI_SCENE', home: '../index.html', src: [['SEMI_DATA','data.js'],['SEMI_DATA','dilemmas.js'],['SEMI_MORE','more.js'],['SEMI_PACK','pack.js'],['SEMI_SCENE','scene.js']] });
+</script>
+</body>
+</html>

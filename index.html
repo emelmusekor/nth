@@ -74,6 +74,7 @@ body.home { background: #2f6b3a; }
 <script src="officer/data.js"></script>
 <script src="police/data.js"></script>
 <script src="firefighter/data.js"></script>
+<script src="semi/data.js"></script>
 <script src="teacher/scene.js"></script>
 <script src="researcher/scene.js"></script>
 <script src="tem/scene.js"></script>
@@ -83,6 +84,7 @@ body.home { background: #2f6b3a; }
 <script src="officer/scene.js"></script>
 <script src="police/scene.js"></script>
 <script src="firefighter/scene.js"></script>
+<script src="semi/scene.js"></script>
 <script>
 (function () {
   'use strict';
@@ -130,6 +132,8 @@ body.home { background: #2f6b3a; }
       state: { room: 'box', stage: 1, year: 2, rank: 'p0', home: 'one', shift: 'night', cars: 1, calls: 2, recall: 3, arrive: 1, roster: 1, radio: 1, car: 1, call: 1, care: 1, report: 1, handover: 1, cert: 1, books: 1, deco: ['plant', 'kettle', 'lamp'] } },
     { id: 'firefighter', job: '소방관', D: window.FIREFIGHTER_DATA, def: window.FIREFIGHTER_SCENE, sub: '소방사로 맞는 첫 출동 벨',
       state: { room: 'center', stage: 1, year: 2, rank: 's0', home: 'one', shift: 'duty', ready: 60, calls: 2, big: 1, arrive: 1, roster: 1, suit: 1, mask: 1, truck: 1, bell: 1, report: 1, handover: 1, cert: 1, books: 1, deco: ['plant', 'kettle', 'lamp'] } },
+    { id: 'semi', job: '반도체', D: window.SEMI_DATA, def: window.SEMI_SCENE, sub: '방진복 입고 들어서는 첫 클린룸',
+      state: { job: 'op', room: 'bay', stage: 1, year: 2, level: 1, home: 'one', kids: 0, shift: 'day', calls: 2, stops: 2, badge: 1, gown: 1, desk: 1, tool: 1, first: 1, log: 1, safety: 1, hand: 1, cert: 1, deco: ['plant', 'mug', 'lamp'] } },
   ].filter(function (j) { return j.def && j.D; });
 
   /* 카드 그림: 방 하나를 268×196 판에 그린다(바닥 X 0~128, Y 0~112) */
