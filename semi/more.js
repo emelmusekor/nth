@@ -21,7 +21,7 @@
  *   jinAsk     jin1 '모른다고 하고 같이 찾는다'                jin2 alt
  *   jinHand    jin1 '담당 선배에게 데려간다'                   jin2 alt
  *   jinShare   jin2 '내 이름도 올려 책임진다'                  jin3 alt
- *   jinOwn     jin2 '진 이름으로 올리고 검토'           jin3 alt
+ *   jinOwn     jin2 '진 이름으로 올리고 내가 검토한다'           jin3 alt
  * 선택지의 lean 은 safe 멈추고 확인, line 생산·일정, team 동료·조, learn 배우고 파고들기, self 내 몸·가족 순입니다. */
 (function (root) {
   var isNode = typeof module !== 'undefined' && module.exports;
@@ -41,18 +41,18 @@
   M.SHOP = [
     { id: 'plant', name: '책상 화분', price: 5, fromStage: 'y1', line: '모니터 옆에 작은 화분을 하나 놓았습니다.', eff: '한 달에 체력 +1', mod: { regen: 0.25 } },
     { id: 'mug', name: '큰 머그컵', price: 5, fromStage: 'y1', line: '식은 커피를 다시 데우지 않아도 됩니다.', eff: '기록 일에 드는 체력 10% 줄어듦', mod: { cost: { log: 0.9, hist: 0.9, rep: 0.9, srep: 0.9 } } },
-    { id: 'kettle', name: '전기 주전자', price: 8, fromStage: 'y1', line: '당직 때 따뜻한 물을 바로 마실 수 있습니다.', eff: '당직 주 회복 +1', mod: { shiftRegen: { duty: 1 } } },
-    { id: 'lamp', name: '책상 스탠드', price: 10, fromStage: 'y1', line: '데이터를 오래 볼 때 눈이 덜 아픕니다.', eff: '유연근무 주 회복 +1', mod: { shiftRegen: { flex: 1 } } },
-    { id: 'fan', name: '선풍기', price: 8, fromStage: 'y1', line: '오후조 근무를 마치고 집에 와 땀을 식힙니다.', eff: '오후조 주 회복 +1', mod: { shiftRegen: { eve: 1 } } },
-    { id: 'blind', name: '암막 커튼', price: 12, fromStage: 'y1', line: '야간 근무가 끝난 낮에도 방이 어두워 잠들기 쉽습니다.', eff: '야간조 주 회복 +1', mod: { shiftRegen: { night: 1 } } },
-    { id: 'heater', name: '작은 난로', price: 12, fromStage: 'y2', line: '겨울 새벽 당직실 발밑이 따뜻해집니다.', eff: '온콜·당직 주 회복 +1', mod: { shiftRegen: { oncall: 1, duty: 1 } } },
+    { id: 'kettle', name: '전기 주전자', price: 8, fromStage: 'y1', jobs: ['eq'], line: '당직 때 따뜻한 물을 바로 마실 수 있습니다.', eff: '당직 주 회복 +1', mod: { shiftRegen: { duty: 1 } } },
+    { id: 'lamp', name: '책상 스탠드', price: 10, fromStage: 'y1', jobs: ['pe'], line: '데이터를 오래 볼 때 눈이 덜 아픕니다.', eff: '유연근무 주 회복 +1', mod: { shiftRegen: { flex: 1 } } },
+    { id: 'fan', name: '선풍기', price: 8, fromStage: 'y1', jobs: ['op'], line: '오후조 근무를 마치고 집에 와 땀을 식힙니다.', eff: '오후조 주 회복 +1', mod: { shiftRegen: { eve: 1 } } },
+    { id: 'blind', name: '암막 커튼', price: 12, fromStage: 'y1', jobs: ['op'], line: '야간 근무가 끝난 낮에도 방이 어두워 잠들기 쉽습니다.', eff: '야간조 주 회복 +1', mod: { shiftRegen: { night: 1 } } },
+    { id: 'heater', name: '작은 난로', price: 12, fromStage: 'y2', jobs: ['eq', 'cs'], line: '겨울 새벽 호출을 기다리는 동안 발밑이 따뜻해집니다.', eff: '온콜·당직 주 회복 +1', mod: { shiftRegen: { oncall: 1, duty: 1 } } },
     { id: 'shoes', name: '편한 운동화', price: 15, fromStage: 'y2', line: '하루 종일 서 있어도 발이 덜 아픕니다.', eff: '서서 하는 일(로트·점검)에 드는 체력 10% 줄어듦', mod: { cost: { lot: 0.9, check: 0.9, pm: 0.9, cpm: 0.9, inst: 0.9 } } },
-    { id: 'bag', name: '출장용 큰 가방', price: 20, fromStage: 'y2', line: '공구와 갈아입을 옷을 한 번에 넣을 수 있습니다.', eff: '출장 주 회복 +1', mod: { shiftRegen: { trip: 1 } } },
+    { id: 'bag', name: '출장용 큰 가방', price: 20, fromStage: 'y2', jobs: ['cs'], line: '공구와 갈아입을 옷을 한 번에 넣을 수 있습니다.', eff: '출장 주 회복 +1', mod: { shiftRegen: { trip: 1 } } },
     { id: 'cushion', name: '허리 쿠션', price: 30, fromStage: 'y4', line: '의자에 쿠션을 대고 앉으니 허리가 덜 뻐근합니다.', eff: '한 달에 체력 +1', mod: { regen: 0.25 } },
-    { id: 'bike', name: '출퇴근 자전거', price: 45, fromStage: 'y4', line: '집에서 회사까지 자전거로 다닙니다.', eff: '휴무·유연근무 주 회복 +1', mod: { shiftRegen: { rest: 1, flex: 1 } } },
+    { id: 'bike', name: '출퇴근 자전거', price: 45, fromStage: 'y4', jobs: ['op', 'pe'], line: '집에서 회사까지 자전거로 다닙니다.', eff: '휴무·유연근무 주 회복 +1', mod: { shiftRegen: { rest: 1, flex: 1 } } },
     { id: 'coffee', name: '커피 메이커', price: 30, fromStage: 'y6', line: '아침 회의 전에 한 잔 내려 마십니다.', eff: '빨리 넘길 때 생기는 위험 10% 줄어듦', mod: { risk: 0.9 } },
     { id: 'mat', name: '운동 매트', price: 25, fromStage: 'y6', line: '집 바닥에 매트를 깔고 퇴근 뒤 스트레칭을 합니다.', eff: '해 첫 주 체력 +4', mod: { start: { hp: 4 } } },
-    { id: 'frame', name: '가족 사진 액자', price: 20, fromStage: 'y6', line: '책상 위에 가족 사진을 세워 두었습니다.', eff: '해 첫 주 신뢰 +3', mod: { start: { team: 3 } } },
+    { id: 'frame', name: '사진 액자', price: 20, fromStage: 'y6', line: '책상 위에 가까운 사람들과 찍은 사진을 세워 두었습니다.', eff: '해 첫 주 신뢰 +3', mod: { start: { team: 3 } } },
     { id: 'shelf', name: '책장', price: 90, fromStage: 'y9', line: '장비 매뉴얼과 논문 출력물을 칸마다 정리해 꽂았습니다.', eff: '한 달에 체력 +2', mod: { regen: 0.5 } }
   ];
 
@@ -93,9 +93,9 @@
       choices: [
         C('기준과 까닭까지 정리한다', { hp: -4, safe: 2, skill: 1 }, null, { lean: 'learn' }),
         C('멈춰야 하는 값 목록을 만든다', { hp: -3, safe: 3, out: -1 }, null, { lean: 'safe', when: has('hanStop') }),
-        C('넘긴 사례를 적고 기준 고침', { hp: -3, safe: 2, team: 1 }, null, { lean: 'safe', when: has('hanPass') }),
-        C('메모를 모아 그대로 올린다', { hp: -1, out: 1, safe: -1 }, null, { lean: 'line' }),
-        C('파트원에게 나눠 쓰게 한다', { hp: -1, team: 2, safe: -1 }, null, { lean: 'team' })
+        C('넘긴 사례를 적고 기준을 고친다', { hp: -3, safe: 3, team: -1, out: -1 }, null, { lean: 'safe', when: has('hanPass') }),
+        C('메모를 그대로 올리고 내 일로 돌아간다', { out: 2, safe: -2 }, null, { lean: 'line' }),
+        C('파트원에게 나눠 쓰게 하고 한 선배에게 검토를 부탁한다', { hp: -1, team: 3, out: -1, skill: -1 }, null, { lean: 'team' })
       ] },
     /* 서 */
     { id: 'seo1', who: 'seo', stage: 'y2', week: 13, tag: '동기', title: '라인이 선 일', bubble: 'ask',
@@ -117,7 +117,8 @@
         C('내 직군 일만 맡는다', { hp: -1, out: 1, team: -1 }, null, { lean: 'line', when: lacks('seoQuit') }),
         C('쉬는 날 만나 이야기 듣는다', { hp: -2, coin: -3, team: 1 }, null, { flag: 'seoMeet', lean: 'team', when: has('seoQuit') }),
         C('안부 연락만 한다', { hp: 1, team: -1 }, null, { lean: 'self', when: has('seoQuit') }),
-        C('파트장과 상의해 정한다', { hp: -1, team: 1, out: -1 }, null, { lean: 'safe' })
+        C('서의 새 회사 사람들과 하는 기술 세미나에 같이 간다', { hp: -3, skill: 2, coin: -2 }, null, { lean: 'learn', when: has('seoQuit') }),
+        C('회사 협업 과제로 정식 등록해 달라고 위에 올린다', { hp: -2, imp: 1, out: -2 }, null, { lean: 'safe', when: lacks('seoQuit') })
       ] },
     { id: 'seo3', who: 'seo', stage: 'y20', week: 45, tag: '동기', title: '인원을 빌려 달라는 부탁', bubble: 'sweat',
       text: '서가 파트장이 되어 합동 회의에서 우리 파트 인원 한 명을 이번 분기만 빌려 달라고 합니다. 우리 파트도 빠듯합니다.',
@@ -129,9 +130,10 @@
       choices: [
         C('한 명을 빌려준다', { hp: -1, team: 2, out: -2 }, null, { lean: 'team', when: lacks('seoQuit') }),
         C('우리 일정을 먼저 말한다', { out: 1, team: -2 }, null, { lean: 'line', when: lacks('seoQuit') }),
-        C('파트원에게 전하고 맡긴다', { hp: -1, team: 1, out: -1 }, null, { lean: 'team', when: has('seoQuit') }),
-        C('먼저 내가 서를 만나 본다', { hp: -2, safe: 1, team: 1 }, null, { lean: 'safe', when: has('seoQuit') }),
-        C('위에 인원 조정을 요청한다', { hp: -1, safe: 1, team: -1 }, null, { lean: 'safe' })
+        C('파트원에게 전하고 만날지는 본인이 정하게 한다', { team: 2 }, [{ p: 0.4, fx: { out: -3 }, news: '파트원이 서가 있는 회사로 옮겼습니다.' }, { p: 0.6, fx: {} }], { lean: 'team', when: has('seoQuit') }),
+        C('먼저 내가 서를 만나 본다', { hp: -2, safe: 1, coin: -2 }, null, { lean: 'safe', when: has('seoQuit') }),
+        C('정중히 거절한다', { hp: 1, team: -1 }, null, { lean: 'self', when: has('seoQuit') }),
+        C('보내는 대신 그쪽 일 하나를 받아 오는 조건을 단다', { hp: -3, team: 1, out: 1 }, null, { lean: 'learn', when: lacks('seoQuit') })
       ] },
     /* 문 책임: 내가 cs 이면 고객사 설비 엔지니어, 아니면 장비 회사 CS 엔지니어 */
     { id: 'moon1', who: 'moon', stage: 'y4', week: 4, tag: '고객·협력', title: '정기 점검 시간', bubble: 'ask',
@@ -156,7 +158,7 @@
       choices: [
         C('데이터를 같이 놓고 읽는다', { hp: -2, safe: 2, team: 2 }, null, { flag: 'moonData', lean: 'safe' }),
         C('문구를 고쳐 달라고 요청한다', { hp: -1, out: 1, team: -2 }, null, { flag: 'moonPush', lean: 'line' }),
-        C('합동 회의에서 정하자고 한다', { hp: -1, team: 1, safe: 1 }, null, { lean: 'team' })
+        C('합동 회의에 올려 윗선이 정하게 한다', { hp: 1, team: 1, out: -2 }, null, { lean: 'team' })
       ] },
     { id: 'moon3', who: 'moon', stage: 'y25', week: 13, tag: '고객·협력', title: '장비 사례집', bubble: 'star',
       text: '마지막 해입니다. 장비 회사 문 책임이 여러 해 같이 겪은 장비 사건을 사례집으로 묶자고 합니다. 안 풀린 일도 넣을지 정해야 합니다.',
@@ -186,7 +188,7 @@
       ],
       choices: [
         C('내 이름도 올려 책임진다', { hp: -2, team: 2, safe: 1 }, null, { flag: 'jinShare', lean: 'team' }),
-        C('진 이름으로 올리고 검토', { hp: -1, skill: 1, team: -1 }, null, { flag: 'jinOwn', lean: 'learn' }),
+        C('진 이름으로 올리고 내가 검토한다', { hp: -1, skill: 1, team: -1 }, null, { flag: 'jinOwn', lean: 'learn' }),
         C('파트장 검토를 먼저 받는다', { hp: -1, out: -1, safe: 1 }, null, { lean: 'safe' })
       ] },
     { id: 'jin3', who: 'jin', stage: 'y20', week: 21, tag: '후배', title: '다른 팀 자리', bubble: 'heart',
@@ -206,13 +208,13 @@
     weeks: [27], head: '이번 쉬는 날',
     opts: [
       { id: 'sleep', name: '집에서 푹 자기', icon: 'rest', track: 'rest', fx: { hp: 8 }, bubble: 'sleepy',
-        lines: ['알람을 끄고 점심때까지 잤습니다.', '교대 근무표를 보지 않고 하루를 보냈습니다.', '낮잠을 두 번 자고 저녁에 일어났습니다.'] },
+        lines: ['알람을 끄고 점심때까지 잤습니다.', '회사 메신저를 열지 않고 하루를 보냈습니다.', '낮잠을 두 번 자고 저녁에 일어났습니다.'] },
       { id: 'walk', name: '산책과 목욕탕', icon: 'sun', track: 'hobby', fx: { hp: 4 }, bubble: 'music',
-        lines: ['동네 목욕탕에서 뜨거운 물에 오래 있었습니다.', '강가를 따라 한 시간쯤 걸었습니다.', '평상복을 입고 걸으니 클린룸 생각이 나지 않았습니다.'] },
+        lines: ['동네 목욕탕에서 뜨거운 물에 오래 있었습니다.', '강가를 따라 한 시간쯤 걸었습니다.', '평상복을 입고 걸으니 회사 일이 생각나지 않았습니다.'] },
       { id: 'study', name: '자격·학위 공부', icon: 'cap', track: 'learn', fx: { skill: 1, hp: -3 }, bubble: 'idea',
         lines: ['반도체 공정 교재 한 장을 읽고 메모했습니다.', '지난 시험 문제를 다시 풀어 보았습니다.', '졸다가 책을 덮고 한 단원만 읽기로 했습니다.'] },
       { id: 'call', name: '가족·친구와 저녁', icon: 'heart', track: 'people', fx: { hp: 1, team: 1, coin: -3 }, bubble: 'heart',
-        lines: ['가족과 저녁을 먹으며 요즘도 교대를 하느냐는 말을 들었습니다.', '친구가 회사 이야기를 물어서 한참 대답했습니다.', '식당에서 나오니 해가 이미 져 있었습니다.'] },
+        lines: ['저녁을 먹다가 요즘도 그렇게 바쁘냐는 말을 들었습니다.', '친구가 회사 이야기를 물어서 한참 대답했습니다.', '식당에서 나오니 해가 이미 져 있었습니다.'] },
       { id: 'sport', name: '사내 동호회 운동', icon: 'team', track: 'people', fx: { team: 2, hp: -3 }, bubble: 'laugh',
         lines: ['사내 풋살 동호회에서 두 경기를 뛰었습니다.', '직군이 다른 사람들과 같은 팀이 되어 공을 돌렸습니다.', '다음 날 종아리가 뭉쳐서 계단이 힘들었습니다.'] },
       { id: 'book', name: '소설 한 권', icon: 'star', track: 'hobby', fx: { hp: 3, coin: -1 }, bubble: 'star',
@@ -243,15 +245,15 @@
               y6: '효과를 어떻게 확인했느냐는 질문이 나옵니다. 확인 기간이 짧습니다.',
               y16: '다른 라인에도 쓸 수 있느냐는 질문입니다. 아직 해 본 적이 없습니다.'
             },
-            choices: [C('확인 기간이 짧다고 말한다', { safe: 2, out: -1 }), C('앞으로 더 확인하겠다고 한다', { hp: -1, team: 1 }), C('자료를 모아 나중에 보낸다', { hp: -2, skill: 1, team: 1 })] }
+            choices: [C('확인 기간이 짧다고 말한다', { safe: 2, out: -1 }), C('효과가 분명하다고 답한다', { out: 2, safe: -1 }), C('자료를 모아 나중에 보낸다', { hp: -2, skill: 1, team: 1 })] }
         ] },
       { id: 'sports', stages: ['y4', 'y20'], week: 35, name: '체육대회', dress: 'pt',
-        photo: '조별 체육복을 입고 서 있는 모습', news: '체육대회가 끝났습니다. 조별 점수판에 우리 조 이름이 올랐습니다.',
+        photo: '부서 체육복을 입고 서 있는 모습', news: '체육대회가 끝났습니다. 부서별 점수판에 우리 부서 이름이 올랐습니다.',
         steps: [
-          { text: '체육대회 날입니다. 조별 줄다리기에 나갈 사람을 정합니다.',
+          { text: '체육대회 날입니다. 부서별 줄다리기에 나갈 사람을 정합니다.',
             texts: {
               y4: '체육대회 날입니다. 줄다리기에 나갈 사람을 정하는데 선배들이 키가 큰 나를 부릅니다. 어젯밤 늦게까지 일했습니다.',
-              y20: '체육대회 날입니다. 우리 조 선수를 정하는 자리에서 팀원 몇 명이 나서기를 꺼립니다.'
+              y20: '체육대회 날입니다. 우리 부서 선수를 정하는 자리에서 팀원 몇 명이 나서기를 꺼립니다.'
             },
             choices: [C('줄다리기에 나간다', { hp: -3, team: 2 }), C('심판을 맡는다', { hp: 1, team: -1 }), C('응원석에서 간식을 챙긴다', { hp: 0, team: 1, coin: -2 })] },
           { text: '점심 뒤 이어달리기 주자가 한 명 비었습니다.',
@@ -259,7 +261,7 @@
               y4: '점심 뒤 이어달리기 마지막 주자가 한 명 비었다고 합니다. 선배들이 내 쪽을 봅니다.',
               y20: '점심 뒤 이어달리기에 처음 나온 신입이 많이 긴장하고 있습니다. 주자 순서를 바꿀 수 있습니다.'
             },
-            choices: [C('내가 마지막을 달린다', { hp: -3, team: 2 }), C('다른 사람을 추천한다', { hp: 1, team: -1 }), C('같이 달리자고 말한다', { hp: -2, team: 1 })] }
+            choices: [C('내가 마지막을 달린다', { hp: -3, team: 2 }), C('다른 사람을 추천한다', { hp: 1, team: -1 }), C('같이 달리고 끝나면 음료를 산다', { hp: -2, team: 2, coin: -3 })] }
         ] },
       { id: 'safety', stages: ['y2', 'y12'], week: 9, name: '안전의 날', dress: 'vest',
         photo: '안전 조끼를 입고 훈련 줄에 선 모습', news: '안전의 날 훈련이 끝났습니다. 훈련 기록에 이름이 적혔습니다.',

@@ -2388,6 +2388,11 @@
     if (dress === 'vest' && !sit) { // 형광 조끼(반사띠 둘)
       for (var vy = 13; vy < 21; vy++) for (var vx = 3; vx < 13; vx++) { var cur = s.d[(vy) * s.w + (fl ? s.w - 1 - vx : vx)]; if (!cur || cur === ISO.hex(C.night0)) continue; if (front && vx > 6 && vx < 9 && vy < 15) continue; px(vx, vy, (vy === 16 || vy === 18) ? C.white : (vx + vy) % 5 === 0 ? C.leaf2 : C.leaf3); }
     }
+    if (dress !== 'pt') { // fix3: 어깨 견장. 순경·경장·경사 은색, 경위·경감 금색, 계급이 오를수록 길어짐(휴대폰에서도 보이게)
+      var gold = rank.col === GOLD, ew = gold ? 3 : rank.n, ec = col(rank.col);
+      for (k = 0; k < ew; k++) { b.px(x0 + 3 + k, top + 14, ec); b.px(x0 + 13 - k, top + 14, ec); }
+      if (gold) for (k = 0; k < rank.n; k++) { b.px(x0 + 3 + k, top + 15, ec); b.px(x0 + 13 - k, top + 15, ec); }
+    }
     if (front && dress !== 'pt') {
       var rr0 = 15;
       px(7, rr0, rank.col); px(8, rr0, rank.col); if (rank.n > 1) { px(7, rr0 + 1, rank.col); px(8, rr0 + 1, rank.col); } if (rank.n > 2) { px(6, rr0, rank.col); px(9, rr0, rank.col); }

@@ -6,7 +6,7 @@
      큰 출동은 준비를 BAL.big.cost 만큼 쓴다. 나쁘게 끝나면 heavy(마음에 남은 출동) +1. 단계·길마다 글 키가 다르고 같은 글은 두 번 오지 않는다.
    - 「마음에 남은 출동」 창: heavy 가 BAL.talkAt 에 닿을 때(한 판 세 번까지). 상담 = 4주 출동 없음(S.calm), 버팀 = 그해 체력 최대 90.
    - 계급(S.rank s0 소방사~s4 소방경)은 해 끝에서만 바뀐다. 근속 기본 + 4·9년차 끝 시험·심사 + 20년차 끝 소방경 심사. 징계·시보 '가'·육아휴직은 다음 승진을 늦춘다.
-   - 덮은 선택(cover)은 다음 감사(2년차부터 해마다 40주)에 확률로 드러난다. 규정대로 기록한 선택(honest)은 감사 때 평정으로 돌아온다.
+   - 덮은 선택(cover)은 다음 감사(2년차부터 해마다 40주)에 확률로 드러난다. 규정대로 기록한 선택(honest:true)은 감사 때 평정으로 돌아오고, honest:'own' 은 선택지에 적힌 것(관계·소식·일 부담)만 돌아온다.
    - 결말 S.endKind: chief 센터장 | fire | rescue | ems | admin | teach 교관(20년차 끝) | quit 사직(16·20·24년차). 이른 결말은 16년차 끝부터.
    - 선택 성향(lean) 다섯 가지를 세어 결말 칭호 앞말로 쓴다. */
 (function (root) {
@@ -72,7 +72,8 @@
   function prep(c) {
     var x = Object.assign({}, c);
     if (c.cover) x.out = [{ p: c.cover.p, delay: 999, fx: { eval: c.cover.eval } }, { p: Math.round((1 - c.cover.p) * 100) / 100, delay: 999, fx: {} }];
-    if (c.honest) x.out = (x.out || []).concat([{ p: 1, delay: 999, fx: { eval: B.honestEval } }]);
+    /* honest: true 는 감사 때 평정으로 돌아옴. honest: 'own' 은 그 선택지에 적힌 것(관계·소식·일 부담·없음)만 돌아옴 */
+    if (c.honest === true) x.out = (x.out || []).concat([{ p: 1, delay: 999, fx: { eval: B.honestEval } }]);
     if (c.wait && !x.note) x.note = '기다리는 출동 마감 1주 당겨짐';
     return x;
   }
@@ -208,7 +209,9 @@
     var ch = set.choices.map(function (c) {
       var fx = Object.assign({}, c.fx); fx.ready = (fx.ready || 0) - B.big.cost;
       var p = bigP(S, c);
-      return { label: c.label, fx: fx, lean: c.lean, out: [{ p: p, fx: c.ok, news: c.okN }, { p: Math.round((1 - p) * 100) / 100, fx: c.bad, news: c.badN }] };
+      var x = { label: c.label, fx: fx, lean: c.lean, out: [{ p: p, fx: c.ok, news: c.okN }, { p: Math.round((1 - p) * 100) / 100, fx: c.bad, news: c.badN }] };
+      if (c.note) x.note = c.note;
+      return x;
     });
     return { title: T.bigHead, tag: T.bigTag, text: txt, choices: ch };
   }
@@ -251,8 +254,19 @@
     lines.forEach(function (l) { A.news(l, 'event'); });
     return { fx: res, lines: lines };
   }
+  /* 자동: 체력이 낮을수록 체력을 무겁게 보고, 마음에 남는 출동은 −3으로 셈해 가장 나은 쪽(2번이 늘 '무난한 쪽'이 아니게) */
+  function bigAuto(S, d) {
+    var v = bigView(S, d || { key: bigKey(S), i: 0 }), w = S.res.hp >= 55 ? 0.5 : 1.5, best = 0, bs = -1e9;
+    v.choices.forEach(function (c, i) {
+      var s = 0;
+      function add(fx, k) { Object.keys(fx || {}).forEach(function (x) { var n = fx[x] * k; s += x === 'hp' ? n * w : x === 'heavy' ? -3 * n : n; }); }
+      add(c.fx, 1); add(c.out[0].fx, c.out[0].p); add(c.out[1].fx, c.out[1].p);
+      if (s > bs) { bs = s; best = i; }
+    });
+    return best;
+  }
   H.custom = {
-    big: { view: function (S, d) { bind(S); return bigView(S, d); }, choose: bigChoose, auto: function (S) { return S.res.hp >= 55 ? 0 : 1; } },
+    big: { view: function (S, d) { bind(S); return bigView(S, d); }, choose: bigChoose, auto: bigAuto },
     talk: { view: function (S, d) { bind(S); return talkView(S, d); }, choose: talkChoose, auto: function () { return 1; } }
   };
 
@@ -304,7 +318,7 @@
       c.done = 1;
       if (A.rnd() < c.p) { S.found = (S.found || 0) + 1; S.block = (S.block || 0) + 1; A.fx({ eval: c.eval, disc: 1 }); lines.push(fill(T.auditFound, { what: c.what })); }
     });
-    var h = Math.min(2, (S.honest || 0) - (S.honestPaid || 0));
+    var h = Math.min(2, (S.honestEv || 0) - (S.honestPaid || 0));
     if (h > 0) { S.honestPaid = (S.honestPaid || 0) + h; A.fx({ eval: B.honestEval * h }); lines.push(T.auditHonest); }
     if (lines.length) A.queue({ kind: 'note', head: T.auditHead, text: lines.join(' ') });
     else A.news(T.auditClean, 'info');
@@ -372,6 +386,7 @@
     var c = d.choices && d.choices[a || 0]; if (!c) return;
     lean(S, c.lean, d.choices);
     if (c.honest) S.honest = (S.honest || 0) + 1;
+    if (c.honest === true) S.honestEv = (S.honestEv || 0) + 1;
     if (c.cover) addCover(S, c);
     if (c.home) S.home = c.home;
     if (c.wait) { var w = S.tasks.filter(function (x) { return !x.over; }).sort(function (a2, b2) { return a2.left - b2.left; })[0]; if (w) { w.left -= c.wait; A.news(fill(T.waitNews, { t: w.title }), 'info'); } }
@@ -402,7 +417,7 @@
   /* ---------- 한 해 정리 ---------- */
   function tired(S) { return S.yr.col > 0 || S.sickUsed || (S.yr.n && S.yr.hpSum / S.yr.n < 55); }
   var LET = [];
-  function letOk(x, S) { var y = yearOf(S); return !(x.y && (y < x.y[0] || y > x.y[1])); }
+  function letOk(x, S) { var y = yearOf(S); if (x.c && !x.c(S)) return false; return !(x.y && (y < x.y[0] || y > x.y[1])); }
   Object.keys(D.LETTERS).forEach(function (grp) {
     var g = D.LETTERS[grp];
     ['high', 'mid', 'low'].forEach(function (band) {

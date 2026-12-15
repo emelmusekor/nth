@@ -291,6 +291,7 @@
     var sh = C.shiftOf(P, S); if (sh) sub = sh.name;
     else if (C.isVac(P, Math.min(S.w, C.WPY(P) - 1))) sub = T('vacation');
     if (S.sick) sub = E.sickNow;
+    if (P.hooks.whenSub) sub = P.hooks.whenSub(S, sub) || sub; // fix3: 위 띠 작은 줄에 모드가 덧붙임(경찰·소방관 계급)
     return { sub: sub, text: C.dateText(P, S) };
   }
   function newsBar() { UI.news(S ? S.news.slice(0, 3) : []); }
@@ -796,6 +797,7 @@
       metaSeen((le && le.pre ? le.pre + ' · ' : '') + ttl);
     }
     var tl = '<div class="tl">' + P.STAGES.map(function (st, i) {
+      if (i > S.si) return ''; // fix3: 일찍 끝난 판은 끝난 해까지만
       var h = S.hist.filter(function (x) { return x.si === i; })[0] || {};
       var cls = (h.rest || S.rests.indexOf(i) >= 0) ? 'rest' : h.sick ? 'sick' : '';
       var isCross = P.CROSS && st.id === P.CROSS.stage;

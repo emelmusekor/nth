@@ -59,6 +59,9 @@
   Object.keys(D.TASKS).forEach(function (k) {
     var t = JSON.parse(JSON.stringify(D.TASKS[k])); delete t.titles;
     Object.defineProperty(t, 'titles', { enumerable: true, get: function () { var L = D.TITLES_BY_TIER[k]; return L[Math.min(L.length - 1, tierOf(cur))]; } });
+    /* 빨리 처리 체력 1인 일: 비번·휴무 주(엔진이 체력을 0.5~0.7배)에 줄이는 물건·노하우가 겹치면 0으로 반올림되어 '체력 −0'이 보였다. 그 주에만 2로 셈(보이는 값은 −1) */
+    var q0 = D.TASKS[k].quick && D.TASKS[k].quick.hp;
+    if (q0 && q0 > -2) Object.defineProperty(t.quick, 'hp', { enumerable: true, get: function () { var S = cur; return S && S.res && S.flags && shiftAt(S, S.w || 0) !== 'day' && shiftAt(S, S.w || 0) !== 'night' ? -2 : q0; } });
     TASKS[k] = t;
   });
 
@@ -69,7 +72,7 @@
   var PROMOS = D.PROMOS.map(function (o) { var x = Object.assign({}, o); if (o.id === 'exam') x.gainMod = { study: 0.35 }; return x; });
   var WARN = D.WARN_EVENTS.map(function (e) {
     var x = Object.assign({}, e), w = e.when || {}, g = w.work ? 'work' : 'promo', o = w[g], from = g === 'work' ? WORK_FROM : PROMO_FROM;
-    x.week = K.w0(w.week); x.cond = function (S) { return S.si >= from && S.assign[g] === o && (g !== 'work' || o !== 'inside' || !!S.flags.inside); };
+    x.week = K.w0(w.week); x.cond = function (S) { return S.si >= from && S.assign[g] === o && (g !== 'work' || o !== 'inside' || !!S.flags.inside) && !(e.local && (S.path === 'inv' || S.path === 'riot')); };
     return x;
   });
 
@@ -77,7 +80,8 @@
   function prep(c) {
     var x = Object.assign({}, c);
     if (c.cover) x.out = [{ p: c.cover.p, delay: 999, fx: { eval: c.cover.eval } }, { p: Math.round((1 - c.cover.p) * 100) / 100, delay: 999, fx: {} }];
-    if (c.honest) x.out = (x.out || []).concat([{ p: 1, delay: 999, fx: { eval: B.honestEval } }]);
+    if (c.cover && !x.note) x.note = '드러나면 징계 · 징계 둘이면 징계 퇴직(판이 끝남)';
+    if (c.honest && !c.hret) x.out = (x.out || []).concat([{ p: 1, delay: 999, fx: { eval: B.honestEval } }]); // hret: 감찰 평정 대신 다른 것이 돌아오는 정직한 선택(돌아오는 것은 out·note·flag 에 보임)
     if (c.wait && !x.note) x.note = '기다리는 신고 마감 1주 당겨짐';
     return x;
   }
@@ -255,7 +259,7 @@
   function sameChoose(S, d, a, A) {
     var v = sameView(S, d), src = RC.same.choices[d.k][a || 0], c = v.choices[a || 0], res = A.fx(c.fx), lines = [];
     lean(S, c.lean, v.choices);
-    if (c.honest) S.honest = (S.honest || 0) + 1;
+    if (c.honest) { S.honest = (S.honest || 0) + 1; if (!src.hret) S.honestE = (S.honestE || 0) + 1; }
     if (c.spawn) A.spawn(c.spawn[0]);
     if (src.stop && A.rnd() < src.stop) S.stopPl[d.place] = 1;
     if (src.again && A.rnd() < src.again) schedRecall(S, A, { k: d.k, place: d.place }, 'quick');
@@ -272,8 +276,8 @@
     var kd = dualKind(S), ch;
     if (kd === 'inv') {
       ch = [
-        { label: fill(DU.first, o), fx: ga, note: '나머지 하나 1주 당겨짐', lean: 'cit', act: 'a' },
-        { label: fill(DU.second, o), fx: gb, note: '나머지 하나 1주 당겨짐', lean: 'perf', act: 'b' },
+        { label: fill(DU.inv.first, o), fx: sum(ga, { cit: 2, eval: -1 }), note: '나머지 하나 1주 당겨짐', lean: 'cit', act: 'a' },
+        { label: fill(DU.inv.second, o), fx: sum(gb, { eval: 2, cit: -1 }), note: '나머지 하나 1주 당겨짐', lean: 'perf', act: 'b' },
         { label: DU.inv.split, fx: sum(qa, qb), note: '보완 요구가 올 수 있음', lean: 'self', act: 'split' }
       ];
       return { title: DU.inv.head, tag: T.cases, text: fill(DU.inv.text[d.i || 0], o), choices: ch };
@@ -389,7 +393,7 @@
       c.done = 1;
       if (A.rnd() < c.p) { S.found = (S.found || 0) + 1; S.block = (S.block || 0) + 1; A.fx({ eval: c.eval, disc: 1 }); lines.push(fill(T.auditFound, { what: c.what })); }
     });
-    var h = Math.min(2, (S.honest || 0) - (S.honestPaid || 0));
+    var h = Math.min(2, (S.honestE || 0) - (S.honestPaid || 0));
     if (h > 0) { S.honestPaid = (S.honestPaid || 0) + h; A.fx({ eval: B.honestEval * h }); lines.push(T.auditHonest); }
     if (lines.length) A.queue({ kind: 'note', head: T.auditHead, text: lines.join(' ') });
     else A.news(T.auditClean, 'info');
@@ -397,7 +401,7 @@
 
   /* ---------- 흐름 ---------- */
   H.start = function (S) {
-    S.rankI = 0; S.rank = 'p0'; S.lean = {}; S.leanOpp = {}; S.covers = []; S.found = 0; S.honest = 0; S.honestPaid = 0; S.block = 0;
+    S.rankI = 0; S.rank = 'p0'; S.lean = {}; S.leanOpp = {}; S.covers = []; S.found = 0; S.honest = 0; S.honestE = 0; S.honestPaid = 0; S.block = 0; S.doneAll = 0;
     S.calm = S.calmOpen = 6;
     S.nameAt = {}; S.rq = []; S.placeN = {}; S.stopPl = {}; S.homeRe = 0; S.home = 'one';
     bind(S);
@@ -464,7 +468,7 @@
   H.dilemmaDone = function (S, d, a, A) {
     var c = d.choices && d.choices[a || 0]; if (!c) return;
     lean(S, c.lean, d.choices);
-    if (c.honest) S.honest = (S.honest || 0) + 1;
+    if (c.honest) { S.honest = (S.honest || 0) + 1; if (!c.hret) S.honestE = (S.honestE || 0) + 1; }
     if (c.cover) addCover(S, c);
     if (c.home) S.home = c.home;
     if (c.wait) { var w = S.tasks.filter(function (x) { return !x.over; }).sort(function (a2, b2) { return a2.left - b2.left; })[0]; if (w) w.left -= c.wait; }
@@ -478,6 +482,7 @@
   };
   H.yearClose = function (S, A) {
     var y = yearOf(S);
+    if (!S.yr.doneAdded) { S.yr.doneAdded = 1; S.doneAll = (S.doneAll || 0) + (S.yr.good || 0); S.lastGood = S.yr.good || 0; }
     if (S.si === 0) {
       S.probOk = S.yr.goal === 'ok';
       if (!S.probOk) S.block = (S.block || 0) + 1;
@@ -496,13 +501,14 @@
     var pay = P.MORE && P.MORE.WALLET ? Math.round(P.MORE.WALLET.perYear(S) * B.skipCoin * n) : 0;
     if (pay) S.coin = Math.round((S.coin || 0) + pay);
     ['cases', 'stood', 'edu'].forEach(function (k) { S.cnt[k] = (S.cnt[k] || 0) + Math.round(yrN(S, k) * 0.8 * n); });
+    S.doneAll = (S.doneAll || 0) + Math.round((S.lastGood || 0) * 0.8 * n); // 건너뛴 해의 끝까지 처리한 신고
     void to;
   };
 
   /* ---------- 한 해 정리에 뜨는 한 줄 ---------- */
   function tired(S) { return S.yr.col > 0 || S.sickUsed || (S.yr.n && S.yr.hpSum / S.yr.n < 55); }
   var LET = [];
-  function letOk(x, S) { var y = yearOf(S); return !(x.y && (y < x.y[0] || y > x.y[1])); }
+  function letOk(x, S) { var y = yearOf(S); if (x.local && (S.path === 'inv' || S.path === 'riot')) return false; return !(x.y && (y < x.y[0] || y > x.y[1])); }
   Object.keys(D.LETTERS).forEach(function (grp) {
     var g = D.LETTERS[grp];
     ['high', 'mid', 'low'].forEach(function (band) {
@@ -551,14 +557,24 @@
     var key = k === 'inv' && S.rank === 'p4' ? 'invChief' : k === 'quit' && (S.endY || 0) >= 24 ? 'quitLast' : k;
     var L = [], l = topLean(S);
     if (l && !(k === 'disc' && l === 'rule')) L.push(D.LEAN[l].line);
+    if (S.flags.lastRecord) L.push(END.lastRecord);
+    if (S.flags.mediaOpen) L.push(END.mediaOpen);
     if (k === 'inv' && S.flags.oldCase) L.push(END.oldCase);
     var rc = Math.round(S.cnt.rcl || 0); L.push(rc ? fill(END.rclN, { n: rc }) : END.rcl0);
     var cv = (S.covers || []).length; if (cv) L.push(fill(END.covers, { n: cv }));
     if (S.rests.length === 1) L.push(END.rest1); else if (S.rests.length >= 2) L.push(fill(END.restN, { n: S.rests.length }));
     var pe = S.path === 'inv' && k !== 'inv' ? END.pathInv : S.path === 'riot' && k !== 'riot' ? END.pathRiot : S.path === 'local' && k !== 'leader' ? END.pathLocal : '';
     return { head: T.endHead, text: (fill(END[key] || '', o) + (pe ? ' ' + pe : '')).trim(), lines: L.slice(0, 3),
-      rows: [[T.rankNow, T.rankNames[S.rank]], [T.rcl, rc + '건'], [T.edu, Math.round(S.cnt.edu || 0) + '건'], [T.cases, Math.round(S.cnt.cases || 0) + '건'], [T.stood, Math.round(S.cnt.stood || 0) + '건'],
-        [T.disc, (S.found || 0) + '회'], [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']] };
+      rows: endRows(S, rc) };
+  };
+  /* 쌓인 기록: 끝까지 처리한 신고는 해마다 더한 값(+ 아직 닫지 않은 해), 사건·경비는 그 길을 걸었거나 1건 넘을 때만 */
+  function endRows(S, rc) {
+    var done = (S.doneAll || 0) + (S.yr && !S.yr.doneAdded ? (S.yr.good || 0) : 0), cs = Math.round(S.cnt.cases || 0), st = Math.round(S.cnt.stood || 0);
+    var r = [[T.rankNow, T.rankNames[S.rank]], [T.yearDone, done + '건'], [T.rcl, rc + '건'], [T.edu, Math.round(S.cnt.edu || 0) + '건']];
+    if (cs > 0 || S.path === 'inv') r.push([T.cases, cs + '건']);
+    if (st > 0 || S.path === 'riot') r.push([T.stood, st + '건']);
+    r.push([T.disc, (S.found || 0) + '회'], [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']);
+    return r;
   };
   H.top = function () { return ['hp', 'cit', 'team', 'eval']; };
   function word(p) { return T.promoWords[p < 0.25 ? 0 : p < 0.55 ? 1 : 2]; }
@@ -581,6 +597,7 @@
     if (S.endKind && S.endNow && d.id.indexOf('promo') === 0) return false;
     return true;
   };
+  H.whenSub = function (S, sub) { var r = T.rankNames[S.rank]; return r ? r + (sub ? '·' + sub.replace(/ 근무$/, '') : '') : sub; }; // fix3: 위 띠에 계급(근무 낱말은 줄임)
   H.sceneState = function (S) {
     bind(S);
     var sc = Object.assign({}, S.scene), cn = S.cnt || {}, y = yearOf(S);
@@ -614,7 +631,7 @@
     if (g.kind === 'lowRcl' || g.kind === 'path_local') return yrN(S, 'rcl') <= g.max ? 1 : 0;
     if (g.kind === 'path_inv') return yrN(S, 'cases');
     if (g.kind === 'path_riot') return yrN(S, 'stood');
-    if (g.kind === 'noLeave') return !S.flags.leaveHurt && !S.yr['low:team'] && S.res.team >= 45 ? 1 : 0;
+    if (g.kind === 'noLeave') return !S.flags.leaveHurt && !S.yr['low:team'] && S.res.team >= 72 ? 1 : 0;
     return 0;
   }
   P.GOALS = {};

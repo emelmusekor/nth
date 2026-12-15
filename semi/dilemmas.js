@@ -23,7 +23,7 @@
       title: '빨간 램프',
       text: '담당 장비에 인터락이 걸려 멈췄습니다. 설비 엔지니어는 다른 장비에 가 있어 40분 뒤에 온다고 합니다. 옆 장비 선배가 예전에는 이렇게 넘겼다며 화면 버튼을 가리킵니다.',
       choices: [
-        { label: '엔지니어를 기다린다', fx: { out: -3, hp: -2 }, stop: true, flag: 'ilWait', lean: 'safe' },
+        { label: '엔지니어를 기다린다', fx: { out: -3, hp: -2 }, stop: true, stopFx: {}, flag: 'ilWait', note: '설비 엔지니어와 알게 됨(다음 해 이상한 값을 바로 보일 길이 열림)', lean: 'safe' },
         { label: '선배가 알려 준 대로 넘긴다', fx: { out: 3, team: 2 }, pass: { what: '인터락을 절차 없이 넘긴', p: 0.4 }, flag: 'ilPass', lean: 'line' },
         { label: '조장에게 알리고 로트를 다른 장비로 돌릴지 묻는다', fx: { hp: -3, team: 1 }, out: [{ p: 0.6, fx: { out: 1 }, news: '조장이 다른 장비 빈 시간을 찾아 주었습니다.' }, { p: 0.4, fx: { out: -2 }, news: '다른 장비도 꽉 차 있어 로트가 기다렸습니다.' }], lean: 'team' }
       ] },
@@ -49,9 +49,10 @@
       text: '측정값이 기준 안에는 들지만 지난주보다 한쪽으로 조금씩 밀리고 있습니다. 엔지니어에게 말하면 내 장비 관리 탓으로 들릴 수 있습니다.',
       alt: [{ when: FL('ilWait'), text: '측정값이 기준 안에는 들지만 지난주보다 한쪽으로 밀리고 있습니다. 지난해 인터락 때 기다려 준 일로 알게 된 설비 엔지니어가 오늘 근무입니다.' }],
       choices: [
-        { label: '엔지니어에게 바로 말하고 장비를 세운다', fx: { out: -3, safe: 3 }, stop: true, flag: 'oddTold', lean: 'safe' },
+        { label: '엔지니어에게 바로 말하고 장비를 세운다', fx: { out: -3, safe: 3 }, stop: true, stopFx: {}, flag: 'oddTold', note: '2년 뒤 소식: 품질 +2, 조 신뢰 +1', lean: 'safe' },
         { label: '기준 안이니 한 번 더 지켜본다', fx: { out: 2 }, pass: { what: '밀리는 측정값을 지켜보기만 한', p: 0.35 }, lean: 'line' },
-        { label: '일지에 적고 다음 조와 같이 본다', fx: { hp: -2, team: 2, safe: 1 }, lean: 'team' }
+        { label: '알게 된 설비 엔지니어에게 값만 먼저 보여 준다', fx: { hp: -1, safe: 2, team: -1 }, out: [{ p: 0.6, fx: { skill: 2 }, news: '설비 엔지니어가 밸브 마모를 짚어 주고 다음 PM에 넣었습니다.' }, { p: 0.4, fx: { out: -2 }, news: '설비 엔지니어가 바로 세우자고 해서 로트가 기다렸습니다.' }], lean: 'learn', when: FL('ilWait') },
+        { label: '일지에 적고 다음 조에 넘긴다', fx: { hp: -1, team: 2 }, out: [{ p: 0.4, fx: { safe: -3 }, news: '다음 조도 지켜보기만 해서 값이 더 밀렸습니다.' }, { p: 0.6, fx: { safe: 1 } }], lean: 'team', when: NFL('ilWait') }
       ] },
     { id: 'o_teachGrad', job: 'op', year: 4, week: 12, tag: '신입 교육',
       title: '새로 온 신입들',
@@ -74,7 +75,7 @@
       text: '급한 로트가 내려왔습니다. 점검표 마지막 항목 하나가 20분 걸립니다. 지난 석 달 동안 그 항목에서 문제가 나온 적은 없습니다.',
       alt: [{ when: FL('ilPass'), text: '급한 로트가 내려왔습니다. 점검표 마지막 항목 하나가 20분 걸립니다. 1년차 때 인터락을 넘기던 선배가 이번에도 건너뛰자고 합니다.' }],
       choices: [
-        { label: '그 항목까지 지킨다', fx: { out: -3, safe: 2, hp: -2 }, stop: true, lean: 'safe' },
+        { label: '그 항목까지 지킨다', fx: { out: -3, safe: 3, hp: -2 }, stop: true, stopFx: {}, flag: 'y_fullCheck', note: '올해 품질 시험 일이 20% 늘어남', lean: 'safe' },
         { label: '이번 한 번은 건너뛴다', fx: { out: 4 }, pass: { what: '점검 항목을 건너뛴', p: 0.4 }, lean: 'line' },
         { label: '조장 결재를 받아 점검 순서를 바꾼다', fx: { hp: -3, out: 1, team: 1 }, flag: 'skipAsk', lean: 'team' }
       ] },
@@ -82,7 +83,7 @@
       title: '설비 기초 자격 과정',
       text: '사내 설비 기초 자격 과정에 지원할 수 있습니다. 붙으면 간단한 점검을 직접 할 수 있지만, 석 달 동안 휴무 날 하루씩 교육을 갑니다.',
       choices: [
-        { label: '지원한다', fx: { skill: 3, hp: -5, edu: 1 }, lean: 'learn' },
+        { label: '지원한다', fx: { skill: 3, hp: -5, edu: 1 }, flag: 'certGo', note: '3년 뒤 소식: 숙련 +2, 생산 +1', lean: 'learn' },
         { label: '지금은 쉬는 날을 지킨다', fx: { hp: 3 }, lean: 'self' },
         { label: '조원과 번갈아 가자고 조장에게 말한다', fx: { team: 2, skill: 1, hp: -2 }, lean: 'team' }
       ] },
@@ -109,13 +110,13 @@
       choices: [
         { label: '내가 들어가 선다', fx: { hp: -8, team: 3, out: 2 }, lean: 'team' },
         { label: '남은 조원에게 연장을 부탁한다', fx: { out: 3, team: -4 }, flag: 'y_shortCrew', lean: 'line' },
-        { label: '오늘 밤 투입량을 줄이자고 위에 요청한다', fx: { out: -4, safe: 2, team: 2 }, stop: true, lean: 'safe' }
+        { label: '오늘 밤 투입량을 줄이자고 위에 요청한다', fx: { out: -4, safe: 2, team: 2 }, stop: true, stopFx: {}, flag: 'nightCut', note: '4년 뒤 소식: 조 신뢰 +2', lean: 'safe' }
       ] },
     { id: 'o_newLine', job: 'op', year: 20, week: 16, tag: '새 라인',
       title: '새 라인으로 보낼 사람',
       text: '새 라인 셋업에 3라인 조원 셋을 보내 달라는 요청이 왔습니다. 가장 손이 빠른 사람들이 가고 싶어 합니다.',
       choices: [
-        { label: '가고 싶어 하는 셋을 보낸다', fx: { out: -4, team: 3 }, lean: 'team' },
+        { label: '가고 싶어 하는 셋을 보낸다', fx: { out: -4, team: 3 }, flag: 'newLineSend', note: '5년 뒤 소식: 조 신뢰 +2', lean: 'team' },
         { label: '우리 라인 사정을 들어 하나만 보낸다', fx: { out: 2, team: -3 }, lean: 'line' },
         { label: '새 라인 교육 자료를 만들어 함께 보낸다', fx: { hp: -5, skill: 2, imp: 1 }, lean: 'learn' }
       ] },
@@ -141,15 +142,15 @@
       title: '이번 주 생산 목표',
       text: '식각 장비 하나에서 압력이 조금씩 흔들립니다. 지금 세우고 점검하면 이번 주 생산 목표에 구멍이 납니다. 파트장은 판단을 나에게 맡겼습니다.',
       choices: [
-        { label: '세우고 점검한다', fx: { out: -4, safe: 3, hp: -3 }, stop: true, flag: 'signStop', lean: 'safe' },
+        { label: '세우고 점검한다', fx: { out: -4, safe: 3, hp: -3 }, stop: true, stopFx: {}, flag: 'signStop', note: '다음 해 소식: 품질 +2', lean: 'safe' },
         { label: '임시로 조이고 다음 주에 본다', fx: { out: 3 }, pass: { what: '흔들리는 장비를 다음 주로 미룬', p: 0.4 }, lean: 'line' },
-        { label: '공정 엔지니어와 이번 주 계획을 같이 조정한다', fx: { hp: -3, team: 2, out: -1 }, lean: 'team' }
+        { label: '압력 기록을 붙여 파트장에게 세울 날을 정해 달라고 한다', fx: { hp: -1, team: -2 }, out: [{ p: 0.5, fx: { safe: 2, skill: 1 }, news: '파트장이 주말 점검 시간을 잡아 주었습니다.' }, { p: 0.5, fx: { out: -3 }, news: '결정이 늦어지는 사이 장비가 한 번 섰습니다.' }], lean: 'team' }
       ] },
     { id: 'e_part', job: 'eq', year: 1, week: 30, tag: '부품',
       title: '검증이 덜 된 부품',
       text: '원래 부품은 열흘 뒤에 들어옵니다. 창고에 맞는 크기의 대체 부품이 있지만 이 장비에서 써 본 기록은 없습니다.',
       choices: [
-        { label: '원래 부품을 기다린다', fx: { out: -4, safe: 2 }, stop: true, lean: 'safe' },
+        { label: '원래 부품을 기다린다', fx: { out: -4, safe: 3, team: -1 }, stop: true, stopFx: {}, lean: 'safe' },
         { label: '대체 부품을 쓴다', fx: { out: 3 }, pass: { what: '검증이 덜 된 부품을 쓴', p: 0.35 }, lean: 'line' },
         { label: '장비 회사에 검증 자료를 받아 조건을 달고 쓴다', fx: { hp: -3, skill: 2, out: 1 }, out: [{ p: 0.7, fx: { safe: 1 } }, { p: 0.3, fx: { out: -2 }, news: '검증 자료가 늦게 와서 장비가 사흘 섰습니다.' }], flag: 'partProof', lean: 'learn' }
       ] },
@@ -223,8 +224,8 @@
       text: '해외 장비 회사와 함께 일하는 1년 파견 자리가 났습니다. 파트에서는 나를 먼저 추천했습니다.',
       alt: [{ when: FAM, text: '해외 장비 회사와 함께 일하는 1년 파견 자리가 났습니다. 파트에서는 나를 먼저 추천했습니다. 아이 학교가 걸립니다.' }],
       choices: [
-        { label: '간다', fx: { skill: 5, team: -2, hp: -3 }, flag: 'y_abroad', lean: 'learn' },
-        { label: '가족과 지금 자리를 지킨다', fx: { hp: 3, out: -1 }, lean: 'self' },
+        { label: '간다', fx: { skill: 5, team: -2, hp: -3 }, flag: 'y_abroad', note: '올해 회복이 한 달에 1 줄어듦', lean: 'learn' },
+        { label: '지금 자리를 지킨다', fx: { hp: 3, out: -1 }, lean: 'self' },
         { label: '파트원을 대신 보낸다', fx: { team: 3, skill: -1 }, lean: 'team' }
       ] },
     { id: 'e_oldTool', job: 'eq', year: 20, week: 16, tag: '오래된 장비',
@@ -240,7 +241,7 @@
       text: '처음 맡았던 장비의 마지막 정기 점검입니다. 장비는 내년에 내보냅니다. 후배가 혼자 해 보겠다고 합니다.',
       choices: [
         { label: '후배에게 맡긴다', fx: { team: 3 }, out: [{ p: 0.7, fx: { skill: 1 } }, { p: 0.3, fx: { safe: -2 }, news: '후배가 놓친 항목 하나를 다음 날 다시 봤습니다.' }], lean: 'team' },
-        { label: '같이 한다', fx: { hp: -4, safe: 2, team: 1 }, lean: 'safe' },
+        { label: '마지막 점검을 신입 교육 날로 돌린다', fx: { hp: -3, team: 2, out: -2, edu: 1 }, lean: 'learn' },
         { label: '내 손으로 마무리한다', fx: { hp: -5, safe: 3, team: -1 }, lean: 'line' }
       ] },
 
@@ -257,7 +258,7 @@
       title: '석 달 뒤의 결과',
       text: '조건을 나눈 평가 결과는 석 달 뒤에 나옵니다. 지금 나온 앞 공정 데이터로 보면 B 조건이 나아 보입니다. 팀은 다음 달 양산에 넣을 조건을 정해야 합니다.',
       choices: [
-        { label: '전체 결과를 기다리자고 한다', fx: { out: -3, safe: 2 }, stop: true, flag: 'partialWait', lean: 'safe' },
+        { label: '전체 결과를 기다리자고 한다', fx: { out: -3, safe: 2 }, stop: true, stopFx: {}, flag: 'partialWait', note: '다음 해 소식: 품질 +3', lean: 'safe' },
         { label: '지금 데이터로 B를 정한다', fx: { out: 3 }, pass: { what: '일부 데이터로 조건을 정한', p: 0.35 }, lean: 'line' },
         { label: '다른 팹 백업 평가로 결과를 앞당기자고 한다', fx: { hp: -3, team: 2 }, spawn: ['split'], lean: 'team' }
       ] },
@@ -267,7 +268,7 @@
       choices: [
         { label: '가설이 틀렸을 수 있다고 고쳐 쓴다', fx: { safe: 3, out: -2, hp: -3 }, flag: 'hypoFix', lean: 'safe' },
         { label: '그대로 보고한다', fx: { out: 2 }, pass: { what: '골라 그린 그래프로 보고한', p: 0.3 }, lean: 'line' },
-        { label: '선배에게 먼저 보여 주고 의견을 듣는다', fx: { team: 2, skill: 1, hp: -1 }, lean: 'team' }
+        { label: '선배에게 먼저 보여 주고 의견을 듣는다', fx: { team: 2, skill: 1, hp: -1 }, out: [{ p: 0.5, fx: { safe: -3 }, news: '선배도 그래프를 그대로 넘겼고, 팀 보고에서 빠진 데이터를 묻는 질문이 나왔습니다.' }, { p: 0.5, fx: { safe: 1 }, news: '선배가 빠진 데이터를 짚어 주었습니다.' }], lean: 'team' }
       ] },
     { id: 'p_eqBlame', job: 'pe', year: 2, week: 10, tag: '책임 공방',
       title: '장비는 정상이라는데',
@@ -283,7 +284,7 @@
       choices: [
         { label: '계획대로 퇴근한다', fx: { hp: 4, safe: -1 }, lean: 'self' },
         { label: '남아서 본다', fx: { hp: -4, skill: 2 }, lean: 'line' },
-        { label: '동료에게 볼 것을 적어 주고 나눠 맡는다', fx: { team: 2, hp: 1 }, flag: 'flexShare', lean: 'team' }
+        { label: '동료에게 볼 것을 적어 주고 나눠 맡는다', fx: { team: 1, hp: 2 }, out: [{ p: 0.4, fx: { safe: -3 }, news: '동료가 놓친 단계가 있어 평가 로트를 다시 넣었습니다.' }, { p: 0.6, fx: {} }], flag: 'flexShare', lean: 'team' }
       ] },
     { id: 'p_aggressive', job: 'pe', year: 4, week: 12, tag: '생산량',
       title: '조건을 세게',
@@ -306,14 +307,14 @@
       text: '한 번 바꾸면 이미 들어간 웨이퍼를 되돌릴 수 없는 공정 변경에 내 승인이 필요합니다. 데이터는 좋지만 표본이 적습니다.',
       choices: [
         { label: '승인한다', fx: { out: 4, skill: 1 }, pass: { what: '표본이 적은 변경을 승인한', p: 0.35 }, lean: 'line' },
-        { label: '보류한다', fx: { out: -3, safe: 3 }, stop: true, lean: 'safe' },
+        { label: '보류한다', fx: { out: -3, safe: 4 }, stop: true, stopFx: {}, flag: 'y_holdChange', note: '올해 회의·보고 일이 늘어남', lean: 'safe' },
         { label: '일부 장비에만 먼저 넣고 결과를 보자고 한다', fx: { hp: -4, skill: 2, out: 1 }, flag: 'condHold', lean: 'learn' }
       ] },
     { id: 'p_talk', job: 'pe', year: 6, week: 30, tag: '발표',
       title: '사내 학술 발표',
       text: '팀장이 지난 개선 결과를 사내 학술 발표에 내 보라고 합니다. 준비하는 데 퇴근 뒤 두 주가 듭니다.',
       choices: [
-        { label: '낸다', fx: { skill: 3, hp: -5, imp: 1 }, lean: 'learn' },
+        { label: '낸다', fx: { skill: 3, hp: -5, imp: 1 }, flag: 'talkGo', note: '3년 뒤 소식: 팀 신뢰 +1, 숙련 +1', lean: 'learn' },
         { label: '이번엔 사양한다', fx: { hp: 2, out: 1 }, lean: 'self' },
         { label: '후배와 같이 쓰고 후배가 발표하게 한다', fx: { team: 3, hp: -2 }, lean: 'team' }
       ] },
@@ -331,7 +332,7 @@
       choices: [
         { label: '우리 안을 민다', fx: { out: 3, team: -3 }, lean: 'line' },
         { label: '다른 팹 안을 따른다', fx: { team: 3, out: -2 }, lean: 'team' },
-        { label: '두 안을 같은 평가로 견주자고 한다', fx: { hp: -5, skill: 3, safe: 1 }, flag: 'stdBoth', lean: 'learn' }
+        { label: '두 안을 같은 평가로 비교하자고 한다', fx: { hp: -5, skill: 3, safe: 1 }, flag: 'stdBoth', lean: 'learn' }
       ] },
     { id: 'p_phd', job: 'pe', year: 16, week: 14, tag: '후배',
       title: '반박하는 후배',
@@ -365,14 +366,14 @@
       choices: [
         { label: '임시 출입으로라도 오늘 들어간다', fx: { out: 2, team: 1 }, pass: { what: '출입 교육을 마치기 전에 들어간', p: 0.3 }, lean: 'line' },
         { label: '교육을 다 마치고 내일 들어간다', fx: { safe: 2, team: -1 }, flag: 'badgeRule', lean: 'safe' },
-        { label: '선임에게 전화로 할 일을 묻고 밖에서 부품을 챙긴다', fx: { team: 2, hp: -2 }, lean: 'team' }
+        { label: '선임에게 전화로 할 일을 묻고 밖에서 부품을 챙긴다', fx: { team: 2, hp: -2, out: -2 }, lean: 'team' }
       ] },
     { id: 'c_temp', job: 'cs', year: 1, week: 16, tag: '임시조치',
       title: '멈춘 고객 장비',
       text: '고객사 장비가 멈췄습니다. 부품 하나를 갈면 바로 돌아가지만 왜 망가졌는지는 남습니다. 원인을 찾으려면 장비를 하루 더 세워야 합니다.',
       choices: [
         { label: '부품만 갈고 돌린다', fx: { team: 2, out: 2 }, pass: { what: '원인을 남긴 채 고객 장비를 돌린', p: 0.4 }, lean: 'line' },
-        { label: '하루 더 세우고 원인을 찾는다', fx: { team: -3, safe: 3, hp: -4 }, stop: true, flag: 'tempRoot', lean: 'safe' },
+        { label: '하루 더 세우고 원인을 찾는다', fx: { team: -3, safe: 3, hp: -4 }, stop: true, stopFx: {}, flag: 'tempRoot', note: '다음 해 소식: 품질 +2, 고객 신뢰 +2', lean: 'safe' },
         { label: '고객 엔지니어와 세울 시간을 정하고 본사에 원격 분석을 맡긴다', fx: { hp: -2, team: 1 }, spawn: ['hq'], lean: 'team' }
       ] },
     { id: 'c_report', job: 'cs', year: 1, week: 30, tag: '리포트',
@@ -434,10 +435,10 @@
       ] },
     { id: 'c_security', job: 'cs', year: 9, week: 8, tag: '보안',
       title: '보낼 수 없는 로그',
-      text: '고객사 보안 규정 때문에 장비 로그를 본사에 보낼 수 없습니다. 본사 기술 지원 없이는 원인을 찾는 데 며칠이 더 걸립니다. 동료는 화면 일부만 찍어 보내자고 합니다.',
+      text: '고객사 보안 규정 때문에 장비 로그를 본사에 보낼 수 없습니다. 본사 기술 지원 없이는 원인을 찾는 데 며칠이 더 걸립니다. 동료는 규정에 없는 방법으로라도 일부를 보내자고 합니다.',
       choices: [
         { label: '규정대로 현장에서 혼자 찾는다', fx: { hp: -6, skill: 3, team: -1 }, lean: 'safe' },
-        { label: '화면 일부를 찍어 본사에 보낸다', fx: { out: 3, team: 1 }, pass: { what: '고객사 보안 규정을 어기고 화면을 보낸', p: 0.45 }, lean: 'line' },
+        { label: '규정 밖에서 일부를 본사에 보낸다', fx: { out: 3, team: 1 }, pass: { what: '고객사 보안 규정을 어기고 자료를 보낸', p: 0.45 }, lean: 'line' },
         { label: '고객사 보안 담당에게 반출 절차를 정식으로 요청한다', fx: { hp: -2, out: -1, team: 2 }, flag: 'secProc', lean: 'team' }
       ] },
     { id: 'c_rival', job: 'cs', year: 12, week: 10, tag: '경쟁',
@@ -453,7 +454,7 @@
       text: '해외 고객사 팹 설치에 석 달 동안 갈 사람이 필요합니다. 지역 서비스 인원이 빠듯합니다.',
       alt: [{ when: FAM, text: '해외 고객사 팹 설치에 석 달 동안 갈 사람이 필요합니다. 가족은 지난해에도 내가 두 달 비웠다고 말합니다.' }],
       choices: [
-        { label: '내가 간다', fx: { out: 4, hp: -5 }, flag: 'y_abroad', lean: 'line' },
+        { label: '내가 간다', fx: { out: 4, hp: -5 }, flag: 'y_abroad', note: '올해 회복이 한 달에 1 줄어듦', lean: 'line' },
         { label: '후배를 보낸다', fx: { team: 2, skill: -1 }, flag: 'tripJunior', lean: 'team' },
         { label: '거절한다', fx: { hp: 3, out: -2 }, lean: 'self' }
       ] },
@@ -462,8 +463,8 @@
       text: '새로 생긴 고객사 팹에 우리 장비 수십 대가 들어갑니다. 고객사는 설치 일정을 두 주 당겨 달라고 합니다.',
       choices: [
         { label: '일정을 당긴다', fx: { out: 4, team: 2, hp: -5 }, pass: { what: '설치 확인 절차를 줄여 일정을 당긴', p: 0.35 }, lean: 'line' },
-        { label: '절차대로 간다고 말한다', fx: { team: -3, safe: 3 }, lean: 'safe' },
-        { label: '본사에 인원을 더 붙여 달라고 한다', fx: { out: 1, hp: -3 }, out: [{ p: 0.5, fx: { out: 2 }, news: '본사가 인원 넷을 더 보냈습니다.' }, { p: 0.5, fx: { team: -2 }, news: '남는 인원이 없다는 답이 왔습니다.' }], lean: 'team' }
+        { label: '절차대로 간다고 말한다', fx: { team: -3, safe: 3 }, flag: 'instRule', note: '5년 뒤 소식: 품질 +2, 고객 신뢰 +2', lean: 'safe' },
+        { label: '먼저 들일 장비만 당기고 나머지는 원래 날짜로 나눈다', fx: { hp: -3, out: 2, skill: 1 }, spawn: ['inst'], note: '설치 일 하나가 더 생김', lean: 'learn' }
       ] },
     { id: 'c_lastCall', job: 'cs', year: 25, week: 28, tag: '마지막 해',
       title: '처음 설치한 장비',
@@ -517,22 +518,24 @@
       ] },
     { id: 'x_home', year: 4, week: 6, tag: '사는 곳',
       title: '어디서 살까',
-      text: '전세 계약이 끝납니다. 회사 근처 원룸을 다시 얻을지, 가족과 함께 살 집을 구할지 정해야 합니다. 가족과 살 집은 통근이 40분 늘어납니다.',
+      text: '전세 계약이 끝납니다. 회사 근처 원룸을 다시 얻을지, 가정을 꾸려 같이 살 집을 구할지 정해야 합니다. 같이 살 집은 통근이 40분 늘어납니다.',
       choices: [
         { label: '회사 근처에서 혼자 산다', fx: { hp: 3, coin: -10 }, home: 'one', lean: 'self' },
-        { label: '가족과 같이 살 집을 구한다', fx: { coin: -30, team: 1, hp: -2 }, home: 'fam', lean: 'team' }
+        { label: '가정을 꾸려 같이 살 집을 구한다', fx: { coin: -30, team: 1, hp: -2 }, home: 'fam', lean: 'team' }
       ] },
     { id: 'x_offer4', year: 4, week: 20, tag: '이직 제안',
       title: '경력 이직 제안',
       text: '다른 반도체 회사에서 같은 직무 경력자를 뽑는다며 연락이 왔습니다. 연봉을 더 준다고 합니다.',
       choices: [
-        { label: '옮기겠다고 답한다', fx: { coin: 30 }, end: 'quit', lean: 'self', note: '올해 끝에 회사를 옮김', when: function (S) { return S.res.team < 50 || S.collapses >= 1; } },
+        { label: '옮기겠다고 답한다', fx: { coin: 30, team: -4 }, end: 'quit', lean: 'self', note: '올해 끝에 판이 끝남: 회사를 옮김(9년차 갈림길과 25년차 결말을 내려놓음)', when: function (S) { return S.res.team < 50 || S.collapses >= 1; } },
         { label: '지금 자리에 남는다', fx: { team: 2 }, lean: 'team' },
-        { label: '조건만 들어 두고 답을 미룬다', fx: { hp: -1 }, flag: 'offerHeard', lean: 'line' }
+        { label: '조건만 들어 두고 답을 미룬다', fx: { hp: 1, team: -1 }, flag: 'offerHeard', note: '몇 해 뒤 다시 연락이 올 수 있음', lean: 'line' },
+        { label: '제안을 알리고 회사에 교육 지원을 요청한다', fx: { hp: -1, skill: 2, edu: 1, team: -2 }, lean: 'learn' }
       ] },
     { id: 'x_overtime', year: 4, week: 30, tag: '특근',
       title: '주말 특근',
       text: '물량이 몰려 이번 달 주말 특근 신청을 받습니다. 수당이 붙고 생산 평가에 들어갑니다.',
+      alt: [{ when: JB('cs'), text: '고객사 증설로 이번 달 주말 출동 신청을 받습니다. 수당이 붙고 실적 평가에 들어갑니다.' }],
       choices: [
         { label: '두 번 신청한다', fx: { coin: 12, out: 3, hp: -7 }, lean: 'line' },
         { label: '쉬겠다고 한다', fx: { hp: 3, out: -2 }, lean: 'self' },
@@ -576,7 +579,7 @@
       text: '옆자리 동료와 같이 낸 개선 제안이 포상 후보에 올랐습니다. 제안서에는 한 사람 이름만 앞에 적을 수 있습니다.',
       choices: [
         { label: '내 이름을 앞에 쓴다', fx: { out: 3, team: -3 }, lean: 'line' },
-        { label: '동료 이름을 앞에 쓴다', fx: { team: 3, out: -1 }, lean: 'team' },
+        { label: '동료 이름을 앞에 쓴다', fx: { team: 3, out: -1 }, flag: 'creditGive', note: '3년 뒤 소식: 개선 제안 +1, 신뢰 +1', lean: 'team' },
         { label: '둘이 나눠 발표하게 해 달라고 담당에게 묻는다', fx: { hp: -2, team: 1, imp: 1 }, lean: 'learn' }
       ] },
     { id: 'x_junior', year: 9, week: 12, tag: '후배',
@@ -591,9 +594,9 @@
       title: '사내 강사 제안',
       text: '신입 교육 과정에서 내 직무 강의를 맡아 달라는 제안이 왔습니다. 강의 준비는 근무 시간 밖에 합니다.',
       choices: [
-        { label: '맡는다', fx: { team: 3, skill: 1, hp: -5 }, lean: 'team' },
+        { label: '맡는다', fx: { team: 3, skill: 1, hp: -5 }, flag: 'mentorTeach', note: '3년 뒤 소식: 신뢰 +2', lean: 'team' },
         { label: '현장 일이 먼저라 거절한다', fx: { out: 2 }, lean: 'line' },
-        { label: '후배 진과 같이 맡자고 한다', fx: { team: 2, hp: -2, skill: 1 }, lean: 'learn' }
+        { label: '강의 대신 직무 안내 자료를 써서 넘긴다', fx: { hp: -3, imp: 1, out: -1 }, lean: 'learn' }
       ] },
     { id: 'x_promoExam', year: 9, week: 40, tag: '평가',
       title: '승진 평가 자료',
@@ -609,14 +612,14 @@
       choices: [
         { label: '밤에는 답하지 말라고 직접 말한다', fx: { team: 2, out: -1 }, lean: 'team' },
         { label: '급한 일이 많은 철이라 두고 본다', fx: { out: 2, team: -1 }, lean: 'line' },
-        { label: '밤 메신저를 막는 파트 규칙을 제안한다', fx: { hp: -2, safe: 1, imp: 1, out: -1 }, lean: 'safe' }
+        { label: '밤 메신저를 막는 파트 규칙을 제안한다', fx: { hp: -2, safe: 1, imp: 1, out: -1 }, flag: 'msgRule', note: '3년 뒤 소식: 체력 +2', lean: 'safe' }
       ] },
     { id: 'x_offer12', year: 12, week: 6, tag: '이직 제안',
       title: '두 번째 연락',
       text: '8년 전 조건을 들어 두었던 회사에서 다시 연락이 왔습니다. 이번에는 팀을 맡기겠다고 합니다.',
       cond: function (S) { var N = S.leanN || {}, L = S.lean || {}; return !!(S.flags && S.flags.offerHeard) && (N.self || 0) >= 4 && (L.self || 0) / N.self >= 0.4; },
       choices: [
-        { label: '옮긴다', fx: { coin: 40 }, end: 'quit', lean: 'self', note: '올해 끝에 회사를 옮김', when: function (S) { return S.res.team < 60 || S.collapses >= 1 || S.res.hp < 45; } },
+        { label: '옮긴다', fx: { coin: 40, team: -4 }, end: 'quit', lean: 'self', note: '올해 끝에 판이 끝남: 회사를 옮김(지금 고른 길과 25년차 결말을 내려놓음)', when: function (S) { return S.res.team < 60 || S.collapses >= 1 || S.res.hp < 45; } },
         { label: '남는다', fx: { team: 2 }, lean: 'team' },
         { label: '남되 일하는 조건을 회사에 말한다', fx: { hp: 3, out: -2 }, lean: 'line' }
       ] },
@@ -633,7 +636,7 @@
       text: '새 팹 장비 셋업에 1년 동안 사람을 보내야 합니다. 경력자 가운데 나를 먼저 찾습니다.',
       alt: [{ when: JB('cs'), text: '고객사 새 팹에 장비 수십 대를 들이는 설치 현장을 1년 동안 맡을 사람을 찾습니다. 나를 먼저 찾습니다.' }],
       choices: [
-        { label: '간다', fx: { skill: 4, out: 2 }, flag: 'y_newFab', lean: 'learn' },
+        { label: '간다', fx: { skill: 4, out: 2, team: -3 }, flag: 'y_newFab', note: '올해 회복이 한 달에 1 줄어듦', lean: 'learn' },
         { label: '지금 자리를 지킨다', fx: { hp: 2, team: 1 }, lean: 'self' },
         { label: '후배를 보내고 내가 뒤를 맡는다', fx: { team: 3, hp: -3 }, lean: 'team' }
       ] },
@@ -644,11 +647,12 @@
       choices: [
         { label: '붙잡는다', fx: { team: 2, hp: -3 }, out: [{ p: 0.5, fx: { team: 2 }, flag: 'jinStay', news: '진이 한 해 더 해 보겠다고 했습니다.' }, { p: 0.5, fx: { team: -2 }, news: '진은 결국 사표를 냈습니다.' }], lean: 'team' },
         { label: '보내 준다', fx: { hp: 1, out: -2 }, lean: 'self' },
-        { label: '교대·당직이 덜한 일로 옮기게 위에 요청한다', fx: { hp: -2, out: -1 }, out: [{ p: 0.6, fx: { team: 3 }, flag: 'jinStay', news: '진이 덜 바쁜 자리로 옮겨 남았습니다.' }, { p: 0.4, fx: {}, news: '빈 자리가 없다는 답이 왔습니다.' }], lean: 'safe' }
+        { label: '덜 바쁜 자리로 옮기게 위에 요청한다', fx: { hp: -1, out: -3 }, out: [{ p: 0.6, fx: { team: 3 }, flag: 'jinStay', news: '진이 덜 바쁜 자리로 옮겨 남았습니다.' }, { p: 0.4, fx: {}, news: '빈 자리가 없다는 답이 왔습니다.' }], lean: 'safe' }
       ] },
     { id: 'x_teamPlan', year: 16, week: 8, tag: '생산 계획',
       title: '계획과 사람',
       text: '올해 생산 계획이 작년보다 높게 내려왔습니다. 지금 인원으로는 쉬는 주를 줄여야 맞출 수 있습니다.',
+      alt: [{ when: JB('cs'), text: '올해 설치·서비스 계획이 작년보다 높게 내려왔습니다. 지금 인원으로는 출장 사이 쉬는 주를 줄여야 맞출 수 있습니다.' }],
       choices: [
         { label: '계획대로 간다', fx: { out: 4, team: -4, hp: -3 }, lean: 'line' },
         { label: '쉬는 주를 지키고 남는 만큼만 한다', fx: { team: 4, out: -3 }, lean: 'team' },
@@ -667,7 +671,7 @@
       text: '현장 안전 점검에서 우리 부서 사람이 보호구를 빠뜨린 사진이 찍혔습니다. 다음 주에 부서 이름으로 공지가 나갑니다.',
       choices: [
         { label: '그 사람을 불러 직접 이야기한다', fx: { safe: 2, team: -1 }, lean: 'safe' },
-        { label: '부서 전체 안전 교육을 다시 잡는다', fx: { hp: -4, safe: 2, team: 1, edu: 1 }, lean: 'team' },
+        { label: '부서 전체 안전 교육을 다시 잡는다', fx: { hp: -4, safe: 2, team: 1, edu: 1 }, flag: 'ppeEdu', note: '4년 뒤 소식: 품질 +2', lean: 'team' },
         { label: '공지 전에 사정을 적은 자료를 낸다', fx: { out: 2, safe: -1 }, lean: 'line' }
       ] },
     { id: 'x_parent', year: 16, week: 32, tag: '가족',
@@ -689,14 +693,19 @@
     { id: 'x_nearMiss', year: 20, week: 10, tag: '사고',
       title: '큰 사고가 날 뻔한 날',
       text: '배관 연결부에서 화학물질이 조금 샜다가 감지기가 잡았습니다. 다친 사람은 없습니다. 라인을 세우고 조사하면 이틀이 걸립니다.',
+      alt: [{ when: JB('pe'), text: '배관 연결부에서 화학물질이 조금 샜다가 감지기가 잡았습니다. 다친 사람은 없습니다. 우리 팀 공정이 도는 구간이라 조사하려면 그 구간을 이틀 세워야 합니다.' },
+        { when: JB('cs'), text: '고객사 팹에 설치한 우리 장비의 배관 연결부에서 화학물질이 조금 샜다가 감지기가 잡았습니다. 다친 사람은 없습니다. 원인을 조사하려면 고객사에 장비를 이틀 세워 달라고 해야 합니다.' }],
       choices: [
-        { label: '라인을 세우고 조사한다', fx: { out: -5, safe: 4, hp: -3 }, stop: true, flag: 'nearStop', lean: 'safe' },
+        { label: '세우고 조사한다', fx: { out: -5, safe: 4, hp: -3 }, stop: true, flag: 'nearStop', note: '5년 뒤 소식: 품질 +2', lean: 'safe' },
         { label: '연결부만 바꾸고 보고서로 마친다', fx: { out: 3 }, pass: { what: '새는 일을 보고서로만 마친', p: 0.45 }, lean: 'line' },
-        { label: '부서 전체 비상 절차 교육부터 다시 잡는다', fx: { team: 3, hp: -4, out: -2 }, lean: 'team' }
+        { label: '비상 절차 교육부터 다시 잡는다', fx: { team: 3, hp: -4, out: -2 }, lean: 'team' }
       ] },
     { id: 'x_nightSenior', year: 20, week: 30, tag: '근무',
       title: '야간을 빼 달라는 선배',
-      text: '정년을 두 해 앞둔 선배가 올해는 야간·당직을 빼 달라고 부탁합니다. 빼 주면 그 자리를 젊은 팀원이 메웁니다.',
+      text: '정년을 두 해 앞둔 선배가 올해는 야간조를 빼 달라고 부탁합니다. 빼 주면 그 자리를 젊은 조원이 메웁니다.',
+      alt: [{ when: JB('eq'), text: '정년을 두 해 앞둔 선배가 올해는 야간 당직을 빼 달라고 부탁합니다. 빼 주면 그 자리를 젊은 파트원이 메웁니다.' },
+        { when: JB('pe'), title: '주말 당번을 빼 달라는 선배', text: '정년을 두 해 앞둔 선배가 올해는 주말 평가 확인 당번을 빼 달라고 부탁합니다. 빼 주면 그 자리를 젊은 팀원이 메웁니다.' },
+        { when: JB('cs'), title: '온콜을 빼 달라는 선배', text: '정년을 두 해 앞둔 선배가 올해는 온콜과 해외 출장을 빼 달라고 부탁합니다. 빼 주면 그 자리를 젊은 팀원이 메웁니다.' }],
       choices: [
         { label: '빼 준다', fx: { team: 2, out: -2, hp: -2 }, lean: 'team' },
         { label: '정한 순서대로 돌린다', fx: { out: 2, team: -2 }, lean: 'line' },
@@ -707,7 +716,7 @@
       text: '협력 회사에서 몇 년 뒤 기술 고문으로 와 달라는 제안이 왔습니다. 지금 회사에 알리면 말이 돌 수 있습니다.',
       choices: [
         { label: '조건을 들어 둔다', fx: { hp: 1, team: -1 }, lean: 'self' },
-        { label: '거절한다', fx: { team: 2 }, lean: 'team' },
+        { label: '거절하고 회사에도 제안이 온 일을 알린다', fx: { team: 3, hp: -1 }, lean: 'team' },
         { label: '후배를 소개한다', fx: { team: 2, out: -1, skill: 1 }, lean: 'learn' }
       ] },
     { id: 'x_kidJob', year: 20, week: 36, tag: '가족',
@@ -715,7 +724,7 @@
       text: '고등학생 아이가 반도체 회사에 가고 싶다며 무슨 일을 하는지 묻습니다.',
       alt: [{ when: function (S) { return S.home !== 'fam'; }, text: '조카가 반도체 회사에 가고 싶다며 무슨 일을 하는지 묻습니다.' }],
       choices: [
-        { label: '교대와 야간 이야기까지 다 한다', fx: { hp: -1, safe: 1 }, lean: 'safe' },
+        { label: '힘든 근무 이야기까지 다 한다', fx: { hp: -1, safe: 1 }, lean: 'safe' },
         { label: '좋은 점 위주로 말한다', fx: { hp: 2 }, lean: 'self' },
         { label: '견학 행사에 데려간다', fx: { hp: -2, team: 2 }, lean: 'team' }
       ] },
@@ -739,7 +748,7 @@
       title: '마지막 해의 판단',
       text: '분기 마감 주에 장비 하나의 값이 흔들립니다. 세우면 이번 분기 목표가 모자랍니다. 다들 마지막 해인 나의 판단을 기다립니다.',
       choices: [
-        { label: '세운다', fx: { out: -5, safe: 4 }, stop: true, lean: 'safe' },
+        { label: '세운다', fx: { out: -5, safe: 4 }, stop: true, stopFx: {}, flag: 'lastStop', note: '결말에 한 줄 남음', lean: 'safe' },
         { label: '분기 마감까지 돌린다', fx: { out: 4 }, pass: { what: '흔들리는 장비를 마감까지 돌린', p: 0.4 }, lean: 'line' },
         { label: '후배가 판단하게 하고 뒤에서 본다', fx: { team: 3, hp: -2 }, out: [{ p: 0.6, fx: { safe: 2 }, news: '후배가 세우자고 했고, 다음 날 원인이 나왔습니다.' }, { p: 0.4, fx: { out: -3 }, news: '후배가 망설이는 사이 로트 하나가 보류되었습니다.' }], lean: 'team' }
       ] },
@@ -763,10 +772,12 @@
     /* 쓰러짐이 두 번 넘은 뒤(6년차부터, pack 이 부름) */
     { id: 'x_body', year: 99, tag: '몸',
       title: '몸이 보내는 신호',
-      text: '몇 해 사이 두 번 쓰러졌습니다. 의사는 지금 같은 근무를 이어 가면 같은 일이 또 온다고 합니다.',
+      text: '몇 해 사이 두 번 병가를 냈습니다. 의사는 지금 같은 근무를 이어 가면 같은 일이 또 온다고 합니다.',
       choices: [
-        { label: '휴직하고 일을 바꾼다', fx: { hp: 20 }, end: 'burn', lean: 'self', note: '올해 끝에 회사를 떠남' },
-        { label: '야간·당직을 줄여 달라고 요청한다', fx: { hp: 8, out: -4 }, flag: 'nightLess', note: '야간 주 회복 +1', lean: 'safe' },
+        { label: '휴직하고 일을 바꾼다', fx: { hp: 20, team: -3 }, end: 'burn', lean: 'self', note: '올해 끝에 판이 끝남: 회사를 떠남(남은 해와 25년차 결말을 내려놓음)' },
+        { label: '야간·당직을 줄여 달라고 요청한다', fx: { hp: 8, out: -4 }, flag: 'nightLess', note: '야간·당직·온콜 주 회복 +1', lean: 'safe', when: function (S) { return S.job === 'op' || S.job === 'eq'; } },
+        { label: '온콜과 출장을 줄여 달라고 요청한다', fx: { hp: 8, out: -4 }, flag: 'nightLess', note: '온콜 주 회복 +1', lean: 'safe', when: JB('cs') },
+        { label: '퇴근 시각을 지키는 근무로 바꿔 달라고 요청한다', fx: { hp: 8, out: -4 }, flag: 'dayLess', note: '한 달에 체력 +1', lean: 'safe', when: JB('pe') },
         { label: '버틴다', fx: { out: 2, hp: -3 }, lean: 'line' }
       ] }
   ];
@@ -814,7 +825,7 @@
     { id: 'e_tripJunior', year: 20, week: 4, cond: FL('tripJunior'), echo: true, title: '대신 보낸 후배', text: '4년 전 대신 해외 설치에 보낸 후배가 이제 설치 책임을 맡습니다.', fx: { team: 2 } },
     { id: 'e_firstPayEdu', year: 2, week: 10, cond: FL('firstPayEdu'), echo: true, title: '끊었던 강의', text: '지난해 끊은 강의를 마쳤습니다.', fx: { edu: 1 } },
     { id: 'e_checkupGo', year: 4, week: 6, cond: FL('checkupGo'), echo: true, title: '바로 간 재검', text: '재작년 바로 간 재검 덕에 일찍 치료를 마쳤습니다.', fx: { hp: 3 } },
-    { id: 'e_safetyEdu', year: 4, week: 10, cond: FL('safetyEdu'), echo: true, title: '들었던 교육', text: '재작년 들었던 비상 대피 교육대로 가스 경보 때 조원들을 먼저 내보냈습니다.', fx: { safe: 2, team: 1 } },
+    { id: 'e_safetyEdu', year: 4, week: 10, cond: FL('safetyEdu'), echo: true, title: '들었던 교육', text: '재작년 들었던 비상 대피 교육대로 가스 경보 때 같이 일하던 사람들을 먼저 내보냈습니다.', fx: { safe: 2, team: 1 } },
     { id: 'e_offerHeard', year: 6, week: 6, cond: FL('offerHeard'), echo: true, title: '들어 둔 조건', text: '조건을 들어 두었던 회사에서 아직 자리가 있다는 메일이 왔습니다.', fx: { hp: 1 } },
     { id: 'e_studyNight', year: 6, week: 8, cond: FL('studyNight'), echo: true, title: '야간 과정', text: '2년 전 시작한 야간 과정을 마쳤습니다.', fx: { skill: 3, edu: 1 } },
     { id: 'e_rotateGo', year: 9, week: 6, cond: FL('rotateGo'), echo: true, title: '다른 파트에서 본 것', text: '로테이션 때 알게 된 사람들이 다른 파트 일을 먼저 알려 줍니다.', fx: { team: 2 } },
@@ -827,7 +838,17 @@
     { id: 'e_evalRecord', year: 20, week: 6, cond: FL('evalRecord'), echo: true, title: '기록으로 매긴 평가', text: '4년 전 낮은 등급을 받았던 팀원이 그때 설명한 기준으로 후배를 평가하겠다고 합니다.', fx: { team: 2 } },
     { id: 'e_stdOwn', year: 20, week: 8, cond: FL('stdOwn'), echo: true, title: '내 이름의 절차서', text: '4년 전 쓴 절차서대로 해서 장비 정지를 한 시간 안에 풀었다는 보고가 올라왔습니다.', fx: { safe: 2 } },
     { id: 'e_nearStop', year: 25, week: 4, cond: FL('nearStop'), echo: true, title: '세웠던 이틀', text: '5년 전 이틀 세우고 찾은 원인이 다른 팹 배관 점검 기준에 들어갔습니다.', fx: { safe: 2, team: 1 } },
-    { id: 'e_toolTeach', year: 25, week: 6, cond: FL('toolTeach'), echo: true, title: '분석 도구', text: '5년 전 팀원 교육부터 잡은 분석 도구를 이제 신입도 첫 주에 씁니다.', fx: { team: 1 } }
+    { id: 'e_toolTeach', year: 25, week: 6, cond: FL('toolTeach'), echo: true, title: '분석 도구', text: '5년 전 팀원 교육부터 잡은 분석 도구를 이제 신입도 첫 주에 씁니다.', fx: { team: 1 } },
+    /* v23: 표시도 되풀이도 없던 창에 단 소식 */
+    { id: 'e_certGo', year: 9, week: 16, cond: FL('certGo'), echo: true, title: '설비 기초 자격', text: '3년 전 딴 설비 기초 자격으로 간단한 점검은 이제 직접 합니다.', fx: { skill: 2, out: 1 } },
+    { id: 'e_talkGo', year: 9, week: 8, cond: FL('talkGo'), echo: true, title: '발표를 본 사람', text: '3년 전 사내 학술 발표를 본 다른 팹 엔지니어가 같은 조건을 물어 왔습니다.', fx: { team: 1, skill: 1 } },
+    { id: 'e_creditGive', year: 9, week: 14, cond: FL('creditGive'), echo: true, title: '앞자리 이름', text: '3년 전 앞자리를 양보한 동료가 이번 제안서에는 내 이름을 앞에 적었습니다.', fx: { imp: 1, team: 1 } },
+    { id: 'e_mentorTeach', year: 12, week: 14, cond: FL('mentorTeach'), echo: true, title: '강의를 들은 신입', text: '3년 전 내 직무 강의를 들은 신입 둘이 우리 쪽으로 지원해 왔습니다.', fx: { team: 2 } },
+    { id: 'e_msgRule', year: 12, week: 16, cond: FL('msgRule'), echo: true, title: '밤 메신저 규칙', text: '3년 전 낸 밤 메신저 규칙이 자리 잡아 밤에 오는 연락이 줄었습니다.', fx: { hp: 2 } },
+    { id: 'e_nightCut', year: 20, week: 12, cond: FL('nightCut'), echo: true, title: '줄인 투입량', text: '4년 전 야간 투입량을 줄이자고 한 일 뒤로 조장 회의에 야간 인원 기준이 생겼습니다.', fx: { team: 2 } },
+    { id: 'e_ppeEdu', year: 20, week: 14, cond: FL('ppeEdu'), echo: true, title: '다시 잡은 교육', text: '4년 전 다시 잡은 안전 교육 뒤로 우리 부서 보호구 지적이 없었습니다.', fx: { safe: 2 } },
+    { id: 'e_newLineSend', year: 25, week: 10, cond: FL('newLineSend'), echo: true, title: '새 라인의 조원들', text: '5년 전 새 라인으로 보낸 조원 셋이 그 라인에서 조장과 교육 담당이 되었습니다.', fx: { team: 2 } },
+    { id: 'e_instRule', year: 25, week: 12, cond: FL('instRule'), echo: true, title: '절차대로 한 설치', text: '5년 전 절차대로 설치한 장비들이 첫해를 큰 고장 없이 넘겼다고 고객사가 알려 왔습니다.', fx: { safe: 2, team: 2 } }
   ];
 
   /* ---------- 「라인이 섰다」 창: 직군마다, 단계(0: 2~4년차, 1: 6~12년차, 2: 16년차부터)마다 글 둘. 한 판에 같은 글은 한 번 ---------- */
@@ -848,6 +869,34 @@
         ['후배가 맡은 고객 장비가 섰습니다. 지역 책임자로서 고객사에 원인을 설명해야 합니다.', '고객사 경영진 회의에 우리 장비 정지가 올라갔습니다. 본사는 현장 대응 문제로 정리하자고 합니다.']]
     },
     labels: { own: '내 쪽부터 확인해 인정할 것은 인정한다', dig: '데이터를 모아 원인을 끝까지 밝힌다', pass: '다른 쪽 원인으로 정리하고 다시 돌린다', up: '합동 회의에 올려 판단을 맡긴다' },
+    /* v23: 직군마다 선택지 글과 손익이 다르다(순서는 own·dig·pass·up 그대로, 자동은 0 또는 3을 고름).
+       passP: 넘긴 일로 남는 확률, pm: 미룬 정기 점검 증감(설비), evalAdd: 평가 결과 하나 추가(공정), down: 고객 다운타임 시간(CS), spawn: 생기는 일 */
+    choices: {
+      op: [
+        { act: 'own', label: '내 일지부터 펴고 빠진 확인은 인정한다', fx: { safe: 2, team: 3, out: -3 }, lean: 'safe' },
+        { act: 'dig', label: '장비 기록과 두 조 일지를 맞춰 원인을 끝까지 찾는다', fx: { hp: -5, out: -2, skill: 2 }, out: [{ p: 0.6, delay: 4, fx: { safe: 3 }, news: '끝까지 맞춰 본 일지로 같은 정지를 막았습니다.' }, { p: 0.4, delay: 4, fx: {} }], lean: 'learn' },
+        { act: 'pass', label: '설비 쪽 원인으로 적고 장비를 다시 돌린다', fx: { out: 4, team: -2 }, passP: 0.4, lean: 'line' },
+        { act: 'up', label: '조장에게 올려 두 조 합동 확인을 잡는다', fx: { hp: -2, team: 2, out: -1 }, spawn: 'log', note: '일지 일 하나가 생김', lean: 'team' }
+      ],
+      eq: [
+        { act: 'own', label: '내 점검 기록부터 다시 보고 빠진 항목은 인정한다', fx: { safe: 3, team: 1, out: -2 }, lean: 'safe' },
+        { act: 'dig', label: '장비를 세우고 PM 하듯 열어 원인을 찾는다', fx: { hp: -6, out: -4, skill: 3 }, out: [{ p: 0.7, delay: 4, fx: { safe: 3, out: 2 }, news: '열어 본 장비가 그 뒤로 같은 증상 없이 돌았습니다.' }, { p: 0.3, delay: 4, fx: {} }], pm: -1, note: '미룬 정기 점검 1건 줄어듦', lean: 'learn' },
+        { act: 'pass', label: '임시조치로 살리고 원인은 장비 회사 쪽으로 적는다', fx: { out: 4, team: -1 }, passP: 0.45, pm: 1, note: '미룬 정기 점검 1건 늘어남', lean: 'line' },
+        { act: 'up', label: '장비 회사에 합동 분석을 요청한다', fx: { hp: -2, team: 1, out: -1 }, spawn: 'vend', note: '장비사 협의 일 하나가 생김', lean: 'team' }
+      ],
+      pe: [
+        { act: 'own', label: '내 조건 변경부터 원인 후보에 올린다', fx: { safe: 2, team: 2, out: -2 }, lean: 'safe' },
+        { act: 'dig', label: '조건을 나눈 재평가를 넣어 원인을 가린다', fx: { hp: -4, out: -2, skill: 2 }, evalAdd: 1, note: '평가 결과 하나가 8~14주 뒤에 옴(품질 +2, 생산 +2, 숙련 +1)', lean: 'learn' },
+        { act: 'pass', label: '앞 공정 쪽 원인으로 보고하고 조건은 그대로 둔다', fx: { out: 3, team: -3 }, passP: 0.4, lean: 'line' },
+        { act: 'up', label: '수율 팀과 합동 분석 회의를 연다', fx: { hp: -2, team: 2 }, spawn: 'meet', note: '회의 일 하나가 생김', lean: 'team' }
+      ],
+      cs: [
+        { act: 'own', label: '우리 쪽 설치·서비스 기록부터 고객과 같이 본다', fx: { safe: 2, team: 3, out: -3 }, lean: 'safe' },
+        { act: 'dig', label: '장비를 하루 더 세우고 원인을 끝까지 찾는다', fx: { hp: -5, skill: 2, team: -2 }, down: 4, out: [{ p: 0.6, delay: 4, fx: { team: 4, safe: 2 }, news: '하루 더 세워 찾은 원인을 고객사가 받아들였습니다.' }, { p: 0.4, delay: 4, fx: {} }], note: '고객 다운타임 +4시간', lean: 'learn' },
+        { act: 'pass', label: '고객사 조건 탓으로 리포트를 쓰고 장비를 돌린다', fx: { out: 3, team: -3 }, passP: 0.4, lean: 'line' },
+        { act: 'up', label: '본사에 원격 분석을 맡기고 고객에게 일정만 알린다', fx: { hp: -1, out: -1 }, spawn: 'hq', out: [{ p: 0.5, delay: 4, fx: { team: 2 }, news: '본사 분석이 원인을 짚어 고객사가 받아들였습니다.' }, { p: 0.5, delay: 4, fx: { team: -2 }, news: '본사 답이 늦어 고객사가 다시 독촉했습니다.' }], note: '본사 문의 일 하나가 생김', lean: 'team' }
+      ]
+    },
     notes: { dig: '나중에 60% 품질 +3', up: '보고 일 하나가 생김' },
     news: { own: '먼저 인정한 일로 회의가 짧게 끝났습니다.', dig: '원인을 찾는 데 한 주가 걸렸습니다.', pass: '라인은 바로 다시 돌았습니다.', up: '합동 회의 날짜가 잡혔습니다.', digOk: '끝까지 찾은 원인이 같은 정지를 막았습니다.' }
   };
@@ -855,16 +904,16 @@
   /* ---------- 직군마다 「두 일」 창: 급한 일 둘이 손에 있을 때(한 해 한 번) ---------- */
   D.DUAL = {
     op: { head: '급한 로트', tag: '순서', keys: ['lot', 'check', 'alarm', 'defect'],
-      text: ['「{a}」와 「{b}」가 함께 들어왔습니다. 생산 회의에서 급한 로트를 먼저 돌리라는 말이 내려왔습니다.', '야간조에 「{a}」와 「{b}」가 겹쳤습니다. 조원 하나는 쉬는 중입니다.', '교대 30분 전, 「{a}」와 「{b}」가 남았습니다. 다음 조는 벌써 방진복을 입고 있습니다.'],
+      text: ['「{a}」{과} 「{b}」{이} 함께 들어왔습니다. 생산 회의에서 급한 로트를 먼저 돌리라는 말이 내려왔습니다.', '야간조에 「{a}」{과} 「{b}」{이} 겹쳤습니다. 조원 하나는 쉬는 중입니다.', '교대 30분 전, 「{a}」{과} 「{b}」{이} 남았습니다. 다음 조는 벌써 방진복을 입고 있습니다.'],
       help: '조장에게 순서를 묻는다', helpNote: '하나는 조장이 다른 조원에게 넘김', split: '둘 다 짧게 확인하고 넘긴다', splitPass: '둘 다 짧게 넘긴' },
     eq: { head: '두 장비', tag: '순서', keys: ['trouble', 'pm', 'preq', 'down'],
-      text: ['「{a}」와 「{b}」가 함께 들어왔습니다. 몸은 하나이고 두 장비는 건물 끝과 끝에 있습니다.', '당직 밤에 「{a}」와 「{b}」가 겹쳤습니다. 한 선배는 전화를 받지 않습니다.', '「{a}」를 보던 중에 「{b}」 연락이 왔습니다. 생산 회의는 한 시간 뒤입니다.'],
+      text: ['「{a}」{과} 「{b}」{이} 함께 들어왔습니다. 몸은 하나이고 두 장비는 건물 끝과 끝에 있습니다.', '당직 밤에 「{a}」{과} 「{b}」{이} 겹쳤습니다. 한 선배는 전화를 받지 않습니다.', '「{a}」{을} 보던 중에 「{b}」 연락이 왔습니다. 생산 회의는 한 시간 뒤입니다.'],
       help: '장비 회사 엔지니어에게 하나를 맡긴다', helpNote: '하나는 장비 회사가 맡음(비용·신뢰)', split: '둘 다 임시조치로 살린다', splitPass: '두 장비를 임시조치로 넘긴' },
     pe: { head: '회의 둘', tag: '순서', keys: ['res', 'cond', 'meet', 'split'],
-      text: ['「{a}」와 「{b}」가 같은 오후에 잡혔습니다. 둘 다 내가 자료를 들고 가야 합니다.', '「{a}」를 준비하는데 「{b}」 일이 급하다는 메일이 왔습니다.', '유연근무 주에 「{a}」와 「{b}」가 겹쳤습니다.'],
+      text: ['「{a}」{과} 「{b}」{이} 같은 오후에 잡혔습니다. 둘 다 내가 자료를 들고 가야 합니다.', '「{a}」{을} 준비하는데 「{b}」 일이 급하다는 메일이 왔습니다.', '유연근무 주에 「{a}」{과} 「{b}」{이} 겹쳤습니다.'],
       help: '장비 파트에 하나를 넘긴다', helpNote: '하나는 장비 파트가 맡음', split: '둘 다 짧게 정리해 넘긴다', splitPass: '두 일을 짧게 정리해 넘긴' },
     cs: { head: '두 고객', tag: '순서', keys: ['call', 'cpm', 'inst'],
-      text: ['「{a}」와 「{b}」가 같은 시각에 왔습니다. 두 고객사는 차로 한 시간 떨어져 있습니다.', '온콜 밤에 「{a}」와 「{b}」 연락이 이어졌습니다.', '설치 출장 중에 「{a}」와 「{b}」가 들어왔습니다. 몸은 출장지에 있습니다.'],
+      text: ['「{a}」{과} 「{b}」{이} 같은 시각에 왔습니다. 두 고객사는 차로 한 시간 떨어져 있습니다.', '온콜 밤에 「{a}」{과} 「{b}」 연락이 이어졌습니다.', '설치 출장 중에 「{a}」{과} 「{b}」{이} 들어왔습니다. 몸은 출장지에 있습니다.'],
       help: '본사에 원격 지원을 요청한다', helpNote: '하나는 본사가 원격으로 봄(시간이 더 걸림)', split: '둘 다 임시조치만 한다', splitPass: '두 고객 장비를 임시조치로 넘긴' },
     first: '「{a}」부터', second: '「{b}」부터'
   };

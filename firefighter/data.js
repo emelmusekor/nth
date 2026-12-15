@@ -75,7 +75,7 @@
     fixedDuty: '이미 정해졌습니다', assignGo: '이렇게 합니다',
     skipHead: '세월', skipGo: '다음 해로',
     forkHead: '4년차 9월, 갈림길',
-    forkBody: '소방교가 되었습니다. 진압·구조·구급·예방 가운데 어느 분야에서 일할지 정합니다.',
+    forkBody: '소방교가 되었습니다. 일할 분야를 정합니다.',
     forkGo: '이 길로 갑니다',
     endHead: '소방관 생활을 마쳤습니다',
     newGame: '새 게임', restYears: '쉬어 간 해', sickCount: '쉬어 간 횟수',
@@ -152,25 +152,25 @@
       good: { hp: -6, cit: 1.5, skill: 2.0 }, quick: { hp: -2, risk: { p: 0.18, eval: -5, spawn: 'paper', news: '짧게 마친 구급 출동에 보호자 민원이 들어왔습니다. 경위서를 씁니다.' } },
       miss: { hp: -9, cit: -7, eval: -5 }, titles: ['결마루아파트 구급'] },
     minor: { name: '비응급·취객 구급', icon: 'moon',
-      good: { hp: -5, cit: 1, skill: 1.0 }, quick: { hp: -1, risk: { p: 0.22, hp: -4, team: -2, news: '짧게 돌아서려다 실랑이가 길어졌습니다. 팀원이 대신 나섰습니다.' } },
+      good: { hp: -5, cit: 1, skill: 1.0 }, quick: { hp: -1.6, risk: { p: 0.22, hp: -4, team: -2, news: '짧게 돌아서려다 실랑이가 길어졌습니다. 팀원이 대신 나섰습니다.' } },
       miss: { hp: -6, cit: -4 }, titles: ['시장 입구 취객 신고'] },
     rescue: { name: '구조 출동', icon: 'bolt',
       good: { hp: -6, cit: 1.5, skill: 2.2 }, quick: { hp: -2, risk: { p: 0.2, eval: -4, news: '현장 정리가 덜 되어 다시 나가 확인했습니다.' } },
       miss: { hp: -8, cit: -6, eval: -4 }, titles: ['승강기 멈춤'] },
     bee: { name: '생활안전', icon: 'sun',
-      good: { hp: -4, cit: 1.5, skill: 0.6 }, quick: { hp: -1, risk: { p: 0.3, cit: -3, spawn: 'bee', news: '같은 집에서 벌집 신고가 다시 왔습니다.' } },
+      good: { hp: -4, cit: 1.5, skill: 0.6 }, quick: { hp: -1.6, risk: { p: 0.3, cit: -3, spawn: 'bee', news: '같은 집에서 벌집 신고가 다시 왔습니다.' } },
       miss: { hp: -5, cit: -4 }, titles: ['처마 밑 벌집'] },
     fire: { name: '화재 출동', icon: 'bolt',
       good: { hp: -8, skill: 2.5, eval: 1 }, quick: { hp: -3, risk: { p: 0.2, eval: -7, cit: -2, news: '잔불 정리를 짧게 한 현장에서 연기가 다시 났습니다. 재출동했습니다.' } },
       miss: { hp: -9, eval: -7, cit: -6 }, titles: ['상가 쓰레기 화재'] },
     gear: { name: '장비 점검', icon: 'flag',
-      good: { hp: -4, ready: 5, skill: 0.4 }, quick: { hp: -0.5, ready: 1, risk: { p: 0.25, ready: -5, eval: -2, news: '점검표에 빈칸이 있던 호흡기가 충전이 덜 되어 있었습니다.' } },
+      good: { hp: -4, ready: 5, skill: 0.4 }, quick: { hp: -1.5, ready: 1, risk: { p: 0.25, ready: -5, eval: -2, news: '점검표에 빈칸이 있던 호흡기가 충전이 덜 되어 있었습니다.' } },
       miss: { hp: -5, ready: -4, eval: -3 }, titles: ['공기호흡기 점검'] },
     drill: { name: '훈련', icon: 'run',
       good: { hp: -5, ready: 6, skill: 1.2, drl: 1 }, quick: { hp: -1, ready: 1, risk: { p: 0.3, eval: -2, news: '훈련 시간이 이수 기준에 모자랐습니다.' } },
       miss: { hp: -5, eval: -3 }, titles: ['방수 훈련'] },
     paper: { name: '보고·구급 일지', icon: 'note',
-      good: { hp: -3, eval: 1, skill: 0.4 }, quick: { hp: -0.5, risk: { p: 0.25, eval: -4, spawn: 'paper', news: '짧게 쓴 일지가 내용이 모자라 돌아왔습니다.' } },
+      good: { hp: -3, eval: 1, skill: 0.4 }, quick: { hp: -1.6, risk: { p: 0.25, eval: -4, spawn: 'paper', news: '짧게 쓴 일지가 내용이 모자라 돌아왔습니다.' } },
       miss: { hp: -5, eval: -5 }, titles: ['구급 일지'] },
     safety: { name: '안전교육·점검', icon: 'doc',
       good: { hp: -3, cit: 2, skill: 0.5 }, quick: { hp: -1, risk: { p: 0.25, eval: -4, news: '점검 지적 사항 하나를 적지 않아 다시 나갔습니다.' } },
@@ -346,9 +346,9 @@
 
   /* ---------- 비번 쓰는 법(2년차부터), 승진 방식(4년차부터) ---------- */
   D.OFFS = [
-    { id: 'rest', name: '비번은 쉰다', warn: '비번 주 5번에 회복 +4, 준비는 그대로 줄어듦', shiftRegen: { off: 0.8 } },
-    { id: 'drill', name: '비번 훈련 모임', warn: '준비 10주에 +3, 팀 신뢰 20주에 +1, 비번 주 5번에 회복 −4', shiftRegen: { off: -0.8 }, gainMod: { ready: 0.3, team: 0.05 } },
-    { id: 'half', name: '반은 쉬고 반은 훈련', warn: '준비 8주에 +1, 비번 주 10번에 회복 −3', shiftRegen: { off: -0.3 }, gainMod: { ready: 0.13 } }
+    { id: 'rest', name: '비번은 쉰다', warn: '비번 주 5번에 체력 +4, 준비는 그대로 줄어듦', shiftRegen: { off: 0.8 } },
+    { id: 'drill', name: '비번 훈련 모임', warn: '준비 10주에 +3, 팀 신뢰 20주에 +1, 비번 주 5번에 체력 −4', shiftRegen: { off: -0.8 }, gainMod: { ready: 0.3, team: 0.05 } },
+    { id: 'half', name: '반은 쉬고 반은 훈련', warn: '준비 8주에 +1, 비번 주 10번에 체력 −3', shiftRegen: { off: -0.3 }, gainMod: { ready: 0.13 } }
   ];
   D.PROMOS = [
     { id: 'review', name: '근속·심사 기다림', warn: '평정 72를 넘으면 심사로 일찍 오를 수 있고, 아니면 근속 연한대로' },
@@ -360,7 +360,7 @@
     { id: 'off_rest', when: { off: 'rest', week: 18 }, p: 0.6, text: '훈련 모임에 몇 번 빠지자 장비 순서가 손에 덜 익었습니다.', fx: { ready: -4 }, okText: '쉬는 날에도 점검표는 한 번씩 넘겨 보았습니다.' },
     { id: 'off_drill', when: { off: 'drill', week: 20 }, p: 0.6, text: '비번 훈련이 이어져 무릎이 시큰거렸습니다.', fx: { hp: -5 }, okText: '훈련 뒤 스트레칭을 빼먹지 않았습니다.' },
     { id: 'off_drill2', when: { off: 'drill', week: 36 }, text: '훈련 모임에서 맞춘 순서 덕에 장비 착용 시간이 줄었습니다.', fx: { ready: 3, team: 1 } },
-    { id: 'off_half', when: { off: 'half', week: 28 }, p: 0.5, text: '훈련 날과 가족 약속이 겹쳐 둘 다 늦었습니다.', fx: { hp: -2, team: -1 }, okText: '훈련 날은 미리 달력에 적어 두었습니다.' },
+    { id: 'off_half', when: { off: 'half', week: 28 }, p: 0.5, text: '훈련 날과 개인 약속이 겹쳐 둘 다 늦었습니다.', fx: { hp: -2, team: -1 }, okText: '훈련 날은 미리 달력에 적어 두었습니다.' },
     { id: 'ex_night', when: { promo: 'exam', week: 26 }, p: 0.6, text: '시험 공부와 당번이 겹쳐 팀 훈련에 두 번 빠졌습니다.', fx: { team: -3, ready: -2 }, okText: '팀원들이 시험 기간 당번을 바꿔 주었습니다.' },
     { id: 'rv_eval', when: { promo: 'review', week: 22 }, p: 0.5, text: '심사 철이 다가오자 팀장이 올해 출동 기록을 챙기라고 합니다.', fx: { hp: -2 }, spawn: ['paper'], okText: '올해 기록을 미리 정리해 두었습니다.' }
   ];
@@ -418,6 +418,8 @@
     y_bEdu: { gain: { cit: 0.1 }, rate: { safety: 1.2 } },
     y_bGear: {},
     y_quotaEasy: { rate: { safety: 1.15 } },
+    y_wordWhy: { rate: { paper: 1.15 } },
+    oldLink: { rate: { minor: 0.92 } },
     seoMind: { regen: 0.1 },
     jinHabit: { gainMul: { skill: 1.06 } },
     hpCap: {}
@@ -427,8 +429,8 @@
      kind: res | probation(훈련 이수 n + 징계 0 + 평정 40) | lv | path6(길마다) | bigYr(올해 잘 마친 큰 출동) */
   D.GOALS = {
     y1: { text: '정규 임용: 훈련 이수 3건(평정 양 이상)', kind: 'probation', target: 3 },
-    y2: { text: '준비 60', kind: 'res', id: 'ready', target: 60 },
-    y4: { text: '숙련 3단계', kind: 'lv', target: 3 },
+    y2: { text: '준비 78', kind: 'res', id: 'ready', target: 78 },
+    y4: { text: '시민 신뢰 82', kind: 'res', id: 'cit', target: 82 },
     y6: { text: '길마다', kind: 'path6', target: 1,
       fire: { text: '준비 72', kind: 'res', id: 'ready', target: 72 }, rescue: { text: '올해 구조 출동 10건 제대로', kind: 'yrTask', task: 'rescue', target: 10 },
       ems: { text: '올해 구급 출동 16건 제대로', kind: 'yrTask', task: 'ems', target: 16 }, admin: { text: '올해 안전교육·점검 12건 제대로', kind: 'yrTask', task: 'safety', target: 12 } },
@@ -436,7 +438,7 @@
     y12: { text: '큰 출동 2번 잘 마침', kind: 'bigYr', target: 2 },
     y16: { text: '준비 70', kind: 'res', id: 'ready', target: 70 },
     y20: { text: '평정 63', kind: 'res', id: 'eval', target: 63 },
-    y24: { text: '시민 신뢰 75', kind: 'res', id: 'cit', target: 75 }
+    y24: { text: '시민 신뢰 78', kind: 'res', id: 'cit', target: 78 }
   };
 
   /* ---------- 딜레마 ---------- */
@@ -450,9 +452,9 @@
       title: '방화복 입는 시간',
       text: '출동 벨이 울렸습니다. 방화복을 입는 데 다른 대원보다 한참 걸립니다. 펌프차는 이미 시동을 걸었습니다.',
       choices: [
-        { label: '대충 걸치고 뛰어 탄다', fx: { eval: 1 }, out: [{ p: 0.3, fx: { ready: -4, team: -2 }, news: '현장에서 장갑 한 짝이 없다는 걸 알았습니다.' }, { p: 0.7, fx: { skill: 1 } }], lean: 'field' },
+        { label: '덜 입은 채로 뛰어 탄다', fx: {}, out: [{ p: 0.4, fx: { ready: -4, team: -2, eval: -2 }, news: '현장에서 장갑 한 짝이 없다는 걸 알았습니다. 팀장에게 주의를 받았습니다.' }, { p: 0.6, fx: {} }], lean: 'field' },
         { label: '순서대로 다 입고 탄다', fx: { ready: 3, eval: -1 }, flag: 'alarmOrder', lean: 'prep' },
-        { label: '선임에게 순서를 묻는다', fx: { team: 2, hp: -2 }, flag: 'alarmAsk', note: '서 소방장이 기억해 둠', lean: 'team' }
+        { label: '퇴근 뒤 선임에게 입는 순서를 배운다', fx: { team: 2, hp: -2, eval: -1 }, flag: 'alarmAsk', note: '서 소방장이 순서표를 만들어 줌', lean: 'team' }
       ] },
     { id: 'f_drunk', year: 1, week: 12, tag: '비응급',
       title: '병원에 안 간다는 분',
@@ -468,7 +470,7 @@
       text: '선임 서 소방장이 이번 주 장비 점검표는 미리 다 체크해 두자고 합니다. 어제 출동으로 점검을 하나도 못 했습니다.',
       choices: [
         { label: '선임 말대로 체크한다', fx: { team: 3, hp: 1 }, cover: { what: '장비 점검표를 미리 채운', p: 0.3, eval: -8 }, lean: 'team' },
-        { label: '밤을 새워 하나씩 점검한다', fx: { ready: 4, hp: -6, team: -2 }, honest: true, flag: 'hoseCheck', lean: 'prep' },
+        { label: '밤을 새워 하나씩 점검한다', fx: { ready: 4, hp: -6, team: -2 }, honest: 'own', flag: 'hoseCheck', note: '내년 센터 점검표 순서로 쓰임', lean: 'prep' },
         { label: '못 한 칸은 비우고 사유를 적는다', fx: { eval: 1, ready: -2, team: -1 }, honest: true, lean: 'rule' },
         { label: '같이 점검하자고 부탁한다', fx: { hp: -3, skill: 2, team: 1 }, out: [{ p: 0.6, fx: { ready: 2 }, flag: 'hoseTogether', news: '서 소방장이 투덜대면서도 호흡기 점검을 같이 했습니다.' }, { p: 0.4, fx: { team: -2 }, news: '서 소방장은 그럴 시간이 없다며 먼저 퇴근했습니다.' }], lean: 'team' }
       ] },
@@ -485,7 +487,7 @@
       title: '가족이 원하는 병원',
       text: '심정지 의심 환자를 싣고 출발하려는데 가족이 멀리 있는 큰 병원으로 가 달라고 합니다. 가까운 응급실은 5분 거리입니다.',
       choices: [
-        { label: '가까운 응급실로 간다', fx: { eval: 2, cit: -2 }, honest: true, lean: 'rule' },
+        { label: '가까운 응급실로 간다', fx: { eval: 1, cit: -2 }, honest: 'own', out: [{ p: 0.3, fx: { cit: -2 }, news: '가족이 왜 큰 병원에 가지 않았느냐고 센터에 전화했습니다.' }, { p: 0.7, fx: {} }], lean: 'rule' },
         { label: '가족이 원하는 병원으로 간다', fx: { cit: 3 }, out: [{ p: 0.3, fx: { eval: -6, heavy: 1 }, news: '도착이 늦어진 일을 두고 경위서를 썼습니다.' }, { p: 0.7, fx: {} }], lean: 'field' },
         { label: '의료지도 의사에게 묻는다', fx: { hp: -2, skill: 2, eval: 1 }, note: '출발이 1분 늦음', flag: 'cprGuide', lean: 'prep' }
       ] },
@@ -493,7 +495,7 @@
       title: '구급차 안에서',
       text: '이송 중인 환자가 술에 취해 나를 밀쳤습니다. 다친 곳은 없습니다. 같이 탄 선임이 어떻게 할지 묻습니다.',
       choices: [
-        { label: '폭행 피해로 신고한다', fx: { team: 3, hp: -5 }, spawn: ['paper'], honest: true, flag: 'hitReport', lean: 'rule' },
+        { label: '폭행 피해로 신고한다', fx: { team: 3, hp: -5 }, spawn: ['paper'], honest: 'own', flag: 'hitReport', note: '서류 일 하나 · 2년 뒤 팀원들도 망설이지 않고 신고함', lean: 'rule' },
         { label: '그냥 넘어간다', fx: { cit: 1 }, out: [{ p: 0.4, delay: 6, fx: { hp: -4, team: -3 }, news: '같은 분이 다른 구급대원에게도 같은 일을 했습니다.' }, { p: 0.6, fx: {} }], lean: 'field' },
         { label: '일지에 적고 병원에 알린다', fx: { eval: 1, hp: -1 }, out: [{ p: 0.25, delay: 6, fx: { team: -2 }, news: '같은 분이 다시 구급차를 불렀습니다.' }, { p: 0.75, fx: {} }], lean: 'team' }
       ] },
@@ -501,10 +503,10 @@
       title: '잠이 안 온다는 동기',
       text: '동기 문 소방사가 비번 날 연락해 왔습니다. 지난달 큰 출동 뒤로 잠을 잘 못 자고 그만둘까 생각한다고 합니다.',
       choices: [
-        { label: '남으라고 붙잡는다', fx: { team: 2, hp: -2 }, out: [{ p: 0.5, fx: { team: 2 }, flag: 'munStay', news: '문 소방사가 한 해만 더 해 보겠다고 했습니다.' }, { p: 0.5, fx: { team: -1 }, flag: 'munQuit', news: '문 소방사는 결국 사직서를 냈습니다.' }], lean: 'team' },
-        { label: '사직 준비를 돕는다', fx: { hp: -3 }, flag: 'munQuit', note: '문 소방사 사직 · 다음 해 팀 인원 −1', lean: 'self' },
-        { label: '마음건강센터 상담을 권한다', fx: { hp: -1 }, out: [{ p: 0.7, fx: { team: 3 }, flag: 'munStay', news: '문 소방사가 상담을 몇 번 받고 남기로 했습니다.' }, { p: 0.3, fx: {}, flag: 'munQuit', news: '문 소방사는 상담을 거절하고 사직서를 냈습니다.' }], lean: 'rule' },
-        { label: '팀장에게 근무 조정을 부탁한다', fx: { team: -1, eval: 1 }, out: [{ p: 0.6, fx: { team: 2 }, flag: 'munStay', news: '문 소방사의 당번이 한 달 줄었고, 그 뒤 남기로 했습니다.' }, { p: 0.4, fx: { team: -2 }, flag: 'munQuit', news: '문 소방사는 팀장에게 말한 걸 서운해하며 그만두었습니다.' }], lean: 'prep' }
+        { label: '남으라고 붙잡는다', fx: { team: 2, hp: -2 }, note: '50%는 문 소방사가 사직', out: [{ p: 0.5, fx: { team: 2 }, flag: 'munStay', news: '문 소방사가 한 해만 더 해 보겠다고 했습니다.' }, { p: 0.5, fx: { team: -1 }, flag: 'munQuit', news: '문 소방사는 결국 사직서를 냈습니다.' }], lean: 'team' },
+        { label: '사직 준비를 돕는다', fx: { hp: -3, team: 1 }, flag: 'munQuit', note: '문 소방사 사직 · 다음 해 팀 인원 −1 · 문과 연락은 이어짐', lean: 'self' },
+        { label: '소방서 마음건강 담당에 연결한다', fx: { hp: -1, eval: 2 }, note: '30%는 문 소방사가 사직', out: [{ p: 0.7, fx: { team: 1 }, flag: 'munStay', news: '문 소방사가 상담을 몇 번 받고 남기로 했습니다.' }, { p: 0.3, fx: {}, flag: 'munQuit', news: '문 소방사는 상담을 거절하고 사직서를 냈습니다.' }], lean: 'rule' },
+        { label: '팀장에게 근무 조정을 부탁한다', fx: { team: -1, eval: 1 }, note: '40%는 문 소방사가 사직', out: [{ p: 0.6, fx: { team: 2 }, flag: 'munStay', news: '문 소방사의 당번이 한 달 줄었고, 그 뒤 남기로 했습니다.' }, { p: 0.4, fx: { team: -2 }, flag: 'munQuit', news: '문 소방사는 팀장에게 말한 걸 서운해하며 그만두었습니다.' }], lean: 'prep' }
       ] },
 
     /* ===== 소방교(4~6년차): 내 분야와 준비 ===== */
@@ -528,9 +530,9 @@
       title: '일주일에 세 번',
       text: '혼자 사는 어르신이 일주일에 세 번 구급차를 부릅니다. 가 보면 대개 큰 이상은 없고 이야기할 사람을 찾으십니다.',
       choices: [
-        { label: '이번에도 이송한다', fx: { hp: -4, cit: 2 }, wait: 1, lean: 'field' },
-        { label: '전화로 상태를 묻고 안내한다', fx: { hp: 1 }, out: [{ p: 0.1, fx: { eval: -10, heavy: 1 }, news: '그날은 정말 몸이 안 좋으셨습니다. 늦게 도착했습니다.' }, { p: 0.9, fx: {} }], lean: 'self' },
-        { label: '구청 복지 담당에 연계한다', fx: { hp: -4 }, honest: true, out: [{ p: 0.65, fx: { cit: 4 }, flag: 'oldLink', news: '돌봄 서비스가 연결되자 밤 신고가 줄었습니다.' }, { p: 0.35, fx: { team: -1 }, news: '구청에서 아직 대상이 아니라는 답이 왔습니다.' }], lean: 'rule' },
+        { label: '이번에도 이송한다', fx: { hp: -4, cit: 4, skill: 1 }, wait: 1, lean: 'field' },
+        { label: '전화로 상태를 묻고 안내한다', fx: { hp: 1 }, out: [{ p: 0.1, fx: { eval: -10, heavy: 1 }, news: '그날은 정말 몸이 안 좋으셨습니다. 다시 신고가 와서 출동했지만 늦었습니다.' }, { p: 0.9, fx: {} }], lean: 'self' },
+        { label: '구청 복지 담당에 연계한다', fx: { hp: -4 }, honest: 'own', note: '연결되면 비응급 신고가 계속 8% 줄어듦', out: [{ p: 0.65, fx: { cit: 4 }, flag: 'oldLink', news: '돌봄 서비스가 연결되자 밤 신고가 줄었습니다.' }, { p: 0.35, fx: { team: -1 }, news: '구청에서 아직 대상이 아니라는 답이 왔습니다.' }], lean: 'rule' },
         { label: '의용소방대에 안부 방문을 부탁한다', fx: { team: 1, hp: -1 }, out: [{ p: 0.5, fx: { cit: 3 }, flag: 'oldKang', news: '강 대장이 일주일에 두 번 들르기로 했습니다.' }, { p: 0.5, fx: { cit: -1 }, news: '의용소방대도 사람이 모자라 한 달만 들렀습니다.' }], lean: 'team' }
       ] },
     { id: 'f_swap', year: 4, week: 30, tag: '승진시험', cond: function (S) { return S.assign && S.assign.promo === 'exam'; },
@@ -547,7 +549,7 @@
       choices: [
         { label: '육아휴직을 낸다', fx: { hp: 20, team: -5 }, flag: 'parental', note: '다음 승진 한 해 늦어짐', lean: 'self' },
         { label: '휴직을 미룬다', fx: { team: 3 }, flag: 'y_delayBaby', note: '올해 회복 4주에 −1', lean: 'team' },
-        { label: '일근 부서로 옮겨 달라고 한다', fx: { hp: 6, ready: -6 }, out: [{ p: 0.4, fx: {}, flag: 'y_dayWork', news: '한 해 동안 소방서 행정 지원으로 일근을 합니다.' }, { p: 0.6, fx: { team: -2 }, news: '일근 자리가 나지 않았습니다.' }], lean: 'prep' }
+        { label: '일근 부서로 옮겨 달라고 한다', fx: {}, out: [{ p: 0.4, fx: { hp: 8, ready: -6 }, flag: 'y_dayWork', news: '한 해 동안 소방서 행정 지원으로 일근을 합니다.' }, { p: 0.6, fx: { team: -2 }, news: '일근 자리가 나지 않았습니다. 옮겨 달라고 한 일이 팀에 알려졌습니다.' }], lean: 'prep' }
       ] },
 
     { id: 'f_quota', year: 6, week: 8, tag: '불시 점검',
@@ -556,7 +558,7 @@
       choices: [
         { label: '쉬운 곳으로 건수를 채운다', fx: { eval: 4, cit: -3 }, flag: 'quotaEasy', lean: 'self' },
         { label: '오래된 상가 위주로 돈다', fx: { cit: 4, eval: -3, hp: -3 }, flag: 'quotaHard', lean: 'field' },
-        { label: '위험 순위표를 만들어 올린다', fx: { hp: -4, eval: 1 }, honest: true, out: [{ p: 0.5, fx: { eval: 2 }, flag: 'quotaList', news: '순위표가 소방서 점검 계획에 그대로 쓰였습니다.' }, { p: 0.5, fx: {}, news: '순위표는 다음 해에 보자는 답이 왔습니다.' }], lean: 'rule' }
+        { label: '위험 순위표를 만들어 올린다', fx: { hp: -4, eval: 1 }, honest: 'own', note: '50%면 3년 뒤 점검 계획에 다시 쓰임', out: [{ p: 0.5, fx: { eval: 2 }, flag: 'quotaList', news: '순위표가 소방서 점검 계획에 그대로 쓰였습니다.' }, { p: 0.5, fx: {}, news: '순위표는 다음 해에 보자는 답이 왔습니다.' }], lean: 'rule' }
       ] },
 
     /* ===== 소방장(9~12년차): 후배의 몸과 판단 ===== */
@@ -565,18 +567,18 @@
       text: '신임 진 소방사가 쓴 구급 일지에 처치 시각 칸이 비어 있습니다. 내일이 일지 제출일입니다.',
       choices: [
         { label: '조용히 내가 채워 준다', fx: { team: 3 }, cover: { what: '후배 일지를 대신 채운', p: 0.3, eval: -8 }, flag: 'jinCovered', lean: 'team' },
-        { label: '팀장에게 그대로 보고한다', fx: { eval: 2, team: -3 }, honest: true, flag: 'jinReported', lean: 'rule' },
+        { label: '팀장에게 그대로 보고한다', fx: { eval: 2, team: -3 }, honest: 'own', flag: 'jinReported', note: '진 소방사와 한동안 서먹함 · 3년 뒤 진이 다시 이야기를 꺼냄', lean: 'rule' },
         { label: '진이 다시 쓰게 하고 같이 본다', fx: { hp: -4, skill: 1 }, flag: 'jinTaught', lean: 'prep' }
       ] },
     { id: 'f_quiet', year: 9, week: 30, tag: '동료',
       title: '말이 줄어든 동료',
       text: '같은 팀 한 소방교가 요즘 말이 거의 없습니다. 지난주에는 출동 벨에 두 번 늦게 나왔습니다.',
-      alt: [{ when: FL('munStay'), text: '같은 팀 문 소방장이 요즘 말이 거의 없습니다. 지난주에는 출동 벨에 두 번 늦게 나왔습니다. 2년차 때 그만둘까 하던 그 동기입니다.' }],
+      alt: [{ when: FL('munStay'), text: '옆 팀 문 소방장이 요즘 말이 거의 없습니다. 지난주에는 출동 벨에 두 번 늦게 나왔습니다. 2년차 때 그만둘까 하던 그 동기입니다.' }],
       choices: [
-        { label: '상담을 권한다', fx: { hp: -2 }, out: [{ p: 0.7, fx: { team: 3 }, flag: 'quietTalk', news: '상담을 몇 번 받고 다시 웃는 날이 늘었습니다.' }, { p: 0.3, fx: { team: -1 }, news: '괜찮다며 상담을 거절했습니다.' }], lean: 'rule' },
+        { label: '상담을 권한다', fx: { hp: -2 }, note: '70%면 3년 뒤 그 동료가 동료상담 모임을 맡음', out: [{ p: 0.7, fx: { team: 3 }, flag: 'quietTalk', news: '상담을 몇 번 받고 다시 웃는 날이 늘었습니다.' }, { p: 0.3, fx: { team: -1 }, news: '괜찮다며 상담을 거절했습니다.' }], lean: 'rule' },
         { label: '팀장에게 알려 근무를 조정한다', fx: { eval: 1 }, out: [{ p: 0.6, fx: { team: 1 }, news: '한 달 동안 당번이 줄었습니다.' }, { p: 0.4, fx: { team: -3 }, news: '팀장에게 말한 걸 알고 서운해했습니다.' }], lean: 'team' },
         { label: '내 당번 하나를 대신 서 준다', fx: { hp: -6, team: 3 }, lean: 'field' },
-        { label: '조금 더 지켜본다', fx: { hp: 1 }, out: [{ p: 0.5, delay: 6, fx: { team: -3 }, flag: 'y_quietLeave', news: '그 동료가 몇 주 뒤 휴직했습니다. 남은 사람이 당번을 나눠 섭니다.' }, { p: 0.5, fx: {} }], lean: 'self' }
+        { label: '조금 더 지켜본다', fx: { hp: 1, team: -2 }, out: [{ p: 0.5, delay: 6, fx: { team: -3 }, flag: 'y_quietLeave', news: '그 동료가 몇 주 뒤 휴직했습니다. 남은 사람이 당번을 나눠 섭니다.' }, { p: 0.5, fx: {} }], lean: 'self' }
       ] },
     { id: 'f_exam9', year: 9, week: 20, tag: '승진시험', cond: function (S) { return S.assign && S.assign.promo === 'exam'; },
       title: '시험과 후배',
@@ -584,7 +586,7 @@
       choices: [
         { label: '시험 공부를 지킨다', fx: { study: 6, team: -2 }, lean: 'self' },
         { label: '비번마다 봐 준다', fx: { team: 3, ready: 3, hp: -3 }, note: '시험 합격 확률 −10%p', flag: 'y_swapped', lean: 'prep' },
-        { label: '다른 선임에게 부탁해 준다', fx: { team: 1 }, out: [{ p: 0.6, fx: { ready: 2 }, news: '옆 팀 선임이 연습을 맡아 주었습니다.' }, { p: 0.4, fx: { team: -2 }, news: '옆 팀 선임도 바빠 연습이 미뤄졌습니다.' }], lean: 'team' }
+        { label: '장비 단원을 진과 같이 공부한다', fx: { study: 3, skill: 2, team: 1, hp: -2 }, note: '시험 공부는 절반만 됨', lean: 'team' }
       ] },
 
     { id: 'f_move', year: 12, week: 10, tag: '전보',
@@ -597,10 +599,10 @@
         { label: '후배 진에게 기회를 넘긴다', fx: { team: 4 }, out: [{ p: 0.5, fx: { team: 2 }, flag: 'jinMoved', news: '진 소방교가 그 자리로 옮겼습니다. 가끔 전화로 그곳 사정을 알려 줍니다.' }, { p: 0.5, fx: { eval: -1 }, news: '인사 담당이 본인 신청만 받는다고 했습니다.' }], lean: 'team' }
       ] },
     { id: 'f_union', year: 12, week: 28, tag: '수당',
-      title: '휴일수당 소송',
-      text: '직장 동료들이 휴일 초과근무 수당 소송에 이름을 모으고 있습니다. 선임인 내가 이름을 올리면 후배들이 따라온다고 합니다.',
+      title: '수당 청구 서명',
+      text: '동료들이 밀린 휴일 근무 수당을 함께 청구하자며 서명을 모읍니다. 선임인 내가 이름을 올리면 후배들도 따라온다고 합니다.',
       choices: [
-        { label: '이름을 올린다', fx: { team: 4, hp: -2 }, flag: 'unionIn', lean: 'team' },
+        { label: '이름을 올린다', fx: { team: 4, hp: -2, eval: -2 }, flag: 'unionIn', lean: 'team' },
         { label: '올리지 않는다', fx: { eval: 1, team: -3 }, lean: 'self' },
         { label: '설명 모임을 열자고 한다', fx: { hp: -4, team: 1, eval: 1 }, flag: 'unionTalk', lean: 'rule' }
       ] },
@@ -610,8 +612,8 @@
       title: '새 교대 시범',
       text: '우리 팀에 다른 교대 방식을 시범으로 해 보자는 제안이 왔습니다. 쉬는 날은 늘지만 한 조 인원이 줄어듭니다.',
       choices: [
-        { label: '시범에 참여한다', fx: { hp: 3 }, flag: 'y_newShift', note: '휴무 회복 + · 출동 10% 늘어남', lean: 'self' },
-        { label: '지금 방식을 지킨다', fx: { team: 2, eval: -1 }, lean: 'prep' },
+        { label: '시범에 참여한다', fx: { hp: 3, ready: -5 }, flag: 'y_newShift', note: '올해 휴무 주 5번에 체력 +6 · 출동 10% 늘어남 · 한 조 인원이 줄어 훈련이 빠짐', lean: 'self' },
+        { label: '지금 방식을 지킨다', fx: { team: 1, ready: 3, eval: -1 }, lean: 'prep' },
         { label: '팀원 의견을 모아 올린다', fx: { hp: -4 }, out: [{ p: 0.5, fx: { team: 4 }, flag: 'shiftVote', news: '팀원 의견대로 시범 시기를 가을로 미뤘습니다.' }, { p: 0.5, fx: { eval: -2 }, news: '의견은 받았지만 시범은 그대로 시작했습니다.' }], lean: 'team' }
       ] },
     { id: 'f_wording', year: 16, week: 28, tag: '결재',
@@ -620,7 +622,7 @@
       choices: [
         { label: '그대로 결재한다', fx: { team: -3, eval: 1 }, honest: true, lean: 'rule' },
         { label: '그 줄을 뺀다', fx: { team: 3 }, cover: { what: '보고서의 도착 시각을 뺀', p: 0.35, eval: -8 }, lean: 'team' },
-        { label: '늦은 까닭을 같이 적게 한다', fx: { hp: -3, eval: -1, team: 1 }, honest: true, lean: 'prep' },
+        { label: '늦은 까닭을 같이 적게 한다', fx: { hp: -3, eval: -1, team: 2 }, honest: 'own', flag: 'y_wordWhy', note: '올해 보고서 일 15% 늘어남', lean: 'prep' },
         { label: '센터장에게 인력 문제로 보고한다', fx: { eval: -2, hp: -2 }, out: [{ p: 0.4, fx: { team: 3, ready: 3 }, flag: 'reportUp', news: '겹친 출동 기록이 소방서 인력 회의 자료로 올라갔습니다.' }, { p: 0.6, fx: { team: -1 }, news: '센터장은 보고서만 고쳐 다시 올리라고 했습니다.' }], lean: 'field' }
       ] },
     { id: 'f_grade', year: 20, week: 10, tag: '근무성적',
@@ -635,10 +637,10 @@
       title: '비번 훈련을 줄여 주세요',
       text: '팀원들이 비번 날 훈련이 너무 많다며 줄여 달라고 합니다. 올가을 합동 평가가 있습니다.',
       choices: [
-        { label: '비번 훈련을 줄인다', fx: { team: 4, ready: -6 }, flag: 'y_drillCut', lean: 'team' },
+        { label: '비번 훈련을 줄인다', fx: { team: 4, ready: -6, eval: -3 }, flag: 'y_drillCut', note: '가을 합동 평가가 걱정됨', lean: 'team' },
         { label: '그대로 간다', fx: { ready: 5, team: -4 }, lean: 'prep' },
         { label: '당번 시간 안으로 옮긴다', fx: { hp: -3, eval: -2, ready: 2 }, flag: 'drillMove', lean: 'rule' },
-        { label: '소방서에 훈련 인원 지원을 청한다', fx: { eval: -1 }, out: [{ p: 0.4, fx: { team: 3, ready: 3 }, news: '소방서 교육 담당이 두 번 와서 훈련을 맡았습니다.' }, { p: 0.6, fx: { team: -2 }, news: '지원은 다음 해에나 된다는 답이 왔습니다.' }], lean: 'field' }
+        { label: '소방서에 훈련 인원 지원을 청한다', fx: { eval: -1 }, out: [{ p: 0.4, fx: { team: 3, ready: 3, skill: 4 }, news: '소방서 교육 담당이 두 번 와서 새 진입 기법을 가르쳤습니다.' }, { p: 0.6, fx: { team: -2 }, news: '지원은 다음 해에나 된다는 답이 왔습니다.' }], lean: 'field' }
       ] },
 
     /* ===== 소방경 센터장(24년차): 센터 전체와 바깥 ===== */
@@ -647,16 +649,16 @@
       text: '올해 센터 예산의 큰 몫을 어디에 쓸지 정합니다. 낡은 장비 교체, 대원 휴게실, 동네 안전교육 차량 셋 가운데 하나만 됩니다.',
       choices: [
         { label: '장비를 바꾼다', fx: { ready: 10, team: -2 }, flag: 'y_bGear', lean: 'prep' },
-        { label: '휴게실을 고친다', fx: { team: 5, hp: 4 }, flag: 'y_bRest', lean: 'team' },
+        { label: '휴게실을 고친다', fx: { team: 5, hp: 4, cit: -3 }, flag: 'y_bRest', note: '동네 안전교육은 한 해 미뤄짐', lean: 'team' },
         { label: '안전교육 차량을 들인다', fx: { cit: 5, ready: -2 }, flag: 'y_bEdu', lean: 'field' }
       ] },
     { id: 'f_media', year: 24, week: 22, tag: '설명',
       title: '늦었다는 기사',
       text: '출동이 겹친 날 우리 센터 구급차가 늦게 도착했다는 지역 기사가 났습니다. 소방서에서 설명 자료를 달라고 합니다.',
       choices: [
-        { label: '인력 사정을 그대로 설명한다', fx: { cit: 4, eval: -4 }, honest: true, lean: 'rule' },
+        { label: '인력 사정을 그대로 설명한다', fx: { cit: 4, eval: -4 }, honest: 'own', out: [{ p: 0.5, delay: 10, fx: { team: 3, ready: 2 }, news: '설명 자료가 인력 논의에 쓰여 구급대에 한 명이 늘었습니다.' }, { p: 0.5, fx: {} }], lean: 'rule' },
         { label: '담당 팀 실수로 정리한다', fx: { eval: 2, team: -8 }, lean: 'self' },
-        { label: '개선안만 내부에 올린다', fx: { hp: -4, cit: -1 }, lean: 'prep' },
+        { label: '개선안만 내부에 올린다', fx: { hp: -4, cit: -1, ready: 3 }, note: '출동 겹침 대비 순번표가 생김', lean: 'prep' },
         { label: '보호자를 직접 찾아가 설명한다', fx: { hp: -5, cit: 3, eval: -1 }, lean: 'field' }
       ] },
     { id: 'f_last', year: 24, week: 40, tag: '진로',
@@ -665,7 +667,7 @@
       choices: [
         { label: '정년까지 센터에 남는다', fx: { team: 2, hp: -2 }, lean: 'team' },
         { label: '교육 부서로 옮겨 신임을 가르친다', fx: { skill: 2, cit: -2, eval: 1 }, lean: 'prep' },
-        { label: '그만두고 다른 일을 시작한다', fx: { team: -2 }, end: 'quit', lean: 'self', when: function (S) { return !!S.flags.jobLook || (S.selfRate || 0) >= 0.4; } }
+        { label: '그만두고 다른 일을 시작한다', fx: { team: -2 }, end: 'quit', note: '올해 끝에 판이 끝남: 사직 · 정년까지의 몇 해를 내려놓음', lean: 'self', when: function (S) { return !!S.flags.jobLook || (S.selfRate || 0) >= 0.4; } }
       ] },
 
     /* ===== 조건이 맞을 때만 오는 딜레마 ===== */
@@ -699,25 +701,26 @@
       title: '다시 온 제안',
       text: '10년 전 이력서를 보냈던 회사에서 다시 연락이 왔습니다. 안전관리 팀장 자리입니다.',
       choices: [
-        { label: '그만두고 옮긴다', fx: { team: -2 }, end: 'quit', lean: 'self' },
         { label: '팀장 일을 마저 한다', fx: { team: 3, hp: -2 }, lean: 'team' },
-        { label: '정년 뒤에 가겠다고 답한다', fx: { eval: 1 }, lean: 'prep' }
+        { label: '정년 뒤에 가겠다고 답한다', fx: { eval: 1, ready: -2 }, lean: 'prep' },
+        { label: '그만두고 옮긴다', fx: { team: -3 }, end: 'quit', note: '올해 끝에 판이 끝남: 사직 · 소방경 심사와 센터장 길을 내려놓음', lean: 'self' }
       ] },
     { id: 'f_teach20', year: 20, week: 30, tag: '진로', cond: function (S) { return (S.prepRate || 0) >= 0.5 || !!S.flags.talked; },
       title: '교관 자리',
-      text: '소방학교에서 신임 교관 자리를 제안했습니다. 현장 출동에서는 떠나게 됩니다.',
+      text: '소방학교에서 신임 교관 자리를 제안했습니다. 가면 현장 출동과 팀을 떠나고, 소방경 심사도 다음으로 미뤄집니다.',
       choices: [
-        { label: '교관으로 간다', fx: { hp: 6, ready: 4 }, end: 'teach', lean: 'prep' },
         { label: '현장에 남는다', fx: { team: 2, hp: -2 }, lean: 'field' },
-        { label: '팀원 한 명을 추천한다', fx: { team: 3, eval: -1 }, lean: 'team' }
+        { label: '팀원 한 명을 추천한다', fx: { team: 3, eval: -1 }, lean: 'team' },
+        { label: '교관으로 간다', fx: { team: -4, eval: -2 }, end: 'teach', note: '올해 끝에 판이 끝남: 교관으로 옮김 · 소방경 심사·센터장 길과 남은 큰 출동을 내려놓음', lean: 'prep' }
       ] },
     { id: 'f_quit20', year: 20, week: 40, tag: '진로', cond: function (S) { return !S.endKind && ((S.selfRate || 0) >= 0.42 || !!S.flags.jobLook); },
       title: '이제 그만둘까',
-      text: '20년차 가을입니다. 몸이 예전 같지 않습니다. 가족은 이제 그만두어도 된다고 합니다.',
+      text: '20년차 가을입니다. 몸이 예전 같지 않습니다. 이제 그만둘지 생각합니다.',
+      alt: [{ when: FAM, text: '20년차 가을입니다. 몸이 예전 같지 않습니다. 가족은 이제 그만두어도 된다고 합니다.' }],
       choices: [
-        { label: '올해까지만 한다', fx: { team: -2 }, end: 'quit', lean: 'self' },
         { label: '소방경 심사까지 버틴다', fx: { eval: 2, hp: -3 }, lean: 'field' },
-        { label: '일근 부서로 옮겨 남는다', fx: { hp: 4, ready: -6, team: -1 }, lean: 'prep' }
+        { label: '일근 부서로 옮겨 남는다', fx: { hp: 4, ready: -4, team: -1, eval: -3 }, note: '소방경 심사에 불리', lean: 'prep' },
+        { label: '올해까지만 한다', fx: { team: -3 }, end: 'quit', note: '올해 끝에 판이 끝남: 사직 · 소방경 심사와 센터장 길을 내려놓음', lean: 'self' }
       ] }
   ];
 
@@ -729,14 +732,14 @@
       text: '창고 화재가 꺼졌습니다. 잔불 정리를 끝까지 하면 두 시간이 더 걸리는데, 다른 출동 지령이 들어왔습니다.',
       choices: [
         { label: '끝까지 잔불을 본다', fx: { hp: -6, eval: 2 }, wait: 1, honest: true, lean: 'rule' },
-        { label: '절반만 보고 다음 출동', fx: { skill: 1 }, out: [{ p: 0.25, fx: { eval: -8 }, news: '그 창고에서 연기가 다시 났습니다. 재출동했습니다.' }, { p: 0.75, fx: {} }], lean: 'field' },
+        { label: '절반만 보고 다음 출동', fx: { skill: 1, ready: -2 }, out: [{ p: 0.25, fx: { eval: -8 }, news: '그 창고에서 연기가 다시 났습니다. 재출동했습니다.' }, { p: 0.75, fx: {} }], lean: 'field' },
         { label: '옆 센터에 잔불을 넘긴다', fx: { team: -2, hp: -1 }, out: [{ p: 0.7, fx: { cit: 1 }, news: '옆 센터 진압대가 넘겨받았습니다.' }, { p: 0.3, fx: { team: -2 }, news: '옆 센터도 출동 중이라 한참 기다렸습니다.' }], lean: 'team' }
       ] },
     { id: 'p_fire2', path: 'fire', year: 6, week: 28, tag: '장비',
       title: '오래된 호스',
       text: '수압 시험에서 호스 몇 개가 기준을 겨우 넘겼습니다. 바꾸려면 서류를 올려 몇 달을 기다려야 합니다.',
       choices: [
-        { label: '교체 서류를 올린다', fx: { hp: -3, ready: 4 }, spawn: ['paper'], honest: true, flag: 'hoseNew', lean: 'rule' },
+        { label: '교체 서류를 올린다', fx: { hp: -3, ready: 4 }, spawn: ['paper'], honest: 'own', flag: 'hoseNew', note: '서류 일 하나 · 3년 뒤 새 호스가 들어옴', lean: 'rule' },
         { label: '기준은 넘었으니 쓴다', fx: { hp: 1 }, out: [{ p: 0.3, fx: { ready: -8, eval: -3 }, news: '출동 중 호스 하나가 새서 바꿔 끼웠습니다.' }, { p: 0.7, fx: {} }], lean: 'self' },
         { label: '약한 것만 훈련용으로 돌린다', fx: { ready: 2, team: 1, hp: -2 }, lean: 'prep' }
       ] },
@@ -752,8 +755,8 @@
       title: '오래 남은 기침',
       text: '몇 달째 기침이 낫지 않습니다. 공상을 신청하려면 출동 기록과 진료 기록을 모아야 합니다.',
       choices: [
-        { label: '공상을 신청한다', fx: { hp: -2 }, spawn: ['paper'], out: [{ p: 0.46, fx: { hp: 8 }, news: '공무상 질병으로 인정되었습니다.' }, { p: 0.54, fx: { hp: -3 }, news: '인정되지 않아 연가로 치료합니다.' }], lean: 'rule' },
-        { label: '연가를 써서 치료한다', fx: { hp: 5, ready: -4, team: -1 }, lean: 'self' },
+        { label: '공상을 신청한다', fx: { hp: -2, eval: 1 }, spawn: ['paper'], flag: 'coughFiled', note: '서류 일 하나 · 신청 기록이 3년 뒤 팀 마스크 교체 근거가 됨', out: [{ p: 0.46, fx: { hp: 8 }, news: '공무상 질병으로 인정되었습니다.' }, { p: 0.54, fx: { hp: -3 }, news: '인정되지 않아 연가로 치료합니다.' }], lean: 'rule' },
+        { label: '연가를 써서 치료한다', fx: { hp: 5, ready: -4, team: -3 }, lean: 'self' },
         { label: '그냥 일한다', fx: { team: 2 }, flag: 'hpCap', note: '올해 체력 최대 90', lean: 'field' }
       ] },
     /* 구조 길 */
@@ -769,25 +772,25 @@
       title: '훈련탑 점검',
       text: '훈련탑 고정 장치 점검 날짜가 지났습니다. 오늘 오후 팀 훈련이 잡혀 있습니다.',
       choices: [
-        { label: '훈련을 미루고 점검을 부른다', fx: { ready: -3, eval: 1 }, honest: true, lean: 'rule' },
-        { label: '눈으로 확인하고 훈련한다', fx: { ready: 4 }, out: [{ p: 0.15, fx: { eval: -6, team: -2 }, news: '훈련 뒤 고정 장치 하나가 헐거운 것을 알았습니다.' }, { p: 0.85, fx: {} }], lean: 'prep' },
+        { label: '훈련을 미루고 점검을 부른다', fx: { ready: -3, eval: 1, team: -1 }, honest: 'own', note: '팀원들은 훈련이 밀렸다고 불평함', lean: 'rule' },
+        { label: '눈으로 확인하고 훈련한다', fx: { ready: 2 }, out: [{ p: 0.35, fx: { eval: -6, team: -2 }, news: '훈련 뒤 고정 장치 하나가 헐거운 것을 알았습니다. 점검 날짜를 넘긴 일로 주의를 받았습니다.' }, { p: 0.65, fx: {} }], lean: 'prep' },
         { label: '바닥 훈련으로 바꾼다', fx: { ready: 2, team: -1, hp: -1 }, lean: 'team' }
       ] },
     { id: 'p_res3', path: 'rescue', year: 9, week: 16, tag: '수난 훈련',
       title: '흐린 날의 물빛천',
       text: '수난 구조 훈련 날인데 하늘이 흐리고 물이 불었습니다. 진 소방사는 이번 훈련을 기다려 왔습니다.',
       choices: [
-        { label: '그대로 한다', fx: { ready: 6, hp: -5 }, out: [{ p: 0.2, fx: { team: -3 }, news: '물살이 세져 중간에 접었습니다. 다들 몸이 젖어 돌아왔습니다.' }, { p: 0.8, fx: { team: 2 } }], lean: 'prep' },
-        { label: '다음 달로 미룬다', fx: { ready: -3, team: -1 }, lean: 'rule' },
-        { label: '수영장 훈련으로 바꾼다', fx: { ready: 3, coin: -5 }, lean: 'team' }
+        { label: '물이 불었어도 그대로 한다', fx: { ready: 2, hp: -5 }, out: [{ p: 0.5, fx: { team: -3, eval: -3 }, news: '물살이 세져 중간에 접었습니다. 안전 기준을 넘긴 날 훈련한 일로 주의를 받았습니다.' }, { p: 0.5, fx: {} }], note: '수난 훈련 안전 기준을 넘김', lean: 'field' },
+        { label: '다음 달로 미룬다', fx: { ready: -3, team: -3, eval: 1 }, lean: 'rule' },
+        { label: '수영장 훈련으로 바꾼다', fx: { ready: 2, coin: -10, hp: -2, team: -1 }, lean: 'team' }
       ] },
     { id: 'p_res4', path: 'rescue', year: 9, week: 24, tag: '지원',
       title: '지원 구조대',
       text: '공사장 고립 신고입니다. 우리 대원 셋이 먼저 닿았고 지원 구조대는 15분 뒤 옵니다.',
       choices: [
-        { label: '셋이서 먼저 시작한다', fx: { hp: -5 }, out: [{ p: 0.7, fx: { skill: 3, cit: 3 }, news: '지원이 오기 전에 구조를 마쳤습니다.' }, { p: 0.3, fx: { eval: -4, heavy: 1 }, news: '장비가 모자라 지원이 올 때까지 손을 멈췄습니다.' }], lean: 'field' },
-        { label: '지원을 기다린다', fx: { eval: 1, cit: -2 }, lean: 'rule' },
-        { label: '주변 통제와 준비만 해 둔다', fx: { ready: 2, team: 2, hp: -2 }, lean: 'prep' }
+        { label: '셋이서 먼저 시작한다', fx: { hp: -5 }, out: [{ p: 0.55, fx: { skill: 3, cit: 3 }, news: '지원이 오기 전에 구조를 마쳤습니다.' }, { p: 0.45, fx: { eval: -4, heavy: 1 }, news: '장비가 모자라 지원이 올 때까지 손을 멈췄습니다.' }], lean: 'field' },
+        { label: '지원을 기다린다', fx: { eval: 2, cit: -2, team: -2 }, lean: 'rule' },
+        { label: '주변 통제와 준비만 해 둔다', fx: { ready: 2, team: 2, hp: -2, cit: -1 }, lean: 'prep' }
       ] },
     /* 구급 길 */
     { id: 'p_ems1', path: 'ems', year: 6, week: 16, tag: '미이송',
@@ -811,23 +814,23 @@
       text: '같은 동네에서 구급대원 폭언 신고가 세 번째입니다. 진 소방사가 그 집 출동을 피하고 싶다고 합니다.',
       choices: [
         { label: '진을 빼고 내가 간다', fx: { team: 3, hp: -4 }, lean: 'team' },
-        { label: '경찰 동행을 요청해 둔다', fx: { eval: 1, hp: -1 }, honest: true, lean: 'rule' },
+        { label: '경찰 동행을 요청해 둔다', fx: { eval: 2, hp: -2 }, honest: 'own', out: [{ p: 0.5, fx: { team: 2 }, news: '경찰이 함께 간 뒤로 그 집 폭언이 멈췄습니다.' }, { p: 0.5, fx: { team: -1 }, news: '경찰이 다른 신고로 늦어 문 앞에서 한참 기다렸습니다.' }], lean: 'rule' },
         { label: '그대로 순번대로 간다', fx: { eval: 1, team: -3 }, lean: 'field' }
       ] },
     { id: 'p_ems4', path: 'ems', year: 9, week: 24, tag: '구급 일지',
       title: '틀린 약품 이름',
       text: '지난주 일지에 약품 이름을 잘못 적은 것을 찾았습니다. 처치는 맞게 했습니다.',
       choices: [
-        { label: '정정 보고를 올린다', fx: { eval: -1, hp: -2 }, honest: true, lean: 'rule' },
+        { label: '정정 보고를 올린다', fx: { eval: -1, hp: -2 }, honest: 'own', out: [{ p: 1, fx: { skill: 2 }, news: '의료지도 의사가 정정 보고를 보고 약품 이름 정리표를 보내 주었습니다.' }], lean: 'rule' },
         { label: '조용히 고쳐 둔다', fx: { hp: 1 }, cover: { what: '구급 일지를 조용히 고친', p: 0.3, eval: -8 }, lean: 'self' },
-        { label: '팀 일지 점검표를 만든다', fx: { hp: -4, ready: 2, team: 1 }, honest: true, flag: 'logCheck', lean: 'prep' }
+        { label: '팀 일지 점검표를 만든다', fx: { hp: -4, ready: 2, team: 1 }, honest: 'own', flag: 'logCheck', note: '3년 뒤 구급대 전체가 이 점검표를 씀', lean: 'prep' }
       ] },
     /* 예방 길 */
     { id: 'p_adm1', path: 'admin', year: 6, week: 16, tag: '불시 점검',
       title: '단골 가게',
       text: '불시 점검 목록에 내가 자주 가는 식당이 있습니다. 비상구 앞에 상자가 쌓여 있습니다.',
       choices: [
-        { label: '그대로 지적한다', fx: { eval: 2, cit: -1 }, honest: true, lean: 'rule' },
+        { label: '그대로 지적한다', fx: { eval: 1, cit: -1 }, honest: 'own', out: [{ p: 0.5, delay: 8, fx: { cit: 2 }, news: '식당 주인이 비상구 앞을 치우고 사진을 보내왔습니다.' }, { p: 0.5, fx: {}, news: '단골 식당 주인이 한동안 인사를 받지 않았습니다.' }], lean: 'rule' },
         { label: '말로만 치우라고 한다', fx: { cit: 2 }, cover: { what: '점검 지적을 말로만 넘긴', p: 0.25, eval: -6 }, lean: 'self' },
         { label: '다른 직원에게 맡긴다', fx: { team: -1, hp: 1 }, lean: 'team' }
       ] },
@@ -843,7 +846,7 @@
       title: '현장으로 돌아갈까',
       text: '일근이라 수당이 적어 통장이 빠듯합니다. 센터에서 진압대 자리가 났다고 합니다.',
       choices: [
-        { label: '예방과에 남는다', fx: { hp: 2, coin: -10 }, lean: 'self' },
+        { label: '예방과에 남는다', fx: { hp: 2, coin: -10, team: -3 }, note: '현장 동기들과 멀어짐', lean: 'self' },
         { label: '현장 복귀를 신청한다', fx: { coin: 10, hp: -4 }, out: [{ p: 0.5, fx: {}, flag: 'toFire', news: '진압대로 옮겼습니다.' }, { p: 0.5, fx: { team: -1 }, news: '이번에는 다른 사람이 갔습니다.' }], lean: 'field' },
         { label: '예방 담당 교육을 맡겠다고 한다', fx: { eval: 2, hp: -2, cit: 1 }, lean: 'prep' }
       ] },
@@ -851,9 +854,9 @@
       title: '완화해 달라는 부탁',
       text: '공장 점검 지적 사항을 가볍게 적어 달라는 부탁이 윗선을 통해 왔습니다.',
       choices: [
-        { label: '그대로 적는다', fx: { eval: -2, cit: 2 }, honest: true, lean: 'rule' },
+        { label: '그대로 적는다', fx: { eval: -3, cit: 2 }, honest: true, lean: 'rule' },
         { label: '가볍게 적는다', fx: { eval: 2 }, cover: { what: '점검 지적을 가볍게 적은', p: 0.35, eval: -8 }, lean: 'self' },
-        { label: '고칠 기한을 늘려 준다', fx: { hp: -2, cit: -1, eval: 1 }, lean: 'team' }
+        { label: '부탁을 문서로 남겨 달라고 한다', fx: { hp: -2, eval: -1, cit: 1 }, out: [{ p: 0.5, fx: { eval: 3 }, news: '부탁은 없던 일이 되었고 지적 사항은 그대로 남았습니다.' }, { p: 0.5, fx: { team: -2 }, news: '윗선이 불편해했다는 말이 돌았습니다.' }], lean: 'team' }
       ] }
   ];
 
@@ -870,7 +873,7 @@
     { id: 'e_hitReport', year: 4, week: 6, cond: FL('hitReport'), echo: true, text: '재작년 폭행 신고 건이 처리되었다는 통지가 왔습니다. 팀원들이 이제 망설이지 않고 신고합니다.', fx: { team: 2 } },
     { id: 'e_cprGuide', year: 4, week: 8, cond: FL('cprGuide'), text: '의료지도 연결 순서가 손에 익어 구급 출동 때 덜 헤맵니다.', fx: { skill: 2 } },
     { id: 'e_munQuit', year: 4, week: 8, cond: FL('munQuit'), text: '그만둔 문에게서 새 일터 사진이 왔습니다. 2팀은 아직 한 자리가 비어 있습니다.', fx: { team: -1 }, flag: 'y_teamShort' },
-    { id: 'e_munStay', year: 4, week: 8, cond: FL('munStay'), echo: true, text: '남기로 한 문 소방교가 내 당번 하루를 대신 서 주었습니다.', fx: { hp: 4, team: 1 } },
+    { id: 'e_munStay', year: 4, week: 8, cond: FL('munStay'), echo: true, text: '남기로 한 문 소방교가 내 비번 훈련 순번 하루를 대신 맡아 주었습니다.', fx: { hp: 4, team: 1 } },
     { id: 'e_kidsClass', year: 6, week: 6, cond: FL('kidsClass'), echo: true, text: '재작년 소화기 교육을 받은 어린이집에서 그림 편지를 보냈습니다. 게시판에 붙었습니다.', fx: { cit: 3 }, flag: 'thanks' },
     { id: 'e_oldLink', year: 6, week: 6, cond: FL('oldLink'), echo: true, text: '돌봄 서비스를 받기 시작한 어르신이 복지사와 함께 센터에 인사를 왔습니다.', fx: { cit: 3 } },
     { id: 'e_oldKang', year: 6, week: 10, cond: FL('oldKang'), text: '강 대장이 어르신 댁 화재감지기 전지를 갈았다고 알려 왔습니다.', fx: { cit: 1, team: 1 } },
@@ -888,8 +891,9 @@
     { id: 'e_jinReported', year: 12, week: 6, cond: FL('jinReported'), text: '진 소방교가 그때 보고가 서운했지만 덕분에 일지를 다시 배웠다고 말했습니다.', fx: { team: 1, eval: 1 } },
     { id: 'e_quietTalk', year: 12, week: 8, cond: FL('quietTalk'), echo: true, text: '3년 전 상담을 받았던 동료가 이제 팀의 동료상담 모임을 맡았습니다.', fx: { team: 3 } },
     { id: 'e_moved12', year: 16, week: 4, cond: FL('moved12'), text: '옮긴 소방서 관내의 소화전 자리도 이제 다 외웠습니다.', fx: { cit: 3 } },
+    { id: 'e_coughFiled', year: 12, week: 6, cond: FL('coughFiled'), echo: true, text: '3년 전 공상 신청 때 모은 기록이 근거가 되어 진압대 호흡 보호 마스크가 새것으로 바뀌었습니다.', fx: { ready: 3, team: 1 } },
     { id: 'e_jinMoved', year: 16, week: 4, cond: FL('jinMoved'), text: '다른 시로 옮긴 진 소방장이 그곳 합동 훈련에 우리 팀을 불러 주었습니다.', fx: { ready: 2, team: 1 } },
-    { id: 'e_unionIn', year: 16, week: 6, cond: FL('unionIn'), text: '이름을 올렸던 수당 소송이 아직 진행 중이라는 소식을 들었습니다.', fx: { team: 1 } },
+    { id: 'e_unionIn', year: 16, week: 6, cond: FL('unionIn'), text: '이름을 올렸던 수당 청구가 아직 결론이 나지 않았다는 소식을 들었습니다.', fx: { team: 1 } },
     { id: 'e_unionTalk', year: 16, week: 6, cond: FL('unionTalk'), echo: true, text: '4년 전 열었던 설명 모임 자료를 후배들이 아직 돌려 봅니다.', fx: { team: 2 } },
     { id: 'e_shiftVote', year: 20, week: 4, cond: FL('shiftVote'), echo: true, text: '4년 전 팀원 의견을 모아 올린 교대안이 다른 센터 회의 자료로 쓰였습니다.', fx: { eval: 2, team: 1 } },
     { id: 'e_reportUp', year: 20, week: 6, cond: FL('reportUp'), echo: true, text: '4년 전 올린 겹친 출동 기록이 인력 충원 근거로 쓰여 우리 센터에 한 명이 늘었습니다.', fx: { team: 2, ready: 2 } },
@@ -905,27 +909,27 @@
     year: 4, week: 26,
     paths: [
       { id: 'fire', name: '진압 길', icon: 'bolt',
-        gain: '푸른결센터 진압대에 남습니다. 화재와 훈련이 중심입니다.',
-        eff: '준비가 덜 줄어듦(−30%), 숙련 쌓임 +15%',
-        risk: '화재 출동과 훈련이 많고 큰 출동이 무겁습니다.',
+        gain: '진압대에 남아 화재와 훈련을 맡습니다.',
+        eff: '준비가 덜 줄어듦, 숙련 +15%',
+        risk: '큰 출동이 무겁습니다.',
         need: null, mod: { gainMul: { skill: 1.15 } },
         ending: '4년차부터 진압대에서 일했습니다.' },
       { id: 'rescue', name: '구조 길', icon: 'run',
-        gain: '가온구조대로 갑니다. 구조 출동을 맡습니다.',
-        eff: '숙련 쌓임 +25%, 큰 출동 결과 확률 +5%p',
-        risk: '체력이 더 들고 구조 출동이 많습니다.',
+        gain: '구조대에서 구조 출동을 맡습니다.',
+        eff: '숙련 +25%, 큰 출동 성공 +5%p',
+        risk: '체력이 더 듭니다.',
         need: { text: '체력 65 · 구조 훈련 4', hp: 65, rsc: 4 }, mod: { gainMul: { skill: 1.25 }, regen: -0.15 },
         ending: '4년차부터 구조대에서 일했습니다.' },
       { id: 'ems', name: '구급 길', icon: 'heart',
-        gain: '구급대로 갑니다. 출동의 대부분을 맡습니다.',
-        eff: '시민 신뢰 20% 더 오름, 구급 출동이 많아 숙련이 빨리 쌓임',
-        risk: '비응급·취객 출동과 구급 일지가 많습니다.',
+        gain: '구급차를 타고 출동 대부분을 맡습니다.',
+        eff: '시민 신뢰 +20%, 숙련이 빨리 쌓임',
+        risk: '비응급 출동과 일지가 많습니다.',
         need: { text: '구급 교육 4', emt: 4 }, mod: { gainMul: { cit: 1.2 } },
         ending: '4년차부터 구급차를 탔습니다.' },
       { id: 'admin', name: '예방 길', icon: 'doc',
-        gain: '소방서 예방과로 갑니다. 평일 낮에 일합니다.',
-        eff: '10주에 회복 +3, 큰 출동이 줄어듦',
-        risk: '준비가 빨리 줄고 수당이 적어 통장이 덜 찹니다. 센터장 심사에 불리합니다.',
+        gain: '예방과에서 평일 낮에 일합니다.',
+        eff: '체력 10주에 +3, 큰 출동이 줄어듦',
+        risk: '준비가 빨리 줄고 수당·센터장 심사에 불리합니다.',
         need: null, mod: { regen: 0.3 },
         ending: '4년차부터 예방과에서 일했습니다.' }
     ]
@@ -939,7 +943,7 @@
     t0: { text: [
         '결마루아파트 3층 화재 지령입니다. 서 소방장이 관창을 잡고 나에게 뒤를 맡기려 합니다.',
         '가온시장 상가 화재 지령입니다. 펌프차에서 내리자 연기가 보입니다. 선임이 어디를 맡을지 묻습니다.',
-        '공장 창고 화재 지령입니다. 옆 센터 차도 오고 있습니다. 팀장이 신임인 내 자리를 정하라고 합니다.',
+        '공장 창고 화재 지령입니다. 옆 센터 차도 오고 있습니다. 팀장이 신임인 나에게 어디를 맡을지 고르라고 합니다.',
         '새벽 빌라 화재 지령입니다. 주민 몇 명이 아직 안에 있다는 말이 들립니다.'],
       choices: [
         { label: '선임 바로 뒤에서 들어간다', fx: { hp: -6 }, p: 0, ok: { skill: 4, team: 2, eval: 2 }, bad: { hp: -4, eval: -2, heavy: 1 }, okN: '선임 뒤에서 끝까지 호스를 놓지 않았습니다.', badN: '연기가 짙어져 선임과 함께 물러났습니다. 안쪽은 뒤에 온 대원들이 맡았습니다.', lean: 'field' },
@@ -950,15 +954,15 @@
       none: { text: ['상가 화재 지령입니다. 소방교가 된 첫 큰 출동입니다. 진입조 자리가 하나 비었습니다.', '주택 화재 지령입니다. 팀장이 이번엔 나에게 진입조를 맡기겠다고 합니다.'] },
       fire: { text: ['공장 화재 지령입니다. 진압대 진입조 선두 자리를 나에게 맡깁니다.', '물류 창고 화재입니다. 불이 옆 동으로 번지려 합니다.', '상가 지하 화재입니다. 연기가 계단으로 올라옵니다.', '산 아래 주택 화재입니다. 바람이 산 쪽으로 붑니다.'],
         choices: [
-          { label: '진입조 선두에 선다', fx: { hp: -8 }, p: -0.05, ok: { skill: 5, eval: 3, cit: 2 }, bad: { hp: -4, eval: -3, heavy: 1 }, okN: '선두에서 불길을 잡고 나왔습니다.', badN: '안쪽까지 가지 못하고 물러났습니다. 그날 결과를 오래 생각했습니다.', lean: 'field' },
-          { label: '옆 동으로 번지지 않게 막는다', fx: { hp: -5 }, p: 0.15, ok: { skill: 3, cit: 2 }, bad: { cit: -2 }, okN: '옆 동은 연기만 들어가고 끝났습니다.', badN: '옆 동 창고 하나까지 번졌습니다.', lean: 'rule' },
+          { label: '진입조 선두에 선다', fx: { hp: -8 }, p: -0.05, ok: { skill: 5, eval: 3, cit: 2 }, bad: { hp: -4, eval: -3, heavy: 1 }, okN: '선두에서 불길을 잡고 나왔습니다.', badN: '안쪽까지 가지 못하고 물러났습니다. 뒤에 온 진입조가 불을 잡았습니다.', lean: 'field' },
+          { label: '밖에서 번지지 않게 막는다', fx: { hp: -5 }, p: 0.15, ok: { skill: 3, cit: 2 }, bad: { cit: -2 }, okN: '옆 건물은 연기만 들어가고 끝났습니다.', badN: '옆 건물 하나까지 번졌습니다.', lean: 'rule' },
           { label: '진입 전 장비·인원을 다시 맞춘다', fx: { hp: -5, eval: -1 }, p: -0.1, rp: 0.005, ok: { skill: 4, team: 2 }, bad: { heavy: 1, team: -1 }, okN: '다시 맞춘 순서대로 들어가 모두 함께 나왔습니다.', badN: '맞추는 사이 불이 커져 진입이 늦어졌습니다.', lean: 'prep' }
         ] },
       rescue: { text: ['공사장 붕괴 신고입니다. 고립된 사람이 있다고 합니다.', '물빛천 고립 신고입니다. 물이 빠르게 불고 있습니다.', '산길 추락 신고입니다. 해가 지기 시작했습니다.', '아파트 승강기 사고입니다. 여러 명이 갇혔습니다.'],
         choices: [
-          { label: '먼저 들어가 찾는다', fx: { hp: -8 }, p: -0.05, ok: { skill: 5, cit: 3 }, bad: { hp: -4, heavy: 1, eval: -2 }, okN: '고립된 사람을 찾아 밖으로 모셨습니다.', badN: '안쪽까지 닿지 못했습니다. 뒤에 온 지원 구조대가 찾았습니다.', lean: 'field' },
-          { label: '지원 구조대를 기다린다', fx: { hp: -3, cit: -1 }, p: 0.2, ok: { skill: 2, team: 2 }, bad: { cit: -3, heavy: 1 }, okN: '지원이 오자 함께 빠르게 마쳤습니다.', badN: '기다리는 시간이 길었다는 말을 들었습니다.', lean: 'rule' },
-          { label: '주변을 통제하고 장비를 펼친다', fx: { hp: -5 }, p: 0, rp: 0.005, ok: { skill: 3, team: 2, ready: 2 }, bad: { team: -2 }, okN: '펼쳐 둔 장비 덕에 구조가 한 번에 끝났습니다.', badN: '장비를 펼치는 사이 순서가 꼬였습니다.', lean: 'prep' }
+          { label: '구조 장비를 메고 바로 수색한다', fx: { hp: -8 }, p: -0.05, ok: { skill: 5, cit: 3 }, bad: { hp: -4, heavy: 1, eval: -2 }, okN: '고립된 사람을 찾아 함께 밖으로 나왔습니다.', badN: '안쪽까지 닿지 못했습니다. 뒤에 온 지원 구조대가 찾았습니다.', lean: 'field' },
+          { label: '지원 구조대를 기다린다', fx: { hp: -3, cit: -1 }, p: 0.2, ok: { skill: 2, team: 2, eval: 2 }, bad: { cit: -3 }, okN: '지원이 오자 함께 빠르게 마쳤습니다.', badN: '기다리는 시간이 길었다는 말을 들었습니다.', lean: 'rule' },
+          { label: '주변을 통제하고 장비를 펼친다', fx: { hp: -5, cit: -1 }, p: -0.12, rp: 0.006, ok: { skill: 3, team: 2, ready: 2 }, bad: { team: -2 }, okN: '펼쳐 둔 장비 덕에 구조가 한 번에 끝났습니다.', badN: '장비를 펼치는 사이 순서가 꼬였습니다.', lean: 'prep' }
         ] },
       ems: { text: ['버스 사고입니다. 다친 사람이 여럿입니다. 구급차는 둘입니다.', '축제장에서 여러 명이 어지럼증을 호소한다는 신고입니다.', '공장 사고로 다친 사람이 셋입니다.', '교차로 다중 추돌입니다. 차 안에 사람이 남아 있습니다.'],
         choices: [
@@ -969,19 +973,20 @@
       admin: { text: ['관내 상가 화재입니다. 예방과 직원도 현장 대피 안내에 나갑니다.', '공장 화재입니다. 화재 원인 조사 지원 요청이 왔습니다.', '축제장 정전 신고입니다. 사람이 많이 모여 있습니다.', '숙박업소 경보가 울렸습니다. 내가 점검했던 곳입니다.'],
         choices: [
           { label: '주민 대피를 맡는다', fx: { hp: -5 }, p: 0.1, ok: { cit: 4, skill: 2 }, bad: { cit: -2, heavy: 1 }, okN: '이웃 건물 주민을 모두 밖으로 안내했습니다.', badN: '대피 안내가 엇갈려 몇 사람이 늦게 나왔습니다.', lean: 'field' },
-          { label: '점검 기록을 들고 지휘에 붙는다', fx: { hp: -3 }, p: 0, rp: 0.004, ok: { eval: 3, skill: 2 }, bad: { eval: -2 }, okN: '점검 기록으로 비상구 자리를 바로 알렸습니다.', badN: '기록이 오래돼 실제와 달랐습니다.', lean: 'prep' },
-          { label: '원인 조사 준비만 한다', fx: { hp: -2, cit: -1 }, p: 0.25, ok: { eval: 2 }, bad: { team: -1 }, okN: '원인 조사 자료를 제때 넘겼습니다.', badN: '현장에 손이 모자랐다는 말을 들었습니다.', lean: 'rule' }
+          { label: '점검 기록을 들고 지휘에 붙는다', fx: { hp: -3 }, p: -0.12, rp: 0.006, ok: { eval: 3, skill: 2 }, bad: { eval: -2 }, okN: '점검 기록으로 비상구 자리를 바로 알렸습니다.', badN: '기록이 오래돼 실제와 달랐습니다.', lean: 'prep' },
+          { label: '원인 조사 준비만 한다', fx: { hp: -2, cit: -1 }, p: 0.25, ok: { eval: 2, skill: 1 }, bad: { team: -1 }, okN: '원인 조사 자료를 제때 넘겼습니다.', badN: '현장에 손이 모자랐다는 말을 들었습니다.', lean: 'rule' }
         ] }
     },
     t2: { text: [
         '상가 화재 지령입니다. 오늘 같이 탄 사람은 신임 진 소방사입니다.',
         '주택 화재입니다. 진 소방사가 이번엔 진입조에 서겠다고 합니다.',
-        '새벽 창고 화재입니다. 팀원 둘은 구급 출동으로 빠져 있습니다.',
-        '공장 화재입니다. 선임인 내가 진입 순서를 정해야 합니다.'],
+        '새벽 창고 화재입니다. 팀원 둘은 구급 출동으로 빠져 있고 진 소방사와 나만 남았습니다.',
+        '공장 화재입니다. 선임인 내가 진 소방사와 진입 순서를 정해야 합니다.'],
+      /* 2인 1조를 어기는 2번은 성공률이 가장 낮고, 잘 끝나도 주의를 받는다(위험한 선택이 이득이 되지 않게) */
       choices: [
-        { label: '진을 데리고 들어간다', fx: { hp: -7 }, p: -0.05, ok: { skill: 4, team: 4 }, bad: { team: -2, heavy: 1, eval: -2 }, okN: '진과 함께 끝까지 마치고 나왔습니다.', badN: '진이 현장에서 얼어 둘 다 물러났습니다.', lean: 'team' },
-        { label: '혼자 들어가고 진은 밖에', fx: { hp: -9 }, p: 0.05, ok: { skill: 4, eval: 2 }, bad: { hp: -5, heavy: 1 }, okN: '혼자 들어가 마쳤습니다. 진은 밖에서 물을 댔습니다.', badN: '혼자서는 안쪽까지 가지 못했습니다.', lean: 'field' },
-        { label: '진입조를 다시 짜고 들어간다', fx: { hp: -5, eval: -1 }, p: -0.1, rp: 0.005, ok: { skill: 3, team: 2, ready: 2 }, bad: { heavy: 1 }, okN: '다시 짠 순서대로 들어가 모두 함께 나왔습니다.', badN: '조를 다시 짜는 사이 시간이 흘렀습니다.', lean: 'prep' }
+        { label: '진을 데리고 들어간다', fx: { hp: -7 }, p: 0.05, ok: { skill: 4, team: 4 }, bad: { team: -2, heavy: 1, eval: -2 }, okN: '진과 함께 끝까지 마치고 나왔습니다.', badN: '진이 현장에서 얼어 둘 다 물러났습니다.', lean: 'team' },
+        { label: '진을 밖에 두고 혼자 들어간다', fx: { hp: -9, eval: -3 }, p: -0.15, ok: { skill: 2 }, bad: { hp: -5, heavy: 1, team: -3 }, okN: '불은 잡았지만 2인 1조를 어겼다고 주의를 받았습니다.', badN: '혼자서는 안쪽까지 가지 못하고 물러났습니다. 2인 1조를 어겼다고 주의를 받았습니다.', note: '2인 1조 규칙을 어김', lean: 'field' },
+        { label: '진입조를 다시 짜고 들어간다', fx: { hp: -5, cit: -2 }, p: -0.18, rp: 0.007, ok: { skill: 3, team: 2, ready: 3 }, bad: { heavy: 1, cit: -1 }, okN: '다시 짠 순서대로 들어가 모두 함께 나왔습니다.', badN: '조를 다시 짜는 사이 불이 커졌습니다.', note: '짜는 동안 시간이 걸림', lean: 'prep' }
       ] },
     /* 소방장 단계의 구조·구급 길, 예방 길(9~24년차)은 그 길의 선택지에 이 글을 쓴다 */
     t2p: {
@@ -1000,10 +1005,10 @@
         '상가 지하 화재입니다. 연기가 짙습니다. 팀원들이 내 지시를 기다립니다.',
         '산 아래 창고 화재입니다. 바람이 세고 물이 멉니다.'],
       choices: [
-        { label: '바로 진입을 지시한다', fx: { hp: -5 }, p: -0.05, ok: { eval: 4, cit: 3, skill: 3 }, bad: { team: -4, heavy: 1, eval: -3 }, okN: '먼저 들어간 팀이 불길을 잡았습니다.', badN: '진입한 팀이 물러나야 했습니다. 그날 지시를 오래 생각했습니다.', lean: 'field' },
-        { label: '지원이 올 때까지 기다린다', fx: { hp: -2, cit: -2 }, p: 0.2, ok: { team: 3 }, bad: { cit: -3, eval: -2 }, okN: '지원과 함께 들어가 한 번에 잡았습니다.', badN: '기다리는 사이 불이 커졌다는 말을 들었습니다.', lean: 'rule' },
-        { label: '밖에서 번지지 않게 막는다', fx: { hp: -3 }, p: 0.1, rp: 0.003, ok: { team: 2, skill: 2 }, bad: { cit: -2 }, okN: '옆 건물로 번지지 않았습니다.', badN: '안쪽 피해가 컸다는 보고를 받았습니다.', lean: 'team' },
-        { label: '장비·인원을 맞추고 단계적으로 들어간다', fx: { hp: -4, eval: -1 }, p: -0.15, rp: 0.007, ok: { team: 3, skill: 3, ready: 3 }, bad: { heavy: 1 }, okN: '맞춘 순서대로 들어가 모두 함께 나왔습니다.', badN: '준비하는 사이 기회를 놓쳤습니다.', lean: 'prep' }
+        { label: '바로 진입을 지시한다', fx: { hp: -5 }, p: -0.05, ok: { eval: 4, cit: 3, skill: 3 }, bad: { team: -4, heavy: 1, eval: -3 }, okN: '먼저 들어간 팀이 불길을 잡았습니다.', badN: '진입한 팀이 물러나야 했습니다. 지원이 온 뒤에 다시 들어갔습니다.', lean: 'field' },
+        { label: '지원이 올 때까지 기다린다', fx: { hp: -2, cit: -2 }, p: 0.2, ok: { team: 3, eval: 2 }, bad: { cit: -3, eval: -2 }, okN: '지원과 함께 들어가 한 번에 잡았습니다.', badN: '기다리는 사이 불이 커졌다는 말을 들었습니다.', lean: 'rule' },
+        { label: '밖에서 번지지 않게 막는다', fx: { hp: -3 }, p: 0.05, rp: 0.002, ok: { cit: 3, skill: 1 }, bad: { cit: -2, eval: -2 }, okN: '옆 건물로 번지지 않았습니다. 이웃 주민들이 고맙다고 했습니다.', badN: '안쪽 피해가 컸다는 보고를 받았습니다.', lean: 'team' },
+        { label: '장비·인원을 맞추고 단계적으로 들어간다', fx: { hp: -4, cit: -2 }, p: -0.25, rp: 0.008, ok: { team: 3, skill: 3, ready: 2 }, bad: { heavy: 1, cit: -2 }, okN: '맞춘 순서대로 들어가 모두 함께 나왔습니다. 그사이 안쪽 피해는 커졌습니다.', badN: '맞추는 사이 불이 커져 안쪽을 지키지 못했습니다.', note: '맞추는 동안 시간이 걸려 안쪽 피해가 커짐', lean: 'prep' }
       ] },
     t4: { text: [
         '관내 큰 화재입니다. 센터장인 내가 대응 단계를 정해야 합니다.',
@@ -1011,7 +1016,7 @@
         '관내 아파트 화재입니다. 기자들이 모이고 있습니다.'],
       choices: [
         { label: '대응 단계를 올려 옆 센터를 부른다', fx: { eval: -2 }, p: 0.2, ok: { cit: 4, team: 2 }, bad: { eval: -3 }, okN: '옆 센터가 함께 와서 빨리 마쳤습니다.', badN: '단계를 올린 것이 과했다는 말을 들었습니다.', lean: 'rule' },
-        { label: '우리 센터로 버틴다', fx: { hp: -4 }, p: -0.05, rp: 0.002, ok: { eval: 4, team: 3 }, bad: { team: -4, heavy: 1 }, okN: '우리 센터만으로 마쳤습니다.', badN: '인원이 모자라 늦어졌습니다. 그날 판단을 오래 생각했습니다.', lean: 'team' },
+        { label: '우리 센터로 버틴다', fx: { hp: -4 }, p: -0.05, rp: 0.002, ok: { eval: 4, team: 3 }, bad: { team: -4, heavy: 1 }, okN: '우리 센터만으로 마쳤습니다.', badN: '인원이 모자라 진압이 늦어졌습니다.', lean: 'team' },
         { label: '주민 대피부터 지휘한다', fx: { hp: -3 }, p: 0.1, ok: { cit: 5 }, bad: { eval: -2, cit: -1 }, okN: '주민이 모두 밖으로 나왔습니다.', badN: '대피는 마쳤지만 진압이 늦었습니다.', lean: 'field' }
       ] }
   };
@@ -1037,7 +1042,7 @@
     field: { name: '현장', pre: '먼저 들어간', line: '어려운 자리에서 현장과 시민 곁을 먼저 골랐습니다.' },
     team: { name: '동료', pre: '동료를 먼저 챙긴', line: '어려운 자리에서 팀원과 동료를 먼저 챙겼습니다.' },
     prep: { name: '준비', pre: '준비를 쌓은', line: '어려운 자리에서 훈련과 장비를 먼저 챙겼습니다.' },
-    self: { name: '나와 가족', pre: '자기 삶을 지킨', line: '어려운 자리에서 내 몸과 가족을 먼저 챙겼습니다.' }
+    self: { name: '내 몸과 생활', pre: '자기 삶을 지킨', line: '어려운 자리에서 내 몸과 생활을 먼저 챙겼습니다.' }
   };
 
   /* ---------- 바닥 면담 ---------- */
@@ -1073,26 +1078,30 @@
   D.LETTERS = {
     cit: {
       high: [{ t: '센터 앞 지나갈 때마다 든든해요. (가온시장 상인)', y: [1, 24] }, { t: '어르신 모셔다 주셔서 고맙습니다. 그날 이후 잘 지내십니다. (보호자)', y: [1, 12] },
-        { t: '센터장님 덕에 우리 동 소화기가 다 바뀌었어요. (관리소장)', y: [16, 24] }],
+        { t: '팀장님 덕에 우리 동 소화기가 다 바뀌었어요. (관리소장)', y: [16, 20] }, { t: '센터장님 덕에 우리 동 소화기가 다 바뀌었어요. (관리소장)', y: [24, 24], c: function (S) { return S.rank === 's4'; } }],
       mid: [{ t: '벌집 떼어 주셔서 아이들이 다시 놀이터에 나가요. (주민)', y: [1, 9] }, { t: '안전교육 때 아이가 소화기 이름을 외워 왔어요. (학부모)', y: [4, 24] }],
       low: [{ t: '구급차가 늦게 온다는 말이 동네에 돕니다. (주민 의견함)', y: [1, 24] }, { t: '요즘 점검 나오시는 분들 얼굴이 자꾸 바뀌네요. (강 대장)', y: [4, 24] }]
     },
     team: {
       high: [{ t: '너랑 같은 조면 당번이 덜 길다. (서 소방장)', y: [1, 2] }, { t: '이번 달 근무표는 불만이 없었습니다. (팀원 한 명)', y: [9, 24] },
-        { t: '선배님 점검표 보고 처음으로 인계가 안 꼬였습니다. (진 소방사)', y: [9, 12] }],
-      mid: [{ t: '일지는 좋은데 무전은 좀 더 짧게 해라. (서 소방위)', y: [4, 9] }, { t: '회의 끝나고 질문 받아 주셔서 고맙습니다. (팀원)', y: [12, 24] }],
-      low: [{ t: '요즘 팀원들이 말을 아낀다. 한번 들어 봐. (서 소방위)', y: [4, 12] }, { t: '요즘 팀장님께 말 걸기가 어렵다는 말이 있습니다. (진 소방장)', y: [16, 24] }]
+        { t: '선배님 점검표 보고 처음으로 인계가 안 꼬였습니다. (진 소방사)', y: [9, 9] }, { t: '선배님 점검표 덕에 이제 인계가 안 꼬입니다. (진 소방교)', y: [12, 12] }],
+      mid: [{ t: '일지는 좋은데 무전은 좀 더 짧게 해라. (서 소방장)', y: [4, 4] }, { t: '일지는 좋은데 무전은 좀 더 짧게 해라. (서 소방위)', y: [6, 9] }, { t: '회의 끝나고 질문 받아 주셔서 고맙습니다. (팀원)', y: [12, 24] }],
+      low: [{ t: '요즘 팀원들이 말을 아낀다. 한번 들어 봐. (서 소방장)', y: [4, 4] }, { t: '요즘 팀원들이 말을 아낀다. 한번 들어 봐. (서 소방위)', y: [6, 9] }, { t: '요즘 팀원들이 말을 아낀다. 한번 들어 봐. (서 소방경)', y: [12, 12] }, { t: '요즘 팀장님께 말 걸기가 어렵다는 말이 있습니다. (진 소방장)', y: [16, 24] }]
     },
     ready: {
-      high: [{ t: '호흡기 선반은 네가 본 날이 제일 깔끔하다. (서 소방장)', y: [1, 9] }, { t: '합동 훈련 때 우리 팀 착용 시간이 제일 빨랐습니다. (팀원)', y: [9, 24] }],
-      mid: [{ t: '점검은 됐는데 순서가 아직 들쭉날쭉하다. (서 소방위)', y: [1, 12] }, { t: '훈련 계획을 한 달만 앞당겨 짜 보시죠. (진 소방장)', y: [16, 24] }],
-      low: [{ t: '호흡기 충전 순번이 비었다. 한번 같이 보자. (서 소방위)', y: [1, 12] }, { t: '요즘 장비 대장 칸이 자꾸 비네요. (팀원)', y: [12, 24] }]
+      high: [{ t: '호흡기 선반은 네가 본 날이 제일 깔끔하다. (서 소방장)', y: [1, 4] }, { t: '호흡기 선반은 네가 본 날이 제일 깔끔하다. (서 소방위)', y: [6, 6] }, { t: '합동 훈련 때 우리 팀 착용 시간이 제일 빨랐습니다. (팀원)', y: [9, 24] }],
+      mid: [{ t: '점검은 됐는데 순서가 아직 들쭉날쭉하다. (서 소방장)', y: [1, 4] }, { t: '점검은 됐는데 순서가 아직 들쭉날쭉하다. (서 소방위)', y: [6, 9] }, { t: '훈련 계획을 한 달만 앞당겨 짜 보시죠. (진 소방장)', y: [16, 24] }],
+      low: [{ t: '호흡기 충전 순번이 비었다. 한번 같이 보자. (서 소방장)', y: [1, 4] }, { t: '호흡기 충전 순번이 비었다. 한번 같이 보자. (서 소방위)', y: [6, 9] }, { t: '요즘 장비 대장 칸이 자꾸 비네요. (팀원)', y: [12, 24] }]
     }
   };
   D.LETTER_TAGS = {
-    tired: [{ t: '얼굴이 많이 상했다. 당번 끝나면 바로 자. (서 소방장)', y: [1, 4] }, { t: '어제 교육 때 조시던데요. 괜찮으세요? (문 소방사)', y: [1, 4] },
-      { t: '요즘 센터 불이 제일 늦게 꺼진다더라. (서 소방위)', y: [6, 12] }, { t: '검진 날짜는 잡았어? 미루지 마. (서 소방경)', y: [16, 24] }],
-    heavy: [{ t: '요즘 말이 줄었더라. 얘기할 사람 필요하면 연락해. (문 소방교)', y: [2, 24] }, { t: '상담실 예약은 나도 해 봤어. 생각보다 괜찮았어. (서 소방위)', y: [4, 20] }],
+    tired: [{ t: '얼굴이 많이 상했다. 당번 끝나면 바로 자. (서 소방장)', y: [1, 4] }, { t: '어제 교육 때 조시던데요. 괜찮으세요? (문 소방사)', y: [1, 2] },
+      { t: '요즘 센터 불이 제일 늦게 꺼진다더라. (서 소방위)', y: [6, 9] }, { t: '요즘 센터 불이 제일 늦게 꺼진다더라. (서 소방경)', y: [12, 12] }, { t: '검진 날짜는 잡았어? 미루지 마. (서 소방경)', y: [16, 24] }],
+    heavy: [{ t: '요즘 말이 줄었더라. 얘기할 사람 필요하면 연락해. (문 소방사)', y: [2, 2] },
+      { t: '요즘 말이 줄었더라. 얘기할 사람 필요하면 연락해. (문 소방교)', y: [4, 6], c: function (S) { return !S.flags.munQuit; } },
+      { t: '요즘 말이 줄었더라. 얘기할 사람 필요하면 연락해. (문 소방장)', y: [9, 12], c: function (S) { return !S.flags.munQuit; } },
+      { t: '요즘 말이 줄었더라. 얘기할 사람 필요하면 연락해. (문 소방위)', y: [16, 24], c: function (S) { return !S.flags.munQuit; } },
+      { t: '상담실 예약은 나도 해 봤어. 생각보다 괜찮았어. (서 소방장)', y: [4, 4] }, { t: '상담실 예약은 나도 해 봤어. 생각보다 괜찮았어. (서 소방위)', y: [6, 9] }, { t: '상담실 예약은 나도 해 봤어. 생각보다 괜찮았어. (서 소방경)', y: [12, 20] }],
     late: [{ t: '처음 출동하던 날 이야기를 신임들한테 해 줬어. (서 소방경)', y: [16, 20] }, { t: '저도 이제 신임을 받습니다. 선배님 생각이 납니다. (진 소방장)', y: [16, 24] }]
   };
 

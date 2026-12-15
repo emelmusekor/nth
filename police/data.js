@@ -371,7 +371,7 @@
   /* 예고했던 일 (week 는 그해 1~48주) */
   D.WARN_EVENTS = [
     { id: 'pat_sleep', when: { work: 'patrol', week: 14 }, p: 0.6, text: '야간 주가 두 번 겹쳐 잠이 밀렸습니다.', fx: { hp: -4 }, okText: '야간 뒤 잠을 미리 챙겨 두었습니다.' },
-    { id: 'pat_town', when: { work: 'patrol', week: 30 }, text: '순찰하며 인사한 시장 상인이 지난번 일을 먼저 물어 왔습니다.', fx: { cit: 2 } },
+    { id: 'pat_town', local: true, when: { work: 'patrol', week: 30 }, text: '순찰하며 인사한 시장 상인이 지난번 일을 먼저 물어 왔습니다.', fx: { cit: 2 } },
     { id: 'in_dull', when: { work: 'inside', week: 20 }, p: 0.6, text: '현장 감각이 떨어졌다는 말을 들었습니다.', fx: { skill: -3 }, okText: '내근 중에도 출동 기록을 챙겨 읽었습니다.' },
     { id: 'in_desk', when: { work: 'inside', week: 34 }, text: '민원 창구 줄이 길어 점심을 거른 날이 이어졌습니다.', fx: { hp: -3 }, spawn: ['desk'] },
     { id: 'ex_night', when: { promo: 'exam', week: 26 }, p: 0.6, text: '시험 공부와 야간 근무가 겹쳐 팀 회의에 두 번 빠졌습니다.', fx: { team: -3 }, okText: '팀원들이 시험 기간 근무를 바꿔 주었습니다.' },
@@ -380,7 +380,7 @@
 
   /* ---------- 노하우 ---------- */
   D.KNOWHOW = [
-    { id: 'nightSleep', name: '야간 뒤 잠 규칙', icon: 'moon', text: '야간 근무 주 5번에 체력이 3 더 돌아옵니다.', mod: { shiftRegen: { night: 0.6 } } },
+    { id: 'nightSleep', name: '야간 뒤 잠 규칙', icon: 'moon', text: '야간 근무 주 다섯 번에 체력이 3 더 돌아옵니다.', mod: { shiftRegen: { night: 0.6 } } },
     { id: 'paperTpl', name: '보고서 틀', icon: 'doc', text: '기록·보고에 드는 체력이 30% 줄어듭니다.', mod: { cost: { paper: 0.7 } } },
     { id: 'radioFirst', name: '무전 먼저', icon: 'bell', text: '코드1 신고 마감이 1주 늘어납니다.', mod: { dueTask: { c1: 1 } } },
     { id: 'careOrder', name: '보호조치 순서', icon: 'moon', text: '주취자 신고에 드는 체력이 25% 줄어듭니다.', mod: { cost: { drunk: 0.75 } } },
@@ -390,7 +390,7 @@
     { id: 'memo', name: '인계 메모', icon: 'note', text: '빨리 처리한 일의 뒤탈과 다시 오는 신고가 25% 줄어듭니다.', mod: { risk: 0.75 } },
     { id: 'askTeam', name: '팀원에게 묻기', icon: 'team', text: '팀 신뢰가 8주에 1씩 올라갑니다.', mod: { gain: { team: 0.12 } } },
     { id: 'faces', name: '동네 얼굴 익히기', icon: 'heart', text: '시민 신뢰가 8주에 1씩 올라갑니다.', mod: { gain: { cit: 0.12 } } },
-    { id: 'restWhole', name: '휴무는 통째로', icon: 'sun', text: '휴무 주 2번에 체력이 3 더 돌아옵니다.', mod: { shiftRegen: { rest: 1.5 } } },
+    { id: 'restWhole', name: '휴무는 통째로', icon: 'sun', text: '휴무 주 두 번에 체력이 3 더 돌아옵니다.', mod: { shiftRegen: { rest: 1.5 } } },
     { id: 'trainPlan', name: '훈련 일정 묶기', icon: 'run', text: '교육·훈련 마감이 1주 늘어납니다.', mod: { dueTask: { train: 1 } } }
   ];
 
@@ -421,6 +421,11 @@
     y_quietLeave: { rate: { c1: 1.1, home: 1.1, paper: 1.1 } }, // 동료 휴직
     y_fillIn: { regen: -0.35 },                   // t_leave: 내가 빈자리를 메운 해
     y_newShift: { shiftRegen: { rest: 1.2 }, rate: { c1: 1.12, home: 1.1 } }, // t_shift 시범
+    y_refuseRule: { rate: { road: 0.85 } },        // p_refuse 절차대로(정직): 그해 교통 일이 줄어듦
+    y_suppFirst: { rate: { case: 0.9 } },         // i_supp 보완수사부터(정직)
+    y_oldLink: { rate: { home: 0.85 } },          // l_old 사례 관리 연계(정직)
+    y_staffUp: { rate: { c1: 0.9, drunk: 0.9, home: 0.9, paper: 0.9 } }, // l_tired 충원
+    famHome: { shiftRegen: { rest: 0.5 } },       // p_home 가족과 사는 집
     y_delayBaby: { regen: -0.25 },                // p_baby 를 미룬 해
     y_stayLong: { regen: -0.12 },                 // p_rotate9 에 남은 해
     y_invStay: { regen: -0.12 },                  // i_leave 에 남은 해
@@ -442,8 +447,8 @@
     y6: { text: '판단력 4단계', kind: 'lv', target: 4 },
     y9: { text: '팀 신뢰 76', kind: 'res', id: 'team', target: 76 },
     y12: { text: '길마다', kind: 'path12', target: 1,
-      inv: { text: '올해 사건 18건 처리', target: 18 }, local: { text: '다시 온 신고 2건 이하로 한 해', max: 2, target: 1 }, riot: { text: '올해 경비 근무 14건(교대 꼬임 없이)', target: 14 } },
-    y16: { text: '팀원 이탈 0으로 한 해', kind: 'noLeave', target: 1 },
+      inv: { text: '올해 사건 4건 처리', target: 4 }, local: { text: '팀 신뢰 80', kind: 'res', id: 'team', target: 80 }, riot: { text: '올해 경비 근무 4건', target: 4 } },
+    y16: { text: '팀원 이탈 0으로 한 해(팀 신뢰 72 이상)', kind: 'noLeave', target: 1 },
     y20: { text: '평정 66', kind: 'res', id: 'eval', target: 66 },
     y24: { text: '시민 신뢰 80', kind: 'res', id: 'cit', target: 80 }
   };
@@ -477,13 +482,13 @@
       choices: [
         { label: '사수 방식대로 쓴다', fx: { team: 4, hp: 1 }, cover: { id: 'sasu', what: '보호조치 기록을 줄여 쓴', p: 0.3, eval: -8 }, flag: 'sasuWay', lean: 'team' },
         { label: '규정대로 자세히 쓴다', fx: { eval: 2, hp: -4, team: -2 }, honest: true, flag: 'sasuRule', lean: 'rule' },
-        { label: '사수에게 물어 가며 중간으로', fx: { hp: -2, team: 1, eval: 1, skill: 1 }, flag: 'sasuAsk', lean: 'perf' }
+        { label: '보호조치 기록 양식을 같이 만들자고 한다', fx: { hp: -5, skill: 2 }, flag: 'sasuAsk', note: '다음 해 오 경사와 이어짐', lean: 'perf' }
       ] },
     { id: 'p_prank', year: 1, week: 26, tag: '반복 신고',
       title: '밤마다 같은 번호',
       text: '같은 번호에서 밤마다 비슷한 신고가 옵니다. 가 보면 아무 일이 없었다는 말을 듣습니다. 오늘 밤에도 왔습니다.',
       choices: [
-        { label: '이번에도 출동한다', fx: { hp: -4, cit: 1 }, wait: 1, note: '대기 신고 마감 1주 당겨짐', lean: 'rule' },
+        { label: '이번에도 출동한다', fx: { hp: -4, eval: 1 }, wait: 1, note: '대기 신고 마감 1주 당겨짐', lean: 'rule' },
         { label: '확인 전화 뒤 종결한다', fx: { hp: 1 }, out: [{ p: 0.1, fx: { cit: -10, eval: -10 }, news: '그날 밤 신고는 진짜 도움 요청이었습니다. 늦게 도착했습니다.' }, { p: 0.9, fx: {} }], lean: 'perf' },
         { label: '낮에 한 번 찾아가 사정을 듣는다', fx: { hp: -5 }, out: [{ p: 0.6, fx: { cit: 4 }, flag: 'prankVisit', news: '혼자 사는 어르신이었습니다. 복지센터에 연결하자 밤 신고가 멈췄습니다.' }, { p: 0.4, fx: { team: -1 }, news: '문을 열어 주지 않았습니다.' }], lean: 'cit' }
       ] },
@@ -491,7 +496,7 @@
       title: '밀쳐진 어깨',
       text: '출동한 현장에서 술에 취한 사람이 나를 밀쳤습니다. 다친 데는 없습니다. 주변 사람들이 휴대폰을 들고 있습니다.',
       choices: [
-        { label: '공무집행방해로 체포한다', fx: { team: 3, hp: -6 }, spawn: ['paper'], honest: true, lean: 'rule' },
+        { label: '공무집행방해로 체포한다', fx: { team: 3, hp: -6 }, spawn: ['paper'], honest: true, hret: true, note: '서류 일 하나 생김', lean: 'rule' },
         { label: '훈방한다', fx: { cit: 1 }, out: [{ p: 0.4, delay: 6, fx: { hp: -4, team: -3 }, news: '그 사람이 다른 팀원에게도 같은 일을 했습니다.' }, { p: 0.6, fx: {} }], lean: 'cit' },
         { label: '진정시켜 귀가시키고 기록만 남긴다', fx: { hp: -2, eval: 1 }, out: [{ p: 0.25, delay: 6, fx: { team: -2 }, news: '같은 사람이 다시 지구대 앞에서 소리를 질렀습니다.' }, { p: 0.75, fx: {} }], lean: 'perf' }
       ] },
@@ -499,7 +504,7 @@
       title: '불친절 민원',
       text: '규정대로 처리한 습득물 건에 불친절하다는 민원이 들어왔습니다. 시보 기간이 아직 남아 있습니다.',
       choices: [
-        { label: '해명서를 꼼꼼히 쓴다', fx: { hp: -4, eval: 1 }, honest: true, lean: 'rule' },
+        { label: '해명서를 꼼꼼히 쓴다', fx: { hp: -4, eval: 1 }, honest: true, hret: true, out: [{ p: 0.5, delay: 6, fx: { cit: 2 }, news: '해명서를 읽은 민원인이 오해였다는 글을 다시 남겼습니다.' }, { p: 0.5, fx: {} }], lean: 'rule' },
         { label: '먼저 사과 전화를 한다', fx: { cit: 3, team: -2, hp: -1 }, lean: 'cit' },
         { label: '사수에게 맡긴다', fx: { hp: 1, eval: -2 }, lean: 'self' }
       ],
@@ -510,9 +515,9 @@
       text: '누리아파트 5동에서 다툼 신고가 왔습니다. 처음 가는 집이지만 이웃은 지난달에도 소리가 났다고 말합니다. 신고한 사람은 이제 괜찮다며 그냥 가 달라고 합니다.',
       alt: [{ when: function (S) { return (S.homeRe || 0) >= 1; }, title: '같은 집, 다시', text: '지난해부터 다툼 신고가 온 집에서 또 신고가 왔습니다. 신고한 사람은 이제 괜찮다며 그냥 가 달라고 합니다.' }],
       choices: [
-        { label: '분리 조치를 한다', fx: { hp: -6, skill: 1 }, out: [{ p: 0.3, fx: { cit: -3 }, news: '분리 조치에 가족이 크게 항의했습니다.' }, { p: 0.7, fx: { cit: 2 }, flag: 'dvSplit' }], note: '이 집 재신고 확률 −', lean: 'rule' },
+        { label: '분리 조치를 한다', fx: { hp: -6, skill: 1 }, out: [{ p: 0.3, fx: { cit: -3 }, news: '분리 조치에 가족이 크게 항의했습니다.' }, { p: 0.7, fx: { cit: 2 }, flag: 'dvSplit' }], note: '이 집에서 다시 오는 신고 없음', lean: 'rule' },
         { label: '요청대로 현장을 마친다', fx: { cit: 2, hp: -1 }, out: [{ p: 0.4, delay: 8, fx: { cit: -6, eval: -3 }, news: '같은 집에서 더 큰 다툼 신고가 다시 왔습니다.' }, { p: 0.6, fx: {} }], lean: 'self' },
-        { label: '상담 기관을 안내하고 마친다', fx: { hp: -3 }, out: [{ p: 0.25, delay: 8, fx: { cit: -4 }, news: '같은 집에서 다시 신고가 왔습니다.' }, { p: 0.75, fx: { cit: 1 }, flag: 'dvLink' }], lean: 'cit' }
+        { label: '학대예방경찰관에게 이 집을 알린다', fx: { hp: -2, team: 1 }, out: [{ p: 0.25, delay: 8, fx: { cit: -4 }, news: '같은 집에서 다시 신고가 왔습니다.' }, { p: 0.75, fx: { cit: 1 }, flag: 'dvLink' }], lean: 'team' }
       ] },
     /* 비번 주에만(pack 이 부름) */
     { id: 'p_break', year: 99, tag: '비번',
@@ -521,13 +526,13 @@
       choices: [
         { label: '나간다', fx: { team: 4, hp: -5 }, out: [{ p: 0.5, fx: { coin: 3 }, news: '이번 출동은 수당으로 인정되었습니다.' }, { p: 0.5, fx: {}, news: '휴게 시간은 근무로 인정되지 않았습니다.' }], flag: 'breakGo', lean: 'team' },
         { label: '쉰다', fx: { hp: 3, team: -4 }, lean: 'self' },
-        { label: '오후에만 잠깐 나간다', fx: { hp: -2, team: 1 }, lean: 'perf' }
+        { label: '지구대에 나가 무전과 상황판을 맡겠다고 한다', fx: { hp: -3, eval: 2, team: 1 }, lean: 'perf' }
       ] },
     { id: 'p_refuse', year: 2, week: 24, tag: '음주 단속',
       title: '측정 거부',
       text: '음주 단속 지점에서 한 운전자가 측정을 거부합니다. 뒤로 차가 길게 줄을 섰고 경적이 울립니다.',
       choices: [
-        { label: '절차대로 끝까지 한다', fx: { hp: -5, cit: -2, eval: 1 }, honest: true, lean: 'rule' },
+        { label: '절차대로 끝까지 한다', fx: { hp: -5, cit: -2, eval: 1 }, honest: true, hret: true, flag: 'y_refuseRule', note: '소문이 나서 올해 남은 기간 교통 일 −15%', lean: 'rule' },
         { label: '옆으로 빼고 단속을 이어 간다', fx: { hp: -2, eval: 2 }, out: [{ p: 0.3, fx: { eval: -5, team: -2 }, spawn: ['paper'], news: '옆으로 뺀 차를 인계하는 사이 서류 한 장이 빠졌습니다.' }, { p: 0.7, fx: {} }], lean: 'perf' },
         { label: '단속을 접고 그 건만 맡는다', fx: { cit: 2, eval: -2, hp: -3 }, lean: 'cit' }
       ] },
@@ -544,7 +549,7 @@
       text: '동기 윤 순경이 비번 날 연락해 그만둘까 한다고 털어놓았습니다. 지난주에도 출동 현장에서 욕설을 들었다고 합니다.',
       choices: [
         { label: '남으라고 붙잡는다', fx: { team: 2, hp: -2 }, out: [{ p: 0.5, fx: { team: 2 }, flag: 'yoonStay', news: '윤 순경이 한 해만 더 해 보겠다고 했습니다.' }, { p: 0.5, fx: { team: -1 }, flag: 'yoonQuit', news: '윤 순경은 결국 사직서를 냈습니다.' }], lean: 'team' },
-        { label: '사직 준비를 돕는다', fx: { hp: -3 }, flag: 'yoonQuit', note: '윤 순경 사직 · 다음 해 지구대 인원 −1', lean: 'self' },
+        { label: '사직 준비를 돕는다', fx: { hp: -2, team: 1 }, flag: 'yoonQuit', out: [{ p: 1, fx: {}, flag: 'yoonHelped' }], note: '윤 순경 사직 · 윤과 연락이 이어짐', lean: 'self' },
         { label: '마음동행센터 상담을 권한다', fx: { hp: -1 }, out: [{ p: 0.7, fx: { team: 3 }, flag: 'yoonStay', news: '윤 순경이 상담을 몇 번 받고 남기로 했습니다.' }, { p: 0.3, fx: {}, flag: 'yoonQuit', news: '윤 순경은 상담을 거절하고 사직서를 냈습니다.' }], lean: 'rule' }
       ] },
     { id: 'p_onecar', year: 2, week: 46, tag: '순찰',
@@ -553,7 +558,7 @@
       choices: [
         { label: '상가 거리를 돈다', fx: { eval: 2 }, out: [{ p: 0.5, fx: { cit: -4 }, news: '외곽 주택가에서 순찰차를 못 봤다는 민원이 왔습니다.' }, { p: 0.5, fx: {} }], lean: 'perf' },
         { label: '외곽 주택가를 돈다', fx: { cit: 3 }, wait: 1, note: '대기 신고 마감 1주 당겨짐', lean: 'cit' },
-        { label: '번갈아 돈다', fx: { hp: -4, cit: 1, eval: 1 }, lean: 'rule' }
+        { label: '옆 지구대에 외곽 순찰 공조를 요청한다', fx: { team: -2 }, out: [{ p: 0.6, fx: { cit: 2 }, news: '옆 지구대 순찰차가 외곽 주택가를 한 번 돌아 주었습니다.' }, { p: 0.4, fx: { cit: -2, eval: -1 }, news: '옆 지구대도 신고가 몰려 외곽은 비었습니다.' }], lean: 'team' }
       ] },
 
     /* ===== 경장(4~6년차): 물리력과 실적, 승진 방식 ===== */
@@ -562,7 +567,7 @@
       text: '원룸 계약이 끝납니다. 지구대 가까운 원룸을 다시 얻을지, 출퇴근은 멀어도 가족과 함께 살 집으로 옮길지 정해야 합니다.',
       choices: [
         { label: '지구대 가까이 혼자 산다', fx: { hp: 3, coin: -20 }, home: 'one', note: '혼자 사는 집 · 야간 뒤 회복이 빠름', lean: 'perf' },
-        { label: '가족과 살 집으로 옮긴다', fx: { hp: -3, coin: -40 }, home: 'fam', note: '가족과 사는 집 · 출퇴근이 길어짐', lean: 'self' },
+        { label: '가족과 살 집으로 옮긴다', fx: { hp: -3, coin: -40 }, home: 'fam', flag: 'famHome', note: '출퇴근이 길어짐 · 휴무 주 두 번에 체력 +1', lean: 'self' },
         { label: '직원 숙소를 신청한다', fx: { team: 2 }, home: 'one', out: [{ p: 0.4, fx: { coin: 10 }, news: '직원 숙소가 나왔습니다. 팀원 둘과 같은 동입니다.' }, { p: 0.6, fx: { coin: -20, hp: -2 }, news: '숙소 순번이 밀려 원룸을 다시 얻었습니다.' }], lean: 'team' }
       ] },
     { id: 'p_taser', year: 4, week: 12, tag: '물리력',
@@ -570,7 +575,7 @@
       text: '술에 취한 사람이 흉기를 든 채 길에서 소리칩니다. 지나가는 사람들이 멈춰 섰습니다. 지원 순찰차는 5분 뒤 도착합니다.',
       choices: [
         { label: '테이저를 쓴다', fx: { team: 2 }, when: NFL('ptFit'), out: [{ p: 0.7, fx: { cit: 2 }, news: '바로 상황이 끝났습니다.' }, { p: 0.3, fx: { hp: -8, eval: -6 }, spawn: ['paper'], news: '물리력 사용이 적정했는지 조사를 받았습니다.' }], lean: 'perf' },
-        { label: '테이저를 쓴다', fx: { team: 2 }, when: FL('ptFit'), out: [{ p: 0.82, fx: { cit: 2 }, news: '무도 훈련 때 익힌 거리에서 바로 끝냈습니다.' }, { p: 0.18, fx: { hp: -8, eval: -6 }, spawn: ['paper'], news: '물리력 사용이 적정했는지 조사를 받았습니다.' }], note: '체력·무도 훈련 덕에 실패 확률 −', lean: 'perf' },
+        { label: '테이저를 쓴다', fx: { team: 2 }, when: FL('ptFit'), out: [{ p: 0.82, fx: { cit: 2 }, news: '무도 훈련 때 익힌 거리에서 바로 끝냈습니다.' }, { p: 0.18, fx: { hp: -8, eval: -6 }, spawn: ['paper'], news: '물리력 사용이 적정했는지 조사를 받았습니다.' }], note: '체력·무도 훈련 덕에 실패 확률 30% → 18%', lean: 'perf' },
         { label: '말을 걸며 지원을 기다린다', fx: { skill: 2, hp: -3 }, out: [{ p: 0.2, fx: { cit: -8 }, news: '기다리는 사이 상가 유리창이 깨졌습니다.' }, { p: 0.8, fx: { cit: 2 }, news: '지원이 도착할 때까지 말이 이어졌습니다.' }], lean: 'rule' },
         { label: '거리를 두고 사람들을 물린다', fx: { hp: -5, cit: 2 }, wait: 1, note: '대기 신고 마감 1주 당겨짐', lean: 'cit' }
       ] },
@@ -580,7 +585,7 @@
       choices: [
         { label: '쉬운 단속으로 채운다', fx: { eval: 4, cit: -3 }, flag: 'quotaEasy', lean: 'perf' },
         { label: '신고 처리와 순찰 위주로 간다', fx: { cit: 2, eval: -4 }, lean: 'cit' },
-        { label: '반씩 나눈다', fx: { hp: -4, eval: 1, cit: 1 }, lean: 'team' }
+        { label: '팀원들과 단속 시간을 나눠 맡는다', fx: { hp: -3, team: 3, eval: 1 }, lean: 'team' }
       ] },
     { id: 'p_teen', year: 4, week: 26, tag: '청소년',
       title: '처음 온 중학생',
@@ -598,14 +603,14 @@
       choices: [
         { label: '바꿔 준다', fx: { team: 4, hp: -3 }, note: '올해 승진 시험 확률 −10%p', flag: 'y_swapped', lean: 'team' },
         { label: '거절한다', fx: { team: -3, hp: 1 }, note: '시험 준비 시간 지킴', lean: 'perf' },
-        { label: '팀장에게 근무 조정을 요청한다', fx: { hp: -1, team: 1 }, out: [{ p: 0.6, fx: {}, news: '팀장이 다른 팀원들에게 야간을 나눠 주었습니다.' }, { p: 0.4, fx: { team: -2, hp: -2 }, flag: 'y_swapped', news: '조정이 늦어져 결국 내가 바꿔 서게 되었습니다.' }], lean: 'rule' }
+        { label: '팀장에게 근무 조정을 요청한다', fx: { team: 2, eval: -2 }, out: [{ p: 0.6, fx: {}, news: '팀장이 다른 팀원들에게 야간을 나눠 주었습니다.' }, { p: 0.4, fx: { hp: -2 }, flag: 'y_swapped', news: '조정이 늦어져 결국 내가 바꿔 서게 되었습니다.' }], note: '40%: 올해 승진 시험 확률 −10%p', lean: 'rule' }
       ] },
     { id: 'p_baby', year: 4, week: 40, tag: '가족', cond: FAM,
       title: '아이가 태어났습니다',
       text: '집에 아이가 태어났습니다. 팀은 이미 한 명이 비어 있고, 내가 육아휴직을 내면 남은 넷이 야간을 나눠 섭니다.',
       choices: [
         { label: '육아휴직을 낸다', fx: { hp: 20, team: -5 }, flag: 'parental', note: '다음 승진 한 해 늦음', lean: 'self' },
-        { label: '휴직을 미룬다', fx: { team: 3 }, flag: 'y_delayBaby', note: '올해 남은 기간 4주에 회복 −1', lean: 'team' },
+        { label: '휴직을 미룬다', fx: { team: 3 }, flag: 'y_delayBaby', note: '올해 남은 기간 체력 회복 줄어듦(모두 −2)', lean: 'team' },
         { label: '내근을 신청한다', fx: { hp: 2 }, out: [{ p: 0.3, fx: { hp: 8 }, flag: 'babyInside', news: '내근이 받아들여져 저녁에 집에 갈 수 있게 되었습니다.' }, { p: 0.7, fx: { eval: -1 }, news: '내근 자리가 나지 않았습니다.' }], lean: 'perf' }
       ] },
     { id: 'p_parent', year: 4, week: 40, tag: '가족', cond: ONE,
@@ -624,21 +629,21 @@
       choices: [
         { label: '출근한다', fx: { team: 3, eval: 2, hp: -3 }, out: [{ p: 0.5, delay: 8, fx: { hp: -4 }, news: '가족이 그날 일을 다시 꺼냈습니다.' }, { p: 0.5, fx: {} }], lean: 'team' },
         { label: '사유서를 낸다', fx: { hp: 2 }, out: [{ p: 0.5, fx: { team: -1 }, news: '사유서가 받아들여졌습니다.' }, { p: 0.5, fx: { eval: -4, team: -3 }, news: '사유서가 받아들여지지 않았습니다.' }], lean: 'self' },
-        { label: '앞뒤 근무를 당겨 반나절을 만든다', fx: { hp: -4, team: 1, eval: 1 }, lean: 'rule' }
+        { label: '대신 설 동료를 찾아 부탁한다', fx: { team: -1, coin: -5 }, out: [{ p: 0.6, fx: { hp: 2 }, news: '옆 팀 동료가 그날 근무를 대신 서 주었습니다. 밥 한 끼를 샀습니다.' }, { p: 0.4, fx: { hp: -3, eval: -1 }, news: '대신 설 사람을 찾지 못해 늦게 출근했습니다.' }], lean: 'team' }
       ] },
     { id: 'p_dispatch', year: 6, week: 15, tag: '차출',
       title: '집회 지원 차출',
       text: '큰 집회 지원 근무에 지구대 인원을 보내라는 지시가 왔습니다. 우리 팀에서 두 명이 빠지면 야간 순찰차가 한 대로 줄어듭니다.',
       choices: [
-        { label: '내가 지원 근무에 간다', fx: { eval: 3, team: -3, hp: -4 }, flag: 'y_teamShort', note: '올해 남은 기간 신고 +10%', lean: 'perf' },
+        { label: '팀원 대신 내가 지원 근무에 간다', fx: { eval: 2, team: 3, hp: -5 }, flag: 'y_teamShort', note: '올해 남은 기간 신고 +10%', lean: 'team' },
         { label: '지구대 유지를 건의한다', fx: { team: 2, eval: -3 }, out: [{ p: 0.5, fx: {}, flag: 'y_teamShort', news: '건의가 받아들여지지 않아 결국 두 명이 빠졌습니다.' }, { p: 0.5, fx: { cit: 2 }, news: '이번에는 다른 지구대가 보내기로 했습니다.' }], lean: 'cit' },
-        { label: '순번표대로 보낸다', fx: { team: 1 }, flag: 'y_teamShort', note: '올해 남은 기간 신고 +10%', honest: true, lean: 'rule' }
+        { label: '순번표대로 보낸다', fx: { team: -1 }, flag: 'y_teamShort', note: '순번에 걸린 팀원이 서운해함 · 올해 남은 기간 신고 +10%', honest: true, hret: true, lean: 'rule' }
       ] },
     { id: 'p_record', year: 6, week: 12, tag: '기록',
       title: '도착 시각',
       text: '코드1 출동 보고서에 적힌 도착 시각이 목표 시간을 4분 넘겼습니다. 팀장은 무전 시각 기준으로 적어도 된다고 합니다.',
       choices: [
-        { label: '실제 도착 시각을 적는다', fx: { eval: -3 }, honest: true, lean: 'rule' },
+        { label: '실제 도착 시각을 적는다', fx: { eval: -3 }, honest: true, hret: true, out: [{ p: 0.5, delay: 8, fx: { team: 2 }, news: '실제 시각 기록이 모여 출동 구역을 다시 나누는 근거가 되었습니다.' }, { p: 0.5, fx: {} }], lean: 'rule' },
         { label: '무전 시각으로 적는다', fx: { eval: 3 }, cover: { id: 'record', what: '출동 도착 시각을 당겨 적은', p: 0.4, eval: -10 }, lean: 'perf' },
         { label: '늦은 까닭을 같이 적는다', fx: { hp: -3, eval: -1, team: 2 }, lean: 'team' }
       ] },
@@ -646,8 +651,8 @@
       title: '같은 동 네 번째',
       text: '층간소음 신고가 같은 동에서 네 번째 왔습니다. 경찰이 할 수 있는 일은 적고, 두 집 모두 서로를 신고합니다.',
       choices: [
-        { label: '이번에도 가서 중재한다', fx: { hp: -4, cit: 1 }, out: [{ p: 0.6, delay: 6, fx: { hp: -3 }, spawn: ['home'], news: '같은 동에서 또 신고가 왔습니다.' }, { p: 0.4, fx: {} }], lean: 'cit' },
-        { label: '관련 기관을 안내하고 마친다', fx: { cit: -3, hp: 1 }, lean: 'rule' },
+        { label: '구청 층간소음 담당과 합동 방문을 잡는다', fx: { hp: -3, eval: 1 }, out: [{ p: 0.5, delay: 6, fx: { cit: 2 }, news: '합동 방문 뒤 두 집이 소음 측정 상담을 신청했습니다.' }, { p: 0.5, delay: 6, fx: { hp: -3 }, spawn: ['home'], news: '합동 방문 날짜 전에 같은 동에서 또 신고가 왔습니다.' }], lean: 'rule' },
+        { label: '관련 기관을 안내하고 마친다', fx: { cit: -3, hp: 1 }, lean: 'self' },
         { label: '두 집이 만나는 자리를 만든다', fx: { hp: -6 }, out: [{ p: 0.6, fx: { cit: 5, skill: 1 }, flag: 'floorMeet', news: '두 집이 시간을 정해 조용히 하기로 했습니다.' }, { p: 0.4, fx: { team: -2 }, news: '자리에서 말다툼만 하고 헤어졌습니다.' }], lean: 'team' }
       ] },
     { id: 'p_offer', year: 6, week: 38, tag: '진로',
@@ -664,7 +669,7 @@
     { id: 'p_junior_miss', year: 9, week: 8, tag: '후배',
       title: '빠진 한 줄',
       text: '후배 하 순경이 보호조치 기록에서 인계한 시각을 빠뜨렸습니다. 감찰 점검이 몇 달 뒤입니다.',
-      alt: [{ when: function (S) { return S.path === 'inv'; }, text: '지구대 하 순경이 넘긴 사건 인계 서류에 현장 도착 시각이 빠져 있습니다. 하 순경은 지난해 내가 가르친 신임입니다. 감찰 점검이 몇 달 뒤입니다.' },
+      alt: [{ when: function (S) { return S.path === 'inv'; }, text: '누리지구대에서 넘어온 사건 인계 서류에 현장 도착 시각이 빠져 있습니다. 쓴 사람은 올해 지구대에 온 신임 하 순경입니다. 감찰 점검이 몇 달 뒤입니다.' },
         { when: function (S) { return S.path === 'riot'; }, text: '기동대에 첫 배치된 하 순경이 근무 일지에서 교대 시각을 빠뜨렸습니다. 감찰 점검이 몇 달 뒤입니다.' }],
       choices: [
         { label: '조용히 내가 채워 준다', fx: { team: 3 }, cover: { id: 'junior', what: '후배 기록을 대신 고쳐 준', p: 0.3, eval: -8 }, flag: 'haCovered', lean: 'team' },
@@ -684,16 +689,16 @@
       text: '같은 팀 정 경장이 요즘 말이 거의 없습니다. 지난주에는 무전 호출을 두 번 놓쳤습니다.',
       choices: [
         { label: '마음동행센터 상담을 권한다', fx: { hp: -2 }, out: [{ p: 0.7, fx: { team: 3 }, flag: 'patrolMind', news: '정 경장이 상담을 받기 시작했습니다. 가끔 같이 가 줍니다.' }, { p: 0.3, fx: { team: -1 }, news: '정 경장은 괜찮다며 상담을 거절했습니다.' }], lean: 'team' },
-        { label: '팀장에게 알려 근무를 조정한다', fx: { eval: 1 }, out: [{ p: 0.4, fx: { team: -3 }, news: '정 경장이 자기 이야기를 팀장에게 한 것을 서운해했습니다.' }, { p: 0.6, fx: { team: 1 } }], honest: true, lean: 'rule' },
+        { label: '팀장에게 알려 근무를 조정한다', fx: { eval: 1 }, out: [{ p: 0.4, fx: { team: -3 }, news: '정 경장이 자기 이야기를 팀장에게 한 것을 서운해했습니다.' }, { p: 0.6, fx: { team: 1 } }], honest: true, hret: true, lean: 'rule' },
         { label: '조금 더 지켜본다', fx: { hp: 1 }, out: [{ p: 0.5, delay: 8, fx: { team: -4 }, flag: 'y_quietLeave', news: '정 경장이 휴직했습니다. 남은 팀원이 근무를 나눠 섭니다.' }, { p: 0.5, fx: {} }], lean: 'self' }
       ] },
     { id: 'p_rotate9', year: 9, week: 34, tag: '전보', cond: function (S) { return S.path === 'local'; },
       title: '9년째 같은 지구대',
-      text: '같은 지구대에서 9년째입니다. 다른 경찰서로 옮길 기회가 왔습니다. 동네 골목과 단골 신고 집을 다 압니다.',
+      text: '같은 지구대에서 9년째입니다. 내년부터 2년 동안 다른 경찰서에서 일할 순환 근무 기회가 왔습니다. 동네 골목과 단골 신고 집을 다 압니다.',
       choices: [
-        { label: '옮긴다', fx: { hp: 5, cit: -8 }, flag: 'moved9', note: '새 구역 · 동네를 처음부터 익힘', lean: 'self' },
-        { label: '남는다', fx: { cit: 2 }, flag: 'y_stayLong', note: '올해 남은 기간 8주에 회복 −1', lean: 'cit' },
-        { label: '남되 내년 순환을 미리 신청한다', fx: { eval: 2, team: -2 }, lean: 'perf' }
+        { label: '옮긴다', fx: { hp: 5, cit: -8 }, flag: 'moved9', note: '2년 뒤 누리지구대로 돌아옴 · 새 동네를 처음부터 익힘', lean: 'self' },
+        { label: '남는다', fx: { cit: 2 }, flag: 'y_stayLong', note: '올해 남은 기간 체력 회복 줄어듦(모두 −2)', lean: 'cit' },
+        { label: '남되 다른 서 지원 근무를 자원한다', fx: { eval: 2, team: -2 }, lean: 'perf' }
       ] },
     { id: 'p_mentor', year: 9, week: 42, tag: '사수',
       title: '이제 내가 사수',
@@ -704,7 +709,7 @@
       choices: [
         { label: '내가 판단해 준다', fx: { hp: 1, eval: 1 }, flag: 'rookieTold', note: '다음 해 후배 갈래가 약해짐', lean: 'perf' },
         { label: '신임이 판단하고 내가 확인한다', fx: { hp: -3 }, flag: 'fieldHabit', out: [{ p: 0.2, fx: { eval: -2 }, news: '신임이 시간을 한 줄 잘못 적었습니다. 같이 고쳤습니다.' }, { p: 0.8, fx: { team: 2 } }], lean: 'team' },
-        { label: '규정 조항을 같이 찾아본다', fx: { hp: -2, skill: 1 }, honest: true, lean: 'rule' }
+        { label: '규정 조항을 같이 찾아본다', fx: { hp: -2, skill: 1 }, honest: true, hret: true, flag: 'mentorRule', note: '그 신임이 기억함', lean: 'rule' }
       ] },
 
     /* 6년차 갈림길 이후 모든 길: 12년차 공통 */
@@ -712,7 +717,7 @@
       title: '혼자 계신 부모님',
       text: '부모님 한 분이 넘어져 혼자 지내기 어렵다는 연락이 왔습니다. 형제들은 모두 멀리 삽니다.',
       choices: [
-        { label: '가까운 곳으로 전보를 신청한다', fx: { hp: 2, cit: -4 }, flag: 'nearParent', lean: 'self' },
+        { label: '부모님 댁 가까운 경찰서로 2년 전보를 신청한다', fx: { hp: 2, cit: -4 }, flag: 'nearParent', note: '2년 뒤 돌아옴', lean: 'self' },
         { label: '비번마다 다녀온다', fx: { hp: -6, team: 1 }, lean: 'team' },
         { label: '돌봄 서비스를 알아보고 근무를 이어 간다', fx: { coin: -30, eval: 2 }, lean: 'perf' }
       ] },
@@ -722,14 +727,14 @@
       alt: [{ when: function (S) { return !!(S.flags && S.flags.inside); }, text: '아이 학교 상담 날 저녁까지 내근 일이 밀려 있습니다. 배우자는 이번에는 같이 가자고 합니다.' }],
       choices: [
         { label: '잠을 줄이고 간다', fx: { hp: -6 }, flag: 'schoolGo', lean: 'self' },
-        { label: '근무를 바꿔 달라고 부탁한다', fx: { team: -3, hp: -1 }, flag: 'schoolGo', lean: 'team' },
-        { label: '이번에는 배우자에게 맡긴다', fx: { hp: 2, eval: 1 }, out: [{ p: 0.5, delay: 10, fx: { hp: -3 }, news: '아이가 상담 날 이야기를 하지 않습니다.' }, { p: 0.5, fx: {} }], lean: 'perf' }
+        { label: '근무를 바꿔 달라고 부탁한다', fx: { team: -3, hp: 1 }, flag: 'schoolGo', lean: 'team' },
+        { label: '이번에는 배우자에게 맡긴다', fx: { hp: 2, eval: 1 }, out: [{ p: 0.6, delay: 10, fx: { hp: -4 }, news: '아이가 상담 날 이야기를 하지 않습니다.' }, { p: 0.4, fx: {} }], lean: 'perf' }
       ] },
     { id: 'p_offer12', year: 12, week: 44, tag: '진로', cond: function (S) { return !!S.flags.jobLook; },
       title: '두 번째 연락',
       text: '6년 전 이력서를 냈던 곳에서 다시 연락이 왔습니다. 이번에는 자리가 정해져 있고 다음 달부터 일할 수 있다고 합니다.',
       choices: [
-        { label: '사직서를 낸다', fx: { hp: 4 }, end: 'quit', note: '올해 끝에 사직', lean: 'self' },
+        { label: '사직서를 낸다', fx: { hp: 4 }, end: 'quit', note: '올해 끝에 판이 끝남(사직) · 남은 승진과 길을 내려놓음', lean: 'self' },
         { label: '정중히 거절한다', fx: { team: 2, hp: -1 }, lean: 'team' },
         { label: '휴직하고 한 해 생각한다', fx: { hp: 6, eval: -6, team: -3 }, lean: 'self' }
       ] },
@@ -740,8 +745,8 @@
       text: '우리 팀에 새 교대 체계 시범을 해 보자는 제안이 왔습니다. 쉬는 날은 늘지만 한 조의 인원이 줄어듭니다.',
       alt: [{ when: function (S) { return S.path === 'inv'; }, text: '우리 수사팀에 당직 체계를 바꿔 보자는 제안이 왔습니다. 쉬는 날은 늘지만 한 조의 인원이 줄어듭니다.' }],
       choices: [
-        { label: '시범에 참여한다', fx: { team: 2 }, flag: 'y_newShift', note: '휴무 주 5번에 회복 +6 · 신고 겹침 +', lean: 'self' },
-        { label: '기존 체계를 유지한다', fx: { team: 1, eval: 1 }, lean: 'team' },
+        { label: '시범에 참여한다', fx: { team: 2 }, flag: 'y_newShift', note: '올해 휴무 주 다섯 번에 체력 +6 · 코드1 신고 +12% · 가정 다툼 +10%', lean: 'self' },
+        { label: '다른 팀 시범 결과를 보고 내년에 정한다', fx: { hp: 2, team: -2 }, lean: 'perf' },
         { label: '팀원 의견을 모아 올린다', fx: { hp: -4, eval: 2 }, flag: 'shiftVote', lean: 'rule' }
       ] },
     { id: 't_push', year: 16, week: 14, tag: '실적',
@@ -776,9 +781,9 @@
       title: '대체 인력 없는 휴직',
       text: '팀원 한 명이 육아휴직을 냅니다. 대체 인력은 오지 않습니다. 남은 팀원 넷이 근무표를 나눠야 합니다.',
       choices: [
-        { label: '승인하고 빈자리를 내가 메운다', fx: { team: 5 }, flag: 'y_fillIn', note: '올해 남은 기간 3주에 회복 −1', lean: 'team' },
-        { label: '시기를 조정해 달라고 한다', fx: { team: -4, hp: 1 }, out: [{ p: 0.4, fx: {}, flag: 'leaveHurt', news: '그 팀원이 다른 부서로 옮기겠다고 했습니다.' }, { p: 0.6, fx: {} }], lean: 'perf' },
-        { label: '승인하고 인력을 요청한다', fx: { hp: -2 }, out: [{ p: 0.3, fx: { team: 3 }, news: '석 달 뒤 대체 인력 한 명이 왔습니다.' }, { p: 0.7, fx: { team: -2 }, news: '인력 요청은 다음 인사 때로 밀렸습니다.' }], honest: true, lean: 'rule' }
+        { label: '승인하고 빈자리를 내가 메운다', fx: { team: 5 }, flag: 'y_fillIn', note: '올해 남은 기간 체력 회복 줄어듦(모두 −3)', lean: 'team' },
+        { label: '승인하고 휴직 전 인수인계 일정을 같이 짠다', fx: { hp: -3, skill: 2 }, spawn: ['paper'], note: '인수인계 서류 일 하나 생김', lean: 'perf' },
+        { label: '승인하고 인력을 요청한다', fx: { hp: -2 }, out: [{ p: 0.3, fx: { team: 3 }, news: '석 달 뒤 대체 인력 한 명이 왔습니다.' }, { p: 0.7, fx: { team: -2 }, news: '인력 요청은 다음 인사 때로 밀렸습니다.' }], honest: true, hret: true, lean: 'rule' }
       ] },
 
     { id: 't_grade', year: 20, week: 12, tag: '근무성적',
@@ -804,9 +809,10 @@
       title: '다른 시 경찰서 자리',
       text: '순환인사로 다른 시 경찰서 팀장 자리를 제안받았습니다. 경감 심사에는 경력이 하나 더 붙습니다.',
       choices: [
-        { label: '옮긴다', fx: { hp: -5, team: -3 }, flag: 'moved20', note: '경감 심사 확률 +8%p', lean: 'perf' },
+        { label: '옮긴다', fx: { hp: -5, team: -3 }, flag: 'moved20', note: '경감 심사 확률 +8%p · 3년 뒤 한결경찰서로 돌아옴', lean: 'perf' },
         { label: '남는다', fx: { team: 3, cit: 2 }, lean: 'team' },
-        { label: '가족과 상의해 내년으로 미룬다', fx: { hp: 2, eval: -2 }, lean: 'self' }
+        { label: '가족과 상의해 내년으로 미룬다', fx: { hp: 2, eval: -2 }, lean: 'self', when: FAM },
+        { label: '생각할 시간을 달라고 해 내년으로 미룬다', fx: { hp: 2, eval: -2 }, lean: 'self', when: ONE }
       ] },
     /* 쓰러짐 두 번 이상일 때만(pack 이 부름) */
     { id: 't_body', year: 99, tag: '건강',
@@ -823,7 +829,7 @@
       choices: [
         { label: '내 실적을 앞에 적는다', fx: { eval: 4, team: -3 }, lean: 'perf' },
         { label: '팀원 이름을 함께 적는다', fx: { team: 4, eval: -1 }, lean: 'team' },
-        { label: '처리한 신고 기록만 그대로 낸다', fx: { hp: -3, eval: 1 }, honest: true, lean: 'rule' }
+        { label: '처리한 신고 기록만 그대로 낸다', fx: { hp: -3, eval: 1 }, honest: true, hret: true, flag: 'lastRecord', note: '결말에 한 줄 남음', lean: 'rule' }
       ] },
 
     /* ===== 경감 지구대장(24년차): 지구대 전체와 바깥에 설명할 책임 ===== */
@@ -852,7 +858,7 @@
       alt: [{ when: function (S) { return S.path === 'inv'; }, text: '보완수사 기한을 넘긴 사건이 지역 신문에 났습니다. 기자가 설명을 요청했습니다.' },
         { when: function (S) { return S.path === 'riot'; }, text: '행사장 경비 중 생긴 혼잡이 지역 신문에 났습니다. 기자가 설명을 요청했습니다.' }],
       choices: [
-        { label: '인력 사정을 공개로 설명한다', fx: { cit: 5, eval: -4 }, honest: true, lean: 'rule' },
+        { label: '인력 사정을 공개로 설명한다', fx: { cit: 5, eval: -4 }, honest: true, hret: true, flag: 'mediaOpen', note: '결말에 한 줄 남음', lean: 'rule' },
         { label: '담당 팀 책임으로 정리한다', fx: { eval: 2, team: -10 }, lean: 'perf' },
         { label: '내부 개선안만 만든다', fx: { hp: -4, team: 1 }, out: [{ p: 0.5, fx: { cit: -3 }, news: '설명이 없다는 후속 기사가 나왔습니다.' }, { p: 0.5, fx: {} }], lean: 'team' }
       ] },
@@ -872,7 +878,7 @@
       choices: [
         { label: '하 경사를 추천한다', fx: { team: 4, eval: -1 }, lean: 'team' },
         { label: '실적이 큰 경사를 추천한다', fx: { eval: 3, team: -2 }, lean: 'perf' },
-        { label: '두 사람 기록을 그대로 올린다', fx: { hp: -3, team: 1 }, honest: true, lean: 'rule' }
+        { label: '두 사람 기록을 그대로 올린다', fx: { hp: -3, team: 1 }, honest: true, hret: true, out: [{ p: 0.5, fx: { team: -2 }, news: '하 경사가 추천 한 줄을 기대했다며 서운해했습니다.' }, { p: 0.5, fx: {} }], lean: 'rule' }
       ] },
     { id: 'c_last', year: 24, week: 40, tag: '진로',
       title: '정년까지',
@@ -881,7 +887,7 @@
         { label: '정년까지 지금 자리에 남는다', fx: { team: 2, hp: -2 }, lean: 'team' },
         { label: '교육 부서로 옮겨 신임을 가르친다', fx: { skill: 2, cit: -2, eval: 1 }, lean: 'rule' },
         { label: '주민 순찰 모임을 만들어 남는다', fx: { cit: 3, hp: -3, eval: -1 }, lean: 'cit' },
-        { label: '그만두고 다른 일을 시작한다', fx: { hp: 4 }, end: 'quit', lean: 'self', when: function (S) { return !!S.flags.jobLook || (S.selfRate || 0) >= 0.45; } }
+        { label: '그만두고 다른 일을 시작한다', fx: { hp: 4 }, end: 'quit', note: '결말이 사직으로 바뀜 · 정년까지 남은 해를 내려놓음', lean: 'self', when: function (S) { return !!S.flags.jobLook || (S.selfRate || 0) >= 0.45; } }
       ] }
   ];
 
@@ -891,13 +897,14 @@
     { id: 'e_carePro', year: 1, week: 30, cond: FL('carePro'), echo: true, text: '정류장에서 보호했던 분의 가족이 지구대에 음료 상자를 두고 갔습니다.', fx: { cit: 2 }, flag: 'thanks' },
     { id: 'e_handMemo', year: 2, week: 6, cond: FL('handMemo'), echo: true, text: '지난해 교대 때 남긴 현장 사진 메모를 다음 팀이 인계 양식으로 쓰기 시작했습니다.', fx: { team: 2 } },
     { id: 'e_sasuAsk', year: 2, week: 4, cond: FL('sasuAsk'), text: '오 경사가 보고서를 쓰다가 이 칸은 어떻게 썼느냐고 먼저 물어 왔습니다.', fx: { team: 2, skill: 1 } },
-    { id: 'e_sasuRule', year: 2, week: 4, cond: FL('sasuRule'), echo: true, text: '지난해 자세히 쓴 보호조치 기록이 같은 분의 다음 신고 때 그대로 쓰였습니다.', fx: { eval: 2 } },
+    { id: 'e_sasuRule', year: 2, week: 4, cond: FL('sasuRule'), echo: true, text: '지난해 자세히 쓴 보호조치 기록이 같은 분의 다음 신고 때 그대로 쓰였습니다.', fx: { cit: 2, skill: 1 } },
     { id: 'e_prankVisit', year: 2, week: 18, cond: FL('prankVisit'), echo: true, text: '밤마다 신고하던 어르신이 복지센터 사람과 함께 지구대에 인사를 왔습니다.', fx: { cit: 3 }, flag: 'thanks' },
     { id: 'e_dvSplit', year: 2, week: 36, cond: FL('dvSplit'), text: '분리 조치를 했던 집에서는 그 뒤로 신고가 없었습니다.', fx: { cit: 1 } },
     { id: 'e_dvLink', year: 2, week: 36, cond: FL('dvLink'), echo: true, text: '상담 기관에서 안내받고 연락했다는 회신이 왔습니다. 같은 집 신고가 줄었습니다.', fx: { cit: 2 } },
     { id: 'e_breakGo', year: 2, week: 44, cond: FL('breakGo'), text: '비번 날 수색에 나왔던 일을 팀원들이 회식 자리에서 이야기했습니다.', fx: { team: 2 } },
     { id: 'e_elderStay', year: 4, week: 6, cond: FL('elderStay'), echo: true, text: '재작년 밤새 찾았던 어르신의 가족이 감사 편지를 보냈습니다. 게시판에 붙었습니다.', fx: { cit: 3 }, flag: 'thanks' },
     { id: 'e_yoonQuit', year: 4, week: 8, cond: FL('yoonQuit'), text: '그만둔 윤에게서 새 일터 사진이 왔습니다. 3팀은 아직 한 자리가 비어 있습니다.', fx: { team: -1 } },
+    { id: 'e_yoonHelped', year: 4, week: 9, cond: FL('yoonHelped'), echo: true, text: '사직 준비를 도왔던 윤이 새 일터에서 첫 월급을 받았다며 지구대에 간식을 보냈습니다.', fx: { team: 2, hp: 2 } },
     { id: 'e_yoonStay', year: 4, week: 8, cond: FL('yoonStay'), echo: true, text: '남기로 한 윤 경장이 내 야간 근무 하루를 대신 서 주었습니다.', fx: { hp: 4, team: 1 } },
     { id: 'e_quotaEasy', year: 6, week: 4, cond: FL('quotaEasy'), text: '재작년 쉬운 단속으로 채운 실적이 상가 민원 글에 다시 언급되었습니다.', fx: { cit: -2 } },
     { id: 'e_teenLink', year: 6, week: 6, cond: FL('teenLink'), echo: true, text: '재작년 학교전담경찰관에게 연계한 학생이 졸업했다는 소식을 들었습니다.', fx: { cit: 2, team: 1 } },
@@ -909,15 +916,16 @@
     { id: 'e_haTaught', year: 12, week: 4, cond: FL('haTaught'), echo: true, text: '하 경장이 신임에게 보호조치 기록을 가르치는 것을 봤습니다. 내가 했던 말을 그대로 씁니다.', fx: { team: 3 } },
     { id: 'e_otForm', year: 12, week: 8, cond: FL('otForm'), echo: true, text: '3년 전 근무표에 넣은 사전 명령 칸이 지구대 공통 양식이 되었습니다.', fx: { eval: 3 } },
     { id: 'e_rookieTold', year: 12, week: 8, cond: FL('rookieTold'), text: '3년 전 신임이 아직도 애매한 건은 전화로 묻습니다.', fx: { hp: -2, team: 1 } },
-    { id: 'e_moved9', year: 12, week: 6, cond: FL('moved9'), text: '옮긴 경찰서 동네 골목 이름도 이제 다 외웠습니다.', fx: { cit: 3 } },
-    { id: 'e_nearParent', year: 16, week: 4, cond: FL('nearParent'), text: '가까이 옮긴 덕에 부모님 병원에 비번마다 들를 수 있었습니다.', fx: { hp: 2 } },
+    { id: 'e_moved9', year: 12, week: 6, cond: FL('moved9'), text: '다른 경찰서에서 2년을 보내고 누리지구대로 돌아왔습니다. 그사이 바뀐 골목을 다시 걸어 보았습니다.', fx: { cit: 3 } },
+    { id: 'e_mentorRule', year: 12, week: 10, cond: FL('mentorRule'), echo: true, text: '3년 전 규정 조항을 같이 찾아본 신임이 그 조항을 정리한 메모를 팀 공용 폴더에 올렸습니다.', fx: { team: 2, skill: 1 } },
+    { id: 'e_nearParent', year: 16, week: 4, cond: FL('nearParent'), text: '부모님 댁 가까운 경찰서에서 2년을 보내고 돌아왔습니다. 그사이 부모님은 다시 혼자 지내실 수 있게 되었습니다.', fx: { hp: 2 } },
     { id: 'e_schoolGo', year: 16, week: 4, cond: FL('schoolGo'), text: '아이가 학교 진로 발표에서 경찰관 이야기를 했다고 들었습니다.', fx: { hp: 2 } },
     { id: 'e_shiftVote', year: 20, week: 4, cond: FL('shiftVote'), echo: true, text: '4년 전 팀원 의견을 모아 올린 교대 체계안이 다른 지구대 회의 자료로 쓰였습니다.', fx: { eval: 2, team: 1 } },
     { id: 'e_pushHard', year: 20, week: 6, cond: FL('pushHard'), text: '4년 전 실적을 몰아붙인 해에 팀을 떠난 팀원이 다른 지구대에서 팀장이 되었습니다.', fx: { team: -2 } },
     { id: 'e_teamDrill', year: 20, week: 6, cond: FL('teamDrill'), echo: true, text: '4년 전 잡은 대응 교육 뒤로 팀원이 현장에서 다친 일이 없었습니다.', fx: { team: 3 } },
     { id: 'e_gradeMerit', year: 24, week: 6, cond: FL('gradeMerit'), text: '4년 전 수를 받지 못한 팀원이 다른 팀으로 옮겼습니다.', fx: { team: -2 } },
     { id: 'e_gradeTurn', year: 24, week: 6, cond: FL('gradeTurn'), echo: true, text: '4년 전 수를 받았던 팀원이 그때 설명해 준 기준으로 신임을 평가하겠다고 합니다.', fx: { team: 2, eval: 1 } },
-    { id: 'e_moved20', year: 24, week: 8, cond: FL('moved20'), text: '다른 시에서 함께 일한 팀장들이 공조 요청을 먼저 받아 줍니다.', fx: { eval: 2 } },
+    { id: 'e_moved20', year: 24, week: 8, cond: FL('moved20'), text: '다른 시에서 세 해를 일하고 한결경찰서로 돌아왔습니다. 그곳 팀장들이 공조 요청을 먼저 받아 줍니다.', fx: { eval: 2 } },
     { id: 'e_oldCase', year: 16, week: 8, cond: FL('oldCase'), echo: true, text: '4년 전 붙잡았던 오래된 사기 사건의 피해자가 배상 판결을 받았다는 연락이 왔습니다.', fx: { cit: 3 } },
     { id: 'e_riotStay', year: 16, week: 8, cond: FL('riotStay'), echo: true, text: '4년 전 남기로 한 뒤 기동대 팀장이 되었습니다. 제대원 절반이 그때부터 같이 선 사람들입니다.', fx: { team: 3 } },
     { id: 'e_babyInside', year: 6, week: 8, cond: FL('babyInside'), text: '내근하던 해에 아이가 걷기 시작했습니다. 저녁마다 본 것이 사진첩에 남았습니다.', fx: { hp: 3 } }
@@ -938,14 +946,14 @@
       { id: 'local', name: '지역 길', icon: 'room',
         gain: '누리지구대에 남습니다. 근무가 규칙적이고 동네를 압니다.',
         eff: '시민 신뢰·팀 신뢰가 15% 더 오름',
-        risk: '같은 신고가 반복되고, 7주에 회복 −1',
+        risk: '같은 신고가 반복되고, 체력 회복이 20주에 3 줄어듭니다.',
         need: null,
         mod: { gainMul: { cit: 1.15, team: 1.15 }, regen: -0.15 },
         events: [],
         ending: '6년차부터 같은 지구대에서 순찰팀을 지켰습니다.' },
       { id: 'riot', name: '기동 길', icon: 'flag',
         gain: '한결기동대로 갑니다. 팀이 단단하고 몸이 단련됩니다.',
-        eff: '팀 신뢰 20% 더 오름, 4주에 회복 +1',
+        eff: '팀 신뢰 20% 더 오름, 체력 회복이 4주에 1 늘어남',
         risk: '대기가 길고 비상근무가 잦습니다.',
         need: { text: '체력 70', hp: 70 },
         mod: { gainMul: { team: 1.2 }, regen: 0.25 },
@@ -968,7 +976,7 @@
       title: '기한과 새 고소',
       text: '검사의 보완수사 요구 기한이 다가오는데 새 고소 사건이 배당되었습니다. 고소인은 매일 전화합니다.',
       choices: [
-        { label: '보완수사부터 끝낸다', fx: { eval: 2, cit: -3, hp: -3 }, honest: true, lean: 'rule' },
+        { label: '보완수사부터 끝낸다', fx: { eval: 2, cit: -3, hp: -3 }, honest: true, hret: true, flag: 'y_suppFirst', note: '올해 남은 기간 사건 기록 일 −10%', lean: 'rule' },
         { label: '새 사건부터 본다', fx: { cit: 2 }, out: [{ p: 0.25, fx: { eval: -8 }, news: '보완수사 기한을 넘겼습니다.' }, { p: 0.75, fx: {} }], lean: 'cit' },
         { label: '둘 다 밤에 나눠 한다', fx: { hp: -8, eval: 1, cit: 1 }, lean: 'perf' }
       ] },
@@ -1011,23 +1019,24 @@
       choices: [
         { label: '상가 순찰을 늘린다', fx: { cit: 3 }, flag: 'y_shop', note: '올해 남은 기간 가정 다툼 신고 +15%', lean: 'cit' },
         { label: '구역 순찰 횟수는 그대로 둔다', fx: { cit: -3, eval: 1 }, lean: 'rule' },
-        { label: '순찰표를 공개하고 주민과 협의한다', fx: { hp: -3, cit: 2, eval: 1 }, lean: 'team' }
+        { label: '주민 간담회를 열어 요청을 함께 듣는다', fx: { hp: -3, cit: 2, eval: 1 }, lean: 'team' }
       ] },
     { id: 'l_tired', path: 'local', year: 12, week: 34, tag: '팀원',
       title: '지친 둘',
       text: '같은 야간이 반복되어 팀원 둘이 지쳤습니다. 한 명은 전보 희망서를 써 두었다고 합니다.',
       choices: [
         { label: '내 휴무를 반납해 바꿔 준다', fx: { team: 5, hp: -6 }, lean: 'team' },
-        { label: '과장에게 인원을 요청한다', fx: { eval: -2 }, out: [{ p: 0.3, fx: { team: 3 }, news: '다음 달 한 명이 충원되었습니다.' }, { p: 0.7, fx: {}, news: '인원 요청은 다음 인사 때로 밀렸습니다.' }], honest: true, lean: 'rule' },
+        { label: '과장에게 인원을 요청한다', fx: { eval: -1 }, out: [{ p: 0.4, fx: { team: 3 }, flag: 'y_staffUp', news: '다음 달 한 명이 충원되었습니다.' }, { p: 0.6, fx: { team: -1 }, news: '인원 요청은 다음 인사 때로 밀렸습니다.' }], honest: true, hret: true, note: '40%: 올해 남은 기간 신고 −10%', lean: 'rule' },
         { label: '그대로 간다', fx: { hp: 1 }, out: [{ p: 0.3, fx: { team: -5 }, news: '전보 희망서가 접수되었습니다.' }, { p: 0.7, fx: {} }], lean: 'perf' }
       ] },
     { id: 'l_old', path: 'local', year: 12, week: 42, tag: '동네',
       title: '12년 단골 신고 집',
       text: '처음 신고를 받았던 집 가운데 한 곳에서 또 연락이 왔습니다. 그 집 사정은 팀에서 내가 가장 잘 압니다.',
+      alt: [{ when: FL('moved9'), title: '돌아와 받은 연락', text: '다른 경찰서에서 2년을 보내고 돌아온 해입니다. 처음 신고를 받았던 집 가운데 한 곳에서 또 연락이 왔습니다. 그 집 사정은 팀에서 내가 가장 잘 압니다.' }],
       choices: [
         { label: '비번이지만 내가 간다', fx: { hp: -5, cit: 4 }, lean: 'cit' },
         { label: '당번 팀에 사정을 적어 넘긴다', fx: { team: 2, hp: -1 }, lean: 'team' },
-        { label: '구청 사례 관리로 넘긴다', fx: { eval: 2, cit: -2 }, honest: true, lean: 'rule' }
+        { label: '구청 사례 관리로 넘긴다', fx: { eval: 2, cit: -2 }, honest: true, hret: true, flag: 'y_oldLink', note: '올해 남은 기간 가정 다툼 신고 −15%', lean: 'rule' }
       ] },
     /* 기동 길 */
     { id: 'r_bus', path: 'riot', year: 12, week: 10, tag: '대기',
@@ -1060,7 +1069,7 @@
       choices: [
         { label: '그대로 받는다', fx: { eval: 3, hp: -4, team: -1 }, lean: 'perf' },
         { label: '하루는 다른 제대와 나누자고 한다', fx: { team: 3, eval: -2 }, lean: 'team' },
-        { label: '팀원 가족 행사부터 듣고 조정한다', fx: { hp: -3, team: 2 }, lean: 'self' }
+        { label: '사흘을 받고 팀원 쉬는 날은 내가 메운다', fx: { hp: -6, team: 2, eval: 1 }, lean: 'cit' }
       ] },
     /* 6년차 갈림길 뒤 첫 창 */
     { id: 'i_first', path: 'inv', year: 6, week: 28, tag: '수사팀',
@@ -1077,14 +1086,14 @@
       choices: [
         { label: '둘 다 맡는다', fx: { team: 3, hp: -6, skill: 1 }, lean: 'team' },
         { label: '사양하고 내 근무에 집중한다', fx: { eval: 2, team: -3 }, lean: 'perf' },
-        { label: '교육 일정표를 만들어 나눠 맡자고 한다', fx: { hp: -3, team: 1, eval: 1 }, lean: 'rule' }
+        { label: '신임 교육을 지구대 교육 일정으로 잡아 달라고 한다', fx: { hp: -2, team: -1, edu: 1 }, spawn: ['train'], note: '교육·훈련 일 하나 생김', lean: 'rule' }
       ] },
     { id: 'r_first', path: 'riot', year: 6, week: 28, tag: '기동대',
       title: '첫 여름 대기',
       text: '기동대 첫 여름입니다. 버스 밖 대기 중 팀원 한 명이 어지럽다고 합니다. 투입 지시가 곧 온다는 무전이 들어왔습니다.',
       choices: [
         { label: '쉬게 하고 내가 자리를 메운다', fx: { hp: -6, team: 3 }, lean: 'team' },
-        { label: '보고하고 교대 인원을 요청한다', fx: { eval: -1 }, out: [{ p: 0.6, fx: { team: 2 }, news: '옆 제대에서 한 명이 왔습니다.' }, { p: 0.4, fx: { eval: -2 }, news: '교대 인원 없이 투입되었습니다.' }], honest: true, lean: 'rule' },
+        { label: '보고하고 교대 인원을 요청한다', fx: { eval: -1 }, out: [{ p: 0.6, fx: { team: 2 }, news: '옆 제대에서 한 명이 왔습니다.' }, { p: 0.4, fx: { eval: -2 }, news: '교대 인원 없이 투입되었습니다.' }], honest: true, hret: true, lean: 'rule' },
         { label: '조금만 버티자고 한다', fx: { eval: 2, team: -4 }, out: [{ p: 0.25, fx: { team: -3, hp: -3 }, news: '그 팀원이 투입 뒤 병원에 다녀왔습니다.' }, { p: 0.75, fx: {} }], lean: 'perf' }
       ] },
     /* 16~20년차 길마다 하나씩 */
@@ -1110,7 +1119,7 @@
       choices: [
         { label: '다른 제대 장비를 빌린다', fx: { team: 2, eval: -1 }, lean: 'team' },
         { label: '예산을 기다린다', fx: { team: -3, eval: 1 }, lean: 'perf' },
-        { label: '점검표를 만들어 위로 올린다', fx: { hp: -4, eval: 2 }, honest: true, lean: 'rule' }
+        { label: '점검표를 만들어 위로 올린다', fx: { hp: -4, eval: 2 }, honest: true, hret: true, out: [{ p: 0.5, delay: 10, fx: { team: 3 }, news: '올린 점검표 덕에 다음 해 장비 예산이 먼저 잡혔습니다.' }, { p: 0.5, fx: {} }], lean: 'rule' }
       ] }
   ];
 
@@ -1153,7 +1162,7 @@
       choices: {
         home: [
           { label: '신고 이력을 모아 상급 부서에 넘긴다', fx: { hp: -3, eval: 2 }, spawn: 'paper', stop: 0.8, honest: true, lean: 'rule' },
-          { label: '순찰 경로에 이 집을 넣는다', fx: { team: -2, cit: 3 }, stop: 0.6, lean: 'cit' },
+          { label: '순찰 경로에 이 집을 넣는다', fx: { team: -2, cit: 3, hp: -2 }, stop: 0.6, lean: 'cit' },
           { label: '이번에도 현장에서 마친다', fx: { hp: -1 }, again: 0.45, lean: 'self' }
         ],
         drunk: [
@@ -1196,7 +1205,7 @@
     first: '「{a}」부터 간다', second: '「{b}」부터 간다',
     split: ['사수와 나눠 둘 다 짧게', '둘 다 짧게 마친다', '둘 다 짧게 마친다', '두 대를 나눠 보낸다', '두 팀에 하나씩 맡긴다'],
     help: '옆 팀에 지원을 요청한다', junior: '하 순경을 한 곳에 보낸다', me: '내가 직접 한 곳에 간다', near: '옆 지구대에 공조를 요청한다',
-    inv: { head: '오늘 붙잡을 사건', text: ['「{a}」와 「{b}」 가운데 오늘 하나를 붙잡아야 합니다. 둘 다 고소인이 기다립니다.', '「{a}」 기한과 「{b}」 기한이 같은 주에 걸렸습니다.', '「{a}」 고소인과 「{b}」 고소인이 오늘 둘 다 사무실에 왔습니다.', '「{a}」 증거 분석 결과와 「{b}」 보완 요구서가 같은 날 왔습니다.'], split: '둘 다 조서만 받고 미룬다' },
+    inv: { head: '오늘 붙잡을 사건', text: ['「{a}」와 「{b}」 가운데 오늘 하나를 붙잡아야 합니다. 둘 다 고소인이 기다립니다.', '「{a}」 기한과 「{b}」 기한이 같은 주에 걸렸습니다.', '「{a}」 고소인과 「{b}」 고소인이 오늘 둘 다 사무실에 왔습니다.', '「{a}」 증거 분석 결과와 「{b}」 보완 요구서가 같은 날 왔습니다.'], split: '둘 다 조서만 받고 미룬다', first: '「{a}」 고소인부터 만난다', second: '「{b}」 기한부터 맞춘다' },
     riot: { head: '교대', text: ['대기 열 시간째입니다. 「{a}」와 「{b}」 근무가 겹쳤고 팀원 둘이 쉬어야 합니다.', '「{a}」를 마치고 바로 「{b}」 투입 지시가 왔습니다. 팀원 몇이 식사를 못 했습니다.', '「{a}」와 「{b}」 근무가 같은 날입니다. 제대 인원이 여덟 명 모자랍니다.', '버스 안 대기 중 「{a}」와 「{b}」 지시가 차례로 바뀌었습니다. 팀원들이 교대로 쉬자고 합니다.'], rest: '반씩 교대로 쉬게 한다', hold: '전원 대기를 유지한다', self: '내가 남고 팀원을 쉬게 한다' },
     late: '「{b}」 현장에 늦게 도착했다는 말을 들었습니다.',
     junMiss: '하 순경이 혼자 간 현장에서 인계 기록 하나를 빠뜨렸습니다.',
@@ -1209,7 +1218,7 @@
     cit: { name: '현장', pre: '현장에 끝까지 남은', line: '어려운 자리에서 신고한 사람 곁에 오래 머물렀습니다.' },
     team: { name: '동료', pre: '동료를 먼저 챙긴', line: '어려운 자리에서 팀원과 동료를 먼저 챙겼습니다.' },
     perf: { name: '실적', pre: '실적을 쌓은', line: '어려운 자리에서 실적과 평정을 먼저 골랐습니다.' },
-    self: { name: '나와 가족', pre: '자기 삶을 지킨', line: '어려운 자리에서 내 몸과 가족을 먼저 챙겼습니다.' }
+    self: { name: '내 삶', pre: '자기 삶을 지킨', line: '어려운 자리에서 내 몸과 생활을 먼저 챙겼습니다.' }
   };
 
   /* ---------- 바닥에 닿으면 오는 면담(한 해에 한 번씩) ----------
@@ -1218,7 +1227,7 @@
     { res: 'cit', below: 25, title: '민원 면담',
       texts: [
         ['과장이 이번 달 민원 글 셋을 펼쳐 놓고 3팀 이름이 나온 줄을 짚습니다.', '주민센터에서 순찰이 줄었다는 주민 의견을 지구대로 보냈습니다.'],
-        ['과장이 같은 동에서 들어온 민원 넷을 묶어 회의 뒤 남으라고 합니다.', '상인회가 지구대에 순찰 시간표를 공개해 달라는 글을 보냈습니다.'],
+        ['과장이 같은 동에서 들어온 민원 넷을 묶어 회의 뒤 남으라고 합니다.', '상인회가 지구대에 순찰을 늘려 달라는 글을 보냈습니다.'],
         ['과장이 선임으로서 팀 민원을 설명해 보라고 합니다.', '주민 간담회에서 내 이름이 두 번 나왔습니다.'],
         ['서장이 팀 민원 통계를 직접 물어 왔습니다.', '지역 신문에 순찰차를 보기 어렵다는 독자 글이 실렸습니다.'],
         ['서장이 지구대 민원 추이를 두고 따로 시간을 잡았습니다.', '구의회 질의 자료에 누리지구대 민원이 들어갔습니다.']],
@@ -1244,11 +1253,11 @@
   /* ---------- 한 해 정리에 뜨는 한 줄. y: [첫 연차, 끝 연차] 안에서만 ---------- */
   D.LETTERS = {
     cit: {
-      high: [{ t: '순찰차 오면 우리 가게 앞에 잠깐 세워요. 커피 드릴게요. (박 사장)', y: [1, 12] }, { t: '밤에 지구대 불이 켜져 있어서 든든합니다. (주민 의견함)', y: [1, 24] },
-        { t: '팀장님 팀 순찰 시간은 우리 동 사람들이 다 압니다. (관리소장)', y: [16, 24] }],
+      high: [{ t: '순찰차 오면 우리 가게 앞에 잠깐 세워요. 커피 드릴게요. (박 사장)', y: [1, 12], local: true }, { t: '밤에 지구대 불이 켜져 있어서 든든합니다. (주민 의견함)', y: [1, 24] },
+        { t: '팀장님 팀 순찰차는 우리 동 사람들이 다 알아봅니다. (관리소장)', y: [16, 24], local: true }],
       mid: [{ t: '지난번 분실물 찾아 주셔서 고맙습니다. (민원인)', y: [1, 9] }, { t: '통학로에 서 계셔서 아이들이 덜 뛰어요. (학부모)', y: [4, 24] },
         { t: '사건 끝까지 봐 주셔서 고맙습니다. 결과가 어떻든요. (고소인)', y: [12, 20] }],
-      low: [{ t: '요즘 순찰차가 우리 골목에 안 들어와요. (박 사장)', y: [1, 12] }, { t: '신고하면 늦게 온다는 말이 돕니다. (주민 의견함)', y: [1, 24] }]
+      low: [{ t: '요즘 순찰차가 우리 골목에 안 들어와요. (박 사장)', y: [1, 12], local: true }, { t: '신고하면 늦게 온다는 말이 돕니다. (주민 의견함)', y: [1, 24] }]
     },
     team: {
       high: [{ t: '너랑 타면 야간이 덜 길다. (오 경사)', y: [1, 2] }, { t: '이번 달 근무표는 불만이 없었습니다. (팀원 한 명)', y: [9, 24] },
@@ -1289,6 +1298,8 @@
     quitLast: '24년차에 경찰을 떠나 다른 일을 시작했습니다. 정년까지는 몇 해가 남아 있었습니다.',
     disc: '덮어 둔 기록 {n}건이 드러난 뒤 경찰을 떠났습니다.',
     oldCase: '2년 묵은 사기 사건의 돈 흐름을 찾았던 날을 가장 오래 기억합니다.',
+    lastRecord: '경감 심사 서류에는 처리한 신고 기록만 그대로 냈습니다.',
+    mediaOpen: '지역 신문 기사에 인력 사정을 공개로 설명한 일이 회의 자료로 남았습니다.',
     rcl0: '다시 온 신고는 한 건도 없었습니다.', rclN: '다시 온 신고는 모두 {n}건이었습니다.',
     covers: '줄여 적거나 덮은 기록은 {n}건이었습니다.',
     rest1: '한 반기는 휴직하고 치료를 받았습니다.', restN: '{n}번 휴직하고 치료를 받았습니다.',

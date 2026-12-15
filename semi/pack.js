@@ -26,7 +26,11 @@
     seoQuit: '입사 동기 서가 다른 회사로 옮겼다는 소식을 들었습니다.'
   });
   function find(a, id) { for (var i = 0; a && i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
-  function J(w, j) { return K.josa(w, j).slice(String(w).length); }
+  function J(w, j) { // v23: 영문 끝(PM 등)은 읽는 소리로(엠·엔은 받침, 엘·알은 ㄹ)
+    var m = /([A-Za-z])[\s)\]'"」』.]*$/.exec(String(w));
+    if (m) { var c = m[1].toUpperCase(), stub = /[MN]/.test(c) ? '밤' : /[LR]/.test(c) ? '일' : '가'; return K.josa(stub, j).slice(1); }
+    return K.josa(w, j).slice(String(w).length);
+  }
   function fill(t, o) { return String(t).replace(/\{(\w+)\}([」』"')\]]*)\{([^{}\s]{1,2})\}/g, function (m, k, q, j) { return o[k] === undefined ? m : o[k] + q + J(o[k], j); }).replace(/\{(\w+)\}/g, function (m, k) { return o[k] !== undefined ? o[k] : m; }); }
   function lv(S) { var v = S.res.skill, s = 1; B.stages.forEach(function (x, i) { if (v >= x) s = i + 1; }); return s; }
   function yearOf(S) { return ST0[S.si].year; }
@@ -59,6 +63,10 @@
   Object.keys(D.TASKS).forEach(function (k) {
     var t = JSON.parse(JSON.stringify(D.TASKS[k]));
     Object.defineProperty(t, 'titles', { enumerable: true, get: function () { var L = D.TITLES[k]; return L[cur && cur.si >= 4 ? 1 : 0]; } });
+    // v23: 오퍼레이터 휴무 주(근무 비용 0 → 엔진이 0.5배)에 빨리 체력이 깎이는 비율 때문에 '빨리 체력 −0' 으로 보이지 않게 작은 빨리 값은 휴무 주에 두 배로 둔다
+    if (t.quick && typeof t.quick.hp === 'number' && t.quick.hp > -2) (function (q, base) {
+      Object.defineProperty(q, 'hp', { enumerable: true, get: function () { var S = cur; if (S && S.res && S.job) { var c = D.SHIFT[S.job].cycle, wk = D.SHIFT[S.job].weeks[c[((S.w || 0) % c.length + c.length) % c.length]]; if (wk && wk.cost === 0) return base * 2; } return base; } });
+    })(t.quick, t.quick.hp);
     TASKS[k] = t;
   });
   var TUT = D.TUTORIAL_IDS.map(function (t) {
@@ -79,11 +87,20 @@
   function prep(c) {
     var x = Object.assign({}, c);
     if (c.pass) x.out = passOut(c.pass.p);
-    if (c.stop) x.out = (x.out || []).concat([{ p: 1, delay: 999, fx: { safe: B.stopSafe } }]);
+    if (c.stop && !(c.stopFx && !Object.keys(c.stopFx).length)) x.out = (x.out || []).concat([{ p: 1, delay: 999, fx: c.stopFx || { safe: B.stopSafe } }]); // v23: stopFx 로 점검 때 돌아오는 것을 바꿈({} 이면 없음)
     return x;
   }
+  /* v23: 체력을 아끼는 선택은 그해 목표 수치를 내려놓는 쪽(D.GOAL_REST) */
+  function restCost(st, job, ch) {
+    var G = D.GOAL_REST, g = G && G[st]; if (!g || !ch) return ch;
+    return ch.map(function (c) {
+      var k = typeof g === 'object' ? (g.k || g[job]) : g, amt = (g && g.amt) || G.amt; if (!k || !c.fx) return c;
+      if (!(c.fx.hp >= 1)) return c;
+      var y = Object.assign({}, c), v = c.fx[k] || 0; y.fx = Object.assign({}, c.fx); y.fx[k] = v < 0 ? Math.min(v, amt) : v + amt; return y;
+    });
+  }
   function prepD(d) {
-    var x = Object.assign({}, d); if (d.choices) x.choices = d.choices.map(prep);
+    var x = Object.assign({}, d); if (d.choices) x.choices = restCost(d.stage, d.job, d.choices).map(prep);
     if (d.job) { var jj = d.job, c0 = d.cond; x.cond = function (S) { return S.job === jj && (!c0 || c0(S)); }; }
     return x;
   }
@@ -110,12 +127,14 @@
 
   /* 바닥 면담: 단계 글 가운데 아직 안 쓴 것부터 */
   function lowText(l, S) {
+    var L = (l.textsBy && l.textsBy[jobOf(S)]) || l.texts; // v23: 직군마다 다른 면담 글
     var used = (S && S.lowUsed) || [], t0 = tierOf(S), order = [t0, (t0 + 1) % 3, (t0 + 2) % 3];
-    for (var i = 0; i < order.length; i++) if (used.indexOf(l.texts[order[i]]) < 0) return l.texts[order[i]];
-    return l.texts[t0];
+    for (var i = 0; i < order.length; i++) if (used.indexOf(L[order[i]]) < 0) return L[order[i]];
+    return L[t0];
   }
   var LOW = D.LOW.map(function (l) {
-    var x = Object.assign({}, l); delete x.texts;
+    var x = Object.assign({}, l); delete x.texts; delete x.textsBy; delete x.titleBy;
+    if (l.titleBy) Object.defineProperty(x, 'title', { enumerable: true, get: function () { return l.titleBy[jobOf()] || l.title; } });
     Object.defineProperty(x, 'text', { enumerable: true, get: function () { var S = cur; if (S && S.queue && S.queue[0] && S.queue[0].kind === 'low' && S.queue[0].t) return S.queue[0].t; return lowText(l, S); } });
     return x;
   });
@@ -197,7 +216,10 @@
 
   /* ---------- 넘긴 일·멈춘 일 ---------- */
   function addPass(S, what, p) { S.passes.push({ what: what, p: p, si: S.si, w: S.w }); S.yr.pass = (S.yr.pass || 0) + 1; }
-  function addStop(S, A) { A.fx({ stop: 1 }); S.stopN = (S.stopN || 0) + 1; }
+  function addStop(S, A, fx) {
+    A.fx({ stop: 1 }); S.stopN = (S.stopN || 0) + 1;
+    if (fx) { S.stopPaid = (S.stopPaid || 0) + 1; if (Object.keys(fx).length) (S.stopQ = S.stopQ || []).push(fx); } // 기본(품질 +2)이 아닌 세움
+  }
   function addDown(S, A, h) { A.fx({ down: h }); A.news(fill(T.downAdd, { h: h }), 'bad'); }
 
   /* ---------- 손에 있는 일 ---------- */
@@ -206,7 +228,7 @@
   function taskFx(S, A, t, mode) {
     var src = D.TASKS[t.k][mode], fx = JSON.parse(JSON.stringify(src)); delete fx.risk;
     var m = A.mods(), sh = A.shift(), c = (src.hp || 0) * (m.cost[t.k] || 1) * (m.cost.all || 1) * (sh ? Math.max(0.5, sh.cost) : 1);
-    fx.hp = c < 0 ? -Math.round(-c) : Math.round(c);
+    fx.hp = c < 0 ? -Math.max(1, Math.round(-c)) : Math.round(c); // v23: −0 으로 보이지 않게
     Object.keys(fx).forEach(function (k) { if (k !== 'hp' && typeof fx[k] === 'number') fx[k] = Math.round(fx[k]); });
     return fx;
   }
@@ -274,7 +296,12 @@
   var BLAME_SI = [1, 2, 3, 5, 6, 7];
   var REPORT = { op: 'log', eq: 'hist', pe: 'rep', cs: 'srep' };
   function blameView(S, d) {
-    var L = BL.labels;
+    var L = BL.labels, JC = BL.choices && BL.choices[d.j];
+    if (JC) return { title: BL.head, tag: BL.tag, text: BL.text[d.j][d.t][d.i], choices: JC.map(function (c) {
+      var x = Object.assign({}, c);
+      if (c.passP) x.out = passOut(c.passP);
+      return x;
+    }) };
     var ch = [
       { label: L.own, fx: { safe: 2, team: 2, out: -3 }, lean: 'safe', act: 'own' },
       { label: L.dig, fx: { hp: -5, out: -2, skill: 2 }, out: [{ p: 0.6, delay: 4, fx: { safe: 3 }, news: BL.news.digOk }, { p: 0.4, delay: 4, fx: {} }], lean: 'learn', act: 'dig' },
@@ -287,9 +314,16 @@
     var v = blameView(S, d), c = v.choices[a || 0] || v.choices[0];
     leanC(S, v.choices, a || 0);
     var res = A.fx(c.fx);
-    if (c.act === 'dig') { var o = A.rnd() < 0.6 ? c.out[0] : c.out[1]; A.later({ at: S.w + o.delay, fx: o.fx, news: o.news }); }
-    if (c.act === 'pass') addPass(S, '라인 정지 원인을 다른 쪽으로 정리한', 0.4);
-    if (c.act === 'up') A.spawn(REPORT[jobOf(S)]);
+    if (c.out && c.act !== 'pass') { // 나중 효과: 확률대로 하나
+      var r = A.rnd(), acc = 0, o = c.out[c.out.length - 1];
+      for (var k = 0; k < c.out.length; k++) { acc += c.out[k].p; if (r < acc) { o = c.out[k]; break; } }
+      if (o && Object.keys(o.fx || {}).length) A.later({ at: S.w + (o.delay || 4), fx: o.fx, news: o.news });
+    }
+    if (c.act === 'pass') addPass(S, '라인 정지 원인을 다른 쪽으로 정리한', c.passP || 0.4);
+    if (c.pm) S.pmDebt = Math.max(0, (S.pmDebt || 0) + c.pm);
+    if (c.evalAdd) S.ev.push({ at: Math.min(46, S.w + B.evalMin + Math.floor(A.rnd() * (B.evalMax - B.evalMin + 1))), quick: 0 });
+    if (c.down) addDown(S, A, c.down);
+    if (c.act === 'up') A.spawn(c.spawn || REPORT[jobOf(S)]);
     A.news(BL.news[c.act], 'event');
     return { fx: res, lines: [] };
   }
@@ -332,7 +366,9 @@
       }
     });
     var st = (S.stopN || 0) - (S.stopPaid || 0);
-    if (st > 0) { S.stopPaid = S.stopN; A.fx({ safe: B.stopSafe * st }); lines.push(T.auditStop); }
+    var q = S.stopQ || [], qs = {}; q.forEach(function (f) { Object.keys(f).forEach(function (k) { qs[k] = (qs[k] || 0) + f[k]; }); }); S.stopQ = [];
+    if (st > 0) { S.stopPaid = S.stopN; qs.safe = (qs.safe || 0) + B.stopSafe * st; }
+    if (Object.keys(qs).length) { A.fx(qs); lines.push(T.auditStop); }
     if (lines.length) A.queue({ kind: 'note', head: T.auditHead, text: lines.slice(0, 3).join(' ') + (lines.length > 3 ? ' 그 밖에도 ' + (lines.length - 3) + '건이 더 지적되었습니다.' : '') });
     else A.news(T.auditClean, 'info');
   }
@@ -396,7 +432,7 @@
   H.dilemmaDone = function (S, d, a, A) {
     var c = d.choices && d.choices[a || 0]; if (!c) return;
     if (c.pass) addPass(S, c.pass.what, c.pass.p);
-    if (c.stop) addStop(S, A);
+    if (c.stop) addStop(S, A, c.stopFx);
     if (c.home) S.home = c.home;
     if (c.flag && /^y_/.test(c.flag)) S.flags['was_' + c.flag.slice(2)] = true;
     if (c.end) setEnd(S, c.end);
@@ -426,7 +462,7 @@
   /* ---------- 한 해 정리에 뜨는 한 줄 ---------- */
   function tired(S) { return S.yr.col > 0 || S.sickUsed || (S.yr.n && S.yr.hpSum / S.yr.n < 55); }
   var LET = [];
-  function letOk(x, S) { var y = yearOf(S); return !(x.y && (y < x.y[0] || y > x.y[1])) && !(x.j && x.j !== S.job); }
+  function letOk(x, S) { var y = yearOf(S); return !(x.y && (y < x.y[0] || y > x.y[1])) && !(x.j && [].concat(x.j).indexOf(S.job) < 0); }
   Object.keys(D.LETTERS).forEach(function (grp) {
     var g = D.LETTERS[grp];
     ['high', 'mid', 'low'].forEach(function (band) {
@@ -469,8 +505,9 @@
   };
   H.endInfo = function (S) {
     var k = endKindOf(S), o = endJob(S), e = END[k];
-    if (e && typeof e === 'object') e = e[S.job0 || jobOf(S)];
+    if (e && typeof e === 'object') e = e[(k === 'quit' || k === 'burn') ? jobOf(S) : (S.job0 || jobOf(S))]; // v23: 일찍 끝난 판은 그때 직군의 글
     var L = [], sn = S.stopN || 0, pn = (S.passes || []).length;
+    if (S.flags && S.flags.lastStop) L.push(END.lastStop);
     L.push(sn ? fill(END.stopN, { n: sn }) : END.stop0);
     if (pn) L.push(fill(END.passN, { n: pn }));
     if (S.rests.length === 1) L.push(END.rest1); else if (S.rests.length >= 2) L.push(fill(END.restN, { n: S.rests.length }));
@@ -551,6 +588,12 @@
   var MO = root.SEMI_MORE || (isNode && (function () { try { return require('./more.js'); } catch (e) { return null; } })()) || null;
   if (MO) {
     MO = Object.assign({}, MO);
+    if (MO.SHOP) MO.SHOP = MO.SHOP.map(function (x) { // v23: 근무가 다른 직군에는 쓸모없는 물건(jobs)은 그 직군 가게에 내지 않는다(엔진은 fromStage 숫자가 지금 해보다 크면 숨김)
+      var y = Object.assign({}, x); delete y.jobs; if (!x.jobs) return y; var f0 = x.fromStage;
+      Object.defineProperty(y, 'fromStage', { enumerable: true, get: function () { return cur && cur.job && x.jobs.indexOf(cur.job) < 0 ? 99 : f0; } });
+      return y;
+    });
+    if (MO.ARCS) MO.ARCS = MO.ARCS.map(function (d) { return Object.assign({}, d, { choices: restCost(d.stage, null, d.choices) }); });
     if (MO.PEOPLE) MO.PEOPLE = MO.PEOPLE.map(function (p) { return Object.assign({}, p, { role: ROLE[p.role] || p.role }); });
     if (MO.DAYS) MO.DAYS = MO.DAYS.map(function (d) {
       var x = Object.assign({}, d);

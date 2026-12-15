@@ -35,18 +35,18 @@
   M.WALLET = { name: '통장', unit: '만 원', perYear: function (S) { var t = [110, 120, 140, 150, 180, 200, 230, 250, 280]; var v = t[Math.max(0, Math.min(t.length - 1, S.si | 0))]; return S.path === 'admin' ? Math.round(v * 0.85) : v; }, note: '봉급에서 생활비를 빼고 남는 돈이 반기마다 들어옵니다.' };
 
   M.SHOP = [
-    { id: 'plant', name: '책상 화분', price: 5, fromStage: 'y1', line: '센터 사무실 내 자리 모서리에 작은 화분을 하나 놓았습니다.', eff: '7주에 체력 +1', mod: { regen: 0.15 } },
+    { id: 'plant', name: '책상 화분', price: 5, fromStage: 'y1', line: '센터 사무실 내 자리 모서리에 작은 화분을 하나 놓았습니다.', eff: '체력 7주에 +1', mod: { regen: 0.15 } },
     { id: 'mug', name: '큰 머그컵', price: 5, fromStage: 'y1', line: '구급 일지를 쓰는 동안 차가 오래 식지 않습니다.', eff: '보고·구급 일지에 드는 체력 8% 줄어듦', mod: { cost: { paper: 0.92 } } },
     { id: 'kettle', name: '전기 주전자', price: 8, fromStage: 'y1', line: '대기실에서 따뜻한 물을 바로 마실 수 있습니다.', eff: '비응급·취객 구급에 드는 체력 10% 줄어듦', mod: { cost: { minor: 0.9 } } },
     { id: 'lamp', name: '책상 스탠드', price: 10, fromStage: 'y1', line: '밤에 구급 일지를 볼 때 눈이 덜 아픕니다.', eff: '보고·구급 일지 마감 +1주', mod: { dueTask: { paper: 1 } } },
     { id: 'fan', name: '선풍기', price: 8, fromStage: 'y1', line: '여름 벌집 출동을 마치고 들어와 땀을 식히는 용도로 두었습니다.', eff: '생활안전에 드는 체력 8% 줄어듦', mod: { cost: { bee: 0.92 } } },
-    { id: 'heater', name: '작은 난로', price: 12, fromStage: 'y2', line: '겨울 당번 대기실 발밑이 따뜻해집니다.', eff: '당번 주 10번에 회복 +3', mod: { shiftRegen: { duty: 0.3 } } },
+    { id: 'heater', name: '작은 난로', price: 12, fromStage: 'y2', line: '겨울 당번 대기실 발밑이 따뜻해집니다.', eff: '당번 주 10번에 체력 +3', mod: { shiftRegen: { duty: 0.3 } } },
     { id: 'shoes', name: '새 기동화', price: 15, fromStage: 'y2', line: '밑창이 새것이라 오래 서 있어도 발이 덜 아픕니다.', eff: '구조 출동에 드는 체력 8% 줄어듦', mod: { cost: { rescue: 0.92 } } },
-    { id: 'cushion', name: '허리 쿠션', price: 30, fromStage: 'y4', line: '구급차 보조석에 쿠션을 깔았습니다.', eff: '5주에 체력 +1', mod: { regen: 0.2 } },
-    { id: 'bike', name: '출퇴근 자전거', price: 45, fromStage: 'y4', line: '집에서 센터까지 자전거로 다닙니다.', eff: '비번 주 5번에 회복 +2', mod: { shiftRegen: { off: 0.4 } } },
-    { id: 'coffee', name: '커피 메이커', price: 30, fromStage: 'y6', line: '당번이 끝난 아침에도 정신이 듭니다.', eff: '빨리 넘길 때 생기는 위험 10% 줄어듦', mod: { risk: 0.9 } },
+    { id: 'cushion', name: '허리 쿠션', price: 30, fromStage: 'y4', line: '구급차 보조석에 쿠션을 깔았습니다.', eff: '체력 5주에 +1', mod: { regen: 0.2 } },
+    { id: 'bike', name: '출퇴근 자전거', price: 45, fromStage: 'y4', line: '집에서 센터까지 자전거로 다닙니다.', eff: '비번 주 5번에 체력 +2', mod: { shiftRegen: { off: 0.4 } } },
+    { id: 'coffee', name: '커피 메이커', price: 30, fromStage: 'y6', line: '당번이 끝난 아침에 커피를 내려 마시며 넘긴 일을 한 번 더 봅니다.', eff: '빨리 넘긴 일의 뒤탈 10% 줄어듦', mod: { risk: 0.9 } },
     { id: 'mat', name: '운동 매트와 아령', price: 25, fromStage: 'y6', line: '집 바닥에 매트를 깔고 비번 날 운동을 합니다.', eff: '해 첫 주 체력 +4', mod: { start: { hp: 4 } } },
-    { id: 'frame', name: '가족 사진 액자', price: 20, fromStage: 'y6', line: '사무실 책상 위에서 가족 사진이 나를 바라봅니다.', eff: '휴무 주 10번에 회복 +3', mod: { shiftRegen: { rest: 0.3 } } },
+    { id: 'frame', name: '사진 액자', price: 20, fromStage: 'y6', line: '사무실 책상 위에 아끼는 사진 한 장을 액자에 넣어 세웠습니다.', eff: '휴무 주 10번에 체력 +3', mod: { shiftRegen: { rest: 0.3 } } },
     { id: 'shelf', name: '책장', price: 90, fromStage: 'y9', line: '구급 교육 자료와 훈련 교재를 칸마다 정리해 꽂았습니다.', eff: '훈련 마감 +1주', mod: { dueTask: { drill: 1 } } }
   ];
 
@@ -62,9 +62,9 @@
     { id: 'seo1', who: 'seo', stage: 'y1', week: 36, tag: '선임', title: '구급 일지 쓰기', bubble: 'ask',
       text: '당번이 끝난 아침, 서 소방장이 구급 일지 쓰는 요령을 알려 주겠다며 한 시간만 남으라고 합니다. 퇴근이 그만큼 늦어집니다.',
       choices: [
-        C('남아서 같이 쓴다', { hp: -3, skill: 0.6, team: 2 }, null, { flag: 'seoTaught', lean: 'team' }),
+        C('남아서 같이 쓴다', { hp: -3, skill: 1, team: 2 }, null, { flag: 'seoTaught', lean: 'team' }),
         C('서식 파일만 받아 간다', { hp: -1, eval: 1, team: -1 }, null, { flag: 'seoTemplate', lean: 'self' }),
-        C('비번에 따로 배운다', { hp: -2, skill: 0.4, ready: 1 }, null, { lean: 'prep' })
+        C('비번에 따로 배운다', { hp: -2, skill: 1, ready: 1 }, null, { lean: 'prep' })
       ] },
     { id: 'seo2', who: 'seo', stage: 'y12', week: 10, tag: '센터장', title: '야간 훈련 일정', bubble: 'note',
       text: '서 소방경 센터장이 다음 분기 센터 훈련 일정을 짜 보라고 맡깁니다. 비번에 나오는 훈련을 어디까지 넣을지 정해야 합니다.',
@@ -88,15 +88,15 @@
         C('센터 훈련 방침으로 올린다', { hp: -4, ready: 3, eval: 1 }, null, { lean: 'prep', when: lacks('seoPlan') }),
         C('내 일정표를 방침으로 올린다', { hp: -3, ready: 3, eval: 1, team: 1 }, null, { lean: 'prep', when: has('seoPlan') }),
         C('팀장들과 같이 다시 정한다', { hp: -3, team: 3 }, null, { lean: 'team' }),
-        C('퇴임식만 조용히 챙긴다', { hp: -1, team: 1, eval: -1 }, null, { lean: 'self' })
+        C('퇴임식만 조용히 챙긴다', { hp: -1, team: 1, eval: -1, cit: -2 }, null, { lean: 'self' })
       ] },
     /* 문 소방사: 남은 판본 s, 그만둔 판본 q */
     { id: 'mun1', who: 'mun', stage: 'y2', week: 8, tag: '동기', title: '구급 교육 신청', bubble: 'ask',
       text: '같은 센터 다른 팀 문 소방사가 올해 구급 교육을 같이 신청하자고 합니다. 교육 날이 비번과 겹쳐 쉬는 날이 줄어듭니다.',
       choices: [
-        C('같이 신청한다', { hp: -3, skill: 0.6, team: 2 }, null, { flag: 'munTogether', lean: 'team' }),
-        C('나는 따로 신청한다', { hp: -2, skill: 0.8 }, null, { lean: 'prep' }),
-        C('올해는 쉬겠다고 한다', { hp: 1, team: -1 }, null, { lean: 'self' })
+        C('같이 신청한다', { hp: -3, skill: 1, team: 2 }, null, { flag: 'munTogether', lean: 'team' }),
+        C('나는 따로 신청한다', { hp: -3, skill: 3 }, null, { lean: 'prep' }),
+        C('올해는 쉬겠다고 한다', { hp: 1, team: -1, ready: -4 }, null, { lean: 'self' })
       ] },
     { id: 'mun2s', who: 'mun', stage: 'y6', week: 18, tag: '동기', title: '비번 훈련 모임', bubble: 'sweat', cond: lacks('munQuit'),
       text: '문 소방교가 비번 날 센터 훈련 모임을 열자고 합니다. 장비 점검과 체력 단련을 같이 하는 모임이고 매달 한 번 나옵니다.',
@@ -105,7 +105,7 @@
       ],
       choices: [
         C('비번 모임에 나간다', { hp: -4, ready: 3, team: 2 }, null, { flag: 'munGroup', lean: 'prep' }),
-        C('한 달에 한 번만 나간다', { hp: -2, ready: 1, team: 1 }, null, { lean: 'self' }),
+        C('한 달에 한 번만 나간다', { hp: -1, ready: -2, team: 1 }, null, { lean: 'self' }),
         C('당번 중 훈련에 합친다', { hp: -3, ready: 1, eval: 1, team: -1 }, null, { lean: 'rule' })
       ] },
     { id: 'mun2q', who: 'mun', stage: 'y6', week: 18, tag: '동기', title: '그만둔 동기', bubble: 'ask', cond: has('munQuit'),
@@ -127,7 +127,7 @@
         C('합동 훈련으로 합친다', { hp: -4, ready: 3, team: 1 }, null, { lean: 'prep', when: lacks('munGroup') }),
         C('모임 일정표를 같이 쓴다', { hp: -3, ready: 3, team: 2 }, null, { lean: 'prep', when: has('munGroup') }),
         C('내 팀 일정을 지킨다', { hp: -2, ready: 1, eval: 1 }, null, { lean: 'rule' }),
-        C('팀원 의견을 먼저 묻는다', { hp: -1, team: 2, ready: -1 }, null, { lean: 'team' })
+        C('팀원 의견을 먼저 묻는다', { hp: -1, team: 2, ready: -1, eval: -1 }, null, { lean: 'team' })
       ] },
     { id: 'mun3q', who: 'mun', stage: 'y20', week: 16, tag: '동기', title: '지인의 행사 부탁', bubble: 'note', cond: has('munQuit'),
       text: '문 씨가 일하는 곳에서 소방차 체험 행사를 하고 싶다며 센터장 허락을 부탁합니다. 차량 사용은 소방서 승인이 필요합니다.',
@@ -139,7 +139,7 @@
         C('센터 견학으로 연다', { hp: -3, cit: 2, eval: -1 }, null, { lean: 'field', when: lacks('munVisit') }),
         C('예전 견학처럼 이어서 연다', { hp: -2, cit: 3 }, null, { lean: 'field', when: has('munVisit') }),
         C('신청 절차를 안내한다', { hp: -1, eval: 1 }, null, { lean: 'rule' }),
-        C('소방서 공식 행사를 소개한다', { hp: 1, cit: -1 }, null, { lean: 'self' })
+        C('소방서 공식 행사를 소개한다', { hp: 1, cit: -1, eval: -2 }, null, { lean: 'self' })
       ] },
     /* 강 대장 */
     { id: 'kang1', who: 'kang', stage: 'y2', week: 42, tag: '의용소방대', title: '소화기 나눔', bubble: 'ask',
@@ -158,7 +158,7 @@
       choices: [
         C('점검에 같이 돈다', { hp: -3, cit: 3 }, null, { flag: 'kangMarket', lean: 'field', when: lacks('kangExt') }),
         C('대원들과 같이 돈다', { hp: -3, cit: 3, team: 1 }, null, { flag: 'kangMarket', lean: 'field', when: has('kangExt') }),
-        C('보고만 받는다', { hp: -1, eval: 1, cit: 1 }, null, { flag: 'kangReport', lean: 'rule' }),
+        C('보고만 받는다', { hp: -1, eval: 1, cit: 1, team: -2 }, null, { flag: 'kangReport', lean: 'rule' }),
         C('후배에게 맡긴다', { hp: -2, team: 2, cit: 1 }, null, { lean: 'team' })
       ] },
     { id: 'kang3', who: 'kang', stage: 'y16', week: 36, tag: '의용소방대', title: '가을 축제 안전', bubble: 'star',
@@ -169,7 +169,7 @@
       ],
       choices: [
         C('점검에 직접 나가 말한다', { hp: -4, cit: 3, ready: 1 }, null, { lean: 'field' }),
-        C('팀원 둘을 보낸다', { hp: -1, team: 1, cit: 1 }, null, { lean: 'team' }),
+        C('팀원 둘을 보낸다', { hp: -1, team: 1, cit: 1, ready: -2 }, null, { lean: 'team' }),
         C('서면 의견서를 보낸다', { hp: -1, eval: 2, cit: -2 }, null, { lean: 'rule' })
       ] },
     /* 진 */
@@ -200,7 +200,7 @@
       choices: [
         C('시험 주 당번을 모두 뺀다', { hp: -3, team: 2, ready: -1 }, null, { lean: 'team', when: lacks('jinShift') }),
         C('진 소방장과 당번을 맞바꾼다', { hp: -2, team: 2 }, null, { lean: 'team', when: has('jinShift') }),
-        C('시험 전날만 빼 준다', { hp: -1, team: 1 }, null, { lean: 'rule' }),
+        C('옆 팀에 하루 지원을 청한다', { hp: -1, eval: -1 }, [{ p: 0.7, fx: { team: 4 }, news: '옆 팀이 시험 주 하루를 맡아 주었습니다. 다음 달에 우리 팀이 갚기로 했습니다.' }, { p: 0.3, fx: { team: -1 }, news: '옆 팀도 인원이 모자라 진 소방장이 시험을 다음 회차로 미뤘습니다.' }], { lean: 'rule' }),
         C('근무표대로 한다', { eval: 1, ready: 1, team: -3 }, null, { lean: 'prep' })
       ] }
   ];
@@ -215,10 +215,10 @@
       { id: 'study', name: '승진 시험 공부', icon: 'cap', track: 'learn', fx: { skill: 1, hp: -3 }, bubble: 'idea',
         lines: ['소방학개론 한 단원을 읽고 메모했습니다.', '지난 모의시험 오답을 다시 풀어 보았습니다.', '졸다가 책을 덮고 한 단원만 더 읽기로 했습니다.'] },
       { id: 'call', name: '가족·친구와 저녁', icon: 'heart', track: 'people', fx: { hp: 2, team: 1, coin: -3 }, bubble: 'heart',
-        lines: ['가족과 저녁을 먹으며 밥은 잘 챙겨 먹느냐는 말을 들었습니다.', '친구가 센터 이야기를 물어서 한참 대답했습니다.', '식당을 나오니 해가 이미 져 있었습니다.'] },
+        lines: ['오랜만에 만난 사람에게서 밥은 잘 챙겨 먹느냐는 말을 들었습니다.', '친구가 센터 이야기를 물어서 한참 대답했습니다.', '식당을 나오니 해가 이미 져 있었습니다.'] },
       { id: 'sport', name: '직장 축구 모임', icon: 'team', track: 'people', fx: { team: 2, hp: -3 }, bubble: 'laugh',
         lines: ['센터 축구 모임에서 한 경기를 뛰었습니다.', '공이 오가는 동안 계급을 따지는 사람이 없었습니다.', '다음 날 종아리가 뭉쳐서 계단이 힘들었습니다.'] },
-      { id: 'book', name: '소설 한 권', icon: 'star', track: 'hobby', fx: { hp: 2, skill: 0.4 }, bubble: 'star',
+      { id: 'book', name: '소설 한 권', icon: 'star', track: 'hobby', fx: { hp: 2, skill: 1 }, bubble: 'star',
         lines: ['소설 한 권을 들고 소파에 누웠습니다.', '중간쯤에서 책갈피를 꽂고 낮잠을 잤습니다.', '마지막 장을 덮은 뒤에야 저녁을 먹었습니다.'] }
     ]
   };
@@ -262,7 +262,7 @@
               y6: '소방서 기술경연 날입니다. 센터 대표로 호스 연결 종목에 나갑니다.',
               y16: '소방서 기술경연 날입니다. 팀원 다섯을 종목에 나눠 내보냅니다.'
             },
-            choices: [C('내 종목에 전력을 쏟는다', { hp: -4, eval: 2, skill: 0.4 }), C('팀 호흡부터 맞춘다', { hp: -2, team: 2 }), C('실수 없이 차분하게 한다', { hp: -1, eval: 1 })] }
+            choices: [C('내 종목에 전력을 쏟는다', { hp: -4, eval: 2, skill: 1 }), C('팀 호흡부터 맞춘다', { hp: -2, team: 2 }), C('실수 없이 차분하게 한다', { hp: -1, eval: 1 })] }
         ] }
     ])
   );
