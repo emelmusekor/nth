@@ -199,7 +199,7 @@
     if (S.si >= APPS_FROM && (!S.path || S.path === 'app' || S.path === 'prep')) m *= S.assign.apps === 'two' ? PAY.apps.two : S.assign.apps === 'sub' ? PAY.apps.sub : 1;
     if (S.path === 'app') m *= PAY.path.app;
     if (S.path === 'prep') m *= PAY.path.prep;
-    if (S.path === 'branch') m *= (S.flags.brAccept ? 0.95 : S.flags.brHalf ? 0.975 : 1) * (S.flags.brLead ? 1 + PAY.leadMul : 1);
+    if (S.path === 'branch') m *= PAY.path.branch * (S.flags.brAccept ? 0.95 : S.flags.brHalf ? 0.975 : 1) * (S.flags.brLead ? 1 + PAY.leadMul : 1);
     if (S.cards.indexOf('rest') >= 0) m *= PAY.restMul;
     return m;
   }

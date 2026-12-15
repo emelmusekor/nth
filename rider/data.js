@@ -125,15 +125,15 @@
      주 수입 = 근무 시간 기본 × 동네 × 등급 배율 × (1 + 0.03 × (길눈 단계 − 1)) × 달 × 길·앱 배율
      달마다 나감 = 생활비 + 타는 것 + 보험 + 기름 + 상환 + 그 밖(모임 회비·예비 배터리·할부) */
   D.PAY = {
-    hours: { long: 72, mid: 58, short: 40 },
+    hours: { long: 65, mid: 51, short: 37 },
     month: { 6: 1.08, 7: 1.08, 8: 1.08, 12: 1.05, 1: 1.05, 2: 1.05 },
-    living: { one: 105, fam: 100, loan: 98 }, livingUp: [0, 10, 25, 40, 50],
+    living: { one: 122, fam: 115, loan: 112 }, livingUp: [0, 10, 25, 40, 50],
     loan: { base: 20, long: 12, fast: 35, years: 7 },
     ride: { used: 18, lease: 36, ev: 32 },
-    fuel: { used: 15, lease: 13, ev: 5 },
+    fuel: { used: 20, lease: 18, ev: 7 },
     ins: { time: 5, full: 8, plate: 7, up: 3, dtg: -1 },
-    path: { app: 1.1, branch: 1.0, prep: 0.6 },
-    shopWeek: 62, shopPaid: 6, shopOther: 10, leadMul: 0.15, bossWeek: 110, ownerWeek: 105, garageWeek: 80, nxJobWeek: 52,
+    path: { app: 1.1, branch: 1.08, prep: 0.9 },
+    shopWeek: 57, shopPaid: 6, shopOther: 10, leadMul: 0.15, bossWeek: 110, ownerWeek: 105, garageWeek: 80, nxJobWeek: 52,
     apps: { one: 1, two: 1.08, sub: 0.95 },
     extra: { union: 1, evSpare: 3, newBike: 20, twoBikes: 6, evNew: 5, rentUp: 8, rentHalf: 4, rentFar: -7 },
     restMul: 0.8
