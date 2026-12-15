@@ -96,7 +96,7 @@
       choices: [
         C('다음 주에 체험 근무를 한다', { hp: -3, bond: 2, coin: -3 }, null, { flag: 'saebomTry', lean: 'people' }),
         C('시급·시간을 정해 두고 답한다', { hp: -1, bond: 1, coin: -2 }, null, { flag: 'saebomPlan', lean: 'margin' }),
-        C('아직은 혼자 해 보겠다', { hp: -4, coin: 3, bond: -1 }, null, { lean: 'self' })
+        C('아직은 혼자 해 보겠다', { hp: -4, coin: 3, bond: -1 }, null, { flag: 'saebomNo', lean: 'self' })
       ] },
     { id: 'saebom2', who: 'saebom', stage: 'y6', week: 4, tag: '직원', title: '졸업 뒤의 일', bubble: 'ask', cond: notChef,
       text: '새봄이 곧 졸업합니다. 다른 곳에 지원할 수도 있다며, 이 가게에서 일을 계속 배울 수 있을지 조심스럽게 묻습니다.',
