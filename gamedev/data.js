@@ -228,7 +228,7 @@
       what: '다른 사람 컴퓨터에서도 열리게 파일을 하나로 묶습니다.',
       why: '다른 사람 컴퓨터에서도 돌아가야 올릴 수 있습니다.' },
     { id: 'playtest', icon: 'kid', scene: 'playtest', name: '친구에게 보여 주기', btn: '해 보게 하기',
-      what: '도현에게 아무 설명 없이 해 보게 하고 어디서 멈추는지 지켜봅니다.',
+      what: '친구에게 아무 설명 없이 해 보게 하고 어디서 멈추는지 지켜봅니다.',
       why: '만든 사람은 다 아는 길을 처음 하는 사람은 모릅니다.' },
     { id: 'upload', icon: 'inbox', scene: 'upload', name: '놀이판에 올리기', btn: '올리기',
       what: '무료 게임을 올리는 놀이판에 제목, 그림 한 장, 조작법을 적어 올립니다.',
@@ -410,7 +410,7 @@
       ] },
     { id: 'friendart', year: 1, week: 26, tag: '그림',
       title: '친구가 그려 준 고양이',
-      text: '도현이 고양이 캐릭터를 그려 주겠다고 합니다. 지금 쓰는 네모 상자보다 훨씬 낫습니다. 돈 이야기는 아직 안 했습니다.',
+      text: '{p:mate}이 고양이 캐릭터를 그려 주겠다고 합니다. 지금 쓰는 네모 상자보다 훨씬 낫습니다. 돈 이야기는 아직 안 했습니다.',
       choices: [
         { label: '고맙다며 그냥 받는다', fx: { fans: 3 }, flag: 'freeArt', note: '그림을 누가 어디까지 쓸지는 정하지 않음' },
         { label: '작게라도 값을 치른다', fx: { coin: -15, fans: 3, hp: 1 }, flag: 'paidArt', lean: 'rule', note: '쓰는 범위를 한 줄로 적어 둠' },
@@ -418,7 +418,7 @@
       ] },
     { id: 'bossTalk', year: 99, week: 1, tag: '낮 직장',
       title: '팀장 면담',
-      text: '올해만 두 번 병가를 냈습니다. 윤 팀장이 회의실로 불러 요즘 무슨 일이 있느냐고 묻습니다. 다음 분기 평가가 곧 있습니다.',
+      text: '올해만 두 번 병가를 냈습니다. {p:manager}이 회의실로 불러 요즘 무슨 일이 있느냐고 묻습니다. 다음 분기 평가가 곧 있습니다.',
       choices: [
         { label: '연차를 몰아 쓰고 쉰다', fx: { coin: -60, hp: 10 } },
         { label: '밤 개발을 줄이겠다고 말한다', fx: { hp: 6, skill: -1, fans: -2 } },
@@ -490,7 +490,7 @@
       ] },
     { id: 'boss', year: 2, week: 38, tag: '겸업',
       title: '점심시간의 노트북',
-      text: '윤 팀장이 점심시간에 게임 화면을 띄운 내 노트북을 봤습니다. "회사 규정에 겸업 신고가 있던데" 하고 지나갑니다.',
+      text: '{p:manager}이 점심시간에 게임 화면을 띄운 내 노트북을 봤습니다. "회사 규정에 겸업 신고가 있던데" 하고 지나갑니다.',
       choices: [
         { label: '겸업 신고서를 낸다', fx: { hp: -2, skill: 1 }, flag: 'declared', lean: 'rule',
           out: [{ p: 0.7, fx: {}, news: '회사 일에 지장이 없으면 괜찮다는 답을 받았습니다.' }, { p: 0.3, fx: { hp: -2 }, news: '인사팀 면담을 한 번 더 했습니다. 결과는 허락이었습니다.' }] },
@@ -538,9 +538,9 @@
     /* 4년차: 첫 출시 */
     { id: 'artRights', year: 4, week: 4, tag: '그림',
       cond: function (S) { return !!S.flags.freeArt || !!S.flags.paidArt; },
-      alt: [{ when: function (S) { return !!S.flags.paidArt; }, text: '출시 소식을 들은 도현이 "팔 거면 이야기가 좀 다르지 않나" 하고 묻습니다. 3년 전 그림 값을 치르며 쓰는 범위를 한 줄로 적어 둔 종이가 있는데, 게임을 판다는 말은 없습니다.' }],
+      alt: [{ when: function (S) { return !!S.flags.paidArt; }, text: '출시 소식을 들은 {p:mate}이 "팔 거면 이야기가 좀 다르지 않나" 하고 묻습니다. 3년 전 그림 값을 치르며 쓰는 범위를 한 줄로 적어 둔 종이가 있는데, 게임을 판다는 말은 없습니다.' }],
       title: '판매 게임의 그림',
-      text: '출시 소식을 들은 도현이 "팔 거면 이야기가 좀 다르지 않나" 하고 묻습니다. 3년 전 그림 값은 정하지 않았습니다.',
+      text: '출시 소식을 들은 {p:mate}이 "팔 거면 이야기가 좀 다르지 않나" 하고 묻습니다. 3년 전 그림 값은 정하지 않았습니다.',
       choices: [
         { label: '판매 수익을 나눈다', fx: { fans: 1 }, flag: 'shareRev', note: '달마다 통장에서 조금씩 나감', when: function (S) { return !S.flags.paidArt; } },
         { label: '한 번에 값을 치른다', fx: { coin: -60 }, lean: 'rule', when: function (S) { return !S.flags.paidArt; } },
@@ -596,11 +596,11 @@
     { id: 'sideBiz', year: 4, week: 32, tag: '겸업',
       cond: function (S) { return !!S.flags.hidden && !S.path; },
       title: '기사에 나온 이름',
-      text: '작은 게임 기사에 내 이름이 나왔습니다. 윤 팀장이 기사를 출력해 책상에 올려 두었습니다. 겸업 신고는 하지 않았습니다.',
+      text: '작은 게임 기사에 내 이름이 나왔습니다. {p:manager}이 기사를 출력해 책상에 올려 두었습니다. 겸업 신고는 하지 않았습니다.',
       choices: [
         { label: '지금 신고하고 사과한다', fx: { hp: -5, fans: 1 }, flag: 'declared', lean: 'rule' },
         { label: '취미라고 말한다', fx: { hp: -1 },
-          out: [{ p: 0.5, fx: {}, news: '윤 팀장은 웃고 넘어갔습니다.' }, { p: 0.5, fx: { hp: -5, coin: -30 }, news: '인사팀 면담 뒤 경고를 받고 성과급이 깎였습니다.' }] },
+          out: [{ p: 0.5, fx: {}, news: '{p:manager}은 웃고 넘어갔습니다.' }, { p: 0.5, fx: { hp: -5, coin: -30 }, news: '인사팀 면담 뒤 경고를 받고 성과급이 깎였습니다.' }] },
         { label: '인사팀에 먼저 물어본다', fx: { hp: -2 }, lean: 'rule',
           out: [{ p: 0.6, fx: {}, news: '인사팀이 지금 신고하면 서면 주의로 끝난다고 알려 주어 신고서를 냈습니다.' }, { p: 0.4, fx: { hp: -4, coin: -15 }, news: '인사팀이 팀장에게 바로 알려 면담이 길어졌고 성과급이 조금 깎였습니다.' }] }
       ] },
@@ -648,13 +648,13 @@
         { label: '일정을 다시 공지한다', fx: { fans: -4 } }
       ] },
     { id: 'publisher', year: 5, week: 26, tag: '퍼블리셔',
-      title: '서 PD의 제안',
-      text: '바람개비 게임즈의 서 PD가 다음 게임 계약을 제안합니다. 선급금 3천만 원과 홍보를 맡는 대신 수익의 절반을 나눕니다.',
+      title: '{p:agency}의 제안',
+      text: '바람개비 게임즈의 {p:agency}가 다음 게임 계약을 제안합니다. 선급금 3천만 원과 홍보를 맡는 대신 수익의 절반을 나눕니다.',
       choices: [
         { label: '계약한다', fx: { coin: 300, fans: -2 }, flag: 'pub', note: '다음 게임 판매 수익 −40%, 위시리스트 +1500명' },
         { label: '혼자 낸다', fx: { hp: -3, skill: 3, fans: 1 }, flag: 'selfPub', note: '판매 수익을 모두 가짐' },
         { label: '조건을 다시 이야기한다', fx: { hp: -4, skill: 1 },
-          out: [{ p: 0.5, fx: { coin: 150 }, flag: 'pub', news: '선급금은 줄이고 수익 배분을 조금 올렸습니다.' }, { p: 0.5, fx: {}, flag: 'selfPub', news: '이야기가 멈췄습니다. 서 PD는 다음에 보자고 했습니다.' }] }
+          out: [{ p: 0.5, fx: { coin: 150 }, flag: 'pub', news: '선급금은 줄이고 수익 배분을 조금 올렸습니다.' }, { p: 0.5, fx: {}, flag: 'selfPub', news: '이야기가 멈췄습니다. {p:agency}는 다음에 보자고 했습니다.' }] }
       ] },
     { id: 'mobilePort', year: 5, week: 36, tag: '이식',
       title: '휴대폰에서도',
@@ -752,8 +752,8 @@
       ] },
     { id: 'hireFriend', year: 8, week: 36, tag: '동료',
       cond: function (S) { return S.path !== 'company'; },
-      title: '도현의 퇴사',
-      text: '도현이 회사를 그만둔다며 같이 일하고 싶다고 합니다. 그림이 늘 모자랐습니다. 월급을 줄 수 있을지가 문제입니다.',
+      title: '{p:mate}의 퇴사',
+      text: '{p:mate}이 회사를 그만둔다며 같이 일하고 싶다고 합니다. 그림이 늘 모자랐습니다. 월급을 줄 수 있을지가 문제입니다.',
       choices: [
         { label: '함께 일하자고 한다', fx: { fans: 2, hp: -2 }, flag: 'hiredDohyun', note: '달마다 통장에서 인건비가 나감' },
         { label: '외주로 일을 맡긴다', fx: { coin: -20, fans: 1 } },
@@ -923,7 +923,7 @@
     { id: 'waitFestBack', year: 4, week: 11, echo: true, cond: function (S) { return !!S.flags.waitFest; }, title: '체험판 축제 신청', text: '지난 축제를 넘기며 다듬어 둔 체험판으로 이번 신청을 냈습니다. 바로 선정되었습니다.', fx: { wish: 200 } },
     { id: 'coreFixBack', year: 3, week: 44, echo: true, cond: function (S) { return !!S.flags.coreRewritten || !!S.flags.jamClean; }, title: '체험판 점검', text: '충돌 처리와 뼈대를 다시 짜 둔 덕에 점검에서 막힌 곳이 없었습니다.', fx: { code: 2 } },
     { id: 'handCodeBack', year: 3, week: 8, echo: true, cond: function (S) { return !!S.flags.handCode; }, title: '손으로 짠 코드', text: '손으로 짠 코드가 쌓이니 AI가 낸 오류가 눈에 먼저 들어옵니다.', fx: { code: 2 } },
-    { id: 'declaredBack', year: 4, week: 33, echo: true, cond: function (S) { return !!S.flags.declared && !S.flags.hidden; }, title: '겸업 신고 기록', text: '게임 출시 소식을 들은 윤 팀장이 신고서 사본을 확인하고는 잘 되고 있느냐고만 물었습니다.', fx: { hp: 2, fans: 1 } },
+    { id: 'declaredBack', year: 4, week: 33, echo: true, cond: function (S) { return !!S.flags.declared && !S.flags.hidden; }, title: '겸업 신고 기록', text: '게임 출시 소식을 들은 팀장이 신고서 사본을 확인하고는 잘 되고 있느냐고만 물었습니다.', fx: { hp: 2, fans: 1 } },
     { id: 'bizOKBack', year: 4, week: 37, echo: true, cond: function (S) { return !!S.flags.bizOK; }, title: '첫 정산', text: '등록 서류를 미리 낸 덕에 첫 정산금이 제날짜에 들어왔습니다.', fx: { coin: 15 } },
     { id: 'patchTrustBack', year: 5, week: 4, echo: true, cond: function (S) { return !!S.flags.patchNotes; }, title: '환불 문의', text: '패치노트를 꾸준히 올려 온 덕에 환불 문의에 링크 하나로 답했습니다.', fx: { hp: 1, fans: 2 } },
     { id: 'taxProBack', year: 6, week: 11, echo: true, cond: function (S) { return !!S.flags.taxPro; }, title: '두 번째 5월', text: '세무사가 지난해 자료를 이어 받아 신고를 하루 만에 끝냈습니다.', fx: { hp: 3 } },
@@ -958,14 +958,14 @@
         ],
         ending: '12년차 겨울에도 작업실 책상에서 혼자 게임을 만듭니다. 코다에게 지시하는 일과 코드를 직접 고치는 일을 함께 합니다.' },
       { id: 'studio', name: '작은 팀을 꾸리는 길', icon: 'team',
-        gain: '도현과 몇 사람을 모아 작은 스튜디오를 차립니다. 지원사업과 퍼블리셔 계약을 노립니다.',
+        gain: '친구와 몇 사람을 모아 작은 스튜디오를 차립니다. 지원사업과 퍼블리셔 계약을 노립니다.',
         eff: '판매 수익 +60%, 플레이어 반응 쌓임 +20%, 생활비에 팀 인건비가 더해짐',
         risk: '달마다 팀원 월급이 나가고 서류 일이 늘어납니다. 게임이 늦어지면 통장이 먼저 흔들립니다.',
         need: { text: '통장 600만 원', coin: 600 },
         mod: { salesMul: 1.6, fansRate: 1.2, paper: 1.4, pitch: 1.3, salary: 160, fixedAdd: 120 },
         events: [
           { id: 'studio_pay', year: 8, week: 28, text: '출시가 한 달 밀리면서 팀원 월급날이 판매 수익보다 먼저 옵니다.',
-            out: [{ p: 0.6, fx: { coin: -60, hp: -3 }, news: '통장에서 월급을 내고 출시 일정을 다시 짰습니다.' }, { p: 0.4, fx: { coin: 40, fans: 1 }, news: '서 PD가 마일스톤 하나를 앞당겨 정산해 주었습니다.' }] },
+            out: [{ p: 0.6, fx: { coin: -60, hp: -3 }, news: '통장에서 월급을 내고 출시 일정을 다시 짰습니다.' }, { p: 0.4, fx: { coin: 40, fans: 1 }, news: '퍼블리셔 담당자가 마일스톤 하나를 앞당겨 정산해 주었습니다.' }] },
           { id: 'studio_split', year: 12, week: 16, text: '팀원 하나가 다음 게임 방향을 두고 크게 반대합니다. 회의가 세 시간째입니다.',
             out: [{ p: 0.6, fx: { skill: 2, fans: 2 }, news: '두 사람 안을 섞은 시제품을 일주일 안에 만들어 보기로 했습니다.' }, { p: 0.4, fx: { hp: -6 }, news: '그 팀원이 다음 달에 팀을 떠났습니다.' }] },
           { id: 'studio_award', year: 12, week: 36, text: '스튜디오 게임이 인디 게임 시상식 후보에 올랐습니다. 팀원 넷이 같은 티셔츠를 맞췄습니다.',
@@ -1008,25 +1008,25 @@
   D.LETTERS = {
     code: {
       high: ['네 코드는 처음 보는 사람도 어디를 고칠지 알겠더라. (개발자 모임 선배)'],
-      mid: ['지난번 빌드는 한 번도 안 멈췄어요. (하람)', '오류 제보에 하루 만에 답이 와서 놀랐습니다. (한 플레이어)'],
+      mid: ['지난번 빌드는 한 번도 안 멈췄어요. ({p:learner})', '오류 제보에 하루 만에 답이 와서 놀랐습니다. (한 플레이어)'],
       low: ['세 번째 스테이지에서 또 멈춰요. 저장도 날아갔어요. (한 플레이어)']
     },
     fans: {
-      high: ['다음 게임 나오면 제일 먼저 살게요. 친구들한테도 말해 놨어요. (하람)'],
+      high: ['다음 게임 나오면 제일 먼저 살게요. 친구들한테도 말해 놨어요. ({p:learner})'],
       mid: ['고양이가 상자 밀 때 소리가 좋아요. (한 플레이어)', '동생이랑 번갈아 가며 했어요. (한 플레이어)'],
       low: ['조금 더 쉬웠으면 좋겠어요. 첫 판에서 그만뒀어요. (한 플레이어)']
     },
     peer: {
-      high: ['네 게임 그림 그리는 게 요즘 제일 재밌다. (도현)'],
-      mid: ['밥은 먹고 만들어. 잼 또 나가자. (도현)', '회사 일도 잘하고 게임도 만들고, 잠은 언제 자요? (윤 팀장)'],
-      low: ['요즘 연락이 뜸하네. 마감이야? (도현)']
+      high: ['네 게임 그림 그리는 게 요즘 제일 재밌다. ({p:mate})'],
+      mid: ['밥은 먹고 만들어. 잼 또 나가자. ({p:mate})', '회사 일도 잘하고 게임도 만들고, 잠은 언제 자요? ({p:manager})'],
+      low: ['요즘 연락이 뜸하네. 마감이야? ({p:mate})']
     }
   };
   D.LETTER_TAGS = {
-    tired: ['얼굴이 많이 안 좋아 보여. 이번 주는 좀 자. (도현)', '요즘 회의 때 자꾸 조네요. 괜찮아요? (윤 팀장)'],
-    poor: ['이번 달은 정산이 조금 늦어집니다. 기다려 주셔서 고맙습니다. (서 PD)', '월세는 괜찮아? 필요하면 말해. (도현)'],
-    late: ['처음 고양이 게임 했을 때 중학생이었는데 이제 저도 게임 만들어요. (하람)'],
-    many: ['출시작 목록이 길어졌네요. 다음 계약 이야기 한번 하시죠. (서 PD)']
+    tired: ['얼굴이 많이 안 좋아 보여. 이번 주는 좀 자. ({p:mate})', '요즘 회의 때 자꾸 조네요. 괜찮아요? ({p:manager})'],
+    poor: ['이번 달은 정산이 조금 늦어집니다. 기다려 주셔서 고맙습니다. ({p:agency})', '월세는 괜찮아? 필요하면 말해. ({p:mate})'],
+    late: ['처음 고양이 게임 했을 때 중학생이었는데 이제 저도 게임 만들어요. ({p:learner})'],
+    many: ['출시작 목록이 길어졌네요. 다음 계약 이야기 한번 하시죠. ({p:agency})']
   };
 
   /* ---------- 마지막 칭호 ---------- */
@@ -1055,6 +1055,233 @@
     { id: 'devcamp', src: '보도', title: '인디게임 지원사업', body: '한국콘텐츠진흥원의 코리아 인디게임 데브캠프는 기획, 초기 빌드, 프로토타입, 버티컬 슬라이스 단계를 거치며 경쟁합니다. 2026년에는 기획안 1,461건 가운데 130건이 뽑혔고 단계마다 75, 40, 20개로 줄었습니다. 개인 트랙은 최대 8,500만 원, 기업 트랙은 최대 1억 4,000만 원을 지원했습니다. 다른 기관 지원과 겹치는지는 해마다 공고에서 확인해야 합니다.' },
     { id: 'tax', src: '공식', title: '5월 종합소득세', body: '국세청 안내에 따라 한 해의 소득은 다음 해 5월 1일부터 31일까지 종합소득세로 신고합니다. 월급을 받으면서 판매 수익이 생겼다면 둘을 합쳐 신고합니다. 게임 판매를 어떤 업종으로 등록하는지는 세무 상담 답변 정도만 확인했으니 실제로는 세무서나 세무사에게 묻는 것이 좋습니다.' },
     { id: 'job', src: '보도', title: '게임 회사 신입 연봉', body: '2025년 보도에 따르면 큰 게임 회사 한 곳의 신입 초봉은 약 5천만 원 안팎입니다. 회사 규모와 직무에 따라 차이가 크고, 업계 전체 개발 직무 평균은 확인하지 못했습니다.' }
+  ];
+
+
+  /* ---------- v24: 판마다 다른 글 ----------
+   * 1) 시작 조건별 첫 해 창 9개(vfix: 뽑기 밖, 그 조건일 때만)
+   * 2) 갈라지는 줄기 셋: 그림(freeArt/paidArt/aiArt) · 겸업(declared/hidden/bossOff) · 범위(cut/bigScope/early)
+   * 3) 결말 글 조각 D.END_BITS, 갈래 기록 D.BRANCHES */
+  function SW(ax, id) { return function (S) { return !!(S.vary && S.vary.starts && S.vary.starts[ax] === id); }; }
+  D.DILEMMAS.push(
+    /* 시작 조건: 개발을 시작한 길 */
+    { id: 'st_dev', year: 1, week: 32, tag: '코드', vfix: true, cond: SW('way', 'dev'),
+      title: '합치기 전에 읽어 줄 사람',
+      text: '이전 회사에서는 코드를 합치기 전에 꼭 다른 사람이 읽었습니다. 지금은 읽어 줄 사람이 없고, 코다가 하루에 수백 줄씩 코드를 늘려 놓습니다.',
+      choices: [
+        { label: '자동 시험 코드를 몇 개 만들어 두고 넘어간다', fx: { hp: -4, code: 4 } },
+        { label: '주말마다 코드를 처음부터 직접 읽는다', fx: { hp: -7, code: 5, skill: 1 } },
+        { label: '개발자 모임에 코드 한 부분만 봐 달라고 올린다', fx: { hp: -1 },
+          out: [{ p: 0.6, fx: { code: 3, fans: 1 }, news: '한 사람이 고칠 곳 세 군데를 짚어 주었습니다.' }, { p: 0.4, fx: { code: -1 }, news: '답이 달리지 않아 며칠을 기다렸습니다.' }] }
+      ] },
+    { id: 'st_art', year: 1, week: 32, tag: '기획', vfix: true, cond: SW('way', 'art'),
+      title: '기획서에 적은 기능 마흔 개',
+      text: '기획서에 적어 둔 기능이 마흔 개인데 코다에게 한꺼번에 시키면 코드가 엉킵니다. 그림과 화면은 금방 되는데 기능은 자꾸 밀립니다.',
+      choices: [
+        { label: '핵심 기능 다섯 개만 먼저 시킨다', fx: { hp: -3, code: 4, fans: -1 } },
+        { label: '기능을 순서대로 모두 시킨다', fx: { hp: -6, fans: 2 },
+          out: [{ p: 0.5, fx: { code: -4 }, news: '기능끼리 부딪쳐 화면이 멈추는 곳이 생겼습니다.' }, { p: 0.5, fx: { code: 3 }, news: '생각보다 많은 기능이 한 번에 돌아갔습니다.' }] },
+        { label: '화면부터 다 만들어 올려 반응을 본다', fx: { hp: -3, fans: 4, code: -2 } }
+      ] },
+    { id: 'st_self', year: 1, week: 32, tag: '공부', vfix: true, cond: SW('way', 'self'),
+      title: '모르는 말이 나올 때',
+      text: '코다가 "상태를 한곳에서 관리하도록 바꾸겠다"며 승인을 기다립니다. 무슨 뜻인지 몰라 몇 주째 승인 버튼만 누르고 있습니다.',
+      choices: [
+        { label: '뜻을 물어 공책에 정리하고 승인한다', fx: { hp: -3, skill: 2, code: 2 } },
+        { label: '일단 승인하고 결과를 본다', fx: {},
+          out: [{ p: 0.6, fx: { code: 2 }, news: '코드가 읽기 좋아졌습니다.' }, { p: 0.4, fx: { code: -4 }, news: '파일 이름이 바뀌어 불러오지 못하는 곳이 생겼습니다.' }] },
+        { label: '바꾸지 말고 지금 방식으로 두라고 지시한다', fx: { hp: 1, code: -1 } }
+      ] },
+    /* 시작 조건: 생활 사정 */
+    { id: 'st_savings', year: 1, week: 38, tag: '살림', vfix: true, cond: SW('life', 'savings'),
+      title: '모아 둔 돈을 쓸 곳',
+      text: '모아 둔 돈이 조금 있어 쓸 곳이 세 군데입니다. 코다 윗 요금제, 소리와 그림 소재 묶음, 저녁 시간을 벌어 주는 반찬 정기 배달입니다. 이번 달에는 한 곳만 쓸 수 있습니다.',
+      choices: [
+        { label: '코다 윗 요금제를 한 달 쓴다', fx: { coin: -15, code: 3, skill: 0.5 } },
+        { label: '소리와 그림 소재 묶음을 산다', fx: { coin: -15, fans: 3 } },
+        { label: '반찬 배달로 저녁 시간을 번다', fx: { coin: -15, hp: 5 } }
+      ] },
+    { id: 'st_tight', year: 1, week: 38, tag: '살림', vfix: true, cond: SW('life', 'tight'),
+      title: '주말 이틀짜리 외주',
+      text: '월말이 다가오는데 통장이 빠듯합니다. 아는 사람이 작은 가게 예약 앱을 주말 이틀 안에 만들어 달라고 합니다. 사례는 넉넉하지 않습니다.',
+      choices: [
+        { label: '외주를 받는다', fx: { hp: -7, coin: 20 } },
+        { label: '거절하고 주말을 게임에 쓴다', fx: { hp: -2, code: 3 } },
+        { label: '사례를 올려 달라고 하고 일정은 이 주로 늘린다', fx: { hp: -4 },
+          out: [{ p: 0.5, fx: { coin: 25 }, news: '사례를 조금 올려 주었습니다.' }, { p: 0.5, fx: { coin: 8, fans: -1 }, news: '원래 사례 그대로 두 주 동안 붙들렸습니다.' }] }
+      ] },
+    { id: 'st_parents', year: 1, week: 38, tag: '집', vfix: true, cond: SW('life', 'parents'),
+      title: '밤 열두 시의 키보드 소리',
+      text: '부모님 집 작은 방에서 개발합니다. 밤늦게 치는 키보드 소리가 거실까지 들린다며 부모님이 조금 줄여 달라고 하십니다. 게임 만드는 일이 직업이 될지는 아직 말씀드리지 않았습니다.',
+      choices: [
+        { label: '조용한 키보드로 바꾸고 계속한다', fx: { coin: -8, hp: -1, code: 2 } },
+        { label: '만들고 있는 게임을 부모님께 보여 드린다', fx: { hp: -2 },
+          out: [{ p: 0.6, fx: { hp: 4, fans: 1 }, news: '부모님이 직접 해 보고 틀린 글자 두 개를 찾아 주셨습니다.' }, { p: 0.4, fx: { hp: -3 }, news: '직업이 되겠느냐는 질문이 이어졌습니다.' }] },
+        { label: '주말에는 도서관에서 만든다', fx: { hp: -3, code: 3 } }
+      ] },
+    /* 시작 조건: 함께하는 사람 */
+    { id: 'st_friend', year: 1, week: 41, tag: '친구', vfix: true, cond: SW('mate', 'friend'),
+      title: '친구가 보낸 아이디어 열 개',
+      text: '같이 만드는 친구가 밤마다 새 아이디어를 보내 옵니다. 하나하나는 좋은데 열 개를 다 넣으면 코다에게 시킬 일이 두 배가 됩니다.',
+      choices: [
+        { label: '오는 대로 다 넣어 본다', fx: { hp: -6, fans: 3, code: -2 } },
+        { label: '주말에 한 번 모여 세 개만 고른다', fx: { hp: -3, code: 2, fans: 1 } },
+        { label: '아이디어 목록을 만들어 둘이 순서를 매긴다', fx: { hp: -4, skill: 1 },
+          out: [{ p: 0.6, fx: { code: 2 }, news: '뒤로 미룬 아이디어가 늘었지만 다투지는 않았습니다.' }, { p: 0.4, fx: { fans: -1 }, news: '순서를 두고 이야기가 한 시간 넘게 이어졌습니다.' }] }
+      ] },
+    { id: 'st_online', year: 1, week: 41, tag: '모임', vfix: true, cond: SW('mate', 'online'),
+      title: '개발자 모임의 빌드 공개일',
+      text: '온라인 개발자 모임에서 이번 달 빌드를 올려 서로 해 보는 날이 정해졌습니다. 내 빌드는 아직 첫 스테이지만 간신히 돌아갑니다.',
+      choices: [
+        { label: '부족한 대로 올린다', fx: { hp: -2 },
+          out: [{ p: 0.6, fx: { fans: 3, code: 1 }, news: '세 명이 해 보고 막힌 곳을 알려 주었습니다.' }, { p: 0.4, fx: { fans: -2 }, news: '첫 화면에서 멈춘다는 답이 먼저 달렸습니다.' }] },
+        { label: '다른 사람 빌드를 해 보고 평만 남긴다', fx: { hp: -3, skill: 2 } },
+        { label: '다음 달에 올리겠다고 말한다', fx: { hp: 1, code: 1 } }
+      ] },
+    { id: 'st_alone', year: 1, week: 41, tag: '시험', vfix: true, cond: SW('mate', 'alone'),
+      title: '해 본 사람이 나 하나뿐',
+      text: '혼자 만들다 보니 이 게임이 재미있는지 알 수 없습니다. 어디가 막히는지 이미 알고 있어서 막히는 곳도 내 눈에는 보이지 않습니다.',
+      choices: [
+        { label: '가족에게 한 판 시켜 보고 옆에서 지켜본다', fx: { hp: -2, code: 2, fans: 1 } },
+        { label: '놀이판에 올리고 반응을 기다린다', fx: { hp: -1 },
+          out: [{ p: 0.5, fx: { fans: 3 }, news: '모르는 사람 한 명이 끝까지 하고 후기를 남겼습니다.' }, { p: 0.5, fx: { fans: -2 }, news: '조회는 있었지만 댓글은 없었습니다.' }] },
+        { label: '일주일 동안 열 번 반복해서 혼자 해 본다', fx: { hp: -5, code: 3 } }
+      ] },
+
+    /* 줄기 1 · 그림: 3년차에 갈래마다 다른 일이 온다 (시작 창 friendart) */
+    { id: 'artFreeMore', year: 3, week: 22, tag: '그림', vfix: true, cond: function (S) { return !!S.flags.freeArt; },
+      title: '값 이야기 없이 쌓인 그림',
+      text: '{p:mate}이 고양이에 이어 배경 그림 열두 장을 보내 왔습니다. 값 이야기는 한 번도 하지 않았고, 이번 달 {p:mate}은 회사 일이 많다고 합니다.',
+      choices: [
+        { label: '고맙다며 계속 받는다', fx: { hp: -1, fans: 1 }, flag: 'freeKeep',
+          out: [{ p: 0.6, fx: { fans: 2 }, news: '배경이 들어가자 스테이지가 훨씬 달라 보였습니다.' }, { p: 0.4, fx: { hp: -3 }, news: '{p:mate}이 늦게까지 그리느라 그림이 두 주 늦게 왔습니다.' }] },
+        { label: '그림마다 작은 값을 치른다', fx: { coin: -15, fans: 2 }, flag: 'freePay' },
+        { label: '배경은 직접 단순하게 그리고 캐릭터만 부탁한다', fx: { hp: -5, fans: -1, skill: 1 } }
+      ] },
+    { id: 'artPaidList', year: 3, week: 22, tag: '그림', vfix: true, cond: function (S) { return !!S.flags.paidArt; },
+      title: '그림 단가표',
+      text: '작게나마 값을 치른 뒤로 {p:mate}이 그림을 장당 단가로 정해 두자고 합니다. 이번 게임에 필요한 그림은 서른 장쯤이고, 단가는 지난번 값의 두 배입니다.',
+      choices: [
+        { label: '단가대로 서른 장을 맡긴다', fx: { coin: -25, fans: 4 }, flag: 'paidList' },
+        { label: '꼭 필요한 열 장만 맡기고 나머지는 직접 채운다', fx: { coin: -10, hp: -4, fans: 1 } },
+        { label: '몇 달에 나눠 맡긴다', fx: { coin: -12, hp: -1 },
+          out: [{ p: 0.5, fx: { fans: 2 }, news: '그림이 한꺼번에 오지 않아 스테이지를 하나씩 바꿔 가며 시험했습니다.' }, { p: 0.5, fx: { code: -2 }, news: '나중 그림의 크기가 달라 화면을 다시 맞췄습니다.' }] }
+      ] },
+    { id: 'aiStyle', year: 3, week: 22, tag: '그림', vfix: true, cond: function (S) { return !!S.flags.aiArt; },
+      title: '장면마다 달라지는 고양이',
+      text: 'AI로 만든 고양이가 스테이지마다 조금씩 다르게 나옵니다. 귀 모양과 줄무늬가 바뀐다며 플레이어 한 명이 같은 고양이가 맞느냐고 물었습니다.',
+      choices: [
+        { label: '기준 그림 한 장을 정해 그에 맞춰 다시 만든다', fx: { hp: -5, fans: 2, code: 1 }, flag: 'aiRef' },
+        { label: '설정이라고 소개글에 적어 둔다', fx: { fans: -1 },
+          out: [{ p: 0.5, fx: { fans: 3 }, news: '모습이 다른 것이 재미있다는 댓글이 달렸습니다.' }, { p: 0.5, fx: { fans: -3 }, news: '핑계라는 댓글이 달렸습니다.' }] },
+        { label: '친구에게 기준 그림 한 장만 그려 달라고 부탁한다', fx: { coin: -10, fans: 3 }, flag: 'aiHand' }
+      ] },
+    /* 줄기 2 · 겸업: 시작 창 boss(2년차) → 3년차 */
+    { id: 'declaredPaper', year: 3, week: 14, tag: '겸업', vfix: true, cond: function (S) { return !!S.flags.declared; },
+      title: '분기마다 쓰는 겸업 서류',
+      text: '겸업 신고를 한 뒤로 인사팀이 분기마다 겸업 내용을 확인하는 서류를 받습니다. 항목은 열두 칸이고 게임으로 번 돈은 아직 없습니다.',
+      choices: [
+        { label: '분기마다 꼼꼼히 채워 낸다', fx: { hp: -4, skill: 0.5 } },
+        { label: '최소한만 적어 낸다', fx: { hp: -1 },
+          out: [{ p: 0.7, fx: {}, news: '서류는 그대로 접수되었습니다.' }, { p: 0.3, fx: { hp: -3 }, news: '인사팀이 빈칸을 두 번 되물어 서류를 다시 냈습니다.' }] },
+        { label: '양식을 줄여 달라고 인사팀에 의견을 낸다', fx: { hp: -3 },
+          out: [{ p: 0.4, fx: { hp: 3 }, news: '양식이 여섯 칸으로 줄었습니다.' }, { p: 0.6, fx: {}, news: '정해진 양식이라 바꿀 수 없다는 답이 왔습니다.' }] }
+      ] },
+    { id: 'offHours', year: 3, week: 14, tag: '겸업', vfix: true, cond: function (S) { return !!S.flags.bossOff; },
+      title: '점심시간이 빈 날들',
+      text: '회사에서는 게임에서 손을 떼기로 한 뒤로 점심 한 시간이 그대로 남습니다. 개발은 퇴근 뒤에만 하는데 속도가 눈에 띄게 느려졌습니다.',
+      choices: [
+        { label: '점심 한 시간을 산책과 낮잠에 쓴다', fx: { hp: 5, skill: -0.5 }, flag: 'lunchRest' },
+        { label: '점심에는 종이에 기획 메모만 적는다', fx: { hp: -1, skill: 1, code: 1 }, flag: 'lunchNote' },
+        { label: '퇴근 뒤 개발 시간을 두 시간 늘린다', fx: { hp: -6, code: 3 }, flag: 'nightPlus' }
+      ] },
+    /* 줄기 3 · 범위: 시작 창 scopeCut(3년차) → 5년차 */
+    { id: 'cutDlc', year: 5, week: 14, tag: '범위', vfix: true, cond: function (S) { return !!S.flags.cut; },
+      title: '나머지 스테이지는 언제 나오나요',
+      text: '열두 개로 줄여 낸 게임에 나머지 스테이지는 언제 나오느냐는 글이 꾸준히 달립니다. 기획서에는 열여덟 개가 남아 있고, 스테이지 하나를 만드는 데 두 주쯤 걸립니다.',
+      choices: [
+        { label: '스테이지 여섯 개를 추가 콘텐츠로 묶어 따로 판다', fx: { hp: -6 },
+          out: [{ p: 0.6, fx: { coin: 30, fans: 2 }, news: '추가 콘텐츠를 산 사람들이 첫 게임 평가도 올려 주었습니다.' }, { p: 0.4, fx: { coin: 10 }, news: '추가 콘텐츠는 조용히 팔렸습니다.' }] },
+        { label: '무료 업데이트로 하나씩 낸다', fx: { hp: -4, fans: 3, code: -1 } },
+        { label: '다음 게임에 쓸 스테이지라고 알린다', fx: { fans: -1 } }
+      ] },
+    { id: 'bigTest', year: 5, week: 14, tag: '범위', vfix: true, cond: function (S) { return !!S.flags.bigScope; },
+      title: '후반 스테이지의 환불 사유',
+      text: '스테이지가 서른 개나 되다 보니 후반 스테이지에서 멈춘다는 제보가 이어지고 환불 사유에도 같은 말이 보입니다. 서른 개를 처음부터 끝까지 해 보려면 이틀이 걸립니다.',
+      choices: [
+        { label: '자동 시험 코드를 만들어 서른 개를 돌려 본다', fx: { hp: -6, code: 5 }, flag: 'autoTest' },
+        { label: '제보가 많은 스테이지 다섯 개만 고친다', fx: { hp: -3, code: 2, fans: 1 } },
+        { label: '플레이어 몇 명에게 후반 스테이지 시험을 부탁한다', fx: { hp: -1 },
+          out: [{ p: 0.6, fx: { code: 3, fans: 2 }, news: '시험해 준 사람이 오류 위치를 정리해 보냈습니다.' }, { p: 0.4, fx: { fans: -2 }, news: '시험해 준 사람이 적어 오류가 그대로 남았습니다.' }] }
+      ] }
+  );
+  Object.assign(D.FLAGS, { freeKeep: {}, freePay: {}, paidList: {}, aiRef: {}, aiHand: {}, bossOff: {},
+    lunchRest: { regen: 0.15 }, lunchNote: { gain: { skill: 0.06 } }, nightPlus: { gain: { code: 0.1 }, regen: -0.15 }, autoTest: { rate: { bug: 0.9 } } });
+
+  /* 앞 선택을 읽는 창 글 */
+  function dl(id) { for (var i = 0; i < D.DILEMMAS.length; i++) if (D.DILEMMAS[i].id === id) return D.DILEMMAS[i]; return null; }
+  (function () {
+    var d = dl('boss'); d.choices[2].flag = 'bossOff';
+    d = dl('artRights');
+    d.alt = [
+      { when: function (S) { return !!S.flags.paidList; }, text: '출시 소식을 들은 {p:mate}이 "팔 거면 이야기가 좀 다르지 않나" 하고 묻습니다. 그림 값은 장당 단가로 치러 왔는데 게임을 판다는 말은 없습니다.' },
+      { when: function (S) { return !!S.flags.freeKeep; }, text: '출시 소식을 들은 {p:mate}이 "팔 거면 이야기가 좀 다르지 않나" 하고 묻습니다. 고양이에 이어 배경 그림까지 받았지만 그림 값은 정하지 않았습니다.' },
+      { when: function (S) { return !!S.flags.freePay; }, text: '출시 소식을 들은 {p:mate}이 "팔 거면 이야기가 좀 다르지 않나" 하고 묻습니다. 그림마다 작은 값을 치러 왔지만 판매 수익 이야기는 해 본 적이 없습니다.' }
+    ].concat(d.alt);
+    d = dl('aiDisclose');
+    d.alt = [
+      { when: function (S) { return !!S.flags.aiHand; }, text: '스토어 심사 양식에 생성형 AI로 만든 콘텐츠가 있는지 묻는 칸이 있습니다. 캐릭터 그림은 AI로 만든 뒤 친구가 그려 준 기준 그림에 맞춰 손봤습니다.' },
+      { when: function (S) { return !!S.flags.aiRef; }, text: '스토어 심사 양식에 생성형 AI로 만든 콘텐츠가 있는지 묻는 칸이 있습니다. 캐릭터 그림은 AI로 만들었고, 기준 그림 한 장에 맞춰 다시 만든 것입니다.' }
+    ];
+    d = dl('bossTalk');
+    d.alt = [{ when: function (S) { return !!S.flags.nightPlus; }, text: '올해만 두 번 병가를 냈습니다. 퇴근 뒤 개발 시간을 늘린 뒤로 아침마다 졸린 얼굴이라며 {p:manager}이 회의실로 불러 요즘 무슨 일이 있느냐고 묻습니다. 다음 분기 평가가 곧 있습니다.' }];
+  })();
+
+  /* 결말 글 조각: g = start(시작 조건) · choice(큰 선택) · stem(줄기) · person(사람). 올해 사정 줄은 엔진이 붙임 */
+  function CHS(id) { return function (S) { return S.chose ? S.chose['d:' + id] : undefined; }; }
+  function REL(id) { return function (S) { return (S.rel[id] || 0) >= 4 && !(S.vary && (S.vary.offP || []).indexOf(id) >= 0); }; }
+  function SEEN(id) { return function (S) { return !!S.chose && S.chose['a:' + id] !== undefined; }; }
+  function PICK(id, list) { return function (S) { var i = CHS(id)(S); return list[i] || list[0]; }; }
+  D.END_BITS = [
+    { g: 'start', id: 'dev', when: SW('way', 'dev'), text: '개발 일을 하던 사람이라 첫 게임 코드는 어렵지 않았지만 플레이어는 한 명도 없이 시작했습니다.' },
+    { g: 'start', id: 'art', when: SW('way', 'art'), text: '그림과 기획을 하던 사람이라 첫 화면은 일찍 모양이 났고, 기능을 만드는 일은 늘 더 오래 걸렸습니다.' },
+    { g: 'start', id: 'self', when: SW('way', 'self'), text: '전공 없이 독학으로 시작해 첫 게임은 코다에게 물어 가며 만들었습니다.' },
+    { g: 'start', id: 'parents', when: SW('life', 'parents'), text: '첫 게임은 부모님 집 작은 방에서 만들기 시작했습니다.' },
+    { g: 'choice', id: 'core', when: function (S) { return !!S.flags.coreRewritten; }, text: '1년차에 이유를 모른 채 둔 충돌 코드는 3년차에 처음부터 다시 짰습니다.' },
+    { g: 'choice', id: 'aiOpen', when: function (S) { return !!S.flags.aiOpen; }, text: 'AI를 어떻게 쓰는지는 심사 양식이나 커뮤니티 글로 밝혀 두었습니다.' },
+    { g: 'choice', id: 'pub', when: function (S) { return !!S.flags.pub; }, text: '5년차에 퍼블리셔와 계약해 선급금을 받았고 두 번째 게임은 그쪽 일정에 맞췄습니다.' },
+    { g: 'choice', id: 'selfPub', when: function (S) { return !!S.flags.selfPub; }, text: '퍼블리셔 계약 없이 두 번째 게임의 출시일과 가격을 직접 정했습니다.' },
+    { g: 'choice', id: 'granted', when: function (S) { return !!S.flags.granted; }, text: '6년차 지원사업 1단계에 선정되어 개발장려금을 받았습니다.' },
+    { g: 'choice', id: 'sold', when: function (S) { return !!S.flags.soldIP; }, text: '큰 회사에 첫 게임의 IP를 팔아 그 고양이 캐릭터는 더 쓰지 못하게 되었습니다.' },
+    { g: 'choice', id: 'kept', when: function (S) { return !!S.flags.keptIP; }, text: '첫 게임의 IP를 팔지 않아 고양이 캐릭터를 계속 쓸 수 있었습니다.' },
+    { g: 'choice', id: 'console', when: function (S) { return !!S.flags.consolePort; }, text: '10년차에 첫 게임을 콘솔로 옮기고 등급분류를 다시 받았습니다.' },
+    { g: 'stem', id: 'artFree', when: function (S) { return !!S.flags.freeArt && CHS('artFreeMore')(S) !== undefined; },
+      text: PICK('artFreeMore', ['고양이에 이어 배경 그림까지 친구에게 받아 쓰며 첫 게임을 만들었습니다.', '친구에게 받는 그림마다 작은 값을 치르기 시작했습니다.', '배경 그림은 직접 단순하게 그리고 친구에게는 고양이 캐릭터만 부탁했습니다.']) },
+    { g: 'stem', id: 'artPaid', when: function (S) { return !!S.flags.paidArt && CHS('artPaidList')(S) !== undefined; },
+      text: PICK('artPaidList', ['친구에게 장당 단가를 정해 그림 서른 장을 맡겼습니다.', '꼭 필요한 그림 열 장만 친구에게 맡기고 나머지는 직접 채웠습니다.', '친구에게 그림 일감을 몇 달에 나눠 맡겼습니다.']) },
+    { g: 'stem', id: 'artAi', when: function (S) { return !!S.flags.aiArt && CHS('aiStyle')(S) !== undefined; },
+      text: PICK('aiStyle', ['AI로 만든 고양이는 기준 그림 한 장을 정해 그에 맞춰 다시 만들어 썼습니다.', '장면마다 달라지는 AI 고양이는 설정이라고 소개글에 적어 두었습니다.', 'AI 고양이의 기준 그림 한 장은 친구에게 그려 달라고 했습니다.']) },
+    { g: 'stem', id: 'bossDecl', when: function (S) { return !!S.flags.declared && !!!S.flags.hidden && CHS('declaredPaper')(S) !== undefined; },
+      text: PICK('declaredPaper', ['낮 직장에는 겸업 신고를 하고 분기마다 확인 서류를 꼼꼼히 채워 냈습니다.', '낮 직장에는 겸업 신고를 하고 분기 서류는 최소한만 적어 냈습니다.', '낮 직장에는 겸업 신고를 하고 분기 서류 양식을 줄여 달라고 의견을 냈습니다.']) },
+    { g: 'stem', id: 'bossHid', when: function (S) { return !!S.flags.hidden; },
+      text: function (S) { var i = CHS('sideBiz')(S); return i === undefined ? '낮 직장에는 겸업 신고 없이 게임을 만들었습니다.' : ['낮 직장에는 겸업 신고 없이 만들다가 기사가 난 뒤에야 신고서를 냈습니다.', '낮 직장에는 겸업 신고 없이 만들다가 기사가 난 뒤 취미라고 말했습니다.', '낮 직장에는 겸업 신고 없이 만들다가 기사가 난 뒤 인사팀에 먼저 물어 처리했습니다.'][i]; } },
+    { g: 'stem', id: 'bossOff', when: function (S) { return !!S.flags.bossOff && CHS('offHours')(S) !== undefined; },
+      text: PICK('offHours', ['낮 직장에서는 게임에서 손을 떼고 점심시간은 쉬는 데 썼습니다.', '낮 직장에서는 게임에서 손을 떼고 점심시간에는 종이에 기획 메모만 적었습니다.', '낮 직장에서는 게임에서 손을 떼는 대신 퇴근 뒤 개발 시간을 두 시간 늘렸습니다.']) },
+    { g: 'stem', id: 'scopeCut', when: function (S) { return !!S.flags.cut && CHS('cutDlc')(S) !== undefined; },
+      text: PICK('cutDlc', ['스테이지를 열두 개로 줄여 냈고, 남은 스테이지 여섯 개는 추가 콘텐츠로 따로 팔았습니다.', '스테이지를 열두 개로 줄여 냈고, 남은 스테이지는 무료 업데이트로 하나씩 냈습니다.', '스테이지를 열두 개로 줄여 냈고, 남은 스테이지는 다음 게임에 쓸 것이라고 알렸습니다.']) },
+    { g: 'stem', id: 'scopeBig', when: function (S) { return !!S.flags.bigScope && CHS('bigTest')(S) !== undefined; },
+      text: PICK('bigTest', ['스테이지 서른 개를 다 만들었고, 후반 스테이지 오류는 자동 시험 코드로 잡았습니다.', '스테이지 서른 개를 다 만들었고, 오류 제보가 많은 다섯 개만 고쳤습니다.', '스테이지 서른 개를 다 만들었고, 후반 스테이지는 플레이어 몇 명에게 시험을 부탁했습니다.']) },
+    { g: 'stem', id: 'scopeEarly', when: function (S) { return !!S.flags.early; },
+      text: function (S) { var i = CHS('earlyPromise')(S); return i === undefined ? '첫 게임은 얼리 액세스로 먼저 냈습니다.' : ['첫 게임은 얼리 액세스로 먼저 냈고, 약속한 스테이지는 다섯 개만 채워 냈습니다.', '첫 게임은 얼리 액세스로 먼저 냈고, 약속한 스테이지 열 개를 맞춰 냈습니다.', '첫 게임은 얼리 액세스로 먼저 냈고, 약속한 일정을 다시 공지했습니다.'][i]; } },
+    { g: 'person', id: 'yun', when: function (S) { return REL('yun')(S) && SEEN('yun3')(S); }, text: '퇴직한 {p:manager}과는 메일로 가끔 소식을 주고받습니다.' },
+    { g: 'person', id: 'dohyun', when: function (S) { return REL('dohyun')(S) && SEEN('dohyun3')(S); }, text: '{p:mate}과는 첫 고양이 그림 원본을 두고 이야기한 뒤로도 연락을 이어 갑니다.' },
+    { g: 'person', id: 'seo', when: function (S) { return REL('seo')(S) && SEEN('seo3')(S); }, text: '{p:agency}가 새로 차린 퍼블리셔와는 다음 게임 이야기를 나눴습니다.' },
+    { g: 'person', id: 'haram', when: function (S) { return REL('haram')(S) && SEEN('haram3')(S); }, text: '{p:learner}이 만든 첫 게임의 감사 인사 칸에는 내 이름이 있습니다.' }
+  ];
+  D.BRANCHES = [
+    { id: 'artFree', when: function (S) { return !!S.flags.freeArt; } }, { id: 'artPaid', when: function (S) { return !!S.flags.paidArt; } }, { id: 'artAi', when: function (S) { return !!S.flags.aiArt; } },
+    { id: 'bossDecl', when: function (S) { return !!S.flags.declared && !S.flags.hidden; } }, { id: 'bossHid', when: function (S) { return !!S.flags.hidden; } }, { id: 'bossOff', when: function (S) { return !!S.flags.bossOff; } },
+    { id: 'scopeCut', when: function (S) { return !!S.flags.cut; } }, { id: 'scopeBig', when: function (S) { return !!S.flags.bigScope; } }, { id: 'scopeEarly', when: function (S) { return !!S.flags.early; } }
   ];
 
   root.GAMEDEV_DATA = D;

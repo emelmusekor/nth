@@ -7,6 +7,7 @@
   var D = root.GAMEDEV_DATA || (isNode && require('./data.js'));
   var ENV = (isNode && process.env) || {};
   var K = root.PACKKIT || (isNode && require('../engine/packkit.js'));
+  var C0 = root.FPCore || (isNode && require('../engine/core.js'));
   var T = Object.assign({}, K.T, D.T, {
     goalGood: '제대로 마친 일 {n}건',
     keepCode: '쌓아 온 코드의 상태', keepFans: '플레이어들 사이의 평판',
@@ -241,7 +242,7 @@
       } });
     });
   });
-  H.letter = function (S, A) { return { head: T.letter, text: K.letter(S, A, LET) }; };
+  H.letter = function (S, A) { var t = K.letter(S, A, LET); return { head: T.letter, text: C0 && t ? C0.vFill(P, S, t) : t }; };
   H.yearRows = function (S) {
     return [[T.skill, lv(S) + T.stage], [T.buildsYear, (S.yr.rest === true ? 0 : S.yrBuilds || 0) + '개'], [T.yearSales, r1(S.yr.sales || 0) + T.bankUnit], [T.yearIn, r1(S.yr.in || 0) + T.bankUnit], [T.yearOut, r1(S.yr.out || 0) + T.bankUnit], [T.yearBank, r1(S.coin) + T.bankUnit]];
   };
@@ -259,12 +260,15 @@
   };
   H.endInfo = function (S) {
     var pe = pathEnd(S), L = [], g = S.hist.filter(function (h) { return h.goal === 'ok'; }).length, n = S.hist.length;
-    if (!S.minusYears) L.push(T.endCoinHigh); else if (S.minusYears >= 3) L.push(T.endCoinLow);
+    if (S.minusYears >= 3) L.push(T.endCoinLow); // v24: 통장이 바닥난 적 없다는 줄은 사람 조각이 없을 때의 한 줄(who0)로
     if (S.rests.length === 1) L.push(T.endRest1); else if (S.rests.length >= 2) L.push(T.endRestN.replace('{n}', S.rests.length));
-    if (g >= n * 0.7) L.push(T.endGoalsHigh); else if (g < n * 0.35) L.push(T.endGoalsLow);
+    if (g < n * 0.35) L.push(T.endGoalsLow);
     var gn = S.cnt.games || 0, rel1 = D.RELEASE[0], p = curPath(S); // 결말 글의 출시 줄은 실제 기록에서
-    var gl = p && p.id === 'company' && gn ? fill(T.endGamesCo, { n: gn }) : gn === 0 ? T.endGames0 : gn === 1 ? fill(T.endGames1, { name: rel1.name }) : fill(T.endGamesN, { n: gn });
-    return { head: T.endHead, text: ((pe ? pe.text + ' ' : '') + gl).trim(), lines: L.slice(0, 2),
+    var gl = p && p.id === 'company' && gn ? fill(T.endGamesCo, { n: gn }) : gn === 0 ? T.endGames0 : gn === 1 ? fill(T.endGames1, { name: rel1.name }) : gn === 2 ? fill(T.endGamesN, { n: gn }) : ''; // 3개 이상은 아래 표에 있음
+    // v24: 결말 글 = 시작 조건·길 첫 문장 + 그 판의 큰 선택·줄기 + 사람. 출시 줄은 첫 문단 끝에
+    var tx = K.endCompose(P, S, { bits: D.END_BITS || [], path: pe ? pe.text : '', fill: function (t) { return C0 ? C0.vFill(P, S, t) : t; }, who0: S.minusYears ? '' : T.endCoinHigh }).split('\n').filter(Boolean);
+    if (!tx.length) tx = ['']; if (gl) tx[0] = (tx[0] ? tx[0] + ' ' : '') + gl;
+    return { head: T.endHead, text: tx.join('\n'), lines: L.slice(0, 2),
       rows: [[T.games, (S.cnt.games || 0) + '개'], [T.buildsSum, S.cnt.builds + '개'], [T.salesSum, Math.round(S.salesSum || 0) + T.bankUnit], [T.bank, Math.round(S.coin) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번'], [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']] };
   };
   P.actorsShown = function (S) { return { mate: !!((S.scene || {}).playtest || S.si > 0) }; }; // 도현은 같이 해 보기 안내부터 방에 온다
@@ -316,7 +320,7 @@
   P.BAL.dlgMul = 2.4; P.BAL.dlgHp = [[P.STAGES[4].id, 1.4]];
   if (P.BAL.drift) P.BAL.drift.late = [[P.STAGES[Math.floor(P.STAGES.length / 2)].id, 0.05]];
   // v21: 판마다 달라지는 것(엔진 VARY). keep 은 pack 코드나 창 밖에서 쓰는 딜레마라 늘 나온다
-  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.45]], keep: ['blackbox', 'scopeCut', 'aiDisclose', 'releaseDate', 'price', 'publisher', 'mobilePort', 'sequel'] };
+  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.45]], keep: ['blackbox', 'scopeCut', 'aiDisclose', 'releaseDate', 'price', 'publisher', 'mobilePort', 'sequel', 'friendart', 'boss'] };
   P.T.startHead = '이번 판';
   P.START_AXES = [
     { id: 'way', name: '개발을 시작한 길', opts: [
@@ -343,6 +347,14 @@
     { id: 'aitool', name: '도구가 좋아진 해', text: '개발 도구가 좋아졌습니다. 기능 만들기가 가볍지만 버그가 더 자주 나옵니다.', mod: { cost: { make: 0.85 }, rate: { bug: 1.2 } } },
     { id: 'support', name: '지원사업이 늘어난 해', text: '지원 공고가 많습니다. 통장이 늘어난 채 시작하지만 지원서와 서류가 더 자주 옵니다.', start: { coin: 20 }, mod: { rate: { pitch: 1.2, paper: 1.2 } } }
   ];
+  // v24: 판마다 바뀌는 사람 이름({p:역할}, 후보는 끝 글자를 맞춰 조사가 늘 맞음), 갈래 기록
+  P.CAST = {
+    manager: [{ name: '윤 팀장' }, { name: '오 팀장' }, { name: '한 팀장' }, { name: '문 팀장' }],
+    mate: [{ name: '도현' }, { name: '지원' }, { name: '태윤' }, { name: '시현' }],
+    agency: [{ name: '서 PD' }, { name: '민 PD' }, { name: '구 PD' }, { name: '방 PD' }],
+    learner: [{ name: '하람' }, { name: '보람' }, { name: '가람' }, { name: '소람' }]
+  };
+  P.BRANCHES = D.BRANCHES || null;
   P.SCORE = { label: '판매 수익', get: function (S) { return Math.round(S.salesSum || 0); } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   root.GAMEDEV_PACK = P;
   if (isNode) module.exports = P;

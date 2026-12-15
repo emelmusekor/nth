@@ -33,16 +33,16 @@
   ];
 
   M.PEOPLE = [
-    { id: 'yun', role: 'manager', name: '윤 팀장', line: '낮 직장 한빛물류 운영팀 팀장. 퇴근 시간은 칼같이 지킵니다.' },
-    { id: 'dohyun', role: 'peer', name: '도현', line: '대학 동기. 낮에는 디자인 회사, 밤에는 도트 그림을 그립니다.' },
-    { id: 'seo', role: 'agency', name: '서 PD', line: '인디 퍼블리셔 바람개비 게임즈 담당자. 일정표를 먼저 묻습니다.' },
-    { id: 'haram', role: 'learner', name: '하람', line: '첫 게임에 첫 댓글을 단 중학생. 버그 제보가 누구보다 빠릅니다.' }
+    { id: 'yun', role: 'manager', name: '{p:manager}', line: '낮 직장 한빛물류 운영팀 팀장. 퇴근 시간은 칼같이 지킵니다.' },
+    { id: 'dohyun', role: 'peer', name: '{p:mate}', line: '대학 동기. 낮에는 디자인 회사, 밤에는 도트 그림을 그립니다.' },
+    { id: 'seo', role: 'agency', name: '{p:agency}', line: '인디 퍼블리셔 바람개비 게임즈 담당자. 일정표를 먼저 묻습니다.' },
+    { id: 'haram', role: 'learner', name: '{p:learner}', line: '첫 게임에 첫 댓글을 단 중학생. 버그 제보가 누구보다 빠릅니다.' }
   ];
 
   M.ARCS = [
     /* 윤 팀장 */
     { id: 'yun1', who: 'yun', stage: 'y1', week: 19, tag: '낮 직장', title: '정시 퇴근', bubble: 'idea',
-      text: '윤 팀장이 여섯 시가 되자 "오늘 일 다 했으면 들어가요" 하고 먼저 일어납니다. 책상에는 내일 볼 보고서가 남아 있습니다.',
+      text: '{p:manager}이 여섯 시가 되자 "오늘 일 다 했으면 들어가요" 하고 먼저 일어납니다. 책상에는 내일 볼 보고서가 남아 있습니다.',
       choices: [
         C('보고서를 끝내고 간다', { hp: -3, skill: -0.5, coin: 5 }, null, { flag: 'yunReport' }),
         C('바로 퇴근해 개발한다', { hp: -1, skill: 1 }, null, { flag: 'yunLeave' }),
@@ -50,21 +50,21 @@
       ] },
     { id: 'yun2', who: 'yun', stage: 'y5', week: 15, tag: '낮 직장', title: '사내 앱 부탁', bubble: 'ask',
       alt: [
-        { when: function (S) { return !!S.flags.yunLeave; }, text: '윤 팀장이 창고 재고를 세는 작은 앱을 만들어 줄 수 있느냐고 묻습니다. 정시에 퇴근해 게임을 만드는 걸 회사 사람들도 다 압니다.' },
-        { when: function (S) { return !!S.flags.yunReport; }, text: '윤 팀장이 창고 재고를 세는 작은 앱을 만들어 줄 수 있느냐고 묻습니다. 보고서를 끝내고 가던 사람이라 믿고 맡기려는 눈치입니다.' }
+        { when: function (S) { return !!S.flags.yunLeave; }, text: '{p:manager}이 창고 재고를 세는 작은 앱을 만들어 줄 수 있느냐고 묻습니다. 정시에 퇴근해 게임을 만드는 걸 회사 사람들도 다 압니다.' },
+        { when: function (S) { return !!S.flags.yunReport; }, text: '{p:manager}이 창고 재고를 세는 작은 앱을 만들어 줄 수 있느냐고 묻습니다. 보고서를 끝내고 가던 사람이라 믿고 맡기려는 눈치입니다.' }
       ],
-      text: '윤 팀장이 창고 재고를 세는 작은 앱을 만들어 줄 수 있느냐고 묻습니다. 게임 만드는 걸 회사 사람들도 다 압니다.',
+      text: '{p:manager}이 창고 재고를 세는 작은 앱을 만들어 줄 수 있느냐고 묻습니다. 게임 만드는 걸 회사 사람들도 다 압니다.',
       choices: [
         C('주말에 만들어 준다', { hp: -5, skill: 1, coin: 10 }, null, { flag: 'yunApp' }),
         C('도구만 알려 준다', { hp: -1 }, [O(0.6, { skill: 0.5 }, '팀장님이 직접 만들어 보고 자랑했습니다.'), O(0.4, { hp: -2 }, '결국 저녁마다 질문 전화가 왔습니다.')]),
         C('정중히 거절한다', { hp: 1 })
       ] },
-    { id: 'yun3', who: 'yun', stage: 'y10', week: 20, tag: '낮 직장', title: '윤 팀장의 메일', bubble: 'heart',
+    { id: 'yun3', who: 'yun', stage: 'y10', week: 20, tag: '낮 직장', title: '{p:manager}의 메일', bubble: 'heart',
       alt: [
-        { when: function (S) { return !!S.flags.yunApp; }, text: '퇴직한 윤 팀장이 메일을 보냈습니다. 내가 만들어 준 재고 앱을 후임이 아직 쓴다고 합니다. 손주가 내 게임을 하는 사진도 붙어 있습니다. "그때 정시 퇴근 시키길 잘했네" 라고 적었습니다.' }
+        { when: function (S) { return !!S.flags.yunApp; }, text: '퇴직한 {p:manager}이 메일을 보냈습니다. 내가 만들어 준 재고 앱을 후임이 아직 쓴다고 합니다. 손주가 내 게임을 하는 사진도 붙어 있습니다. "그때 정시 퇴근 시키길 잘했네" 라고 적었습니다.' }
       ],
-      photo: '윤 팀장이 보낸 아이 사진과 게임 화면',
-      text: '퇴직한 윤 팀장이 메일을 보냈습니다. 손주가 내 게임을 하는 사진이 붙어 있습니다. "그때 정시 퇴근 시키길 잘했네" 라고 적었습니다.',
+      photo: '{p:manager}이 보낸 아이 사진과 게임 화면',
+      text: '퇴직한 {p:manager}이 메일을 보냈습니다. 손주가 내 게임을 하는 사진이 붙어 있습니다. "그때 정시 퇴근 시키길 잘했네" 라고 적었습니다.',
       choices: [
         C('긴 답장을 쓴다', { hp: -1, fans: 2 }),
         C('새 게임 열쇠를 보낸다', { fans: 3 }),
@@ -72,17 +72,17 @@
       ] },
     /* 도현 */
     { id: 'dohyun1', who: 'dohyun', stage: 'y2', week: 20, tag: '친구', title: '잼 팀 이름', bubble: 'laugh',
-      text: '도현이 다음 게임잼에 같이 나가자며 팀 이름부터 정하자고 합니다. 후보가 열 개입니다.',
+      text: '{p:mate}이 다음 게임잼에 같이 나가자며 팀 이름부터 정하자고 합니다. 후보가 열 개입니다.',
       choices: [
         C('같이 나간다', { hp: -3, fans: 1, skill: 1 }, null, { flag: 'jamTeam' }),
         C('이름만 지어 준다', { hp: 1 }),
         C('혼자 나가 보겠다 한다', { hp: -3, skill: 2 })
       ] },
-    { id: 'dohyun2', who: 'dohyun', stage: 'y6', week: 18, tag: '친구', title: '도현의 그림 폴더', bubble: 'ask',
+    { id: 'dohyun2', who: 'dohyun', stage: 'y6', week: 18, tag: '친구', title: '{p:mate}의 그림 폴더', bubble: 'ask',
       alt: [
-        { when: function (S) { return !!S.flags.jamTeam; }, text: '도현이 그동안 그린 배경 그림 폴더를 보여 줍니다. 같이 나간 게임잼에서 쓴 그림도 들어 있습니다. 어디에도 쓰이지 않은 그림이 이백 장입니다.' }
+        { when: function (S) { return !!S.flags.jamTeam; }, text: '{p:mate}이 그동안 그린 배경 그림 폴더를 보여 줍니다. 같이 나간 게임잼에서 쓴 그림도 들어 있습니다. 어디에도 쓰이지 않은 그림이 이백 장입니다.' }
       ],
-      text: '도현이 그동안 그린 배경 그림 폴더를 보여 줍니다. 어디에도 쓰이지 않은 그림이 이백 장입니다.',
+      text: '{p:mate}이 그동안 그린 배경 그림 폴더를 보여 줍니다. 어디에도 쓰이지 않은 그림이 이백 장입니다.',
       choices: [
         C('다음 게임에 쓰자고 한다', { hp: -2, fans: 2 }, null, { flag: 'useArt' }),
         C('에셋으로 팔아 보자 한다', { hp: -3 }, [O(0.5, { coin: 30 }, '에셋 묶음이 한 달에 몇 개씩 팔리기 시작했습니다.'), O(0.5, {}, '아직 팔린 것이 없습니다.')]),
@@ -90,12 +90,12 @@
       ] },
     { id: 'dohyun3', who: 'dohyun', stage: 'y12', week: 22, tag: '친구', title: '처음 그린 고양이', bubble: 'heart',
       alt: [
-        { when: function (S) { return !!S.flags.paidArt; }, text: '도현이 1년차에 그려 준 고양이 그림 원본을 액자에 넣어 왔습니다. 액자 뒤에는 그때 적어 둔 쓰는 범위 종이가 붙어 있습니다. 귀 한쪽 색이 다릅니다.' },
-        { when: function (S) { return !!S.flags.hiredDohyun; }, text: '도현이 1년차에 그려 준 고양이 그림 원본을 액자에 넣어 왔습니다. 같이 일해 온 사이라 귀 한쪽 색이 다른 것도 웃으며 말합니다.' },
-        { when: function (S) { return !!S.flags.useArt; }, text: '도현이 1년차에 그려 준 고양이 그림 원본을 액자에 넣어 왔습니다. 다음 게임에 쓰자던 배경 그림은 지금도 게임 안에 있습니다. 귀 한쪽 색이 다릅니다.' }
+        { when: function (S) { return !!S.flags.paidArt; }, text: '{p:mate}이 1년차에 그려 준 고양이 그림 원본을 액자에 넣어 왔습니다. 액자 뒤에는 그때 적어 둔 쓰는 범위 종이가 붙어 있습니다. 귀 한쪽 색이 다릅니다.' },
+        { when: function (S) { return !!S.flags.hiredDohyun; }, text: '{p:mate}이 1년차에 그려 준 고양이 그림 원본을 액자에 넣어 왔습니다. 같이 일해 온 사이라 귀 한쪽 색이 다른 것도 웃으며 말합니다.' },
+        { when: function (S) { return !!S.flags.useArt; }, text: '{p:mate}이 1년차에 그려 준 고양이 그림 원본을 액자에 넣어 왔습니다. 다음 게임에 쓰자던 배경 그림은 지금도 게임 안에 있습니다. 귀 한쪽 색이 다릅니다.' }
       ],
-      photo: '도현이 처음 그려 준 고양이 그림',
-      text: '도현이 1년차에 그려 준 고양이 그림 원본을 액자에 넣어 왔습니다. 귀 한쪽 색이 다릅니다. 그때는 몰랐습니다.',
+      photo: '{p:mate}이 처음 그려 준 고양이 그림',
+      text: '{p:mate}이 1년차에 그려 준 고양이 그림 원본을 액자에 넣어 왔습니다. 귀 한쪽 색이 다릅니다. 그때는 몰랐습니다.',
       choices: [
         C('작업실 벽에 건다', { hp: 2, fans: 1 }),
         C('그때 이야기를 한다', { hp: 1, fans: 2 }),
@@ -103,7 +103,7 @@
       ] },
     /* 서 PD */
     { id: 'seo1', who: 'seo', stage: 'y3', week: 14, tag: '퍼블리셔', title: '게임쇼에서 받은 명함', bubble: 'note',
-      text: '서 PD가 체험판을 끝까지 해 보고 명함을 건넵니다. 출시 일정과 위시리스트 수를 먼저 묻습니다.',
+      text: '{p:agency}가 체험판을 끝까지 해 보고 명함을 건넵니다. 출시 일정과 위시리스트 수를 먼저 묻습니다.',
       choices: [
         C('숫자를 그대로 말한다', { fans: 1 }, null, { flag: 'seoHonest' }),
         C('출시하고 다시 보자 한다', { hp: 1 }),
@@ -111,21 +111,21 @@
       ] },
     { id: 'seo2', who: 'seo', stage: 'y8', week: 18, tag: '퍼블리셔', title: '마일스톤 점검', bubble: 'sweat',
       alt: [
-        { when: function (S) { return !!S.flags.seoHonest; }, text: '서 PD가 이번 마일스톤 빌드에서 약속한 기능 두 개가 빠졌다고 합니다. 처음 만났을 때 숫자를 그대로 말해 준 사람이라 이유부터 묻습니다. 다음 정산은 마일스톤을 채워야 나옵니다.' }
+        { when: function (S) { return !!S.flags.seoHonest; }, text: '{p:agency}가 이번 마일스톤 빌드에서 약속한 기능 두 개가 빠졌다고 합니다. 처음 만났을 때 숫자를 그대로 말해 준 사람이라 이유부터 묻습니다. 다음 정산은 마일스톤을 채워야 나옵니다.' }
       ],
-      text: '서 PD가 이번 마일스톤 빌드에서 약속한 기능 두 개가 빠졌다고 합니다. 다음 정산은 마일스톤을 채워야 나옵니다.',
+      text: '{p:agency}가 이번 마일스톤 빌드에서 약속한 기능 두 개가 빠졌다고 합니다. 다음 정산은 마일스톤을 채워야 나옵니다.',
       choices: [
         C('두 주 안에 채운다', { hp: -6, code: -1, coin: 20 }),
         C('범위를 다시 정하자 한다', { hp: -2 }, [O(0.6, { code: 2 }, '빠진 기능 하나를 다음 업데이트로 넘겼습니다.'), O(0.4, { fans: -1 }, '일정은 그대로이고 기능만 하나 줄었습니다.')]),
         C('있는 그대로 보여 준다', { hp: -1, fans: 1 })
       ] },
-    { id: 'seo3', who: 'seo', stage: 'y12', week: 30, tag: '퍼블리셔', title: '서 PD의 독립', bubble: 'star',
+    { id: 'seo3', who: 'seo', stage: 'y12', week: 30, tag: '퍼블리셔', title: '{p:agency}의 독립', bubble: 'star',
       alt: [
-        { when: function (S) { return !!S.flags.pub; }, text: '서 PD가 작은 퍼블리셔를 새로 차렸다며 첫 계약 상대로 나를 떠올렸다고 합니다. 이번에는 계약서를 같이 써 보자고 합니다.' },
-        { when: function (S) { return !!S.flags.selfPub; }, text: '서 PD가 작은 퍼블리셔를 새로 차렸다며 첫 계약 상대로 나를 떠올렸다고 합니다. 혼자 낸 첫 게임을 계속 지켜봤다고 합니다.' }
+        { when: function (S) { return !!S.flags.pub; }, text: '{p:agency}가 작은 퍼블리셔를 새로 차렸다며 첫 계약 상대로 나를 떠올렸다고 합니다. 이번에는 계약서를 같이 써 보자고 합니다.' },
+        { when: function (S) { return !!S.flags.selfPub; }, text: '{p:agency}가 작은 퍼블리셔를 새로 차렸다며 첫 계약 상대로 나를 떠올렸다고 합니다. 혼자 낸 첫 게임을 계속 지켜봤다고 합니다.' }
       ],
-      photo: '서 PD가 새로 차린 회사 간판 앞',
-      text: '서 PD가 작은 퍼블리셔를 새로 차렸다며 첫 계약 상대로 나를 떠올렸다고 합니다.',
+      photo: '{p:agency}가 새로 차린 회사 간판 앞',
+      text: '{p:agency}가 작은 퍼블리셔를 새로 차렸다며 첫 계약 상대로 나를 떠올렸다고 합니다.',
       choices: [
         C('축하 화분을 보낸다', { coin: -2, fans: 1 }),
         C('다음 게임 이야기를 한다', { hp: -2, skill: 1, fans: 2 }),
@@ -134,30 +134,30 @@
     /* 하람 */
     { id: 'haram1', who: 'haram', stage: 'y2', week: 33, tag: '플레이어', title: '중학생의 버그 제보', bubble: 'ask',
       alt: [
-        { when: function (S) { return !!S.flags.askedFeedback; }, text: '하람이 버그 제보를 보냈습니다. 작년에 내가 아쉬운 점을 물었을 때 답해 준 사람입니다. 어디서, 무엇을 눌렀더니, 어떻게 되었는지 세 줄로 정리되어 있습니다.' }
+        { when: function (S) { return !!S.flags.askedFeedback; }, text: '{p:learner}이 버그 제보를 보냈습니다. 작년에 내가 아쉬운 점을 물었을 때 답해 준 사람입니다. 어디서, 무엇을 눌렀더니, 어떻게 되었는지 세 줄로 정리되어 있습니다.' }
       ],
-      text: '하람이 버그 제보를 보냈습니다. 어디서, 무엇을 눌렀더니, 어떻게 되었는지 세 줄로 정리되어 있습니다.',
+      text: '{p:learner}이 버그 제보를 보냈습니다. 어디서, 무엇을 눌렀더니, 어떻게 되었는지 세 줄로 정리되어 있습니다.',
       choices: [
         C('고맙다고 답하고 고친다', { hp: -3, code: 2, fans: 1 }),
         C('제보 양식을 만들어 쓴다', { hp: -2, code: 1, skill: 1 }, null, { flag: 'haramForm' }),
         C('크레딧에 이름을 넣는다', { fans: 3 }, null, { flag: 'haramCredit' })
       ] },
-    { id: 'haram2', who: 'haram', stage: 'y6', week: 33, tag: '플레이어', title: '고등학생 하람의 질문', bubble: 'idea',
+    { id: 'haram2', who: 'haram', stage: 'y6', week: 33, tag: '플레이어', title: '고등학생 {p:learner}의 질문', bubble: 'idea',
       alt: [
-        { when: function (S) { return !!S.flags.haramForm; }, text: '고등학생이 된 하람이 자기도 AI로 게임을 만들고 있다며 오류 화면을 보냅니다. 예전에 내가 만든 제보 양식 그대로 정리한 글입니다.' }
+        { when: function (S) { return !!S.flags.haramForm; }, text: '고등학생이 된 {p:learner}이 자기도 AI로 게임을 만들고 있다며 오류 화면을 보냅니다. 예전에 내가 만든 제보 양식 그대로 정리한 글입니다.' }
       ],
-      text: '고등학생이 된 하람이 자기도 AI로 게임을 만들고 있다며 오류 화면을 보냅니다. 내가 4년 전에 본 오류와 같습니다.',
+      text: '고등학생이 된 {p:learner}이 자기도 AI로 게임을 만들고 있다며 오류 화면을 보냅니다. 내가 4년 전에 본 오류와 같습니다.',
       choices: [
         C('고치는 법을 알려 준다', { hp: -2, fans: 2 }),
         C('오류 읽는 법부터 알려 준다', { hp: -3, fans: 2, skill: 0.5 }),
         C('개발자 모임을 소개한다', { fans: 1 })
       ] },
-    { id: 'haram3', who: 'haram', stage: 'y12', week: 6, tag: '플레이어', title: '하람의 첫 게임', bubble: 'star',
+    { id: 'haram3', who: 'haram', stage: 'y12', week: 6, tag: '플레이어', title: '{p:learner}의 첫 게임', bubble: 'star',
       alt: [
-        { when: function (S) { return !!S.flags.haramCredit; }, text: '대학생이 된 하람이 첫 게임 출시 예정 페이지를 열었다고 알려 왔습니다. 감사 인사 칸에 내 이름이 있습니다. 내 게임 크레딧에 하람의 이름을 넣었던 일도 적혀 있습니다.' }
+        { when: function (S) { return !!S.flags.haramCredit; }, text: '대학생이 된 {p:learner}이 첫 게임 출시 예정 페이지를 열었다고 알려 왔습니다. 감사 인사 칸에 내 이름이 있습니다. 내 게임 크레딧에 {p:learner}의 이름을 넣었던 일도 적혀 있습니다.' }
       ],
-      photo: '하람의 첫 게임 스토어 페이지',
-      text: '대학생이 된 하람이 첫 게임 출시 예정 페이지를 열었다고 알려 왔습니다. 감사 인사 칸에 내 이름이 있습니다.',
+      photo: '{p:learner}의 첫 게임 스토어 페이지',
+      text: '대학생이 된 {p:learner}이 첫 게임 출시 예정 페이지를 열었다고 알려 왔습니다. 감사 인사 칸에 내 이름이 있습니다.',
       choices: [
         C('제일 먼저 찜한다', { fans: 2 }),
         C('개발 일지에 소개한다', { hp: -1, fans: 3 }),
@@ -242,7 +242,7 @@
       { id: 'launch', stages: ['y4', 'y8'], week: 22, name: '출시일', dress: 'launch', photo: '출시 버튼을 누른 밤', news: '출시를 마쳤습니다. 첫 평가가 달리기까지 40분이 걸렸습니다.',
         steps: [
           { text: '출시일 밤입니다. 출시 단추를 누르기 전에 마지막 빌드를 한 번 더 확인할지 고민됩니다.',
-            choices: [C('한 번 더 해 본다', { hp: -3, code: 2 }), C('바로 누른다', { hp: 1 }), C('도현과 같이 누른다', { fans: 1 })] },
+            choices: [C('한 번 더 해 본다', { hp: -3, code: 2 }), C('바로 누른다', { hp: 1 }), C('친구와 같이 누른다', { fans: 1 })] },
           { text: '첫 구매 알림이 왔습니다. 첫 평가가 달리기까지 기다립니다.',
             choices: [C('새로고침을 계속한다', { hp: -2 }), C('공지 글을 쓴다', { hp: -1, fans: 2 }), C('일단 잔다', { hp: 4 })] }
         ] },
@@ -263,7 +263,7 @@
       { id: 'move', stages: ['y6'], week: 8, name: '작업실 옮기는 날', dress: 'jam', photo: '새 작업실 첫날 책상', news: '짐을 다 옮겼습니다. 모니터 선 하나가 아직 상자 속 어딘가에 있습니다.',
         steps: [
           { text: '새 자리로 짐을 옮기는 날입니다. 모니터와 패드, 공책 열두 권이 상자 여섯 개에 들어갔습니다.',
-            choices: [C('혼자 옮긴다', { hp: -4 }), C('도현을 부른다', { hp: -1, fans: 1 }), C('용달을 부른다', { coin: -8 })] },
+            choices: [C('혼자 옮긴다', { hp: -4 }), C('친구를 부른다', { hp: -1, fans: 1 }), C('용달을 부른다', { coin: -8 })] },
           { text: '새 책상에 앉았습니다. 첫 빌드를 돌려 보니 소리가 나오지 않습니다.',
             choices: [C('선부터 다시 꽂는다', { hp: -1 }), C('설정을 하나씩 본다', { skill: 1 }), C('내일 하기로 한다', { hp: 2 })] }
         ] },
@@ -272,7 +272,7 @@
           { text: '인디 게임 시상식에 후보로 초대받았습니다. 재킷을 꺼내 입으니 어깨가 조금 낍니다.',
             choices: [C('맨 앞자리에 앉는다', { fans: 1 }), C('뒷자리에서 본다', { hp: 1 }), C('다른 후보와 인사한다', { fans: 2, hp: -1 })] },
           { text: '내 게임이 있는 부문의 결과 발표입니다.',
-            choices: [C('손을 모으고 기다린다', {}, [O(0.4, { fans: 4 }, '이름이 불렸습니다. 소감은 두 문장이었습니다.', { flag: 'awarded' }), O(0.6, { fans: 1 }, '다른 게임이 받았습니다. 그 게임을 오늘 밤 사기로 했습니다.')]), C('수상작을 바로 찾아본다', { skill: 1 }), C('도현에게 문자를 보낸다', { hp: 1 })] }
+            choices: [C('손을 모으고 기다린다', {}, [O(0.4, { fans: 4 }, '이름이 불렸습니다. 소감은 두 문장이었습니다.', { flag: 'awarded' }), O(0.6, { fans: 1 }, '다른 게임이 받았습니다. 그 게임을 오늘 밤 사기로 했습니다.')]), C('수상작을 바로 찾아본다', { skill: 1 }), C('친구에게 문자를 보낸다', { hp: 1 })] }
         ] }
     ])
   );
