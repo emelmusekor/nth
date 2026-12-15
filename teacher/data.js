@@ -173,10 +173,10 @@
   /* ---------- 학기 카드 ---------- */
   D.CARDS = [
     { id: 'lesson', name: '수업 연구', icon: 'board', cost: 1.4, from: 1,
-      gain: { skill: 0.8 }, eff: '수업력 주마다 +0.8',
+      gain: { skill: 0.8 }, eff: '수업력 5주에 +4',
       risk: '3월과 9월에는 체력이 더 듭니다' },
     { id: 'class', name: '학급 살림', icon: 'heart', cost: 1.1, from: 1,
-      gain: { kid: 0.5, par: 0.15 }, eff: '아이들 신뢰 주마다 +0.5',
+      gain: { kid: 0.5, par: 0.15 }, eff: '아이들 신뢰 2주에 +1',
       risk: '활동이 늘면 학부모 문의도 조금 늘어납니다' },
     { id: 'course', name: '직무연수', icon: 'cert', cost: 1.0, from: 1,
       gain: { skill: 0.2 }, eff: '학기 끝에 연수 점수 +1.5, 가산점 +0.06',
@@ -185,7 +185,7 @@
       gain: { kid: 0.1 }, eff: '할 일에 드는 체력 15% 줄어듦',
       risk: '모임이 잦으면 퇴근이 늦어집니다' },
     { id: 'rest', name: '쉼', icon: 'rest', cost: -1.6, from: 1, rest: true,
-      gain: { perf: -0.1 }, eff: '체력 주마다 +1.6',
+      gain: { perf: -0.1 }, eff: '체력 주마다 +2',
       risk: '눈에 띄는 일이 줄어 근무성적이 조금 낮아집니다' },
     { id: 'contest', name: '연구대회', icon: 'medal', cost: 1.5, from: 2, sem: 2,
       gain: { skill: 0.4 }, eff: '2월 결과 발표, 입상하면 연구 점수 0.5~1.0',

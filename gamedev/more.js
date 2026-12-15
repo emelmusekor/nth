@@ -24,12 +24,12 @@
     { id: 'keyboard', name: '기계식 키보드', price: 12, fromStage: 'y2', line: '누를 때마다 딸깍 소리가 납니다.', eff: '버그 잡기 일이 8% 덜 생김', mod: { rate: { bug: 0.92 } } },
     { id: 'headset', name: '헤드셋', price: 10, fromStage: 'y2', line: '효과음 한 칸 차이가 들립니다.', eff: '해 첫 주 플레이어 반응 +4', mod: { start: { fans: 4 } } },
     { id: 'whiteboard', name: '벽 화이트보드', price: 6, fromStage: 'y2', line: '할 일 목록을 손으로 지웁니다.', eff: '버그 잡기에 드는 체력 15% 줄어듦', mod: { cost: { bug: 0.85 } } },
-    { id: 'monitor2', name: '두 번째 모니터', price: 25, fromStage: 'y3', line: '한쪽에는 코드, 한쪽에는 게임.', eff: '코드 상태 주마다 +0.12', mod: { gain: { code: 0.12 } } },
+    { id: 'monitor2', name: '두 번째 모니터', price: 25, fromStage: 'y3', line: '한쪽에는 코드, 한쪽에는 게임.', eff: '코드 상태 8주에 +1', mod: { gain: { code: 0.12 } } },
     { id: 'chair', name: '허리 받치는 의자', price: 30, fromStage: 'y3', line: '열두 시간 앉아도 허리가 버팁니다.', eff: '주마다 체력 +0.2', mod: { regen: 0.2 } },
     { id: 'pad', name: '게임 패드 묶음', price: 9, fromStage: 'y4', line: '친구가 와도 같이 시험할 수 있습니다.', eff: '빨리 넘길 때 생기는 위험 15% 줄어듦', mod: { risk: 0.85 } },
-    { id: 'testphone', name: '시험용 중고 휴대폰', price: 20, fromStage: 'y4', line: '오래된 기종에서 깨지는 글자를 미리 봅니다.', eff: '플레이어 반응 주마다 +0.12', mod: { gain: { fans: 0.12 } } },
+    { id: 'testphone', name: '시험용 중고 휴대폰', price: 20, fromStage: 'y4', line: '오래된 기종에서 깨지는 글자를 미리 봅니다.', eff: '플레이어 반응 8주에 +1', mod: { gain: { fans: 0.12 } } },
     { id: 'standdesk', name: '높이 조절 책상', price: 45, fromStage: 'y5', line: '오후에는 서서 코드를 읽습니다.', eff: '기능 만들기에 드는 체력 10% 줄어듦', mod: { cost: { make: 0.9 } } },
-    { id: 'pc', name: '새 데스크톱', price: 150, fromStage: 'y6', line: '빌드가 3분에서 40초로 줄었습니다.', eff: '개발력 주마다 +0.12', mod: { gain: { skill: 0.12 } } }
+    { id: 'pc', name: '새 데스크톱', price: 150, fromStage: 'y6', line: '빌드가 3분에서 40초로 줄었습니다.', eff: '개발력 8주에 +1', mod: { gain: { skill: 0.12 } } }
   ];
 
   M.PEOPLE = [

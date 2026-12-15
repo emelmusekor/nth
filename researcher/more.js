@@ -21,13 +21,13 @@
     { id: 'lamp', name: '무드등', price: 5, fromStage: 'm1', line: '천장 불은 끄고 이것만 켜 두는 밤.', eff: '본업 보고서에 드는 체력 8% 줄어듦', mod: { cost: { report: 0.92 } } },
     { id: 'keyboard', name: '기계식 키보드', price: 9, fromStage: 'm2', line: '소리가 커서 가족 몰래는 못 씁니다.', eff: '학회 초록에 드는 체력 10% 줄어듦', mod: { cost: { abstract: 0.9 } } },
     { id: 'monstera', name: '몬스테라', price: 8, fromStage: 'm2', line: '잎이 하나 펴질 때마다 메일을 한 번 더 읽습니다.', eff: '빨리 처리할 때 위험 8% 줄어듦', mod: { risk: 0.92 } },
-    { id: 'shelf', name: '책장 한 칸 더', price: 10, fromStage: 'm2', line: '바닥에 쌓은 책 탑이 무너지기 전에.', eff: '연구력 주마다 +0.08', mod: { gain: { rs: 0.08 } } },
+    { id: 'shelf', name: '책장 한 칸 더', price: 10, fromStage: 'm2', line: '바닥에 쌓은 책 탑이 무너지기 전에.', eff: '연구력 12주에 +1', mod: { gain: { rs: 0.08 } } },
     { id: 'monitor', name: '보조 모니터', price: 18, fromStage: 'd1', line: '논문 두 편을 나란히 놓고 읽는 사치.', eff: '수업 발제에 드는 체력 10% 줄어듦', mod: { cost: { seminar: 0.9 } } },
     { id: 'coffee', name: '커피 머신', price: 15, fromStage: 'd1', line: '메일 첫 줄이 또렷해지는 아침 한 잔.', eff: '지도교수 메일을 제대로 하면 지도교수 신뢰 +1', mod: { goodBonus: { mail: { adv: 1 } } } },
     { id: 'headphone', name: '헤드폰', price: 14, fromStage: 'd1', line: '옆집 공사 소리가 사라졌습니다.', eff: '심사 답변서에 드는 체력 10% 줄어듦', mod: { cost: { reply: 0.9 } } },
     { id: 'board', name: '화이트보드', price: 12, fromStage: 'd2', line: '연구 질문을 크게 쓰니 덜 막막합니다.', eff: '자료 수집을 제대로 하면 연구력 +0.5', mod: { goodBonus: { survey: { rs: 0.5 } } } },
     { id: 'chair', name: '좋은 의자', price: 30, fromStage: 'd2', line: '허리가 투표해서 정했습니다.', eff: '주마다 체력 +0.25', mod: { regen: 0.25 } },
-    { id: 'cat', name: '따라온 고양이와 방석', price: 20, fromStage: 'comp', line: '화상 회의에 꼬리가 나온 날, 팀장님이 먼저 웃었습니다.', eff: '본업 신뢰 주마다 +0.1', mod: { gain: { job: 0.1 } } }
+    { id: 'cat', name: '따라온 고양이와 방석', price: 20, fromStage: 'comp', line: '화상 회의에 꼬리가 나온 날, 팀장님이 먼저 웃었습니다.', eff: '본업 신뢰 10주에 +1', mod: { gain: { job: 0.1 } } }
   ];
 
   M.PEOPLE = [

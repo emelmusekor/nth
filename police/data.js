@@ -338,23 +338,23 @@
   /* ---------- 반기 카드(3월·9월) ---------- */
   D.CARDS = [
     { id: 'pt', name: '체력·무도 훈련', icon: 'run', cost: -0.6, from: 1,
-      gain: { skill: 0.1 }, eff: '체력 주마다 +0.6, 물리력 판단 결과가 나아짐', risk: '비번 날 아침 두 시간이 사라집니다' },
+      gain: { skill: 0.1 }, eff: '체력 5주에 +3, 물리력 판단 결과가 나아짐', risk: '비번 날 아침 두 시간이 사라집니다' },
     { id: 'beat', name: '도보 순찰 인사', icon: 'heart', cost: 0.5, from: 1,
-      gain: { cit: 0.15 }, mod: { rate: { paper: 1.15 } }, eff: '시민 신뢰 주마다 +0.15', risk: '순찰 시간이 늘어 기록 일이 15% 늘어납니다' },
+      gain: { cit: 0.15 }, mod: { rate: { paper: 1.15 } }, eff: '시민 신뢰 7주에 +1', risk: '순찰 시간이 늘어 기록 일이 15% 늘어납니다' },
     { id: 'handnote', name: '인수인계 다듬기', icon: 'note', cost: 0.4, from: 1,
       mod: { risk: 0.8 }, gain: { team: 0.1 }, eff: '빨리 처리 뒤탈·다시 오는 신고 20% 줄어듦', risk: '교대 전 20분을 메모에 씁니다' },
     { id: 'teamtalk', name: '팀 회의 고정', icon: 'team', cost: 0.45, from: 1,
-      gain: { team: 0.3 }, mod: { rate: { paper: 1.1 } }, eff: '팀 신뢰 주마다 +0.3', risk: '회의록 쓰는 일이 10% 늘어납니다' },
+      gain: { team: 0.3 }, mod: { rate: { paper: 1.1 } }, eff: '팀 신뢰 10주에 +3', risk: '회의록 쓰는 일이 10% 늘어납니다' },
     { id: 'rest', name: '연가 나눠 쓰기', icon: 'rest', cost: -1.8, from: 1, rest: true,
-      gain: { skill: -0.1, eval: -0.03 }, eff: '체력 주마다 +1.8', risk: '근무를 비우는 날이 늘어 평정이 조금 깎입니다' },
+      gain: { skill: -0.1, eval: -0.03 }, eff: '체력 주마다 +2', risk: '근무를 비우는 날이 늘어 평정이 조금 깎입니다' },
     { id: 'mind', name: '마음동행센터 상담', icon: 'sun', cost: -0.5, from: 2,
-      gain: { team: 0.05 }, mod: { rate: { paper: 1.1 } }, eff: '체력 주마다 +0.5', risk: '상담 날 근무를 바꿔 기록 일이 10% 늘어납니다' },
+      gain: { team: 0.05 }, mod: { rate: { paper: 1.1 } }, eff: '체력 2주에 +1', risk: '상담 날 근무를 바꿔 기록 일이 10% 늘어납니다' },
     { id: 'exam', name: '승진 시험 공부', icon: 'cap', cost: 0.7, from: 4,
       gain: { study: 1, skill: 0.1 }, eff: '시험 공부 주마다 +1(승진 시험에 들어감)', risk: '비번·휴무 날에 책을 폅니다' },
     { id: 'invcard', name: '수사 공부', icon: 'book', cost: 0.6, from: 4, until: 6,
       gain: { inv: 1, skill: 0.2 }, eff: '수사 공부 주마다 +1(수사경과 시험에 들어감)', risk: '야간 근무 뒤에도 법 조문을 읽습니다' },
     { id: 'mentor', name: '후배 가르치기', icon: 'kid', cost: 0.55, from: 9,
-      gain: { team: 0.25, skill: 0.2 }, eff: '팀 신뢰 주마다 +0.25, 판단력 +0.2', risk: '내 기록은 퇴근 뒤에 씁니다' }
+      gain: { team: 0.25, skill: 0.2 }, eff: '팀 신뢰 4주에 +1, 판단력 +0.2', risk: '내 기록은 퇴근 뒤에 씁니다' }
   ];
 
   /* ---------- 근무 방식(2년차부터), 승진 방식(4년차부터) ---------- */
@@ -388,8 +388,8 @@
     { id: 'roadSign', name: '사고 현장 표지', icon: 'car', text: '교통 일에 드는 체력이 30% 줄어듭니다.', mod: { cost: { road: 0.7 } } },
     { id: 'deskOrder', name: '민원 응대 순서', icon: 'doc', text: '민원·습득물에 드는 체력이 30% 줄어듭니다.', mod: { cost: { desk: 0.7 } } },
     { id: 'memo', name: '인계 메모', icon: 'note', text: '빨리 처리한 일의 뒤탈과 다시 오는 신고가 25% 줄어듭니다.', mod: { risk: 0.75 } },
-    { id: 'askTeam', name: '팀원에게 묻기', icon: 'team', text: '팀 신뢰가 주마다 0.12씩 올라갑니다.', mod: { gain: { team: 0.12 } } },
-    { id: 'faces', name: '동네 얼굴 익히기', icon: 'heart', text: '시민 신뢰가 주마다 0.12씩 올라갑니다.', mod: { gain: { cit: 0.12 } } },
+    { id: 'askTeam', name: '팀원에게 묻기', icon: 'team', text: '팀 신뢰가 8주에 1씩 올라갑니다.', mod: { gain: { team: 0.12 } } },
+    { id: 'faces', name: '동네 얼굴 익히기', icon: 'heart', text: '시민 신뢰가 8주에 1씩 올라갑니다.', mod: { gain: { cit: 0.12 } } },
     { id: 'restWhole', name: '휴무는 통째로', icon: 'sun', text: '휴무 주에 체력이 1.5 더 돌아옵니다.', mod: { shiftRegen: { rest: 1.5 } } },
     { id: 'trainPlan', name: '훈련 일정 묶기', icon: 'run', text: '교육·훈련 마감이 1주 늘어납니다.', mod: { dueTask: { train: 1 } } }
   ];

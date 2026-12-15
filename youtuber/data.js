@@ -462,24 +462,24 @@
   /* ---------- 반기 카드(3월·9월) ---------- */
   D.CARDS = [
     { id: 'study', name: '분야 공부', icon: 'cap', cost: 1.4, from: 1,
-      gain: { skill: 0.8 }, eff: '제작력 주마다 +0.8', risk: '퇴근 뒤 남의 영상을 분석하는 밤이 늘어납니다' },
+      gain: { skill: 0.8 }, eff: '제작력 5주에 +4', risk: '퇴근 뒤 남의 영상을 분석하는 밤이 늘어납니다' },
     { id: 'twice', name: '주 2회 올리기', icon: 'focus', cost: 1.5, from: 1,
       gain: { skill: 0.2 }, mod: { rate: { shoot: 1.3, edit: 1.3 } }, eff: '촬영·편집 일이 30% 늘어남',
       risk: '쉬는 저녁이 없어집니다' },
     { id: 'rest', name: '쉼', icon: 'rest', cost: -1.8, from: 1, rest: true,
-      gain: { skill: -0.1 }, eff: '체력 주마다 +1.8', risk: '만드는 속도가 늦어집니다' },
+      gain: { skill: -0.1 }, eff: '체력 주마다 +2', risk: '만드는 속도가 늦어집니다' },
     { id: 'host', name: '진행 연습', icon: 'kid', cost: 1.2, from: 2,
-      gain: { chara: 0.18 }, eff: '캐릭터 주마다 +0.18', risk: '내 목소리를 녹음해 듣는 일이 괴롭습니다' },
+      gain: { chara: 0.18 }, eff: '캐릭터 6주에 +1', risk: '내 목소리를 녹음해 듣는 일이 괴롭습니다' },
     { id: 'shortsDay', name: '쇼츠 꾸준히', icon: 'phone', cost: 1.1, from: 2,
       gain: { chara: 0.1 }, mod: { rate: { shorts: 2 } }, eff: '쇼츠 일이 두 배로 늘어남',
       risk: '쇼츠 시청 시간은 수익 창출 시청 시간에 들지 않습니다' },
     { id: 'explore', name: '다른 분야 맛보기', icon: 'bulb', cost: 1.2, from: 2,
-      gain: { skill: 0.1 }, eff: '다른 분야 경험 주마다 +0.4', risk: '내 분야 영상 준비가 조금 늦어집니다' },
+      gain: { skill: 0.1 }, eff: '다른 분야 경험 5주에 +2', risk: '내 분야 영상 준비가 조금 늦어집니다' },
     { id: 'live', name: '라이브 방송', icon: 'bolt', cost: 1.6, from: 3,
-      gain: { trust: 0.25, chara: 0.15 }, mod: { rate: { reply: 1.3 } }, eff: '시청자 신뢰 주마다 +0.25, 게임은 후원 수입',
+      gain: { trust: 0.25, chara: 0.15 }, mod: { rate: { reply: 1.3 } }, eff: '시청자 신뢰 4주에 +1, 게임은 후원 수입',
       risk: '밤늦게까지 방송하고 다음 날 출근합니다' },
     { id: 'meetup', name: '크리에이터 모임', icon: 'team', cost: 1.0, from: 3,
-      gain: { net: 0.45 }, eff: '인맥 주마다 +0.45', risk: '모임 다음 날은 몸이 무겁습니다' }
+      gain: { net: 0.45 }, eff: '인맥 9주에 +4', risk: '모임 다음 날은 몸이 무겁습니다' }
   ];
 
   /* ---------- 본업(2년차부터), 채널 운영(3년차부터) ---------- */
@@ -524,12 +524,12 @@
     { id: 'pinfaq', name: '고정 댓글 질문 모음', icon: 'heart', text: '댓글·커뮤니티 일이 25% 덜 생깁니다.', mod: { rate: { reply: 0.75 } } },
     { id: 'batch', name: '하루 몰아 찍기', icon: 'focus', text: '촬영 일이 20% 덜 생깁니다.', mod: { rate: { shoot: 0.8 } } },
     { id: 'paperday', name: '서류는 월말에', icon: 'check', text: '협찬·정산에 드는 체력이 30% 줄어듭니다.', mod: { cost: { paper: 0.7 } } },
-    { id: 'opening', name: '첫 30초 다듬기', icon: 'bulb', text: '시청자 신뢰가 주마다 0.2씩 올라갑니다.', mod: { gain: { trust: 0.2 } } },
-    { id: 'voice', name: '내 말투 정리', icon: 'kid', text: '캐릭터가 주마다 0.2씩 올라갑니다.', mod: { gain: { chara: 0.2 } } },
+    { id: 'opening', name: '첫 30초 다듬기', icon: 'bulb', text: '시청자 신뢰가 5주에 1씩 올라갑니다.', mod: { gain: { trust: 0.2 } } },
+    { id: 'voice', name: '내 말투 정리', icon: 'kid', text: '캐릭터가 5주에 1씩 올라갑니다.', mod: { gain: { chara: 0.2 } } },
     { id: 'restday', name: '쉬는 날 지키기', icon: 'sun', text: '주마다 체력이 0.3 더 돌아옵니다.', mod: { regen: 0.3 } },
     { id: 'vacfull', name: '휴가는 통째로', icon: 'medal', text: '휴가 주마다 체력이 3 더 돌아옵니다.', mod: { vacRegen: 3 } },
     { id: 'shortsfirst', name: '쇼츠로 미리 보여 주기', icon: 'phone', text: '쇼츠에 드는 체력이 40% 줄어듭니다.', mod: { cost: { shorts: 0.6 } } },
-    { id: 'contacts', name: '연락처 정리', icon: 'team', text: '인맥이 주마다 0.2씩 올라갑니다.', mod: { gain: { net: 0.2 } } }
+    { id: 'contacts', name: '연락처 정리', icon: 'team', text: '인맥이 5주에 1씩 올라갑니다.', mod: { gain: { net: 0.2 } } }
   ];
 
   /* 고른 선택이 남기는 지속 효과 */

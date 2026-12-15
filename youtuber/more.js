@@ -22,7 +22,7 @@
     { id: 'monitor2', name: '두 번째 모니터', price: 25, fromStage: 'y3', line: '한쪽에는 타임라인, 한쪽에는 원본 영상.', eff: '편집에 드는 체력 10% 줄어듦', mod: { cost: { edit: 0.9 } } },
     { id: 'softbox', name: '소프트박스 조명 두 개', price: 18, fromStage: 'y4', line: '그림자가 부드럽게 퍼집니다.', eff: '촬영 일이 8% 덜 생김', mod: { rate: { shoot: 0.92 } } },
     { id: 'backdrop', name: '배경 선반 꾸미기', price: 12, fromStage: 'y4', line: '화면 뒤에 소품 선반을 짜 넣었습니다.', eff: '해 첫 주 시청자 신뢰 +2', mod: { start: { trust: 2 } } },
-    { id: 'pc', name: '편집용 데스크톱', price: 150, fromStage: 'y6', line: '렌더링이 한 시간에서 10분으로 줄었습니다.', eff: '제작력 주마다 +0.12', mod: { gain: { skill: 0.12 } } },
+    { id: 'pc', name: '편집용 데스크톱', price: 150, fromStage: 'y6', line: '렌더링이 한 시간에서 10분으로 줄었습니다.', eff: '제작력 8주에 +1', mod: { gain: { skill: 0.12 } } },
     /* 분야별 */
     { id: 'gimbal', name: '짐벌', price: 14, fromStage: 'y2', field: 'travel', line: '걸으며 찍어도 화면이 덜 흔들립니다.', eff: '촬영에 드는 체력 10% 줄어듦', mod: { cost: { shoot: 0.9 } } },
     { id: 'drone', name: '드론', price: 70, fromStage: 'y4', field: 'travel', line: '높은 곳에서 본 장면이 영상에 들어갑니다.', eff: '촬영 일이 10% 덜 생김', mod: { rate: { shoot: 0.9 } } },

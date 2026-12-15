@@ -292,7 +292,7 @@
     if (S.sick) nodes.push(UI.card({ head: E.sickNow, what: S.sick + E.week }));
     if (S.cards.length) {
       var cost = C.cardCost(P, S, S.cards);
-      nodes.push(UI.card({ head: T('semNow'), html: '<p>' + S.cards.map(function (id) { return esc(C.find(P.CARDS, id).name); }).join(' · ') + '</p><p class="why">' + esc(T('semCost')) + ' ' + (cost > 0 ? '−' : '+') + Math.abs(C.r1(cost)) + '</p>' }));
+      nodes.push(UI.card({ head: T('semNow'), html: '<p>' + S.cards.map(function (id) { return esc(C.find(P.CARDS, id).name); }).join(' · ') + '</p><p class="why">' + wkSum(cost) + '</p>' }));
     }
     var ts = S.tasks.slice().sort(function (a, b) { return a.left - b.left || a.id - b.id; });
     urgent = ts.length ? ts[0].id : -1;
@@ -674,6 +674,18 @@
     }
     VIEWS._assignDraw = draw; draw();
   };
+  /* v18: 주마다 값은 정수로 보인다. 1보다 작으면 "4주에 −1"처럼 몇 주에 1인지로 적는다 */
+  function wkAmt(v) {
+    var a = Math.abs(v), sg = v > 0 ? '−' : '+', n;
+    if (a < 0.05) return { n: 0, txt: '0' };
+    if (a < 0.95) {
+      for (n = 2; n <= 10; n++) { var k = Math.round(n * a); if (k >= 1 && Math.abs(n * a - k) <= 0.06) return { n: n, txt: n + E.week + '에 ' + sg + k }; }
+      n = Math.max(2, Math.round(1 / a)); return { n: n, txt: n + E.week + '에 ' + sg + '1' };
+    }
+    return { n: 1, txt: sg + Math.round(a) };
+  }
+  function wkCard(v) { var w = wkAmt(v); return w.n > 1 ? w.txt : w.txt + ' / ' + E.week; }
+  function wkSum(v) { var w = wkAmt(v), h = T('semCost'); return (w.n > 1 ? esc(h.replace('주마다 ', '')) : esc(h)) + ' <b class="' + (v > 0 ? 'dn' : 'up') + '">' + w.txt + '</b>'; }
   VIEWS.cards = function (q) {
     var av = C.availableCards(P, S, q.sem), max = C.slots(P, S);
     sel = [];
@@ -687,8 +699,8 @@
       var html = intro + '<p>' + esc(T('semBody')) + '</p><div class="cgrid">' + av.map(function (c) {
         var on = sel.indexOf(c.id) >= 0;
         return '<button class="cc' + (on ? ' on' : '') + (c.rest ? ' rest' : '') + (!on && sel.length >= max ? ' full' : '') + '" data-card="' + c.id + '">' + icon(c.icon) + '<b>' + esc(c.name) + '</b>' +
-          '<span class="co">' + (c.cost > 0 ? '−' : '+') + Math.abs(c.cost) + ' / ' + E.week + '</span><span class="ef">' + esc(c.eff) + '</span><span class="rk">' + esc(c.risk) + '</span></button>';
-      }).join('') + '</div><div class="foot">' + slotsHtml + '<span class="sum">' + esc(T('semCost')) + ' <b class="' + (cost > 0 ? 'dn' : 'up') + '">' + (cost > 0 ? '−' : '+') + Math.abs(C.r1(cost)) + '</b>' +
+          '<span class="co">' + wkCard(c.cost) + '</span><span class="ef">' + esc(c.eff) + '</span><span class="rk">' + esc(c.risk) + '</span></button>';
+      }).join('') + '</div><div class="foot">' + slotsHtml + '<span class="sum">' + wkSum(cost) +
         (over ? ' · ' + esc(T('semOverlap')) + ' +' + Math.round(over * P.BAL.overlapRate * 100) + '%' : '') + '</span><button class="btn pri" data-cards="go">' + esc(T('semDone')) + '</button></div>';
       UI.dialog({ title: first ? (T('firstSemHead') || T('firstHead')) : T('semHead'), tags: [{ t: stageName(S.si), cls: 'kind' }], body: html });
       $('dialog').className = 'panel dlg wide cardsdlg';

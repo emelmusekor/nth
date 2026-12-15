@@ -291,23 +291,23 @@
   /* ---------- 반기 카드(3월·9월) ---------- */
   D.CARDS = [
     { id: 'pt', name: '체력단련', icon: 'run', cost: -0.6, from: 1,
-      gain: { eval: 0.05 }, eff: '체력 주마다 +0.6, 평정 조금', risk: '아침 일과 전 한 시간이 사라집니다' },
+      gain: { eval: 0.05 }, eff: '체력 5주에 +3, 평정 조금', risk: '아침 일과 전 한 시간이 사라집니다' },
     { id: 'talktime', name: '면담 시간 고정', icon: 'heart', cost: 0.9, from: 1,
-      gain: { trust: 0.3, safe: 0.2 }, mod: { rate: { paper: 1.15 } }, eff: '신뢰 주마다 +0.3, 안전 +0.2', risk: '그 시간만큼 행정이 밀려 보고 일이 15% 늘어납니다' },
+      gain: { trust: 0.3, safe: 0.2 }, mod: { rate: { paper: 1.15 } }, eff: '신뢰 10주에 +3, 안전 +0.2', risk: '그 시간만큼 행정이 밀려 보고 일이 15% 늘어납니다' },
     { id: 'tactics', name: '전술 공부', icon: 'cap', cost: 1.0, from: 1,
-      gain: { skill: 0.9 }, eff: '지휘력 주마다 +0.9', risk: '퇴근 뒤 교범을 펴는 밤이 늘어납니다' },
+      gain: { skill: 0.9 }, eff: '지휘력 10주에 +9', risk: '퇴근 뒤 교범을 펴는 밤이 늘어납니다' },
     { id: 'safety', name: '안전 점검 강화', icon: 'check', cost: 0.9, from: 1,
-      gain: { safe: 0.35 }, mod: { rate: { check: 1.25 } }, eff: '안전 주마다 +0.35', risk: '점검 일이 25% 늘어납니다' },
+      gain: { safe: 0.35 }, mod: { rate: { check: 1.25 } }, eff: '안전 3주에 +1', risk: '점검 일이 25% 늘어납니다' },
     { id: 'rest', name: '연가 나눠 쓰기', icon: 'rest', cost: -1.2, from: 1, rest: true,
-      gain: { skill: -0.1, eval: -0.05 }, eff: '체력 주마다 +1.2', risk: '자리를 비우는 날이 늘어 평정이 조금 깎이고 지휘력이 더디게 쌓입니다' },
+      gain: { skill: -0.1, eval: -0.05 }, eff: '체력 주마다 +1', risk: '자리를 비우는 날이 늘어 평정이 조금 깎이고 지휘력이 더디게 쌓입니다' },
     { id: 'school', name: '군사교육 준비', icon: 'note', cost: 1.1, from: 2,
       gain: { study: 1, skill: 0.15 }, eff: '교육 성적 주마다 +1(선발·진급 심사에 들어감)', risk: '주말마다 과제를 합니다' },
     { id: 'famtime', name: '가족 시간', icon: 'room', cost: 0.6, from: 2,
-      gain: { fam: 0.5, eval: -0.05 }, eff: '가족 주마다 +0.5', risk: '저녁 회의에 빠지는 날이 생깁니다' },
+      gain: { fam: 0.5, eval: -0.05 }, eff: '가족 2주에 +1', risk: '저녁 회의에 빠지는 날이 생깁니다' },
     { id: 'share', name: '부사관과 업무 나누기', icon: 'team', cost: 0.5, from: 5,
       gain: { trust: 0.05 }, mod: { cost: { paper: 0.8, check: 0.85 } }, eff: '행정에 드는 체력 20%, 점검에 드는 체력 15% 줄어듦', risk: '부사관들의 일이 그만큼 늘어납니다' },
     { id: 'mentor', name: '후배 장교 가르치기', icon: 'kid', cost: 0.9, from: 12,
-      gain: { trust: 0.25, skill: 0.2 }, eff: '신뢰 주마다 +0.25, 지휘력 +0.2', risk: '내 일을 밤에 합니다' }
+      gain: { trust: 0.25, skill: 0.2 }, eff: '신뢰 4주에 +1, 지휘력 +0.2', risk: '내 일을 밤에 합니다' }
   ];
 
   /* ---------- 지휘 방식(2년차부터), 사는 곳(5년차부터) ---------- */
@@ -347,12 +347,12 @@
     { id: 'paperTpl', name: '보고서 틀', icon: 'doc', text: '행정·보고에 드는 체력이 30% 줄어듭니다.', mod: { cost: { paper: 0.7 } } },
     { id: 'talkNote', name: '면담 수첩', icon: 'heart', text: '면담 마감이 1주 늘어납니다.', mod: { dueTask: { talk: 1 } } },
     { id: 'checkList', name: '점검 순서표', icon: 'check', text: '점검에 드는 체력이 30% 줄어듭니다.', mod: { cost: { check: 0.7 } } },
-    { id: 'ncoTrust', name: '부사관에게 묻기', icon: 'team', text: '신뢰가 주마다 0.15씩 올라갑니다.', mod: { gain: { trust: 0.15 } } },
-    { id: 'safeEye', name: '사고 나기 전에 보는 눈', icon: 'bulb', text: '안전이 주마다 0.2씩 올라갑니다.', mod: { gain: { safe: 0.2 } } },
+    { id: 'ncoTrust', name: '부사관에게 묻기', icon: 'team', text: '신뢰가 7주에 1씩 올라갑니다.', mod: { gain: { trust: 0.15 } } },
+    { id: 'safeEye', name: '사고 나기 전에 보는 눈', icon: 'bulb', text: '안전이 5주에 1씩 올라갑니다.', mod: { gain: { safe: 0.2 } } },
     { id: 'sleepRule', name: '당직 다음 날은 일찍', icon: 'sun', text: '주마다 체력이 0.3 더 돌아옵니다.', mod: { regen: 0.3 } },
     { id: 'holiday', name: '연휴는 통째로', icon: 'medal', text: '설 연휴 주마다 체력이 3 더 돌아옵니다.', mod: { vacRegen: 3 } },
     { id: 'workSplit', name: '작업은 나눠서', icon: 'wrench', text: '작업·시설 일이 25% 덜 생깁니다.', mod: { rate: { work: 0.75 } } },
-    { id: 'callSun', name: '일요일 저녁 전화', icon: 'room', text: '가족이 주마다 0.15씩 올라갑니다.', mod: { gain: { fam: 0.15 } } },
+    { id: 'callSun', name: '일요일 저녁 전화', icon: 'room', text: '가족이 7주에 1씩 올라갑니다.', mod: { gain: { fam: 0.15 } } },
     { id: 'drillPlan', name: '한 달 치 훈련 묶기', icon: 'note', text: '교육훈련 마감이 1주 늘어납니다.', mod: { dueTask: { drill: 1 } } }
   ];
 
@@ -533,7 +533,7 @@
       text: '중대장으로 와 보니 전임자가 미룬 정비 목록이 두 장입니다. 그대로 보고하면 중대가 처음부터 나빠 보입니다.',
       choices: [
         { label: '보고하고 정비 계획을 세운다', fx: { safe: 10, eval: -4 }, honest: true, lean: 'rule' },
-        { label: '조용히 하나씩 고친다', fx: { eval: 1 }, flag: 'quietFix', note: '올해 체력 주마다 −0.3', out: [{ p: 0.3, delay: 16, fx: { eval: -5 }, news: '중간 점검에서 남은 정비가 걸렸습니다. 이제 내 책임입니다.' }, { p: 0.7, fx: {} }], lean: 'people' },
+        { label: '조용히 하나씩 고친다', fx: { eval: 1 }, flag: 'quietFix', note: '올해 체력 10주에 −3', out: [{ p: 0.3, delay: 16, fx: { eval: -5 }, news: '중간 점검에서 남은 정비가 걸렸습니다. 이제 내 책임입니다.' }, { p: 0.7, fx: {} }], lean: 'people' },
         { label: '전임자 때 일로 기록한다', fx: { eval: 2, trust: -4 }, lean: 'self' }
       ] },
     { id: 'o_quarrel', year: 5, week: 10, tag: '간부',
@@ -583,7 +583,7 @@
       choices: [
         { label: '계속 복무하기로 한다', fx: { eval: 2, fam: -3 }, lean: 'mission' },
         { label: '전역 지원서를 써 둔다', fx: { fam: 4, eval: -2 }, flag: 'exitReady', note: '갈림길에서 전역하는 길이 열림', lean: 'self' },
-        { label: '야간 대학원에 등록한다', fx: { skill: 2, coin: -30 }, flag: 'grad', note: '체력 주마다 −0.3 · 참모 길 조건이 낮아짐', lean: 'self' }
+        { label: '야간 대학원에 등록한다', fx: { skill: 2, coin: -30 }, flag: 'grad', note: '체력 10주에 −3 · 참모 길 조건이 낮아짐', lean: 'self' }
       ] },
     { id: 'o_move', year: 7, week: 14, tag: '전속', cond: FAM,
       title: '먼 곳으로 전속',

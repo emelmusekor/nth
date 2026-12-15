@@ -290,7 +290,7 @@
   /* ---------- 반기 카드(3월·9월) ---------- */
   D.CARDS = [
     { id: 'polish', name: '핵심 재미 다듬기', icon: 'star', cost: 1.4, from: 1,
-      gain: { skill: 0.8 }, eff: '개발력 주마다 +0.8',
+      gain: { skill: 0.8 }, eff: '개발력 5주에 +4',
       risk: '같은 장면을 수십 번 다시 해 봐야 합니다' },
     { id: 'devlog', name: '개발 일지 올리기', icon: 'phone', cost: 1.5, from: 1,
       gain: { fans: 0.2, wish: 6 }, mod: { rate: { post: 1.4 } }, eff: '위시리스트 주마다 +6, 홍보 일이 늘어남',
@@ -299,19 +299,19 @@
       gain: { coin: 5 }, mod: { rate: { make: 1.1 } }, eff: '통장 주마다 +5',
       risk: '체력이 더 들고 내 게임 만들 시간이 줄어듭니다' },
     { id: 'rest', name: '쉼', icon: 'rest', cost: -1.8, from: 1, rest: true,
-      gain: { skill: -0.1 }, eff: '체력 주마다 +1.8',
+      gain: { skill: -0.1 }, eff: '체력 주마다 +2',
       risk: '개발 속도가 늦어집니다' },
     { id: 'study', name: '엔진·코드 공부', icon: 'cap', cost: 1.6, from: 2,
       gain: { skill: 0.4 }, mod: { goodBonus: { bug: { code: 1 } } }, eff: '버그를 제대로 잡으면 코드 상태 +1 더',
       risk: '퇴근 뒤 강의를 듣는 밤이 늘어납니다' },
     { id: 'community', name: '개발자 모임', icon: 'team', cost: 1.0, from: 3,
-      gain: { code: 0.3, fans: 0.1 }, eff: '코드 상태 주마다 +0.3',
+      gain: { code: 0.3, fans: 0.1 }, eff: '코드 상태 10주에 +3',
       risk: '모임 뒤풀이 다음 날은 몸이 무겁습니다' },
     { id: 'playtest', name: '플레이테스트 모임', icon: 'kid', cost: 1.5, from: 4,
-      gain: { fans: 0.3, skill: 0.2 }, eff: '플레이어 반응 주마다 +0.3',
+      gain: { fans: 0.3, skill: 0.2 }, eff: '플레이어 반응 10주에 +3',
       risk: '주말마다 낯선 사람에게 게임을 보여 줍니다' },
     { id: 'mentor', name: '입문자 돕기', icon: 'heart', cost: 1.1, from: 6,
-      gain: { fans: 0.3, skill: 0.1 }, eff: '플레이어 반응 주마다 +0.3',
+      gain: { fans: 0.3, skill: 0.1 }, eff: '플레이어 반응 10주에 +3',
       risk: '내 게임 만들 시간이 줄어듭니다' }
   ];
 
@@ -362,10 +362,10 @@
     { id: 'paperday', name: '서류는 월말에', icon: 'check', text: '서류·정산에 드는 체력이 30% 줄어듭니다.', mod: { cost: { paper: 0.7 } } },
     { id: 'pitchdeck', name: '소개 자료 틀', icon: 'bulb', text: '지원서·외주가 통과되면 통장 +8을 더 받습니다.', mod: { goodBonus: { pitch: { coin: 8 } } } },
     { id: 'restday', name: '쉬는 날 지키기', icon: 'sun', text: '주마다 체력이 0.3 더 돌아옵니다.', mod: { regen: 0.3 } },
-    { id: 'commitmsg', name: '변경 기록 남기기', icon: 'doc', text: '코드 상태가 주마다 0.2씩 올라갑니다.', mod: { gain: { code: 0.2 } } },
-    { id: 'firstmin', name: '첫 1분 다듬기', icon: 'star', text: '플레이어 반응이 주마다 0.2씩 올라갑니다.', mod: { gain: { fans: 0.2 } } },
+    { id: 'commitmsg', name: '변경 기록 남기기', icon: 'doc', text: '코드 상태가 5주에 1씩 올라갑니다.', mod: { gain: { code: 0.2 } } },
+    { id: 'firstmin', name: '첫 1분 다듬기', icon: 'star', text: '플레이어 반응이 5주에 1씩 올라갑니다.', mod: { gain: { fans: 0.2 } } },
     { id: 'vacfull', name: '휴가는 통째로', icon: 'medal', text: '휴가 주마다 체력이 3 더 돌아옵니다.', mod: { vacRegen: 3 } },
-    { id: 'assetshop', name: '에셋 판매', icon: 'hobong', text: '직접 만든 그림 묶음이 팔려 통장이 주마다 1.5씩 늘어납니다.', mod: { gain: { coin: 1.5 } } }
+    { id: 'assetshop', name: '에셋 판매', icon: 'hobong', text: '직접 만든 그림 묶음이 팔려 통장이 주마다 2씩 늘어납니다.', mod: { gain: { coin: 1.5 } } }
   ];
 
   /* 고른 선택이 남기는 지속 효과(판매 배율은 SALES_FLAG) */

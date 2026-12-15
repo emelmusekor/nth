@@ -293,28 +293,28 @@
   /* ---------- 학기 카드(반기 카드, 3월·9월) ---------- */
   D.CARDS = [
     { id: 'plan', name: '교안 다듬기', icon: 'note', cost: 1.4, from: 1,
-      gain: { skill: 0.8 }, eff: '강의력 주마다 +0.8',
+      gain: { skill: 0.8 }, eff: '강의력 5주에 +4',
       risk: '수업 있는 주에는 퇴근이 늦어집니다' },
     { id: 'reach', name: '일감 넓히기', icon: 'door', cost: 1.5, from: 1,
       gain: { req: 0.2 }, mod: { rate: { pitch: 1.5 } }, eff: '지원서·제안서 일이 늘어 새 일감이 들어올 길이 열립니다',
       risk: '서류가 반려되면 쓴 시간이 남지 않습니다' },
     { id: 'sidejob', name: '부업', icon: 'hobong', cost: 1.7, from: 1,
-      gain: { coin: 1.2 }, mod: { rate: { prep: 1.1 } }, eff: '통장 주마다 +1.2',
+      gain: { coin: 1.2 }, mod: { rate: { prep: 1.1 } }, eff: '통장 주마다 +1',
       risk: '체력이 더 들고 수업 준비 시간이 줄어듭니다' },
     { id: 'rest', name: '쉼', icon: 'rest', cost: -1.8, from: 1, rest: true,
-      gain: { skill: -0.1 }, eff: '체력 주마다 +1.8',
+      gain: { skill: -0.1 }, eff: '체력 주마다 +2',
       risk: '일감을 따는 일이 늦어집니다' },
     { id: 'study', name: '새 분야 공부', icon: 'cap', cost: 1.6, from: 2,
       gain: { skill: 0.4 }, mod: { goodBonus: { pitch: { coin: 2 } } }, eff: '지원서·제안서가 통과될 때 통장 +2',
       risk: '연수비와 공부 시간이 듭니다' },
     { id: 'meet', name: '강사 모임', icon: 'team', cost: 1.0, from: 3,
-      gain: { req: 0.3, stu: 0.1 }, eff: '담당자 신뢰 주마다 +0.3',
+      gain: { req: 0.3, stu: 0.1 }, eff: '담당자 신뢰 10주에 +3',
       risk: '모임 뒤풀이 날은 다음 날 몸이 무겁습니다' },
     { id: 'content', name: '콘텐츠 만들기', icon: 'bulb', cost: 1.5, from: 7,
-      gain: { stu: 0.3, skill: 0.2 }, eff: '수강생 반응 주마다 +0.3',
+      gain: { stu: 0.3, skill: 0.2 }, eff: '수강생 반응 10주에 +3',
       risk: '쉬는 날 밤이 영상 편집으로 사라집니다' },
     { id: 'mentor', name: '후배 강사 돕기', icon: 'star', cost: 1.1, from: 10,
-      gain: { req: 0.3, skill: 0.1 }, eff: '담당자 신뢰 주마다 +0.3',
+      gain: { req: 0.3, skill: 0.1 }, eff: '담당자 신뢰 10주에 +3',
       risk: '내 수업 준비 시간이 줄어듭니다' }
   ];
 
@@ -365,10 +365,10 @@
     { id: 'billday', name: '청구는 말일에', icon: 'check', text: '강사료 청구에 드는 체력이 30% 줄어듭니다.', mod: { cost: { bill: 0.7 } } },
     { id: 'pitchform', name: '제안서 틀', icon: 'bulb', text: '지원서·제안서가 통과되면 통장 +2를 더 받습니다.', mod: { goodBonus: { pitch: { coin: 2 } } } },
     { id: 'restday', name: '쉬는 날 지키기', icon: 'sun', text: '주마다 체력이 0.3 더 돌아옵니다.', mod: { regen: 0.3 } },
-    { id: 'thankcard', name: '감사 카드', icon: 'heart', text: '담당자 신뢰가 주마다 0.2씩 올라갑니다.', mod: { gain: { req: 0.2 } } },
-    { id: 'icebreak', name: '첫 오 분 놀이', icon: 'star', text: '수강생 반응이 주마다 0.2씩 올라갑니다.', mod: { gain: { stu: 0.2 } } },
+    { id: 'thankcard', name: '감사 카드', icon: 'heart', text: '담당자 신뢰가 5주에 1씩 올라갑니다.', mod: { gain: { req: 0.2 } } },
+    { id: 'icebreak', name: '첫 오 분 놀이', icon: 'star', text: '수강생 반응이 5주에 1씩 올라갑니다.', mod: { gain: { stu: 0.2 } } },
     { id: 'offsave', name: '비수기 적금', icon: 'medal', text: '방학 주마다 체력이 3 더 돌아옵니다.', mod: { vacRegen: 3 } },
-    { id: 'sidecash', name: '용돈벌이 한 줄', icon: 'hobong', text: '통장이 주마다 0.4씩 늘어납니다.', mod: { gain: { coin: 0.4 } } }
+    { id: 'sidecash', name: '용돈벌이 한 줄', icon: 'hobong', text: '통장이 5주에 2씩 늘어납니다.', mod: { gain: { coin: 0.4 } } }
   ];
 
   /* 고른 선택이 남기는 지속 효과 */

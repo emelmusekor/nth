@@ -274,7 +274,7 @@
   /* ---------- 학기 카드(반기 카드, 1월·7월) ---------- */
   D.CARDS = [
     { id: 'equip', name: '장비 공부', icon: 'book', cost: 1.4, from: 1,
-      gain: { skill: 0.8 }, eff: '숙련 주마다 +0.8',
+      gain: { skill: 0.8 }, eff: '숙련 5주에 +4',
       risk: '야간조 주에는 체력이 더 듭니다' },
     { id: 'certstudy', name: '자격증 공부', icon: 'cert', cost: 1.3, from: 1,
       gain: { skill: 0.3 }, eff: '응시 요건을 채운 시험의 합격 확률이 오릅니다', certBonus: 0.2,
@@ -283,19 +283,19 @@
       gain: { skill: 0.3, edu: 1 }, eff: '학업 진도가 쌓여 학력 한 단계가 오릅니다',
       risk: '수업 날과 야간조가 겹치는 주가 생깁니다' },
     { id: 'mentor', name: '후배 가르치기', icon: 'team', cost: 1.0, from: 4,
-      gain: { crew: 0.5, skill: 0.2 }, eff: '조원 신뢰 주마다 +0.5',
+      gain: { crew: 0.5, skill: 0.2 }, eff: '조원 신뢰 2주에 +1',
       risk: '내 시료 작업 시간이 줄어 마감이 밀릴 수 있습니다' },
     { id: 'sport', name: '운동', icon: 'run', cost: 0.6, from: 1,
       gain: { crew: 0.1 }, eff: '야간조 주 체력 회복이 0.5 늘어납니다',
       risk: '쉬는 날 몸이 먼저 피곤할 수 있습니다' },
     { id: 'sleep', name: '잠', icon: 'rest', cost: -1.8, from: 1, rest: true,
-      gain: { skill: -0.1 }, eff: '체력 주마다 +1.8',
+      gain: { skill: -0.1 }, eff: '체력 주마다 +2',
       risk: '배우는 시간이 줄어 숙련이 더디게 오릅니다' },
     { id: 'improve', name: '개선 제안 활동', icon: 'bulb', cost: 1.0, from: 7,
       gain: { req: 0.2, skill: 0.2 }, eff: '반기 끝에 제안이 채택되면 의뢰 부서 신뢰가 오릅니다',
       risk: '채택되지 않으면 쓴 시간이 남지 않습니다' },
     { id: 'lecture', name: '사내 강의', icon: 'board', cost: 1.2, from: 10,
-      gain: { crew: 0.3, skill: 0.1 }, eff: '조원 신뢰 주마다 +0.3',
+      gain: { crew: 0.3, skill: 0.1 }, eff: '조원 신뢰 10주에 +3',
       risk: '강의 준비로 쉬는 시간이 줄어듭니다' }
   ];
 
@@ -337,7 +337,7 @@
     { id: 'crewchat', name: '조 단톡방', icon: 'team', text: '할 일 마감이 1주 늘어납니다.' },
     { id: 'nametag', name: '시편 통 이름표', icon: 'tag', text: '시편 분실과 파손 사건이 일어날 확률이 절반이 됩니다.' },
     { id: 'checkcard', name: '체크리스트 카드', icon: 'shield', text: '안전 교육에 드는 체력이 30% 줄고 점검 누락 위험이 절반이 됩니다.' },
-    { id: 'lunch', name: '점심 같이 먹기', icon: 'heart', text: '조원 신뢰가 주마다 0.2씩 올라갑니다.' }
+    { id: 'lunch', name: '점심 같이 먹기', icon: 'heart', text: '조원 신뢰가 5주에 1씩 올라갑니다.' }
   ];
 
   /* ---------- 현장의 딜레마 16개 ---------- */

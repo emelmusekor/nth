@@ -21,13 +21,13 @@
     { id: 'pot', name: '창가 화분', price: 3, fromStage: 'y1', line: '교실 창가에 뭐라도 살아 있으면 좋겠어서.', eff: '주마다 체력 +0.15', mod: { regen: 0.15 } },
     { id: 'kettle', name: '전기 주전자와 머그', price: 4, fromStage: 'y1', line: '전화 받기 전에 따뜻한 물부터.', eff: '학부모 문의에 드는 체력 8% 줄어듦', mod: { cost: { parent: 0.92 } } },
     { id: 'stickers', name: '칭찬 스티커판', price: 3, fromStage: 'y1', line: '이름 칸마다 별이 하나씩 늘어 가는 판.', eff: '생활지도를 제대로 하면 아이들 신뢰 +1', mod: { goodBonus: { guide: { kid: 1 } } } },
-    { id: 'books', name: '학급문고', price: 8, fromStage: 'y2', line: '쉬는 시간에 책 읽는 아이가 한 명만 생겨도 성공.', eff: '수업력 주마다 +0.1', mod: { gain: { skill: 0.1 } } },
-    { id: 'fish', name: '구피 어항', price: 6, fromStage: 'y2', line: '아이들이 먹이 당번 싸움을 시작했습니다.', eff: '아이들 신뢰 주마다 +0.1', mod: { gain: { kid: 0.1 } } },
+    { id: 'books', name: '학급문고', price: 8, fromStage: 'y2', line: '쉬는 시간에 책 읽는 아이가 한 명만 생겨도 성공.', eff: '수업력 10주에 +1', mod: { gain: { skill: 0.1 } } },
+    { id: 'fish', name: '구피 어항', price: 6, fromStage: 'y2', line: '아이들이 먹이 당번 싸움을 시작했습니다.', eff: '아이들 신뢰 10주에 +1', mod: { gain: { kid: 0.1 } } },
     { id: 'rug', name: '읽기 매트와 쿠션', price: 12, fromStage: 'y3', line: '신발은 벗고 올라오세요.', eff: '수업 준비에 드는 체력 10% 줄어듦', mod: { cost: { prep: 0.9 } } },
-    { id: 'games', name: '보드게임 선반', price: 15, fromStage: 'y3', line: '비 오는 날 체육 대신 이걸로 버팁니다.', eff: '학부모 신뢰 주마다 +0.1', mod: { gain: { par: 0.1 } } },
+    { id: 'games', name: '보드게임 선반', price: 15, fromStage: 'y3', line: '비 오는 날 체육 대신 이걸로 버팁니다.', eff: '학부모 신뢰 10주에 +1', mod: { gain: { par: 0.1 } } },
     { id: 'photos', name: '우리 반 사진 벽', price: 10, fromStage: 'y4', line: '3월에 찍은 어색한 얼굴부터 붙였습니다.', eff: '해 첫 주 아이들 신뢰 +4', mod: { start: { kid: 4 } } },
     { id: 'cushion', name: '허리 쿠션 의자', price: 22, fromStage: 'y5', line: '허리가 먼저 알려 줬습니다.', eff: '주마다 체력 +0.25', mod: { regen: 0.25 } },
-    { id: 'uke', name: '우쿨렐레', price: 18, fromStage: 'y5', line: '코드 세 개로 교무실 분위기가 바뀝니다.', eff: '교직원 신뢰 주마다 +0.1', mod: { gain: { staff: 0.1 } } },
+    { id: 'uke', name: '우쿨렐레', price: 18, fromStage: 'y5', line: '코드 세 개로 교무실 분위기가 바뀝니다.', eff: '교직원 신뢰 10주에 +1', mod: { gain: { staff: 0.1 } } },
     { id: 'bear', name: '반 마스코트 곰 인형', price: 14, fromStage: 'y8', line: '다툰 아이들이 곰 앞에서는 목소리가 작아집니다.', eff: '생활지도 일이 8% 덜 생김', mod: { rate: { guide: 0.92 } } },
     { id: 'printer', name: '내 프린터', price: 32, fromStage: 'y11', line: '공용 복사기 줄은 이제 안녕.', eff: '공문에 드는 체력 10% 줄어듦', mod: { cost: { doc: 0.9 } } }
   ];
