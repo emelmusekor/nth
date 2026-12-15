@@ -336,6 +336,15 @@
     y12: { text: '해 끝 통장 1억 원', kind: 'coinEnd', target: 10000 },
     y15: { text: '평점 71', kind: 'res', id: 'star', target: 71 }
   };
+  /* 남의 주방에 있는 해(S.chef)의 목표. 노출·위생은 내 가게가 없어 움직이지 않으므로 사람 사이·통장·손맛으로 */
+  D.GOALS2_CHEF = {
+    y3: { text: '사람 사이 66', kind: 'res', id: 'bond', target: 66 },
+    y4: { text: '해 끝 통장 3000만 원', kind: 'coinEnd', target: 3000 },
+    y6: { text: '사람 사이 75', kind: 'res', id: 'bond', target: 75 },
+    y8: { text: '사람 사이 76', kind: 'res', id: 'bond', target: 76 },
+    y10: { text: '손맛 4단계', kind: 'lv', target: 4 },
+    y12: { text: '해 끝 통장 7000만 원', kind: 'coinEnd', target: 7000 }
+  };
 
   function FL(f) { return function (S) { return !!(S.flags && S.flags[f]); }; }
   function ST(ax, v) { return function (S) { return !!(S.st && S.st[ax] === v); }; }
@@ -826,21 +835,91 @@
         { label: '점주 모임과 함께 협상한다', fx: { hp: -4, bond: 4 }, out: [{ p: 0.5, fx: {}, news: '인상 폭이 줄었습니다.' }, { p: 0.5, fx: {}, flag: 'franUp', news: '그대로 올랐습니다.' }], lean: 'people' },
         { label: '가맹 계약 해지를 알아본다', fx: { hp: -3, coin: -20 }, flag: 'franOut', note: '15년차에 다시 내 가게', lean: 'taste' }
       ] },
-    { id: 'p_c1', path: 'chef', year: 6, week: 16, tag: '남의 주방', title: '사장의 레시피',
+    /* 남의 주방(S.chef): 해·주 대신 가게를 넘긴 뒤 지난 주 수(after)로 차례대로 옵니다(pack 의 CHEF_SEQ). need 는 그때 조건 */
+    { id: 'p_c0', path: 'chef', after: 2, tag: '남의 주방', title: '다른 가게 주방',
+      text: '가게를 넘기고 솔빛로의 다른 배달 가게 주방에서 일을 시작했습니다. 사장이 주방 순서와 주급 날짜를 알려 줍니다.',
+      choices: [
+        { label: '주방 순서부터 익힌다', fx: { hp: -3, skill: 2 }, lean: 'taste' },
+        { label: '같이 일하는 막내와 인사부터 한다', fx: { hp: -1, bond: 3 }, lean: 'people' },
+        { label: '근무 시간과 주급을 정확히 정한다', fx: { hp: 2, coin: 5 }, lean: 'margin' }
+      ] },
+    { id: 'p_c1', path: 'chef', after: 20, tag: '남의 주방', title: '사장의 레시피',
       text: '일하는 가게 사장이 맛을 바꾸지 말라고 합니다. 내 방식으로 하면 더 나을 것 같습니다.',
       choices: [
         { label: '사장 레시피대로 한다', fx: { hp: 1 }, lean: 'self' },
         { label: '조금씩 바꿔 맛보게 한다', fx: { hp: -3, skill: 3, bond: 2 }, lean: 'taste' },
         { label: '주방 순서만 바꾸자고 한다', fx: { hp: -2, bond: 3 }, lean: 'people' }
       ] },
-    { id: 'p_c2', path: 'chef', year: 8, week: 12, tag: '남의 주방', title: '다시 열까',
+    { id: 'p_c3', path: 'chef', after: 45, tag: '남의 주방', title: '주말 저녁 근무',
+      text: '주방 사장이 주말 저녁 근무를 하나 더 맡아 달라고 합니다. 주급은 늘고 쉬는 날은 줄어듭니다.',
+      choices: [
+        { label: '맡는다', fx: { hp: -6, coin: 40 }, lean: 'sell' },
+        { label: '한 달만 맡는다', fx: { hp: -3, coin: 15 }, lean: 'margin' },
+        { label: '쉬는 날은 지킨다', fx: { hp: 4, bond: -1 }, lean: 'self' }
+      ] },
+    { id: 'p_c4', path: 'chef', after: 75, tag: '남의 주방', title: '막내 가르치기',
+      text: '주방 막내가 밑손질 순서를 배우고 싶다고 합니다. 쉬는 시간에 가르치면 내 쉬는 시간이 줄어듭니다.',
+      choices: [
+        { label: '쉬는 시간에 가르친다', fx: { hp: -3, bond: 3, skill: 0.5 }, lean: 'people' },
+        { label: '레시피 노트를 보여 준다', fx: { hp: -1, bond: 2 }, lean: 'taste' },
+        { label: '내 일부터 끝낸다', fx: { hp: 2, bond: -2 }, lean: 'self' }
+      ] },
+    { id: 'p_c2', path: 'chef', after: 100, need: { coin: 300 }, tag: '남의 주방', title: '다시 열까',
       text: '모아 둔 돈이 생기자 내 가게를 다시 열까 하는 생각이 듭니다.',
       choices: [
-        { label: '다시 연다', fx: { coin: -150 }, flag: 'reopenNow', note: '내 가게로 돌아감', lean: 'sell' },
+        { label: '다시 연다', fx: { coin: -150 }, flag: 'reopenNow', note: '다음 해에 내 가게로 돌아감', lean: 'sell' },
         { label: '주방장으로 남는다', fx: { hp: 2, bond: 2 }, lean: 'self' },
         { label: '주말 요리 수업을 연다', fx: { hp: -3, coin: 8, bond: 3 }, lean: 'people' }
+      ] },
+    { id: 'p_c5', path: 'chef', after: 140, tag: '남의 주방', title: '저녁 주방을 맡아 줄래요',
+      text: '주방 사장이 저녁 주방을 맡아 달라고 합니다. 주급이 오르고 마감 정리까지 내가 책임집니다.',
+      choices: [
+        { label: '맡는다', fx: { hp: -4, coin: 30, bond: 2 }, flag: 'chefHead', lean: 'sell' },
+        { label: '지금 자리에 남는다', fx: { hp: 3 }, lean: 'self' },
+        { label: '막내를 추천한다', fx: { bond: 4 }, lean: 'people' }
+      ] },
+    { id: 'p_c6', path: 'chef', after: 200, tag: '남의 주방', title: '손목이 저리다',
+      text: '몇 주째 손목이 저립니다. 주방 사장은 근무를 줄여도 된다고 합니다.',
+      choices: [
+        { label: '근무를 줄이고 치료받는다', fx: { hp: 12, coin: -25 }, lean: 'self' },
+        { label: '쉬는 날에 병원을 다닌다', fx: { hp: 5, coin: -8 }, lean: 'margin' },
+        { label: '무거운 일은 막내와 나눈다', fx: { hp: 6, bond: 2 }, lean: 'people' }
+      ] },
+    { id: 'p_c7', path: 'chef', after: 260, tag: '남의 주방', title: '레시피 노트',
+      text: '그동안 적은 레시피 노트가 세 권이 되었습니다. 주방 막내가 한번 보고 싶다고 합니다.',
+      choices: [
+        { label: '막내에게 빌려준다', fx: { bond: 5, hp: -1 }, lean: 'people' },
+        { label: '주방 사장과 같이 메뉴를 정리한다', fx: { bond: 2, skill: 1, hp: -2 }, lean: 'taste' },
+        { label: '내가 계속 갖고 있는다', fx: { hp: 2 }, lean: 'self' }
       ] }
   ];
+  /* 남의 주방에 있는 동안 쓰는 글(pack 이 S.chef 일 때 바꿔 끼움) */
+  D.CHEF = {
+    dish: 55,
+    titles: { lunch: ['점심 주문서', '점심 몰림 돕기'], dinner: ['저녁 주문서', '저녁 몰림 돕기'], pickup: ['라이더 인계'], review: ['주문서 확인'], prep: ['밑손질', '재료 정리'],
+      wash: ['주방 청소', '개수대 청소'], books: ['근무 시간 확인'], menu: ['메뉴 맛보기'], staff: ['주방 근무표 맞추기', '막내 가르치기'] },
+    yearOrders: '올해 조리한 주문', yearIn: '올해 받은 주급',
+    bankLine: '{m}월 정산 · 주급 {in}만 원 · 나간 돈 {out}만 원',
+    bankLow: '{m}월 정산 · 나간 돈 {out}만 원이 주급 {in}만 원보다 많았습니다.',
+    shopNote: '달마다 나가는 돈 {f}만 원 · 주급 달마다 {w}만 원',
+    wallet: '주급이 달마다 들어오고 생활비와 상환금이 나갑니다.',
+    weekendHead: '쉬는 날',
+    weekendWork: { name: '쉬는 날에도 일을 더 받는다', lines: ['쉬는 날 다른 가게 주방에서 하루 일을 도왔습니다.', '점심과 저녁 주문서를 쉬지 않고 받았습니다.', '일을 마치고 나니 다리가 풀렸습니다.'] },
+    lowTitle: '돈이 모자란 날',
+    lowTexts: ['주급이 들어오기 전에 통장이 마이너스입니다.', '생활비 카드 대금이 밀렸습니다.', '대출 상환일이 주급날보다 먼저 옵니다.'],
+    lowChoices: [{ label: '쉬는 날에 일을 더 받는다', fx: { hp: -12, coin: 50 } }, { label: '생활비를 줄인다', fx: { hp: -3, coin: 25 } }, { label: '쓰던 조리 도구 몇 개를 판다', fx: { coin: 25, bond: -2 } }],
+    letters: [
+      { t: '오늘 주문서 순서대로 다 나갔네요. 수고했어요. (주방 사장)', y: [3, 15] },
+      { t: '간은 우리 가게 레시피대로 해 줘요. (주방 사장)', y: [3, 15] },
+      { t: '창구에서 다시 보네요. 이제 여기서 일하세요? (도하)', y: [3, 15] },
+      { t: '밑손질 순서 좀 알려 주세요. (주방 막내)', y: [3, 15] },
+      { t: '가게 정리하고 마음은 좀 편해졌어? (진 사장)', y: [3, 12] }
+    ],
+    tired: [{ t: '오늘은 일찍 들어가세요. 마감은 제가 할게요. (주방 막내)', y: [3, 15] }],
+    sit: { id: 'kitchen', name: '주방이 바쁜 해', text: '일하는 가게에 주문이 늘었습니다. 주방 일이 늘고 손맛이 더 잘 오릅니다.', mod: { rate: { lunch: 1.15, dinner: 1.15 }, gainMul: { skill: 1.1 } } },
+    endHead: ' 마지막 몇 해는 저녁 주방을 맡았습니다.',
+    orders: '내 가게와 남의 주방에서 만든 주문은 모두 {n}건이었습니다.'
+  };
 
   D.EVENTS = [
     { id: 'e_first', year: 1, week: 7, text: '첫 리뷰가 달렸습니다. "양이 넉넉해요."', fx: { star: 2 } },
@@ -962,7 +1041,7 @@
     brand: '한 주방에서 배달 브랜드 여럿을 냈습니다. 태블릿 알림 소리가 셋입니다.',
     fran: '가맹점 사장으로 마쳤습니다. 본부 행사 달력이 주방 벽에 붙어 있습니다.',
     reopen: '한 번 문을 닫았다가 다시 열었습니다. 두 번째 가게는 첫 가게보다 작게 시작했습니다.',
-    chef: '가게를 넘긴 뒤 남의 가게 주방장으로 마쳤습니다. 주문서를 받기만 하는 날들이 이어졌습니다.',
+    chef: '{c}년차에 가게를 넘기고 다른 가게 주방에서 일했습니다. {y}년차까지 그 주방에서 일했습니다.',
     pass: '{y}년차에 가게를 새봄에게 넘기고 동네 요리 교실을 열었습니다.',
     close: '{y}년차에 가게를 정리했습니다. 마지막 날 이웃 가게 사장들이 셔터 내리는 것을 도왔습니다.',
     orders: '낸 주문은 모두 {n}건이었습니다.', close0: '', closeN: '{n}번 문을 닫고 다시 열었습니다.',

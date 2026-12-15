@@ -70,21 +70,34 @@
   var TASKS = {};
   Object.keys(D.TASKS).forEach(function (k) {
     var t = JSON.parse(JSON.stringify(D.TASKS[k])); delete t.titles;
-    Object.defineProperty(t, 'titles', { enumerable: true, get: function () {
-      var L = D.TITLES_BY_TIER[k], l = L[Math.min(L.length - 1, phaseOf(cur))];
-      return l.map(function (x) { return fillMenu(x, cur); });
-    } });
+    Object.defineProperty(t, 'titles', { enumerable: true, get: function () { return titlesFor(k, cur); } });
     TASKS[k] = t;
   });
+  /* v33: 길에 따라 붙는 일 이름(두 가게·브랜드·전담)은 그 길일 때만. 남의 주방이면 주방 일 이름 */
+  var TITLE_IF = [[/두 가게/, function (S) { return S.path === 'second'; }], [/브랜드/, function (S) { return S.path === 'brand'; }], [/전담 라이더/, function (S) { return !!S.flags.ownRider; }], [/새봄/, function (S) { return !!S.staffK && S.staffK !== 'none'; }]];
+  function titlesFor(k, S) {
+    if (S && S.chef) return D.CHEF.titles[k] || [TASKS[k].name];
+    var L = D.TITLES_BY_TIER[k], l = L[Math.min(L.length - 1, phaseOf(S))];
+    var ok = l.filter(function (x) { return !S || TITLE_IF.every(function (c) { return !c[0].test(x) || c[1](S); }); });
+    return (ok.length ? ok : [TASKS[k].name]).map(function (x) { return fillMenu(x, S); });
+  }
 
-  var cards = D.CARDS.map(function (c) { var x = Object.assign({}, c); x.fromStage = K.fromYear(ST0, c.from || 1); delete x.coupon; delete x.cutCost; return x; });
+  var CHEF_CARDS = ['taste', 'clean', 'study', 'teach'];
+  var cards = D.CARDS.map(function (c) { var x = Object.assign({}, c); x.fromStage = K.fromYear(ST0, c.from || 1); delete x.coupon; delete x.cutCost; if (CHEF_CARDS.indexOf(c.id) < 0) x.need = function (S) { return !S.chef; }; return x; });
   function opts(list) { return list.map(function (o) { var x = Object.assign({}, o); x.mod = { rate: o.mod || {}, regen: o.regen || 0 }; delete x.mul; return x; }); }
   var OPEN_FROM = K.fromYear(ST0, D.ASSIGN_META.open.from), DELIV_FROM = K.fromYear(ST0, D.ASSIGN_META.deliv.from);
 
   var KEEP = [];
   function prep(d) { var x = Object.assign({}, d); if (d.keep) KEEP.push(d.id); delete x.keep; return x; }
-  var DLG = K.timed(ST0, D.DILEMMAS).map(prep);
-  K.timed(ST0, D.PATH_DLG).forEach(function (d) {
+  /* v33: 남의 주방(S.chef)에는 내 가게가 없으므로 공통 딜레마·소식·이야기·행사 날은 모두 뺀다. 남의 주방 창은 CHEF_SEQ 로 차례대로 */
+  function noChef(c0) { return function (S) { return !S.chef && (!c0 || c0(S)); }; }
+  var DLG = K.timed(ST0, D.DILEMMAS).map(prep).map(function (x) { x.cond = noChef(x.cond); return x; });
+  var CHEF_SEQ = [];
+  D.PATH_DLG.filter(function (d) { return d.path === 'chef'; }).forEach(function (d) {
+    var x = prep(d); delete x.after; delete x.need; x.cond = function (S) { return !!S.chef; };
+    KEEP.push(d.id); DLG.push(x); CHEF_SEQ.push(d);
+  });
+  K.timed(ST0, D.PATH_DLG.filter(function (d) { return d.path !== 'chef'; })).forEach(function (d) {
     var x = prep(d), p = d.path, c0 = d.cond;
     x.cond = p === 'chef' ? function (S) { return !!S.chef && (!c0 || c0(S)); } : function (S) { return S.path === p && !S.chef && (!c0 || c0(S)); };
     KEEP.push(d.id);
@@ -107,12 +120,16 @@
   });
 
   function lowText(l, S) {
-    var list = l.texts[phaseOf(S)], used = (S && S.lowUsed) || [];
+    var list = S && S.chef && l.res === 'coin' ? D.CHEF.lowTexts : l.texts[phaseOf(S)], used = (S && S.lowUsed) || [];
     return list.filter(function (t) { return used.indexOf(t) < 0; })[0] || list[(S ? S.si : 0) % list.length];
   }
   var LOW = D.LOW.map(function (l) {
     var x = Object.assign({}, l); delete x.texts;
     Object.defineProperty(x, 'text', { enumerable: true, get: function () { var S = cur; if (S && S.queue && S.queue[0] && S.queue[0].kind === 'low' && S.queue[0].t) return S.queue[0].t; return lowText(l, S); } });
+    if (l.res === 'coin') {
+      Object.defineProperty(x, 'title', { enumerable: true, get: function () { return cur && cur.chef ? D.CHEF.lowTitle : l.title; } });
+      Object.defineProperty(x, 'choices', { enumerable: true, get: function () { return cur && cur.chef ? D.CHEF.lowChoices : l.choices; } });
+    }
     return x;
   });
 
@@ -152,7 +169,7 @@
     FLAGS: D.FLAGS,
     WARN_EVENTS: K.warn(D.WARN_EVENTS, ['open', 'deliv']),
     DILEMMAS: DLG,
-    EVENTS: K.timed(ST0, D.EVENTS).map(function (e) { return live(e); }),
+    EVENTS: K.timed(ST0, D.EVENTS).map(function (e) { var x = live(e); x.cond = noChef(e.cond); return x; }),
     CROSS: { stage: K.stageByYear(ST0, D.FORK.year), week: K.w0(D.FORK.week), head: T.forkHead, body: T.forkBody, paths: paths },
     KNOWHOW: D.KNOWHOW.map(function (k) { return Object.assign({}, k); }).concat([K.slotKnow('plan4', '반기 영업 계획표', '반기 카드를 네 가지까지 고를 수 있습니다.')]),
     BOOK: D.BOOK,
@@ -261,13 +278,14 @@
     if (S.coin < (S.yr.minCoin === undefined ? 1e9 : S.yr.minCoin)) S.yr.minCoin = S.coin;
     if (!quiet) {
       S.coinPops = [Math.round(inc), -Math.round(out)];
-      A.news(fill(inc < out ? T.bankLow : T.bankLine, { m: m, 'in': Math.round(inc), out: Math.round(out) }), inc < out ? 'warn' : 'info');
+      var TB = S.chef ? D.CHEF : T;
+      A.news(fill(inc < out ? TB.bankLow : TB.bankLine, { m: m, 'in': Math.round(inc), out: Math.round(out) }), inc < out ? 'warn' : 'info');
     }
   }
   H.everyWeek = function (S, A) {
     bind(S);
     var inc = 0, n = 0;
-    if (S.chef) { if (!S.sick) inc = PAY.chefWeek; }
+    if (S.chef) { if (!S.sick) { inc = PAY.chefWeek; n = D.CHEF.dish; S.chefW = (S.chefW || 0) + 1; } }
     else if (!S.sick) {
       var w = weekShop(S); n = w.n; inc = w.n * w.per; S.weeksOpen = (S.weeksOpen || 0) + 1;
       S.lastPer = w.per; S.lastCap = w.cap;
@@ -316,7 +334,7 @@
 
   /* ---------- 흐름 ---------- */
   function setPath(S, p) { S.path = p; PATHS.concat('chef').forEach(function (x) { delete S.flags['pc_' + x]; }); if (S.chef) S.flags.pc_chef = true; else if (p) S.flags['pc_' + p] = true; }
-  function setChef(S, on) { S.chef = on ? 1 : 0; if (on && !S.path) S.path = 'keep'; setPath(S, S.path); }
+  function setChef(S, on) { S.chef = on ? 1 : 0; if (on && !S.chefY) S.chefY = yearOf(S); if (on && !S.path) S.path = 'keep'; setPath(S, S.path); }
   function setEnd(S, k) { if (S.endKind) return; S.endKind = k; S.endY = yearOf(S); S.endNow = 1; }
   function leanRate(S, k) { var N = (S.leanN || {})[k] || 0; return N >= 4 ? ((S.lean || {})[k] || 0) / N : 0; }
   H.start = function (S) {
@@ -341,7 +359,7 @@
     S.nameAt[S.si] = stName(S.si);
     S.yr.in = 0; S.yr.out = 0; S.yr.minCoin = S.coin;
     volFlags(S);
-    if (S.si > 0) S.openLines.push([T.star, Math.round(S.res.star) + ''], [T.bank, Math.round(S.coin) + T.bankUnit]);
+    if (S.si > 0) S.openLines.push.apply(S.openLines, (S.chef ? [] : [[T.star, Math.round(S.res.star) + '']]).concat([[T.bank, Math.round(S.coin) + T.bankUnit]]));
     if (S.si > FORK_SI && !S.path) A.queue({ kind: 'cross' });
   };
   H.tut = function (S, t, A) { if (S.tut >= D.TUTORIAL.length && D.TUTORIAL_DONE) A.news(D.TUTORIAL_DONE, 'good'); };
@@ -370,6 +388,13 @@
     if (S.coin < B.hold.below) S.holdW = (S.holdW || 0) + 1; else S.holdW = 0;
     var free = !S.queue.length && !S.sick && !A.tutOn();
     if (free && !S.path && S.si === FORK_SI && S.w > P.CROSS.week) { A.queue({ kind: 'cross' }); free = false; }
+    if (free && S.chef) { // v33: 남의 주방 창을 차례대로
+      var nx = CHEF_SEQ.filter(function (d) { return !S.fired['d:' + d.id]; })[0], cw = S.chefW || 0;
+      if (nx && cw >= nx.after) {
+        if (!nx.need || (S.coin || 0) >= nx.need.coin) { S.fired['d:' + nx.id] = 1; A.queue({ kind: 'dilemma', id: nx.id }); free = false; }
+        else if (cw >= nx.after + 60) S.fired['d:' + nx.id] = 1;
+      }
+    }
     if (free && S.si >= HOLD_SI && S.holdW >= B.hold.weeks && (S.holdN || 0) < B.hold.max && !S.endKind) {
       A.queue({ kind: 'custom', id: 'hold', data: { i: S.holdN || 0 } }); S.holdN = (S.holdN || 0) + 1; S.holdW = 0;
     }
@@ -386,7 +411,7 @@
     if (c.flag && D.TIMED[c.flag] !== undefined) { S.fUntil = S.fUntil || {}; S.fUntil[c.flag] = yearOf(S) + D.TIMED[c.flag]; }
   };
   H.cross = function (S, p) {
-    setPath(S, p.id);
+    setPath(S, p.id); S.pathPicked = 1;
     if (p.id === 'second') S.coin = r1(S.coin - 500);
     if (p.id === 'brand') S.coin = r1(S.coin - 60);
     if (p.id === 'fran') { S.coin = r1(S.coin - 300); S.res.reach = clamp(S.res.reach + 20, 0, 100); }
@@ -416,23 +441,27 @@
     var g = D.LETTERS[grp];
     ['high', 'mid', 'low'].forEach(function (band) {
       (g[band] || []).forEach(function (x) {
-        LET.push({ text: x.t, ok: function (S) { var v = S.res[grp], b = v >= 65 ? 'high' : v >= 40 ? 'mid' : 'low'; return b === band && letOk(x, S) && (grp !== 'clean' || !S.chef); } });
+        LET.push({ text: x.t, ok: function (S) { var v = S.res[grp], b = v >= 65 ? 'high' : v >= 40 ? 'mid' : 'low'; return !S.chef && b === band && letOk(x, S); } });
       });
     });
   });
   Object.keys(D.LETTER_TAGS || {}).forEach(function (tag) {
     (D.LETTER_TAGS[tag] || []).forEach(function (x) {
       LET.push({ text: x.t, ok: function (S) {
-        if (!letOk(x, S)) return false;
+        if (S.chef || !letOk(x, S)) return false;
         if (tag === 'tired') return tired(S);
         if (tag === 'minus') return S.yr.minCoin !== undefined && S.yr.minCoin < 0;
         return true;
       } });
     });
   });
+  D.CHEF.letters.forEach(function (x) { LET.push({ text: x.t, ok: function (S) { return !!S.chef && letOk(x, S); } }); });
+  D.CHEF.tired.forEach(function (x) { LET.push({ text: x.t, ok: function (S) { return !!S.chef && letOk(x, S) && tired(S); } }); });
   H.letter = function (S, A) { return { head: T.letter, text: K.letter(S, A, LET) }; };
   H.yearRows = function (S) {
-    return [[T.yearOrders, (S.yr.rest === true ? 0 : yrN(S, 'orders')) + T.orderUnit], [T.yearStar, Math.round(S.res.star) + ''],
+    var on = (S.yr.rest === true ? 0 : yrN(S, 'orders')) + T.orderUnit;
+    if (S.chef) return [[D.CHEF.yearOrders, on], [D.CHEF.yearIn, Math.round(S.yr.in || 0) + T.bankUnit], [T.yearOut, Math.round(S.yr.out || 0) + T.bankUnit], [T.yearBank, Math.round(S.coin) + T.bankUnit]];
+    return [[T.yearOrders, on], [T.yearStar, Math.round(S.res.star) + ''],
       [T.yearIn, Math.round(S.yr.in || 0) + T.bankUnit], [T.yearOut, Math.round(S.yr.out || 0) + T.bankUnit], [T.yearBank, Math.round(S.coin) + T.bankUnit]];
   };
   H.yearLine = function (S) {
@@ -452,17 +481,17 @@
   H.pathShown = function (S) { return S.chef ? 'chef' : null; }; // v32: 남의 주방은 숨은 길로 보임(엔진 C.pathOf)
   H.title = function (S) { var k = endKindOf(S); return D.TITLES[k] || ''; };
   H.endInfo = function (S) {
-    var k = endKindOf(S), o = { y: S.endY || yearOf(S) }, L = [];
+    var k = endKindOf(S), o = { y: S.endY || yearOf(S), c: S.chefY || 3 }, L = [];
     var cl = Math.round(S.cnt.closes || 0); if (cl) L.push(fill(END.closeN, { n: cl }));
-    L.push(fill(END.orders, { n: Math.round(S.cnt.orders || 0) }));
+    L.push(fill(S.chefY ? D.CHEF.orders : END.orders, { n: Math.round(S.cnt.orders || 0) }));
     if (S.rests.length === 1) L.push(END.rest1); else if (S.rests.length >= 2) L.push(fill(END.restN, { n: S.rests.length }));
-    var pe = { keep: END.pathKeep, second: END.pathSecond, brand: END.pathBrand, fran: END.pathFran }[S.path];
-    var main = fill(END[k] || '', o);
+    var pe = (S.pathPicked || (S.path && !S.chefY)) && { keep: END.pathKeep, second: END.pathSecond, brand: END.pathBrand, fran: END.pathFran }[S.path];
+    var main = fill(END[k] || '', o) + (k === 'chef' && S.flags.chefHead ? D.CHEF.endHead : '');
     return { head: T.endHead, text: (main + (pe && (k === 'pass' || k === 'close' || k === 'reopen') ? ' ' + pe : '')).trim(), lines: L.slice(0, 3),
       rows: [[T.orders, Math.round(S.cnt.orders || 0) + T.orderUnit], [T.star, Math.round(S.res.star) + ''], [T.bank, Math.round(S.coin) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번'],
         [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']] };
   };
-  H.top = function () { return ['hp', 'star', 'reach', 'clean']; };
+  H.top = function (S) { return S && S.chef ? ['hp', 'skill', 'bond'] : ['hp', 'star', 'reach', 'clean']; };
   H.growth = function (S) {
     bind(S);
     var rows = [[T.skill, lv(S) + T.stage], [T.star, Math.round(S.res.star) + ''], [T.reach, Math.round(S.res.reach) + ''], [T.clean, Math.round(S.res.clean) + ''], [T.bond, Math.round(S.res.bond) + '']];
@@ -476,7 +505,8 @@
     rows.push([T.minusYears, (S.minusYears || 0) + '번']);
     return rows;
   };
-  H.shopNote = function (S) { return fill(T.shopNote, { f: Math.round(fixed(S)), n: Math.round(S.lastN || 0) }); };
+  H.shopNote = function (S) { return S.chef ? fill(D.CHEF.shopNote, { f: Math.round(fixed(S)), w: Math.round(PAY.chefWeek * P.CAL.wpm) }) : fill(T.shopNote, { f: Math.round(fixed(S)), n: Math.round(S.lastN || 0) }); };
+  H.dayOk = function (S) { return !S.chef; }; // v33: 행사 날(위생교육·축제·설명회)은 내 가게가 있을 때만
   H.sceneState = function (S) {
     bind(S);
     var sc = Object.assign({}, S.scene), cn = S.cnt || {}, y = yearOf(S), fl = S.flags || {};
@@ -517,9 +547,11 @@
     };
   });
   /* v32: 새 판(S.gv 2)은 D.GOALS2(고른 창이 가르는 수치를 번갈아), 옛 저장본(S.gv 없음)은 위 P.GOALS. 해 끝 화면 까닭 줄은 엔진 goalWhy */
-  var G2D = (function () { try { return JSON.parse(ENV.OW_GOALS2 || 'null'); } catch (e) { return null; } })() || D.GOALS2 || {}, G2 = {};
-  Object.keys(G2D).forEach(function (id) { var g = G2D[id]; G2[id] = { text: g.text, target: g.target, atEnd: g.kind === 'coinEnd', key: g.kind === 'coinEnd' ? 'coin' : g.kind === 'res' ? g.id : null, cur: function (S) { bind(S); return gCur(g, S); } }; });
-  P.goalFor = function (S, id) { return (S && S.gv && G2[id]) || P.GOALS[id] || null; };
+  var G2D = (function () { try { return JSON.parse(ENV.OW_GOALS2 || 'null'); } catch (e) { return null; } })() || D.GOALS2 || {}, G2 = {}, G2C = {};
+  function g2(g) { return { text: g.text, target: g.target, atEnd: g.kind === 'coinEnd', key: g.kind === 'coinEnd' ? 'coin' : g.kind === 'res' ? g.id : null, cur: function (S) { bind(S); return gCur(g, S); } }; }
+  Object.keys(G2D).forEach(function (id) { G2[id] = g2(G2D[id]); });
+  Object.keys(D.GOALS2_CHEF || {}).forEach(function (id) { G2C[id] = g2(D.GOALS2_CHEF[id]); });
+  P.goalFor = function (S, id) { return (S && S.gv && ((S.chef && G2C[id]) || G2[id])) || P.GOALS[id] || null; };
   H.goalWhy = function (S, info) { return K.goalWhy(S, info, { star: [T.star, ''], reach: [T.reach, ''], clean: [T.clean, ''], bond: [T.bond, ''], skill: [T.skill, ''], coin: [T.bank, T.bankUnit] }); };
   P.SCORE = { label: T.orders, get: function (S) { return Math.round(S.cnt.orders || 0); } }; // v32 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   P.yearTitle = function (st) { return st.year + T.year; };
@@ -545,6 +577,14 @@
       return x;
     });
     ['ARCS', 'WEEKEND', 'SHOP'].forEach(function (k) { if (MO[k]) live(MO[k]); });
+    if (MO.ARCS) MO.ARCS = MO.ARCS.map(function (a) { var x = Object.assign({}, a); x.cond = noChef(a.cond); return x; });
+    if (MO.WEEKEND) (function (WK) {
+      var C2 = D.CHEF, work = WK.opts.map(function (o) { return o.id !== 'open' ? o : Object.assign({}, o, { name: C2.weekendWork.name, lines: C2.weekendWork.lines }); }), base = WK.opts, head = WK.head;
+      MO.WEEKEND = Object.assign({}, WK);
+      Object.defineProperty(MO.WEEKEND, 'head', { enumerable: true, get: function () { return cur && cur.chef ? C2.weekendHead : head; } });
+      Object.defineProperty(MO.WEEKEND, 'opts', { enumerable: true, get: function () { return cur && cur.chef ? work : base; } });
+    })(MO.WEEKEND);
+    if (MO.WALLET) (function (W) { var note = W.note; MO.WALLET = Object.assign({}, W); Object.defineProperty(MO.WALLET, 'note', { enumerable: true, get: function () { return cur && cur.chef ? D.CHEF.wallet : note; } }); })(MO.WALLET);
   }
   P.MORE = MO;
 
@@ -558,6 +598,7 @@
     }) };
   });
   P.SITS = [
+    Object.assign({ cond: function (S) { return !!S.chef; } }, D.CHEF.sit),
     { id: 'cost', name: '재료값이 오른 해', text: '주재료와 식용유 값이 올랐습니다. 통장이 줄어든 채 시작하고 남는 돈이 걸린 선택의 손익이 커집니다.', start: { coin: -40 }, dlg: { coin: 1.2 } },
     { id: 'newApt', name: '새 단지가 들어선 해', text: '솔빛동에 새 아파트 단지가 입주했습니다. 주문과 리뷰가 늘어납니다.', mod: { rate: { lunch: 1.15, dinner: 1.15, review: 1.2 } } },
     { id: 'promo', name: '앱 할인 행사가 많은 해', text: '두 앱이 할인 행사를 자주 엽니다. 노출이 더 잘 오르고 라이더 인계가 늘어납니다.', mod: { rate: { pickup: 1.2 }, gainMul: { reach: 1.15 } } },
@@ -565,6 +606,7 @@
     { id: 'rival', name: '같은 업종이 늘어난 해', text: '근처에 같은 업종 가게가 몇 곳 새로 열었습니다. 메뉴 일이 늘고 평점이 걸린 선택의 손익이 커집니다.', mod: { rate: { menu: 1.3 } }, dlg: { star: 1.2 } },
     { id: 'people', name: '일손 구하기 어려운 해', text: '알바 구하기가 어려워졌습니다. 근무표 일이 늘고 사람 사이를 쌓을 일이 많습니다.', mod: { rate: { staff: 1.4 }, gainMul: { bond: 1.1 } } }
   ];
+  P.SITS.forEach(function (x) { if (!x.cond && x.id !== 'cost' && x.id !== 'people') x.cond = noChef(); }); // 재료값·일손은 남의 주방에서도 맞는 사정
   root.OWNER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);
