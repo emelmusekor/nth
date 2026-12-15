@@ -39,53 +39,53 @@
   ];
 
   M.PEOPLE = [
-    { id: 'park', role: 'manager', name: '박 과장', line: '낮 직장 한빛물류 팀 과장. 점심시간에 가끔 내 채널 이야기를 묻습니다.' },
-    { id: 'jiwoo', role: 'peer', name: '지우', line: '대학 동기. 프리랜서 영상 편집자이고 컷 편집이 빠릅니다.' },
-    { id: 'han', role: 'agency', name: '한 매니저', line: '한울 크리에이터스 담당자. 구독자 수보다 업로드 간격을 먼저 봅니다.' },
-    { id: 'dawn', role: 'learner', name: '새벽두시', line: '첫 영상에 첫 댓글을 단 고등학생 시청자의 닉네임입니다.' }
+    { id: 'park', role: 'manager', name: '{p:manager}', line: '낮 직장 한빛물류 팀 과장. 점심시간에 가끔 내 채널 이야기를 묻습니다.' },
+    { id: 'jiwoo', role: 'peer', name: '{p:mate}', line: '대학 동기. 프리랜서 영상 편집자이고 컷 편집이 빠릅니다.' },
+    { id: 'han', role: 'agency', name: '{p:agency}', line: '한울 크리에이터스 담당자. 구독자 수보다 업로드 간격을 먼저 봅니다.' },
+    { id: 'dawn', role: 'learner', name: '{p:student}', line: '첫 영상에 첫 댓글을 단 고등학생 시청자의 닉네임입니다.' }
   ];
 
   M.ARCS = [
     /* 박 과장 */
     { id: 'park1', who: 'park', stage: 'y1', week: 17, tag: '낮 직장', title: '점심시간의 질문', bubble: 'ask',
-      text: '박 과장이 점심을 먹다가 요즘 퇴근하고 뭘 하느냐고 묻습니다. 영상을 올린다는 말을 아직 회사에서 한 적이 없습니다.',
+      text: '{p:manager}이 점심을 먹다가 요즘 퇴근하고 뭘 하느냐고 묻습니다. 영상을 올린다는 말을 아직 회사에서 한 적이 없습니다.',
       choices: [
         C('솔직히 말한다', { net: 1, chara: 0.5 }),
         C('취미라고만 말한다', { hp: 1 }),
         C('채널 주소를 알려 준다', { net: 1, subs: 8, hp: -1 })
       ] },
     { id: 'park2', who: 'park', stage: 'y5', week: 14, tag: '낮 직장', title: '겸직 확인', bubble: 'sweat', cond: function (S) { return (S.assign || {}).job !== 'full'; },
-      text: '인사팀에서 겸직 신고서를 내라는 메일이 왔습니다. 박 과장이 먼저 서류 작성법을 알려 주겠다고 합니다.',
+      text: '인사팀에서 겸직 신고서를 내라는 메일이 왔습니다. {p:manager}이 먼저 서류 작성법을 알려 주겠다고 합니다.',
       choices: [
         C('서류를 바로 낸다', { hp: -2, trust: 1 }),
-        C('박 과장에게 먼저 묻는다', { net: 1, hp: -1 }),
+        C('{p:manager}에게 먼저 묻는다', { net: 1, hp: -1 }),
         C('채널 수입을 정리해 둔다', { hp: -3, skill: 0.5, coin: 2 })
       ] },
-    { id: 'park3', who: 'park', stage: 'y10', week: 28, tag: '낮 직장', title: '박 과장의 부탁', bubble: 'heart',
-      text: '승진한 박 과장이 부서 행사 영상을 만들어 줄 수 있느냐고 묻습니다. 수고비는 정해지지 않았습니다.',
+    { id: 'park3', who: 'park', stage: 'y10', week: 28, tag: '낮 직장', title: '{p:manager}의 부탁', bubble: 'heart',
+      text: '승진한 {p:manager}이 부서 행사 영상을 만들어 줄 수 있느냐고 묻습니다. 수고비는 정해지지 않았습니다.',
       choices: [
         C('편집만 해 준다', { hp: -3, net: 2 }),
-        C('편집자 지우를 소개한다', { net: 2, coin: -2 }),
+        C('편집자 {p:mate}를 소개한다', { net: 2, coin: -2 }),
         C('일정이 안 된다고 한다', { hp: 1 })
       ] },
     /* 지우 */
     { id: 'jiwoo1', who: 'jiwoo', stage: 'y2', week: 12, tag: '친구', title: '컷 편집 시연', bubble: 'laugh',
-      text: '지우가 내 영상을 받아 십 분 만에 컷 편집을 끝내 보여 줍니다. 내가 이틀 걸린 분량입니다.',
+      text: '{p:mate}가 내 영상을 받아 십 분 만에 컷 편집을 끝내 보여 줍니다. 내가 이틀 걸린 분량입니다.',
       choices: [
         C('편집 단축키를 배운다', { hp: -2, skill: 1 }),
         C('한 편만 맡겨 본다', { coin: -4, hp: 3 }),
         C('내가 계속 한다', { hp: -2, chara: 0.5 })
       ] },
     { id: 'jiwoo2', who: 'jiwoo', stage: 'y6', week: 16, tag: '친구', title: '편집자 제안', bubble: 'ask',
-      text: '지우가 프리랜서 일이 줄어서 내 채널 편집을 정기적으로 맡고 싶다고 합니다. 한 편당 단가를 먼저 묻습니다.',
+      text: '{p:mate}가 프리랜서 일이 줄어서 내 채널 편집을 정기적으로 맡고 싶다고 합니다. 한 편당 단가를 먼저 묻습니다.',
       choices: [
         C('단가를 정해 맡긴다', { coin: -6, hp: 4, skill: 0.5 }),
         C('한 달 시험으로 맡긴다', { coin: -3, hp: 2 }),
         C('아직 내가 한다고 한다', { hp: -3, skill: 1 })
       ] },
-    { id: 'jiwoo3', who: 'jiwoo', stage: 'y12', week: 26, tag: '친구', title: '지우의 작은 사무실', bubble: 'star',
-      photo: '지우의 편집실 문 앞에서',
-      text: '지우가 편집자 두 명과 작은 사무실을 열었습니다. 첫 번째 의뢰인으로 내 채널 이름을 걸어도 되느냐고 묻습니다.',
+    { id: 'jiwoo3', who: 'jiwoo', stage: 'y12', week: 26, tag: '친구', title: '{p:mate}의 작은 사무실', bubble: 'star',
+      photo: '{p:mate}의 편집실 문 앞에서',
+      text: '{p:mate}가 편집자 두 명과 작은 사무실을 열었습니다. 첫 번째 의뢰인으로 내 채널 이름을 걸어도 되느냐고 묻습니다.',
       choices: [
         C('좋다고 한다', { net: 2, subs: 600 }),
         C('개업 선물을 보낸다', { coin: -3, net: 1 }),
@@ -93,21 +93,21 @@
       ] },
     /* 한 매니저 */
     { id: 'han1', who: 'han', stage: 'y4', week: 26, tag: '소속사', title: '첫 연락', bubble: 'note',
-      text: '한울 크리에이터스 한 매니저가 메일을 보냈습니다. 채널 이야기를 한번 나눠 보자는 내용입니다.',
+      text: '한울 크리에이터스 {p:agency}가 메일을 보냈습니다. 채널 이야기를 한번 나눠 보자는 내용입니다.',
       choices: [
         C('미팅에 간다', { hp: -2, net: 2 }),
         C('메일로 먼저 묻는다', { hp: -1, trust: 1 }),
         C('나중에 답한다', { hp: 1 })
       ] },
     { id: 'han2', who: 'han', stage: 'y8', week: 22, tag: '소속사', title: '업로드 간격', bubble: 'sweat',
-      text: '한 매니저가 최근 두 달 업로드 간격이 들쭉날쭉하다고 알려 줍니다. 광고주는 일정이 일정한 채널을 먼저 찾는다고 합니다.',
+      text: '{p:agency}가 최근 두 달 업로드 간격이 들쭉날쭉하다고 알려 줍니다. 광고주는 일정이 일정한 채널을 먼저 찾는다고 합니다.',
       choices: [
         C('요일을 하나로 정한다', { hp: -3, trust: 2 }),
         C('분량을 줄여 맞춘다', { hp: -1, skill: -0.5, trust: 1 }),
         C('지금 방식대로 간다', { hp: 1, trust: -1 })
       ] },
     { id: 'han3', who: 'han', stage: 'y12', week: 8, tag: '소속사', title: '재계약 면담', bubble: 'ask', cond: function (S) { return S.path === 'mcn'; },
-      text: '계약 만료를 앞두고 한 매니저와 면담합니다. 다음 계약에서는 수익 배분 비율을 다시 정하자고 합니다.',
+      text: '계약 만료를 앞두고 {p:agency}와 면담합니다. 다음 계약에서는 수익 배분 비율을 다시 정하자고 합니다.',
       choices: [
         C('조건을 꼼꼼히 따진다', { hp: -3, coin: 6 }),
         C('이대로 이어 간다', { hp: 1 }),
@@ -115,22 +115,22 @@
       ] },
     /* 새벽두시 */
     { id: 'dawn1', who: 'dawn', stage: 'y1', week: 38, tag: '시청자', title: '첫 댓글의 주인', bubble: 'heart',
-      text: '닉네임 새벽두시가 올린 지 몇 달 된 영상에 또 댓글을 남겼습니다. 숙제하다가 봤는데 다음 편이 언제 나오느냐는 질문입니다.',
+      text: '닉네임 {p:student}가 올린 지 몇 달 된 영상에 또 댓글을 남겼습니다. 숙제하다가 봤는데 다음 편이 언제 나오느냐는 질문입니다.',
       choices: [
         C('다음 편 날짜를 알려 준다', { hp: -1, trust: 2 }),
         C('주제 의견을 묻는다', { hp: -1, trust: 1, chara: 0.5 }),
         C('하트만 누른다', { trust: 0.5 })
       ] },
     { id: 'dawn2', who: 'dawn', stage: 'y6', week: 30, tag: '시청자', title: '시험 기간의 쪽지', bubble: 'ask',
-      text: '새벽두시가 대학 입시를 준비한다며 영상 만드는 일이 어떤 직업이냐고 묻습니다. 길게 쓴 글입니다.',
+      text: '{p:student}가 대학 입시를 준비한다며 영상 만드는 일이 어떤 직업이냐고 묻습니다. 길게 쓴 글입니다.',
       choices: [
         C('긴 답장을 쓴다', { hp: -3, trust: 3 }),
         C('좋은 영상 두 편을 권한다', { hp: -1, trust: 1 }),
         C('공부가 먼저라고 한다', { chara: 0.5, trust: 1 })
       ] },
-    { id: 'dawn3', who: 'dawn', stage: 'y12', week: 14, tag: '시청자', title: '새벽두시의 첫 채널', bubble: 'star',
-      photo: '새벽두시의 첫 영상 화면',
-      text: '대학생이 된 새벽두시가 자기 채널을 열었다며 링크를 보냈습니다. 첫 영상 설명란에 내 채널 이름이 적혀 있습니다.',
+    { id: 'dawn3', who: 'dawn', stage: 'y12', week: 14, tag: '시청자', title: '{p:student}의 첫 채널', bubble: 'star',
+      photo: '{p:student}의 첫 영상 화면',
+      text: '대학생이 된 {p:student}가 자기 채널을 열었다며 링크를 보냈습니다. 첫 영상 설명란에 내 채널 이름이 적혀 있습니다.',
       choices: [
         C('첫 댓글을 단다', { trust: 2, subs: 300 }),
         C('영상 의견을 보낸다', { hp: -2, trust: 2, net: 1 }),

@@ -702,7 +702,7 @@
       ] },
     { id: 'mcnMeet', year: 5, week: 38, tag: 'MCN',
       title: 'MCN 담당자와의 미팅',
-      text: '한울 크리에이터스 한 매니저가 계약서 초안을 보냈습니다. 마지막 장에 계약이 자동으로 2년씩 늘어난다는 줄이 있습니다.',
+      text: '한울 크리에이터스 {p:agency}가 계약서 초안을 보냈습니다. 마지막 장에 계약이 자동으로 2년씩 늘어난다는 줄이 있습니다.',
       choices: [
         { label: '변호사 상담을 받는다', fx: { coin: -20 }, flag: 'mcnRead', note: '갈림길에서 계약 조건이 나아짐' },
         { label: '조항을 직접 묻는다', fx: { hp: -2, net: 2 },
@@ -769,7 +769,7 @@
     /* ---- 조건이 되면 pack 이 부르는 것 ---- */
     { id: 'bossTalk', year: 99, week: 1, tag: '본업',
       title: '과장 면담',
-      text: '올해만 두 번 병가를 냈습니다. 박 과장이 회의실로 불러 요즘 무슨 일이 있느냐고 묻습니다. 다음 분기 평가가 곧 있습니다.',
+      text: '올해만 두 번 병가를 냈습니다. {p:manager}이 회의실로 불러 요즘 무슨 일이 있느냐고 묻습니다. 다음 분기 평가가 곧 있습니다.',
       choices: [
         { label: '무급 휴가를 내고 쉰다', fx: { coin: -50, hp: 10 } },
         { label: '촬영을 줄이겠다고 말한다', fx: { hp: 6, skill: -1, subs: -60 } },
@@ -1164,26 +1164,26 @@
   /* ---------- 한 해 정리에 뜨는 한 줄 ---------- */
   D.LETTERS = {
     trust: {
-      high: ['광고 영상도 끝까지 봐요. 솔직하게 말해 주니까요. (새벽두시)'],
-      mid: ['지난 영상 소리가 좋아졌어요. (새벽두시)', '퇴근길에 꼭 챙겨 봅니다. (한 시청자)'],
+      high: ['광고 영상도 끝까지 봐요. 솔직하게 말해 주니까요. ({p:student})'],
+      mid: ['지난 영상 소리가 좋아졌어요. ({p:student})', '퇴근길에 꼭 챙겨 봅니다. (한 시청자)'],
       low: ['요즘 광고가 너무 많은 것 같아요. (한 시청자)']
     },
     chara: {
       high: ['무슨 영상이든 목소리 들으려고 와요. (한 시청자)'],
-      mid: ['첫인사 하는 말투가 이제 익숙해요. (새벽두시)'],
+      mid: ['첫인사 하는 말투가 이제 익숙해요. ({p:student})'],
       low: ['진행하는 사람이 누군지 잘 모르겠어요. (한 시청자)']
     },
     peer: {
-      high: ['네 채널 편집 도와주는 게 요즘 제일 재밌다. (지우)'],
-      mid: ['밥은 먹고 찍어. 다음 주에 같이 촬영 가자. (지우)', '회사 일도 하고 영상도 올리고, 잠은 언제 자요? (박 과장)'],
-      low: ['요즘 연락이 뜸하네. 편집 마감이야? (지우)']
+      high: ['네 채널 편집 도와주는 게 요즘 제일 재밌다. ({p:mate})'],
+      mid: ['밥은 먹고 찍어. 다음 주에 같이 촬영 가자. ({p:mate})', '회사 일도 하고 영상도 올리고, 잠은 언제 자요? ({p:manager})'],
+      low: ['요즘 연락이 뜸하네. 편집 마감이야? ({p:mate})']
     }
   };
   D.LETTER_TAGS = {
-    tired: ['얼굴이 많이 안 좋아 보여. 이번 주는 좀 쉬어. (지우)', '요즘 회의 때 자꾸 조네요. 괜찮아요? (박 과장)'],
-    poor: ['이번 달 정산이 조금 늦어집니다. 기다려 주셔서 고맙습니다. (한 매니저)', '월세는 괜찮아? 필요하면 말해. (지우)'],
-    late: ['처음 영상 볼 때 고등학생이었는데 저도 이제 영상 만들어요. (새벽두시)'],
-    many: ['구독자 수가 많이 늘었네요. 다음 계약 이야기 한번 하시죠. (한 매니저)']
+    tired: ['얼굴이 많이 안 좋아 보여. 이번 주는 좀 쉬어. ({p:mate})', '요즘 회의 때 자꾸 조네요. 괜찮아요? ({p:manager})'],
+    poor: ['이번 달 정산이 조금 늦어집니다. 기다려 주셔서 고맙습니다. ({p:agency})', '월세는 괜찮아? 필요하면 말해. ({p:mate})'],
+    late: ['처음 영상 볼 때 고등학생이었는데 저도 이제 영상 만들어요. ({p:student})'],
+    many: ['구독자 수가 많이 늘었네요. 다음 계약 이야기 한번 하시죠. ({p:agency})']
   };
 
   /* ---------- 마지막 칭호 ---------- */
@@ -1224,6 +1224,230 @@
     { id: 'binge', src: '보도', title: '먹방과 폭식 콘텐츠', body: '2026년 9월 보도에 따르면 동영상 플랫폼이 폭식과 섭식 장애를 부추기는 영상에 대한 제재를 강화해, 수익 창출이 중단되거나 영상 수백 개를 지운 먹방 채널 사례가 나왔습니다.' },
     { id: 'diet', src: '보도', title: '다이어트 식품 광고 단속', body: '식품의약품안전처는 팔로워가 많은 인플루언서의 게시물을 점검해 유튜버를 포함한 15명과 유통업체 8곳을 적발했고, 제품을 직접 팔지 않아도 과대광고 글을 올리면 처벌받을 수 있다고 밝혔습니다. 2025년 8월에는 일반식품을 살 빠지는 약처럼 광고한 업체 대표들이 검찰에 넘겨졌다고 보도되었습니다.' },
     { id: 'gamerule', src: '공식', title: '게임 영상과 도박 정책', body: '게임 회사마다 영상 지침이 다릅니다. 한 일본 게임사는 지침을 지키는 플레이 영상과 플랫폼 수익 창출을 허용하되 출시 전 게시와 과도한 편집은 제한하고, 다른 게임사도 실황 영상을 지침에 따라 허용합니다. 동영상 플랫폼은 2025년 11월부터 게임 스킨 등을 걸고 하는 도박을 소개하거나 유도하는 영상을 도박 정책 대상에 넣었습니다. 다른 사람 영상을 큰 변화 없이 다시 올린 재사용 콘텐츠는 수익 창출 심사에서 거절될 수 있습니다.' }
+  ];
+
+
+  /* ---------- v24: 판마다 다른 글 ----------
+   * 1) 시작 조건별 첫 해 창 9개(vfix, 그 조건일 때만. 분야와 상관없는 말로 씀)
+   * 2) 갈라지는 줄기 셋: 얼굴(faceOn/voiceOnly/faceOff) · 쇼츠(shortsFirst/longFirst/shortsLink) · 협찬 표시(adOpen/hiddenAd/noSpon)
+   * 3) 결말 글 조각 D.END_BITS, 갈래 기록 D.BRANCHES */
+  function SW(ax, id) { return function (S) { return !!(S.vary && S.vary.starts && S.vary.starts[ax] === id); }; }
+  D.DILEMMAS.push(
+    /* 시작 조건: 장비 */
+    { id: 'st_phone', year: 1, week: 31, tag: '장비', vfix: true, cond: SW('gear', 'phone'),
+      title: '저장 공간이 가득 찬 휴대폰',
+      text: '촬영도 편집도 휴대폰 하나로 합니다. 저장 공간이 가득 차 촬영 도중 알림이 뜨고, 어제 찍은 원본을 지워야 새 영상을 찍을 수 있습니다.',
+      choices: [
+        { label: '원본을 외장 저장 장치에 옮겨 둔다', fx: { coin: -8, hp: -1 } },
+        { label: '안 쓸 것 같은 원본부터 지운다', fx: { hp: -1 },
+          out: [{ p: 0.7, fx: {}, news: '지운 장면 가운데 쓸 것은 없었습니다.' }, { p: 0.3, fx: { subs: -20 }, news: '지운 원본에 다시 쓰려던 장면이 있어 한 편을 새로 찍었습니다.' }] },
+        { label: '촬영 해상도를 낮춰 용량을 줄인다', fx: { skill: -0.5, chara: -1 } }
+      ] },
+    { id: 'st_cam', year: 1, week: 31, tag: '장비', vfix: true, cond: SW('gear', 'cam'),
+      title: '배터리가 한 시간밖에 안 가는 카메라',
+      text: '취미로 쓰던 카메라로 찍으니 화면이 선명하지만 배터리가 한 시간을 못 갑니다. 휴대폰보다 설정할 것도 많아 촬영 날마다 한 시간이 설정에 들어갑니다.',
+      choices: [
+        { label: '여분 배터리를 산다', fx: { coin: -12 } },
+        { label: '설정을 외워 한 번에 맞춘다', fx: { hp: -4, skill: 2 } },
+        { label: '휴대폰과 번갈아 쓴다', fx: { hp: -2, skill: 0.5 } }
+      ] },
+    { id: 'st_studio', year: 1, week: 31, tag: '장비', vfix: true, cond: SW('gear', 'studio'),
+      title: '예약제 작업실의 저녁 시간',
+      text: '같이 쓰는 작업실은 시간 단위 예약제입니다. 사람이 몰리는 저녁 시간은 이미 찼고 촬영하려면 낮이나 새벽 시간을 잡아야 합니다.',
+      choices: [
+        { label: '연차를 내고 평일 낮을 잡는다', fx: { coin: -6, hp: -1, skill: 1 } },
+        { label: '새벽 시간을 잡는다', fx: { hp: -5 } },
+        { label: '작업실 이용권을 정해진 요일 몫으로 바꾼다', fx: { coin: -10, hp: 1 } }
+      ] },
+    /* 시작 조건: 곁에 있는 사람 */
+    { id: 'st_friend', year: 1, week: 36, tag: '친구', vfix: true, cond: SW('near', 'friend'),
+      title: '첫 장면이 느리다는 말',
+      text: '영상 하는 친구가 내 영상을 보고 첫 장면이 너무 느리다고 합니다. 고치려면 앞부분을 다시 편집해야 하고 이미 올린 영상도 있습니다.',
+      choices: [
+        { label: '이미 올린 영상까지 앞부분을 다시 편집한다', fx: { hp: -5, skill: 1.5, chara: 1 } },
+        { label: '다음 영상부터 고친다', fx: { hp: -2, skill: 0.5 } },
+        { label: '친구에게 앞부분 편집을 부탁한다', fx: { hp: -1 },
+          out: [{ p: 0.6, fx: { skill: 1, net: 1 }, news: '친구가 앞부분을 절반으로 줄여 주었고 편집하는 법도 알려 주었습니다.' }, { p: 0.4, fx: { net: -1 }, news: '친구가 바빠서 한 달 뒤에야 답이 왔습니다.' }] }
+      ] },
+    { id: 'st_family', year: 1, week: 36, tag: '가족', vfix: true, cond: SW('near', 'family'),
+      title: '친척 단체방의 영상 링크',
+      text: '가족이 내 영상 링크를 친척 단체방에 올려 구독자가 몇 명 늘었습니다. 댓글은 영상 이야기보다 안부와 응원이 많습니다.',
+      choices: [
+        { label: '안부 댓글에 하나씩 답한다', fx: { hp: -3, trust: 2 } },
+        { label: '다음 영상에 가족 이야기를 조금 넣는다', fx: { hp: -2, chara: 2 },
+          out: [{ p: 0.5, fx: { subs: 30 }, news: '가족 이야기가 나온 장면이 가장 많이 공유되었습니다.' }, { p: 0.5, fx: { trust: -1 }, news: '채널 주제와 다르다는 댓글이 달렸습니다.' }] },
+        { label: '영상 이야기만 해 달라고 가족에게 부탁한다', fx: { hp: -1, skill: 0.5 } }
+      ] },
+    { id: 'st_alone', year: 1, week: 36, tag: '댓글', vfix: true, cond: SW('near', 'alone'),
+      title: '댓글을 같이 읽어 줄 사람',
+      text: '영상마다 댓글이 몇 개 달리는데 같이 읽어 줄 사람이 없습니다. 좋은 말도 지적도 혼자 판단해야 합니다.',
+      choices: [
+        { label: '댓글을 모아 매주 한 번 정리한다', fx: { hp: -3, skill: 1 } },
+        { label: '다음 영상에 반영할 것만 골라 적어 둔다', fx: { hp: -1, chara: 1 } },
+        { label: '댓글은 보지 않고 영상만 만든다', fx: { hp: 1, trust: -1 } }
+      ] },
+    /* 시작 조건: 전에 하던 일 */
+    { id: 'st_office', year: 1, week: 41, tag: '정리', vfix: true, cond: SW('past', 'office'),
+      title: '날짜별로 적어 둔 제작비',
+      text: '사무 일을 하던 습관으로 영상 제작비를 날짜별로 적어 두고 있습니다. 아직 수입은 없는데 장부 정리에 주말 두 시간이 들어갑니다.',
+      choices: [
+        { label: '영수증까지 붙여 매주 정리한다', fx: { hp: -3, skill: 0.5 } },
+        { label: '월말에 한 번 몰아서 정리한다', fx: { hp: -1 },
+          out: [{ p: 0.7, fx: {}, news: '월말 정리는 한 시간에 끝났습니다.' }, { p: 0.3, fx: { coin: -8 }, news: '빠진 영수증이 있어 쓴 돈 일부를 기록하지 못했습니다.' }] },
+        { label: '정리하는 시간에 영상을 한 편 더 만든다', fx: { hp: -3, subs: 20 } }
+      ] },
+    { id: 'st_design', year: 1, week: 41, tag: '썸네일', vfix: true, cond: SW('past', 'design'),
+      title: '썸네일 두 장',
+      text: '디자인 일을 하던 터라 썸네일을 직접 만듭니다. 한 장에 두 시간씩 걸리는데 같은 영상에 두 가지 안이 나왔고 둘 다 마음에 듭니다.',
+      choices: [
+        { label: '마음에 드는 쪽 하나만 올린다', fx: { hp: -1 } },
+        { label: '며칠 간격으로 바꿔 올리며 비교한다', fx: { hp: -3, skill: 1 },
+          out: [{ p: 0.6, fx: { subs: 40 }, news: '두 번째 썸네일로 바꾼 뒤 눌러 보는 사람이 늘었습니다.' }, { p: 0.4, fx: {}, news: '두 썸네일의 차이는 크지 않았습니다.' }] },
+        { label: '이 시간에 다음 영상 대본을 쓴다', fx: { hp: -2, skill: 0.5, chara: 1 } }
+      ] },
+    { id: 'st_talk', year: 1, week: 41, tag: '편집', vfix: true, cond: SW('past', 'talk'),
+      title: '말 사이의 숨소리',
+      text: '말하는 일을 하던 터라 촬영은 한 번에 끝나는데 편집에서 말 사이의 숨소리와 쉼을 다듬는 데 시간이 많이 걸립니다. 한 편에 이틀씩 들어갑니다.',
+      choices: [
+        { label: '숨소리와 쉼을 하나씩 다듬는다', fx: { hp: -4, skill: 2 } },
+        { label: '크게 걸리는 곳만 자르고 올린다', fx: { hp: -1, chara: 1 } },
+        { label: '자막과 효과를 넣어 쉼을 가린다', fx: { coin: -5, hp: -2, skill: 1 } }
+      ] },
+
+    /* 줄기 1 · 얼굴: 시작 창 firstFace(1년차) → 2년차 */
+    { id: 'faceKnown', year: 2, week: 34, tag: '얼굴', vfix: true, cond: function (S) { return !!S.flags.faceOn; },
+      title: '길에서 알아본 사람',
+      text: '장을 보는데 모르는 사람이 내 채널 영상 이야기를 합니다. 반가웠지만 옆에 회사 동료가 있어 그 말을 같이 들었습니다.',
+      choices: [
+        { label: '인사하고 같이 사진을 찍는다', fx: { chara: 2, hp: -1 }, flag: 'faceFan',
+          out: [{ p: 0.6, fx: { subs: 30 }, news: '사진이 올라가 채널 이름이 조금 퍼졌습니다.' }, { p: 0.4, fx: { trust: -1 }, news: '동료가 다음 날 회사에서 그 이야기를 꺼냈습니다.' }] },
+        { label: '고맙다고 짧게 인사하고 자리를 뜬다', fx: { hp: -1, trust: 1 } },
+        { label: '밖에서는 모자와 마스크를 쓰고 다닌다', fx: { hp: -2, chara: -1 } }
+      ] },
+    { id: 'voiceMore', year: 2, week: 34, tag: '얼굴', vfix: true, cond: function (S) { return !!S.flags.voiceOnly; },
+      title: '얼굴은 언제 나오나요',
+      text: '목소리만 나오는 영상에 얼굴은 언제 보여 주느냐는 댓글이 늘었습니다. 회사에는 아직 채널 이야기를 하지 않았습니다.',
+      choices: [
+        { label: '손과 뒷모습만 나오게 찍는다', fx: { hp: -2, chara: 2 } },
+        { label: '그림 캐릭터를 만들어 얼굴 자리에 넣는다', fx: { coin: -10, chara: 2, skill: 0.5 }, flag: 'avatar' },
+        { label: '앞으로도 목소리만 낸다고 공지한다', fx: { trust: 1 },
+          out: [{ p: 0.5, fx: { subs: -40 }, news: '얼굴을 보고 싶던 시청자 일부가 채널을 떠났습니다.' }, { p: 0.5, fx: { subs: 20 }, news: '목소리가 좋다는 댓글이 더 늘었습니다.' }] }
+      ] },
+    { id: 'faceOffCollab', year: 2, week: 34, tag: '얼굴', vfix: true, cond: function (S) { return !!S.flags.faceOff; },
+      title: '얼굴도 목소리도 없는 합방',
+      text: '얼굴도 목소리도 나오지 않는 채널에 합방 제안이 왔습니다. 상대 채널은 얼굴과 목소리가 모두 나옵니다. 편집은 내가 맡아야 합니다.',
+      choices: [
+        { label: '합방하고 내 쪽은 화면과 자막으로만 나온다', fx: { hp: -3, net: 3 } },
+        { label: '목소리 출연만 하겠다고 한다', fx: { hp: -2, net: 2, chara: 1 } },
+        { label: '정중히 거절하고 내 영상에 집중한다', fx: { hp: 1, skill: 0.5 } }
+      ] },
+    /* 줄기 2 · 쇼츠: 시작 창 shortsLong(2년차) → 3년차 */
+    { id: 'shortsOnly', year: 3, week: 28, tag: '쇼츠', vfix: true, cond: function (S) { return !!S.flags.shortsFirst; },
+      title: '조회는 많은데 시청 시간은 그대로',
+      text: '쇼츠는 조회가 계속 늘지만 수익 창출에 필요한 시청 시간은 거의 늘지 않았습니다. 쇼츠를 보고 긴 영상까지 보러 오는 사람은 많지 않습니다.',
+      choices: [
+        { label: '쇼츠 설명에 긴 영상 주소를 붙인다', fx: { hp: -1 },
+          out: [{ p: 0.5, fx: { subs: 60 }, news: '쇼츠를 보고 긴 영상으로 넘어온 사람이 늘었습니다.' }, { p: 0.5, fx: {}, news: '주소를 눌러 보는 사람은 거의 없었습니다.' }] },
+        { label: '긴 영상을 한 달에 한 편 더 올린다', fx: { hp: -5, skill: 1 } },
+        { label: '쇼츠만 계속 올린다', fx: { subs: 100, trust: -1 } }
+      ] },
+    { id: 'longGrind', year: 3, week: 28, tag: '긴 영상', vfix: true, cond: function (S) { return !!S.flags.longFirst; },
+      title: '한 편에 닷새',
+      text: '긴 영상에 집중한 뒤로 시청 시간은 쌓이지만 한 편을 만드는 데 닷새가 걸립니다. 올리는 간격이 길어져 새 구독자는 천천히 늘고 있습니다.',
+      choices: [
+        { label: '올리는 요일을 정하고 분량을 줄인다', fx: { hp: -2, trust: 1 } },
+        { label: '긴 영상에서 잘라 낸 장면을 쇼츠로 올린다', fx: { hp: -3, subs: 80 } },
+        { label: '간격이 길어져도 한 편에 시간을 더 들인다', fx: { hp: -3, skill: 1.5, chara: 1 } }
+      ] },
+    { id: 'shortsMix', year: 3, week: 28, tag: '쇼츠', vfix: true, cond: function (S) { return !!S.flags.shortsLink; },
+      title: '쇼츠와 긴 영상 두 갈래',
+      text: '쇼츠로 긴 영상을 알리다 보니 한 주에 편집할 일이 두 배가 되었습니다. 쇼츠 편집이 밀리면 긴 영상 조회도 같이 줄어드는 느낌입니다.',
+      choices: [
+        { label: '쇼츠는 긴 영상에서 하이라이트만 잘라 낸다', fx: { hp: -3, subs: 50 } },
+        { label: '쇼츠 하루, 긴 영상 하루로 요일을 나눈다', fx: { hp: -4, trust: 1, skill: 0.5 } },
+        { label: '한 달 동안 쇼츠를 쉬고 긴 영상만 올린다', fx: { hp: 1, subs: -60 } }
+      ] },
+    /* 줄기 3 · 협찬 표시: 시작 창 sponsorMark(4년차) → 5년차 (hiddenAd 갈래는 기존 backAd) */
+    { id: 'adOpenCost', year: 5, week: 20, tag: '협찬', vfix: true, cond: function (S) { return !!S.flags.adOpen; },
+      title: '표시를 지키는 업체만 남았습니다',
+      text: '광고 표시를 영상 첫머리와 제목에 단 뒤로 협찬 문의가 줄었습니다. 남은 곳은 표시 위치를 그대로 지켜 주는 업체 두 곳입니다.',
+      choices: [
+        { label: '두 곳과 분기마다 정기 협찬을 맺는다', fx: { coin: 30, hp: -3 }, flag: 'sponRegular' },
+        { label: '한 곳과만 맺고 나머지는 거절한다', fx: { coin: 20, trust: 1 } },
+        { label: '협찬 기준과 단가를 영상 설명란에 공개한다', fx: { hp: -2, trust: 2 },
+          out: [{ p: 0.5, fx: { coin: 30 }, news: '기준을 읽고 연락한 업체가 두 곳 생겼습니다.' }, { p: 0.5, fx: {}, news: '문의는 늘지 않았습니다.' }] }
+      ] },
+    { id: 'noSponThin', year: 5, week: 20, tag: '협찬', vfix: true, cond: function (S) { return !!S.flags.noSpon; },
+      title: '협찬 없이 버티는 통장',
+      text: '협찬을 받지 않은 뒤로 광고 수익만 들어와 통장이 얇습니다. 비슷한 구독자 수의 채널들은 협찬받은 장비로 영상 화질을 올렸습니다.',
+      choices: [
+        { label: '영상 설명란에 후원 안내를 붙인다', fx: { hp: -1 },
+          out: [{ p: 0.6, fx: { coin: 25 }, news: '후원이 조금씩 들어왔습니다.' }, { p: 0.4, fx: { trust: -1 }, news: '영상에서 돈 이야기가 늘었다는 댓글이 달렸습니다.' }] },
+        { label: '협찬 기준을 세워 다시 받아 본다', fx: { hp: -3, coin: 20 } },
+        { label: '지금 장비로 계속한다', fx: { hp: 1, chara: 1 } }
+      ] }
+  );
+  Object.assign(D.FLAGS, { faceOff: {}, shortsLink: {}, faceFan: { gain: { chara: 0.04 } }, avatar: { gain: { chara: 0.04 } }, sponRegular: { gain: { coin: 0.25 } } });
+
+  /* 앞 선택을 읽는 창 글 */
+  function dl(id) { for (var i = 0; i < D.DILEMMAS.length; i++) if (D.DILEMMAS[i].id === id) return D.DILEMMAS[i]; return null; }
+  (function () {
+    dl('firstFace').choices[2].flag = 'faceOff';
+    dl('shortsLong').choices[2].flag = 'shortsLink';
+    var d = dl('bossKnows');
+    d.alt = (d.alt || []).concat([{ when: function (S) { return !!S.flags.faceFan; }, text: '옆 팀 대리가 점심시간에 내 영상을 틀었습니다. 장 보다 찍은 사진이 퍼진 뒤라 얼굴을 아는 사람도 늘었습니다. 회사 취업 규칙에는 다른 일로 돈을 벌면 미리 알리라고 적혀 있습니다.' }]);
+  })();
+
+  /* 결말 글 조각: g = start · choice · stem · person */
+  function CHS(id) { return function (S) { return S.chose ? S.chose['d:' + id] : undefined; }; }
+  function CHA(id) { return function (S) { return S.chose ? S.chose['a:' + id] : undefined; }; }
+  function REL(id) { return function (S) { return (S.rel[id] || 0) >= 4 && !(S.vary && (S.vary.offP || []).indexOf(id) >= 0); }; }
+  function PICK(id, list) { return function (S) { var i = CHS(id)(S); return list[i] || list[0]; }; }
+  function PICKA(id, list) { return function (S) { var i = CHA(id)(S); return list[i] || list[0]; }; }
+  D.END_BITS = [
+    { g: 'start', id: 'phone', when: SW('gear', 'phone'), text: '첫 영상은 휴대폰 하나로 찍었습니다.' },
+    { g: 'start', id: 'alone', when: SW('near', 'alone'), text: '시작할 때 곁에 영상을 같이 봐 줄 사람이 없어 댓글도 혼자 읽었습니다.' },
+    { g: 'start', id: 'design', when: SW('past', 'design'), text: '디자인 일을 하던 사람이라 썸네일은 처음부터 직접 만들었습니다.' },
+    { g: 'start', id: 'office', when: SW('past', 'office'), text: '사무 일을 하던 사람이라 제작비를 날짜별로 적어 두는 일은 낯설지 않았습니다.' },
+    { g: 'choice', id: 'subswap', when: function (S) { return !!S.flags.subswap; }, text: '구독자 맞구독 단체방에 들어가 구독자를 한꺼번에 늘린 적이 있습니다.' },
+    { g: 'choice', id: 'bait', when: function (S) { return !!S.flags.bait; }, text: '조회를 위해 과장한 썸네일을 쓴 적이 있습니다.' },
+    { g: 'choice', id: 'camLoan', when: function (S) { return !!S.flags.camLoan; }, text: '카메라는 12개월 할부로 샀습니다.' },
+    { g: 'choice', id: 'taxPro', when: function (S) { return !!S.flags.taxPro; }, text: '5월 세금 신고는 세무사에게 맡겼습니다.' },
+    { g: 'choice', id: 'mcnRead', when: function (S) { return !!S.flags.mcnRead; }, text: 'MCN 계약서 초안은 변호사 상담을 받고 읽었습니다.' },
+    { g: 'choice', id: 'aiOpen', when: function (S) { return !!S.flags.aiOpen; }, text: '광고에 쓴 AI 가상 인물은 AI라고 밝혔습니다.' },
+    { g: 'choice', id: 'merch', when: function (S) { return !!S.flags.merch; }, text: '채널 이름을 넣은 티셔츠를 300장 먼저 찍었습니다.' },
+    { g: 'choice', id: 'paused', when: function (S) { return !!S.flags.paused; }, text: '번아웃으로 한 달 쉰다는 공지를 올린 적이 있습니다.' },
+    { g: 'stem', id: 'faceOn', when: function (S) { return !!S.flags.faceOn && CHS('faceKnown')(S) !== undefined; },
+      text: PICK('faceKnown', ['얼굴을 보이기 시작한 뒤 길에서 알아본 시청자와 사진을 같이 찍었습니다.', '얼굴을 보이기 시작한 뒤 길에서 알아보는 시청자에게는 짧게 인사만 했습니다.', '얼굴을 보이기 시작한 뒤 밖에서는 모자와 마스크를 쓰고 다녔습니다.']) },
+    { g: 'stem', id: 'voiceOnly', when: function (S) { return !!S.flags.voiceOnly && CHS('voiceMore')(S) !== undefined; },
+      text: PICK('voiceMore', ['목소리만 내는 채널에서 손과 뒷모습만 나오게 찍기 시작했습니다.', '목소리만 내는 채널에 그림 캐릭터를 만들어 얼굴 자리에 넣었습니다.', '목소리만 내는 채널로 남겠다고 공지했습니다.']) },
+    { g: 'stem', id: 'faceOff', when: function (S) { return !!S.flags.faceOff && CHS('faceOffCollab')(S) !== undefined; },
+      text: PICK('faceOffCollab', ['얼굴도 목소리도 없는 채널로 합방을 하며 화면과 자막으로만 나왔습니다.', '얼굴 없는 채널로 합방에는 목소리만 빌려주었습니다.', '얼굴도 목소리도 없는 채널로 남아 합방 제안은 거절했습니다.']) },
+    { g: 'stem', id: 'shortsFirst', when: function (S) { return !!S.flags.shortsFirst && CHS('shortsOnly')(S) !== undefined; },
+      text: PICK('shortsOnly', ['쇼츠를 늘린 뒤 쇼츠 설명에 긴 영상 주소를 붙였습니다.', '쇼츠를 늘린 뒤 긴 영상을 한 달에 한 편 더 올렸습니다.', '쇼츠만 계속 올렸고 수익 창출에 필요한 시청 시간은 더디게 쌓였습니다.']) },
+    { g: 'stem', id: 'longFirst', when: function (S) { return !!S.flags.longFirst && CHS('longGrind')(S) !== undefined; },
+      text: PICK('longGrind', ['긴 영상에 집중하면서 올리는 요일을 정하고 분량을 줄였습니다.', '긴 영상에 집중하면서 잘라 낸 장면을 쇼츠로 따로 올렸습니다.', '긴 영상에 집중하면서 한 편에 더 많은 시간을 들였습니다.']) },
+    { g: 'stem', id: 'shortsLink', when: function (S) { return !!S.flags.shortsLink && CHS('shortsMix')(S) !== undefined; },
+      text: PICK('shortsMix', ['쇼츠와 긴 영상을 함께 올리면서 쇼츠는 하이라이트만 잘라 냈습니다.', '쇼츠와 긴 영상을 함께 올리면서 요일을 나눠 정했습니다.', '쇼츠와 긴 영상을 함께 올리다가 한 달 동안 쇼츠를 쉬었습니다.']) },
+    { g: 'stem', id: 'adOpen', when: function (S) { return !!S.flags.adOpen && CHS('adOpenCost')(S) !== undefined; },
+      text: PICK('adOpenCost', ['협찬 영상의 광고 표시를 첫머리와 제목에 달았고 표시를 지켜 주는 두 업체와 정기 협찬을 맺었습니다.', '협찬 영상의 광고 표시를 첫머리와 제목에 달았고 한 업체와만 협찬을 이어 갔습니다.', '협찬 영상의 광고 표시를 첫머리와 제목에 달았고 협찬 기준과 단가를 공개했습니다.']) },
+    { g: 'stem', id: 'hiddenAd', when: function (S) { return !!S.flags.hiddenAd && CHS('backAd')(S) !== undefined; },
+      text: PICK('backAd', ['협찬 광고 표시를 더보기에만 적었다가 지적을 받고 사과 영상을 올렸습니다.', '협찬 광고 표시를 더보기에만 적었다가 지적을 받고 표시만 조용히 고쳤습니다.', '협찬 광고 표시를 더보기에만 적었다가 지적을 받았지만 아무 말도 하지 않았습니다.']) },
+    { g: 'stem', id: 'noSpon', when: function (S) { return !!S.flags.noSpon && CHS('noSponThin')(S) !== undefined; },
+      text: PICK('noSponThin', ['첫 협찬을 받지 않았고 영상 설명란에 후원 안내를 붙였습니다.', '첫 협찬을 받지 않다가 기준을 세워 다시 받았습니다.', '첫 협찬을 받지 않고 지금 장비로 계속했습니다.']) },
+    { g: 'person', id: 'park', when: function (S) { return REL('park')(S) && CHA('park3')(S) !== undefined; },
+      text: PICKA('park3', ['승진한 {p:manager}의 부서 행사 영상은 편집을 맡아 해 주었습니다.', '승진한 {p:manager}의 부서 행사 영상은 편집자 {p:mate}를 소개했습니다.', '승진한 {p:manager}의 부서 행사 영상 부탁은 일정이 안 된다고 답했습니다.']) },
+    { g: 'person', id: 'jiwoo', when: function (S) { return REL('jiwoo')(S) && CHA('jiwoo3')(S) !== undefined; },
+      text: PICKA('jiwoo3', ['{p:mate}가 연 작은 편집 사무실의 첫 의뢰인 자리에 내 채널 이름을 걸었습니다.', '{p:mate}가 연 작은 편집 사무실에는 개업 선물을 보냈습니다.', '{p:mate}가 연 작은 편집 사무실에 놀러 갔습니다.']) },
+    { g: 'person', id: 'han', when: function (S) { return REL('han')(S) && CHA('han3')(S) !== undefined; },
+      text: PICKA('han3', ['{p:agency}와는 재계약 때 조건을 꼼꼼히 따졌습니다.', '{p:agency}와는 재계약을 그대로 이어 갔습니다.', '{p:agency}에게는 독립 운영 이야기를 꺼내 본 적이 있습니다.']) },
+    { g: 'person', id: 'dawn', when: function (S) { return REL('dawn')(S) && CHA('dawn3')(S) !== undefined; },
+      text: PICKA('dawn3', ['{p:student}가 연 첫 채널의 첫 영상에 첫 댓글을 달았습니다.', '{p:student}가 연 첫 채널의 영상에 의견을 보냈습니다.', '{p:student}가 연 첫 채널을 커뮤니티에 소개했습니다.']) }
+  ];
+  D.BRANCHES = [
+    { id: 'faceOn', when: function (S) { return !!S.flags.faceOn; } }, { id: 'voiceOnly', when: function (S) { return !!S.flags.voiceOnly; } }, { id: 'faceOff', when: function (S) { return !!S.flags.faceOff; } },
+    { id: 'shortsFirst', when: function (S) { return !!S.flags.shortsFirst; } }, { id: 'longFirst', when: function (S) { return !!S.flags.longFirst; } }, { id: 'shortsLink', when: function (S) { return !!S.flags.shortsLink; } },
+    { id: 'adOpen', when: function (S) { return !!S.flags.adOpen; } }, { id: 'hiddenAd', when: function (S) { return !!S.flags.hiddenAd; } }, { id: 'noSpon', when: function (S) { return !!S.flags.noSpon; } }
   ];
 
   root.YOUTUBER_DATA = D;

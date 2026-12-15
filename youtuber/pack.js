@@ -12,6 +12,7 @@
   var D = root.YOUTUBER_DATA || (isNode && require('./data.js'));
   var ENV = (isNode && process.env) || {};
   var K = root.PACKKIT || (isNode && require('../engine/packkit.js'));
+  var C0 = root.FPCore || (isNode && require('../engine/core.js'));
   var T = Object.assign({}, K.T, D.T, {
     goalGood: '제대로 마친 일 {n}건',
     keepTrust: '시청자가 채널을 믿는 정도', keepChara: '분야가 바뀌어도 알아보는 진행자의 색',
@@ -428,14 +429,14 @@
     (D.LETTER_TAGS[tag] || []).forEach(function (t) {
       LET.push({ text: t, ok: function (S) {
         if (tag === 'tired') return tired(S);
-        if (tag === 'poor') return (S.yr.minCoin || 0) < 50 && (S.path === 'mcn' || /지우/.test(t));
+        if (tag === 'poor') return (S.yr.minCoin || 0) < 50 && (S.path === 'mcn' || /\{p:mate\}/.test(t));
         if (tag === 'late') return ST[S.si].year >= 10;
         if (tag === 'many') return S.res.subs >= 50000 && S.path !== 'solo';
         return true;
       } });
     });
   });
-  H.letter = function (S, A) { return { head: T.letter, text: K.letter(S, A, LET) }; };
+  H.letter = function (S, A) { var t = K.letter(S, A, LET); return { head: T.letter, text: C0 && t ? C0.vFill(P, S, t) : t }; };
   H.yearRows = function (S) {
     // 휴대폰 한 화면에 노하우 세 장까지 들어가게 네 줄만(지금 구독자 수는 위 띠에 있음)
     return [[T.yearSubs, ((S.yr.subs || 0) >= 0 ? '+' : '') + numFull(S.yr.subs || 0) + '명'], [T.yearVideos, (S.yr.rest === true ? 0 : S.yv || 0) + '편'], [T.yearInc, r1(S.yr.inc || 0) + T.bankUnit], [T.yearBank, r1(S.coin) + T.bankUnit]];
@@ -459,13 +460,16 @@
   H.endInfo = function (S) {
     var p = curPath(S), st = styleOf(S), L = [], F = fld(S), o = { f: F.name, n: numFull(S.res.subs) };
     var lead = fill(S.ypp ? END.lead : END.leadNone, o);
-    if (st) L.push(fill(END[st.id], { n: numFull(S.cnt.subs2 || 0) }));
-    L.push((S.hopOk || 0) + (S.hopNo || 0) ? fill(END.hops, { ok: S.hopOk || 0, no: S.hopNo || 0 }) : END.hops0);
+    if (st && st.id !== 'focus') L.push(fill(END[st.id], { n: numFull(S.cnt.subs2 || 0) })); // v24: 늘 같은 줄(한 분야만·본업 끝까지·다른 분야 한 번도 안 올림)은 뺌
+    if ((S.hopOk || 0) + (S.hopNo || 0)) L.push(fill(END.hops, { ok: S.hopOk || 0, no: S.hopNo || 0 }));
     if (S.collabs) L.push(fill(END.collabs, { n: S.collabs }));
-    L.push(S.assign.job === 'full' && S.quitY ? fill(END.quit, { y: S.quitY }) : S.quitY ? fill(T.backJob, { y: S.quitY }) : END.kept);
-    if (!S.minusYears) L.push(END.coinHigh); else if (S.minusYears >= 3) L.push(END.coinLow);
+    if (S.assign.job === 'full' && S.quitY) L.push(fill(END.quit, { y: S.quitY })); else if (S.quitY) L.push(fill(T.backJob, { y: S.quitY }));
+    if (S.minusYears >= 3) L.push(END.coinLow); // 통장이 바닥난 적 없다는 줄은 사람 조각이 없을 때의 한 줄(who0)로
     if (S.rests.length === 1) L.push(END.rest1); else if (S.rests.length >= 2) L.push(END.restN.replace('{n}', S.rests.length));
-    return { head: T.endHead, text: (lead + (p ? ' ' + p.ending : '')).trim(), lines: L.slice(0, 3),
+    // v24: 결말 글 = 시작 조건 + 분야·구독자(첫 문장)와 길 + 그 판의 큰 선택·줄기 + 사람
+    var tx = K.endCompose(P, S, { bits: D.END_BITS || [], path: lead, fill: function (t) { return C0 ? C0.vFill(P, S, t) : t; }, who0: S.minusYears ? '' : END.coinHigh }).split('\n').filter(Boolean);
+    if (!tx.length) tx = ['']; if (p && p.ending) tx[0] = (tx[0] + ' ' + p.ending).trim();
+    return { head: T.endHead, text: tx.join('\n'), lines: L.slice(0, 3),
       rows: [[T.subs, numFull(S.res.subs) + '명'], [T.videos, (S.cnt.videos || 0) + '편'], [T.incSum, Math.round(S.incSum || 0) + T.bankUnit], [T.bank, Math.round(S.coin) + T.bankUnit]]
         .concat(S.cnt.subs2 ? [[T.subs2, numFull(S.cnt.subs2) + '명']] : []).concat([[T.minusYears, (S.minusYears || 0) + '번'], [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']]) };
   };
@@ -536,7 +540,7 @@
   P.MORE = MO;
   // v21: 판마다 달라지는 것(엔진 VARY). 분야 고르기 앞에 시작 형편을 고른다
   P.VARY = { rate: 0.35, rate0: 1, min: 1, people: 2, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y1', 0.98], ['y2', 1.06]],
-    keep: [] };
+    keep: ['firstFace', 'shortsLong', 'sponsorMark'] };
   T.startHead = '이번 판';
   // 시작 조건: 분야는 직접 고르고, 그 위에 축마다 하나씩 뽑힘(직전 판과 같은 조합은 피함)
   P.START_AXES = [
@@ -565,6 +569,14 @@
     { id: 'meetups', name: '크리에이터 모임이 잦은 해', text: '근처에서 크리에이터 모임이 자주 열립니다. 모임 카드가 덜 힘들고 인맥이 더 오릅니다.', mod: { cardCost: { meetup: 0.5 }, gainMul: { net: 1.3 } } }
   ];
   P.SCORE = { label: '구독자', get: function (S) { return Math.round(S.res.subs || 0); } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
+  // v24: 판마다 바뀌는 사람 이름({p:역할}, 후보는 끝 글자를 맞춰 조사가 늘 맞음), 갈래 기록
+  P.CAST = {
+    manager: [{ name: '박 과장' }, { name: '유 과장' }, { name: '홍 과장' }, { name: '송 과장' }],
+    mate: [{ name: '남 PD' }, { name: '민 PD' }, { name: '도 PD' }, { name: '길 PD' }],
+    agency: [{ name: '한 매니저' }, { name: '오 매니저' }, { name: '신 매니저' }, { name: '류 매니저' }],
+    student: [{ name: '새벽두시' }, { name: '새벽세시' }, { name: '한밤두시' }, { name: '한밤세시' }]
+  };
+  P.BRANCHES = D.BRANCHES || null;
   root.YOUTUBER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);
