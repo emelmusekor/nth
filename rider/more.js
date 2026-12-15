@@ -58,7 +58,7 @@
   M.PEOPLE = [
     { id: 'oh', role: 'manager', name: '오 지사장', line: '번개대행 솔빛지사 지사장. 40대이고 배차표를 늘 직접 확인합니다. 가게와 라이더 사이에서 단가를 맞추는 일을 합니다.' },
     { id: 'doha', role: 'peer', name: '도하', line: '쉼터에서 자주 만나는 전업 3년차 선배 라이더. 6년차부터 지사에서 일하고 10년차에 지사 팀장이 됩니다.' },
-    { id: 'jin', role: 'agency', name: '진 사장', line: '마루치킨 사장. 50대이고 20년 된 치킨집을 합니다. 픽업 때마다 물을 한 병씩 건넵니다.' },
+    { id: 'jin', role: 'agency', name: '진 사장', line: '솔빛통닭 사장. 50대이고 20년 된 치킨집을 합니다. 픽업 때마다 물을 한 병씩 건넵니다.' },
     { id: 'saebom', role: 'learner', name: '새봄', line: '골목 끝 새 가게 알바. 하람대 학생이고 주문서 보는 일이 아직 서툽니다. 1~4년차에 나옵니다.' },
     { id: 'eunjae', role: 'learner', name: '은재', line: '6년차부터 오는 부업 신입 라이더. 하람대 학생이고 시험이 없는 주에 나옵니다.' }
   ];
@@ -133,15 +133,15 @@
         C('신입 단가표를 정리한다', { hp: -2, coin: 2, skill: 1, rep: 1 }, null, { lean: 'calc' })
       ] },
     /* 진 사장 */
-    { id: 'jin1', who: 'jin', stage: 'y2', week: 14, tag: '마루치킨', title: '물 한 병', bubble: 'ask',
-      text: '마루치킨 튀김이 밀려 픽업이 20분 늦어집니다. 진 사장이 미안하다며 찬물을 한 병 건네는데, 다음 콜은 이미 떠 있습니다.',
+    { id: 'jin1', who: 'jin', stage: 'y2', week: 14, tag: '솔빛통닭', title: '물 한 병', bubble: 'ask',
+      text: '솔빛통닭 튀김이 밀려 픽업이 20분 늦어집니다. 진 사장이 미안하다며 찬물을 한 병 건네는데, 다음 콜은 이미 떠 있습니다.',
       choices: [
         C('물을 받고 기다린다', { hp: 1, rep: 3, grade: -2 }, null, { flag: 'jinWait', lean: 'people' }),
         C('대기 시간을 적어 둔다', { hp: -1, coin: 1, skill: 1, rep: -1 }, null, { flag: 'jinLog', lean: 'calc' }),
         C('다음 콜로 먼저 간다', { hp: -3, grade: 2, coin: 3, rep: -3 }, null, { lean: 'call' }),
         C('기다리며 오토바이를 살핀다', { hp: -1, safe: 3, grade: -2, rep: 1 }, null, { lean: 'safe' })
       ] },
-    { id: 'jin2', who: 'jin', stage: 'y6', week: 24, tag: '마루치킨', title: '가게 사정', bubble: 'sweat',
+    { id: 'jin2', who: 'jin', stage: 'y6', week: 24, tag: '솔빛통닭', title: '가게 사정', bubble: 'sweat',
       text: '진 사장이 재료값이 올라 배달비 부담이 커졌다며, 주문 접수 시간을 줄일지 고민한다고 합니다. 줄이면 내 콜도 줄어듭니다.',
       alt: [
         { when: has('jinWait'), text: '찬물을 건네 주던 진 사장이 재료값이 올라 배달비 부담이 커졌다며, 주문 접수 시간을 줄일지 고민한다고 합니다.' },
@@ -154,7 +154,7 @@
         C('가게 콜을 먼저 받는다', { hp: -4, coin: 4, grade: 2, rep: 1 }, null, { flag: 'jinFirst', lean: 'call' }),
         C('피크 뒤에 오겠다고 한다', { hp: 2, rep: -2, coin: -1 }, null, { lean: 'self' })
       ] },
-    { id: 'jin3', who: 'jin', stage: 'y10', week: 14, tag: '마루치킨', title: '가게를 어떻게 할지', bubble: 'heart',
+    { id: 'jin3', who: 'jin', stage: 'y10', week: 14, tag: '솔빛통닭', title: '가게를 어떻게 할지', bubble: 'heart',
       text: '진 사장이 20년 된 가게를 올해 안에 어떻게 할지 정해야 한다며, 쉬는 시간에 단골 라이더인 나에게 조용히 의견을 묻습니다.',
       alt: [
         { when: has('jinTable'), text: '접수 시간을 같이 정했던 진 사장이 20년 된 가게를 올해 안에 어떻게 할지 정해야 한다며, 나에게 의견을 묻습니다.' },

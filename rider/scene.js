@@ -1,8 +1,8 @@
 /* 배달원 「첫 콜」 장면: 소방 장면(firefighter/scene.js)의 짜임(작은 방 + 큰 방 + 바깥, 사람·생활·행사 날)에 방·바깥·사람을 배달로 바꿨다.
-   오른쪽 위 = 일터(state.room: 'street' 솔빛로 골목 가게 넷과 솔빛공원 쉼터 | 'branch' 번개대행 솔빛지사 사무실 | 'shop' 마루치킨 픽업대 뒤 | 'garage' 이륜차 정비소),
+   오른쪽 위 = 일터(state.room: 'street' 솔빛로 골목 가게 넷과 솔빛공원 쉼터 | 'branch' 번개대행 솔빛지사 사무실 | 'shop' 솔빛통닭 픽업대 뒤 | 'garage' 이륜차 정비소),
    왼쪽 아래 = 사는 곳(state.home: 'one' 하람대 원룸촌 원룸 | 'fam' 부모님 집 내 방 | 'loan' 고지서가 쌓이는 원룸, 8년차 넘어 better 면 소파 있는 원룸).
    바깥 = 일터 오른쪽 마당 자리에 동네 배경(state.zone: alley 먹자골목 간판 줄 | campus 원룸 건물 바깥 계단 | hill 언덕 위 아파트와 비탈길 | market 시장 아치와 좌판)과 오토바이 주차 칸,
-   차도·횡단보도·정류장·편의점·솔빛마을 아파트·물결시장·솔빛공원. 옆길 건너 가게 둘은 일터가 골목이 아닐 때 마루치킨·골목 끝 새 가게가 된다.
+   차도·횡단보도·정류장·편의점·솔빛마을 아파트·물결시장·솔빛공원. 옆길 건너 가게 둘은 일터가 골목이 아닐 때 솔빛통닭·골목 끝 새 가게가 된다.
    이름은 모두 지어낸 것이다. 실존 배달 앱 로고·색 조합·프랜차이즈 간판·글자는 그리지 않는다. 앱 둘은 색으로만 가른다: 달리미 주황, 콜마루 보라.
    사고·넘어진 사람·다친 모습·신호 위반·인도 주행은 그리지 않는다. 오토바이는 차도와 주차 자리에만 있다.
    등급(state.grade) = 거치대 휴대폰 화면의 막대 0~5칸(70 이상이면 별), 손에 남은 콜(state.calls) = 휴대폰 위 빨간 점, 안전(state.safe) = 오토바이 상태(흠집·테이프 거울·바람 빠진 바퀴 / 반짝이는 차체).
@@ -939,7 +939,7 @@
     { id: 'apt', X: 372, Y: 166, k: 10000 + 470 + 216 - 40, o: { w: 100, d: 50, h: 96, ramp: GREYB, fl: 16, seed: 16, apt: 1, tank: 1 } },
     { id: 'apt2', X: 214, Y: 290, k: 10000 + 470 + 40, o: { w: 90, d: 46, h: 80, ramp: CREAMB, fl: 16, seed: 17, apt: 1 } }
   ];
-  /* 옆길 건너 가게 둘: 일터가 골목이 아니면 마루치킨(빨간 차양)·골목 끝 새 가게(분홍 차양) */
+  /* 옆길 건너 가게 둘: 일터가 골목이 아니면 솔빛통닭(빨간 차양)·골목 끝 새 가게(분홍 차양) */
   var SHOPS_OUT = [
     { id: 'shopA', X: 242, Y: 18, k: -2490, o: { w: 62, d: 64, h: 40, ramp: CREAMB, fl: 22, seed: 8, store: 'L', roofC: C.slate3 } },
     { id: 'shopB', X: 318, Y: 30, k: -2480, o: { w: 76, d: 54, h: 44, ramp: CREAMB, fl: 22, seed: 9, store: 'L' } }
@@ -1798,7 +1798,7 @@
     return P.sprite();
   }
   /* =====================================================================
-     「첫 콜」 전용: 사는 곳 + 일터(골목 → 지사 | 마루치킨 | 정비소)
+     「첫 콜」 전용: 사는 곳 + 일터(골목 → 지사 | 솔빛통닭 | 정비소)
      ===================================================================== */
   var ROOMS = ['street', 'branch', 'shop', 'garage'];
   function roomKind(st) { var r = st && st.room; return ROOMS.indexOf(r) >= 0 ? r : 'street'; }
@@ -1842,7 +1842,7 @@
   }
   function monSpr(w, h, scr) { var P = new ISO.Painter(70); monitorOn(P, 0, 0, 0, w, h, 'Y', scr); return P.sprite(); }
 
-  /* ---------- 골목 가게 넷(뒤 벽): 마루치킨 · 온기찜닭 · 든든덮밥 · 골목 끝 새 가게 ---------- */
+  /* ---------- 골목 가게 넷(뒤 벽): 솔빛통닭 · 온기찜닭 · 든든덮밥 · 골목 끝 새 가게 ---------- */
   var SHOPC = [[C.red2, C.red1], [C.amb2, C.amb1], [C.leaf2, C.leaf1], [C.pink, C.red1]];
   function facadeFn(st, nt) {
     var slips = on(st, 'waiting') ? 6 : 2, sg = stageOf(st), newBig = sg >= 2;
@@ -2035,7 +2035,7 @@
     P.box(-1, -1, 20, 7, 6, 1, R.blue); P.box(5, 2, 4, 3, 1, 1, R.dark, { noHL: true });
     return P.sprite();
   }
-  function counterSpr2(len, boss) { // 픽업 계산대: 크림 앞판에 띠(마루치킨 빨강, 내 가게는 파랑)
+  function counterSpr2(len, boss) { // 픽업 계산대: 크림 앞판에 띠(솔빛통닭 빨강, 내 가게는 파랑)
     var P = new ISO.Painter(PS(len, 8, 24)), band = boss ? R.blue : R.red;
     P.box(0, 0, 0, len, 7, 12, { hl: C.white, top: C.wood3, left: C.cream, right: C.sand3, line: C.wood0 }, { paint: function (f, u, v) {
       if (f === 'left') { if (v === 7 || v === 8) return band.left; if (v === 9) return C.white; if (v === 0) return C.slate3; if (u % 13 === 0) return C.sand3; }
@@ -2392,7 +2392,7 @@
   function over(b, host, now) {
     var i, X, Y, Z, p, st = host.state || {}, se = seasonName(), wx = wxOf(st), rk = roomKind(st), dress = DEF._dress, W = b.w, H = b.h;
     var indoor = function (x, y) { var r = screenRegion(host, x, y); return r === 'home' || (r === 'work' && rk !== 'street'); };
-    // 김: 온기찜닭 굴뚝(골목), 튀김기(마루치킨)
+    // 김: 온기찜닭 굴뚝(골목), 튀김기(솔빛통닭)
     var steam = function (sx, sy, sz, n) { for (var k = 0; k < n; k++) { var t = ((now / 900) + k / n) % 1, q = host.screen(sx + Math.round(Math.sin(now / 400 + k) * 2), sy, sz + Math.round(t * 16)); if (t < 0.85) { b.px(q.x, q.y, t < 0.5 ? C.white : C.slate6); if (t < 0.4) b.px(q.x + 1, q.y, C.slate6); } } };
     if (rk === 'street') steam(40, 1, 48, 4);
     if (rk === 'shop') { steam(8, 6, 14, 3); steam(16, 6, 14, 3); }
@@ -2627,7 +2627,7 @@
     var T = stand(null, tp[0], tp[1], tp[2], 'mate', lead && rk === 'branch' ? specLook(SPEC_MATEI) : helmLook(SPEC_MATE, SPEC_MATEI));
     T.after = function (b, p, now) { var q = bodyPx(b, p, now, T); zipOn(q, C.night2, C.slate3); if (sg >= 4) vestOn(q, C.blue0, lead ? C.amb2 : null); else if (q && q.front) for (var k = 4; k < 12; k++) q.px(k, 17, k === 7 ? C.slate3 : C.amb2); };
     host.mate = T;
-    // 진 사장: 마루치킨 앞치마와 물병, 12년차 뒤로는 편한 옷
+    // 진 사장: 솔빛통닭 앞치마와 물병, 12년차 뒤로는 편한 옷
     var casual = sg >= 7, jp = rk === 'street' ? [24, 12, false] : rk === 'shop' ? (boss ? [12, 50, false] : [14, 16, false]) : [OUT1.X - 6, OUT1.Y - 2, true];
     var Sn = stand(casual ? SPEC_JINC : SPEC_JIN, jp[0], jp[1], jp[2], 'senior');
     Sn.after = function (b, p, now) { var q = bodyPx(b, p, now, Sn); if (!casual) apronOn(q, C.red1); if (q && q.front && !q.sit) { q.px(12, 18, C.blue3); q.px(12, 19, C.blue2); q.px(12, 20, C.blue2); } };
@@ -2933,7 +2933,7 @@
   DEF.parts = function () {
     var s0 = { stage: 3, bag: 1, app: 1, map: 1, check: 1 };
     return {
-      '원룸': homeShell('one', {}), '가족 집': homeShell('fam', {}), '골목 일터': roomShell('street', s0), '지사 사무실': roomShell('branch', s0), '마루치킨 주방': roomShell('shop', s0), '정비소': roomShell('garage', s0),
+      '원룸': homeShell('one', {}), '가족 집': homeShell('fam', {}), '골목 일터': roomShell('street', s0), '지사 사무실': roomShell('branch', s0), '솔빛통닭 주방': roomShell('shop', s0), '정비소': roomShell('garage', s0),
       '중고 오토바이': motoS({ body: USED, box: DAL, wear: 2 }), '리스 오토바이': motoS({ body: DAL, box: DAL, stripe: C.white, wear: 0 }), '전기 오토바이': motoS({ body: EVW, box: DAL, ev: true, wear: 0 }),
       '콜마루 오토바이': roadMoto('motoP', false), '달리미 오토바이': roadMoto('motoO', false), '휴대폰(등급 5칸)': phoneSpr(5, true, 3, 0, C.amb1), '배터리 교환함': swapSpr(0),
       '픽업 선반': pickSpr(2, 1), '개업 화환': wreathSpr(), '공구 상자': toolboxSpr(), '점검표': checkBoardSpr(), '헬멧 걸이': helmetHangSpr(true, true, false), '접이식 침대': foldBedSpr(),

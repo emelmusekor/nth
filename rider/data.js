@@ -197,7 +197,7 @@
   D.TITLES_BY_TIER = {
     call: [
       ['{place} 점심 콜', '덮밥 한 그릇', '떡볶이 2인분', '편의점 도시락', '치킨 한 마리'],
-      ['{place} 저녁 콜', '야식 콜', '마루치킨 콜', '찜닭 1인분', '김밥 세 줄'],
+      ['{place} 저녁 콜', '야식 콜', '솔빛통닭 콜', '찜닭 1인분', '김밥 세 줄'],
       ['{place} 단골 콜', '점심 피크 콜', '저녁 피크 콜', '비 그친 뒤 콜'],
       ['{place} 저녁 콜', '오래된 단골 콜', '은재 대신 콜'],
       ['{place} 마지막 콜', '단골 가게 콜', '첫해 가게 콜']
@@ -288,7 +288,7 @@
       what: '쉼터 벤치에서 솔빛동 가게와 단지 출입구를 지도에 표시합니다.',
       why: '길눈이 늘수록 같은 시간에 더 많은 콜을 마칩니다.' },
     { id: 'first', icon: 'bolt', scene: 'first', name: '첫 콜', btn: '수락하기',
-      what: '첫 콜은 마루치킨 한 마리입니다. 가게 앞에서 음식을 받습니다.',
+      what: '첫 콜은 솔빛통닭 한 마리입니다. 가게 앞에서 음식을 받습니다.',
       why: '진 사장이 처음 오는 라이더에게 물 한 병을 건넵니다.' },
     { id: 'settle', icon: 'note', scene: 'settle', name: '첫 정산', btn: '확인하기',
       what: '하루 정산 화면에서 배달료와 할증이 맞게 들어왔는지 봅니다.',
@@ -326,11 +326,11 @@
   ];
   D.POSTS = {
     y1: '달리미 신입 라이더', y2: '달리미 라이더', y3: '두 앱 라이더', y4: '솔빛동 라이더',
-    y6: { app: '앱 전업 라이더', branch: '번개대행 솔빛지사 라이더', shop: '마루치킨 전담 라이더', prep: '부업 라이더 · 정비 공부', none: '솔빛동 라이더' },
-    y8: { app: '앱 전업 고참', branch: '솔빛지사 라이더', shop: '마루치킨 전담 라이더', prep: '정비 견습', none: '솔빛동 라이더' },
-    y10: { app: '앱 전업 고참', branch: '솔빛지사 고참', shop: '마루치킨 전담 라이더', prep: '정비 견습', none: '솔빛동 고참', lead: '솔빛지사 배차 팀장' },
-    y12: { app: '앱 전업 고참', branch: '솔빛지사 고참', shop: '마루치킨 전담 라이더', prep: '정비사', none: '솔빛동 고참', lead: '솔빛지사 배차 팀장' },
-    y15: { app: '솔빛동 고참 라이더', branch: '솔빛지사 고참', shop: '마루치킨 전담 라이더', prep: '정비사', none: '솔빛동 고참', lead: '솔빛지사 배차 팀장', boss: '번개대행 솔빛지사장', owner: '마루치킨 사장', garage: '이륜차 정비소 사장' }
+    y6: { app: '앱 전업 라이더', branch: '번개대행 솔빛지사 라이더', shop: '솔빛통닭 전담 라이더', prep: '부업 라이더 · 정비 공부', none: '솔빛동 라이더' },
+    y8: { app: '앱 전업 고참', branch: '솔빛지사 라이더', shop: '솔빛통닭 전담 라이더', prep: '정비 견습', none: '솔빛동 라이더' },
+    y10: { app: '앱 전업 고참', branch: '솔빛지사 고참', shop: '솔빛통닭 전담 라이더', prep: '정비 견습', none: '솔빛동 고참', lead: '솔빛지사 배차 팀장' },
+    y12: { app: '앱 전업 고참', branch: '솔빛지사 고참', shop: '솔빛통닭 전담 라이더', prep: '정비사', none: '솔빛동 고참', lead: '솔빛지사 배차 팀장' },
+    y15: { app: '솔빛동 고참 라이더', branch: '솔빛지사 고참', shop: '솔빛통닭 전담 라이더', prep: '정비사', none: '솔빛동 고참', lead: '솔빛지사 배차 팀장', boss: '번개대행 솔빛지사장', owner: '솔빛통닭 사장', garage: '이륜차 정비소 사장' }
   };
   D.SKIPS = [
     { from: 4, to: 6, text: '5년차에는 고른 길에 익숙해지며 솔빛동 골목 대부분을 외웠습니다.', fx: { skill: 24 }, calls: 1100 },
@@ -506,7 +506,7 @@
         { label: '우비를 입고 나간다', fx: { coin: 9, hp: -7, safe: -3 }, out: [{ p: 0.2, fx: { safe: -4, coin: -8 }, news: '물웅덩이를 지나다 오토바이 앞 덮개가 깨졌습니다.' }, { p: 0.8, fx: { grade: 2 } }], lean: 'call' },
         { label: '오늘 밤은 쉰다', fx: { hp: 4, grade: -3 }, lean: 'self' },
         { label: '가까운 콜만 천천히 받는다', fx: { coin: 4, hp: -3, grade: -1 }, lean: 'safe' },
-        { label: '단골 마루치킨 콜만 받는다', fx: { coin: 3, rep: 3, hp: -4 }, flag: 'rainJin', note: '진 사장이 기억해 둠', lean: 'people' }
+        { label: '단골 솔빛통닭 콜만 받는다', fx: { coin: 3, rep: 3, hp: -4 }, flag: 'rainJin', note: '진 사장이 기억해 둠', lean: 'people' }
       ] },
     { id: 'r_night', year: 1, week: 24, tag: '선배',
       title: '밤 묶음 요령',
@@ -616,8 +616,8 @@
       ] },
     { id: 'r_hire', year: 4, week: 14, tag: '직고용', keep: true,
       title: '진 사장의 제안',
-      text: '마루치킨 진 사장이 전담 라이더가 되어 달라고 합니다. 주급을 정해 주고 보험도 가게가 챙기지만, 그 시간에는 다른 콜을 받을 수 없습니다.',
-      alt: [{ when: FL('rainJin'), text: '폭우 날 마루치킨 콜을 끝까지 받아 준 일을 기억한다며 진 사장이 전담 라이더가 되어 달라고 합니다. 주급을 정해 주고 보험도 가게가 챙기지만, 그 시간에는 다른 콜을 받을 수 없습니다.' }],
+      text: '솔빛통닭 진 사장이 전담 라이더가 되어 달라고 합니다. 주급을 정해 주고 보험도 가게가 챙기지만, 그 시간에는 다른 콜을 받을 수 없습니다.',
+      alt: [{ when: FL('rainJin'), text: '폭우 날 솔빛통닭 콜을 끝까지 받아 준 일을 기억한다며 진 사장이 전담 라이더가 되어 달라고 합니다. 주급을 정해 주고 보험도 가게가 챙기지만, 그 시간에는 다른 콜을 받을 수 없습니다.' }],
       choices: [
         { label: '생각해 보겠다고 한다', fx: { rep: 2 }, flag: 'jinOffer', note: '갈림길에서 직고용 조건이 낮아짐', lean: 'safe' },
         { label: '점심만 맡겠다고 한다', fx: { coin: 5, grade: -3, rep: 2, hp: -3 }, flag: 'jinLunch', lean: 'calc' },
@@ -648,7 +648,7 @@
       choices: [
         { label: '끝까지 돈다', fx: { coin: 12, grade: 3, hp: -10, safe: -3 }, lean: 'call' },
         { label: '경기가 끝나기 전에 접는다', fx: { coin: 4, hp: -2 }, lean: 'self' },
-        { label: '마루치킨과 단골 가게 콜만 받는다', fx: { coin: 6, rep: 4, hp: -6 }, lean: 'people' },
+        { label: '솔빛통닭과 단골 가게 콜만 받는다', fx: { coin: 6, rep: 4, hp: -6 }, lean: 'people' },
         { label: '조리 대기가 짧은 가게만 골라 받는다', fx: { coin: 8, hp: -6, rep: -2 }, lean: 'calc' }
       ] },
 
@@ -701,10 +701,10 @@
         { label: '짧게 일하며 자격증 공부를 한다', fx: { study: 3, coin: -8, hp: 3 }, lean: 'calc' },
         { label: '도하·은재와 근무를 나눠 쉬는 날을 늘린다', fx: { hp: 8, rep: 2, coin: -12 }, lean: 'people' }
       ] },
-    { id: 'r_jinclose', year: 10, week: 30, tag: '마루치킨', keep: true,
-      title: '마루치킨이 문을 닫는다',
-      text: '진 사장이 마루치킨을 정리한다고 합니다. 20년 동안 한자리에 있던 가게입니다. 가게를 넘길 사람을 찾는 중이라고 합니다.',
-      alt: [{ when: function (S) { return S.path === 'shop'; }, text: '진 사장이 2년 안에 마루치킨을 정리하겠다고 합니다. 전담 라이더인 나에게 가장 먼저 말했습니다. 가게를 넘길 사람을 찾는 중이라고 합니다.' }],
+    { id: 'r_jinclose', year: 10, week: 30, tag: '솔빛통닭', keep: true,
+      title: '솔빛통닭이 문을 닫는다',
+      text: '진 사장이 솔빛통닭을 정리한다고 합니다. 20년 동안 한자리에 있던 가게입니다. 가게를 넘길 사람을 찾는 중이라고 합니다.',
+      alt: [{ when: function (S) { return S.path === 'shop'; }, text: '진 사장이 2년 안에 솔빛통닭을 정리하겠다고 합니다. 전담 라이더인 나에게 가장 먼저 말했습니다. 가게를 넘길 사람을 찾는 중이라고 합니다.' }],
       choices: [
         { label: '마지막까지 배달을 돕는다', fx: { rep: 5, hp: -5 }, flag: 'jinThanks', lean: 'people' },
         { label: '단골 손님들에게 알린다', fx: { rep: 3, hp: -2, coin: -1 }, lean: 'safe' },
@@ -864,7 +864,7 @@
       ] },
     /* 가게 직고용 */
     { id: 'p_sh1', path: 'shop', year: 6, week: 16, tag: '가게 일', title: '포장과 계산까지',
-      text: '마루치킨이 바쁜 저녁, 진 사장이 배달이 없을 때 포장과 계산도 도와 달라고 합니다. 주급은 그대로입니다.',
+      text: '솔빛통닭이 바쁜 저녁, 진 사장이 배달이 없을 때 포장과 계산도 도와 달라고 합니다. 주급은 그대로입니다.',
       choices: [
         { label: '돕는다', fx: { rep: 4, hp: -5 }, flag: 'shHelp', lean: 'people' },
         { label: '배달만 하겠다고 한다', fx: { rep: -3, hp: 2 }, lean: 'self' },
@@ -879,7 +879,7 @@
         { label: '오픈 전 안전 점검표를 만든다', fx: { safe: 3, rep: 1, hp: -2 }, lean: 'safe' }
       ] },
     { id: 'p_sh3', path: 'shop', year: 8, week: 30, tag: '직고용', title: '다른 가게 콜도',
-      text: '마루치킨 주문이 줄어 한가한 시간이 늘었습니다. 그 시간에 앱 콜도 받게 해 달라고 할지 고민입니다.',
+      text: '솔빛통닭 주문이 줄어 한가한 시간이 늘었습니다. 그 시간에 앱 콜도 받게 해 달라고 할지 고민입니다.',
       choices: [
         { label: '진 사장에게 부탁한다', fx: { coin: 2, rep: -1 }, out: [{ p: 0.6, fx: {}, flag: 'shOther', news: '한가한 시간에는 앱 콜도 받기로 했습니다.' }, { p: 0.4, fx: { rep: -2 }, news: '진 사장은 바쁜 시간에 자리를 비울까 걱정했습니다.' }], lean: 'calc' },
         { label: '가게 홍보 전단을 돌린다', fx: { rep: 3, hp: -4 }, flag: 'shFlyer', lean: 'people' },
@@ -922,7 +922,7 @@
         { label: '도하에게 맡기자고 한다', fx: { rep: 3, hp: 1, coin: -2 }, flag: 'dohaBoss', lean: 'people' },
         { label: '라이더로 돌아간다', fx: { coin: 3, hp: 2, rep: -2 }, lean: 'call' }
       ] },
-    { id: 'p_take', path: 'shop', year: 12, week: 14, tag: '가게', title: '마루치킨을 이어받을까', keep: true,
+    { id: 'p_take', path: 'shop', year: 12, week: 14, tag: '가게', title: '솔빛통닭을 이어받을까', keep: true,
       text: '진 사장이 가게를 넘길 사람으로 나를 생각한다고 합니다. 권리금은 받지 않고 장비값만 받겠다고 합니다.',
       alt: [{ when: FL('shOpen'), text: '오픈을 맡아 온 4년을 이야기하며 진 사장이 가게를 넘길 사람으로 나를 생각한다고 합니다. 권리금은 받지 않고 장비값만 받겠다고 합니다.' }],
       choices: [
@@ -965,23 +965,23 @@
     { id: 'e_unionIn', year: 4, week: 22, cond: FL('unionIn'), text: '모임이 쉼터에 겨울 난로를 구해 왔습니다.', fx: { hp: 2, rep: 1 } },
     { id: 'e_unionSafe', year: 6, week: 4, cond: FL('unionSafe'), echo: true, text: '모임 안전교육 날 만든 빗길 점검표를 신입들이 받아 갑니다.', fx: { safe: 2, rep: 2 } },
     { id: 'e_ohTable', year: 4, week: 12, cond: FL('ohTable'), text: '단가표를 비교해 보니 지사 단가는 점심 근거리 콜에서 조금 높고 밤 장거리에서 낮았습니다.', fx: { skill: 1 } },
-    { id: 'e_jinLunch', year: 4, week: 30, cond: FL('jinLunch'), echo: true, text: '점심 전담 몇 달 만에 마루치킨 단골 손님들이 내 얼굴을 압니다.', fx: { rep: 2 } },
-    { id: 'e_jinDoha', year: 6, week: 6, cond: FL('jinDoha'), text: '도하가 마루치킨 점심 콜을 맡게 되어 쉼터에서 자주 보지 못합니다.', fx: { rep: 1 } },
+    { id: 'e_jinLunch', year: 4, week: 30, cond: FL('jinLunch'), echo: true, text: '점심 전담 몇 달 만에 솔빛통닭 단골 손님들이 내 얼굴을 압니다.', fx: { rep: 2 } },
+    { id: 'e_jinDoha', year: 6, week: 6, cond: FL('jinDoha'), text: '도하가 솔빛통닭 점심 콜을 맡게 되어 쉼터에서 자주 보지 못합니다.', fx: { rep: 1 } },
     { id: 'e_eunSafe', year: 8, week: 4, cond: FL('eunSafe'), echo: true, text: '은재가 빗길 점검을 빼먹지 않는다며 고맙다는 말을 전했습니다.', fx: { rep: 2, safe: 1 } },
     { id: 'e_eunMoney', year: 8, week: 4, cond: FL('eunMoney'), text: '은재가 알려 준 시간대로 일해 등록금을 모았다고 합니다. 요즘은 밤에도 탄다고 합니다.', fx: { rep: 1 } },
     { id: 'e_eunRide', year: 8, week: 4, cond: FL('eunRide'), echo: true, text: '은재가 신입에게 첫 한 바퀴를 같이 돌아 주는 것을 봤습니다. 내가 했던 그대로입니다.', fx: { rep: 3 } },
     { id: 'e_appLog', year: 10, week: 6, cond: FL('appLog'), echo: true, text: '모임이 모은 배차 기록이 회사와의 대화 자료로 쓰였습니다.', fx: { rep: 2, grade: 1 } },
     { id: 'e_brSmall', year: 10, week: 4, cond: FL('brSmall'), echo: true, text: '대행료 인상을 미뤄 준 작은 가게들이 지사 콜을 먼저 줍니다.', fx: { rep: 2, coin: 3 } },
-    { id: 'e_shHelp', year: 8, week: 6, cond: FL('shHelp'), text: '저녁 포장을 돕다 보니 마루치킨 손님들이 나를 직원으로 압니다.', fx: { rep: 2 } },
-    { id: 'e_shFlyer', year: 10, week: 6, cond: FL('shFlyer'), echo: true, text: '돌린 전단 덕에 마루치킨 주문이 조금 늘었습니다.', fx: { rep: 2, coin: 2 } },
+    { id: 'e_shHelp', year: 8, week: 6, cond: FL('shHelp'), text: '저녁 포장을 돕다 보니 솔빛통닭 손님들이 나를 직원으로 압니다.', fx: { rep: 2 } },
+    { id: 'e_shFlyer', year: 10, week: 6, cond: FL('shFlyer'), echo: true, text: '돌린 전단 덕에 솔빛통닭 주문이 조금 늘었습니다.', fx: { rep: 2, coin: 2 } },
     { id: 'e_jinThanks', year: 12, week: 4, cond: FL('jinThanks'), echo: true, text: '가게를 정리한 진 사장이 마지막 주에 고마웠다며 쓰던 앞치마를 남겼습니다.', fx: { rep: 2 } },
-    { id: 'e_jinFind', year: 12, week: 4, cond: FL('jinFind'), echo: true, text: '사장 모임에서 찾은 사람이 마루치킨 자리를 이어받아 새 가게를 열었습니다.', fx: { rep: 3 } },
+    { id: 'e_jinFind', year: 12, week: 4, cond: FL('jinFind'), echo: true, text: '사장 모임에서 찾은 사람이 솔빛통닭 자리를 이어받아 새 가게를 열었습니다.', fx: { rep: 3 } },
     { id: 'e_longRest', year: 12, week: 6, cond: FL('longRest'), text: '두 달 쉰 해 뒤로 손목 저림이 줄었습니다.', fx: { hp: 4 } },
     { id: 'e_bossOn', year: 15, week: 4, cond: FL('bossOn'), echo: true, text: '지사장이 되어 첫 가게 계약서에 서명했습니다. 라이더 열둘의 정산이 내 책상에 있습니다.', fx: { rep: 2 } },
-    { id: 'e_takeShop', year: 15, week: 4, cond: FL('takeShop'), echo: true, text: '마루치킨 간판은 그대로 두고 주인만 바뀌었습니다. 이제 픽업 창구에서 라이더를 기다립니다.', fx: { rep: 2 } },
+    { id: 'e_takeShop', year: 15, week: 4, cond: FL('takeShop'), echo: true, text: '솔빛통닭 간판은 그대로 두고 주인만 바뀌었습니다. 이제 픽업 창구에서 라이더를 기다립니다.', fx: { rep: 2 } },
     { id: 'e_ownGarage', year: 15, week: 4, cond: FL('ownGarage'), echo: true, text: '정비소 셔터를 내 열쇠로 올렸습니다. 첫 손님은 은재의 스쿠터였습니다.', fx: { rep: 2 } },
     { id: 'e_dohaBoss', year: 15, week: 6, cond: FL('dohaBoss'), text: '지사장이 된 도하가 배차 순서를 나에게 먼저 묻습니다.', fx: { rep: 2 } },
-    { id: 'e_saebomShop', year: 15, week: 6, cond: FL('saebomShop'), text: '마루치킨을 이어받은 새봄이 가게 앞에 라이더 대기 의자를 놓았습니다.', fx: { rep: 2 } },
+    { id: 'e_saebomShop', year: 15, week: 6, cond: FL('saebomShop'), text: '솔빛통닭을 이어받은 새봄이 가게 앞에 라이더 대기 의자를 놓았습니다.', fx: { rep: 2 } },
     { id: 'e_garageClub', year: 15, week: 6, cond: FL('garageClub'), echo: true, text: '정비 모임 라이더들이 쉬는 날마다 서로의 오토바이를 봐 줍니다.', fx: { safe: 3 } }
   ];
 
@@ -1000,10 +1000,10 @@
         risk: '지사 단가 통보와 배차 규칙을 따라야 합니다.',
         need: { text: '평판 55', rep: 55, cut: 'ohTry' }, ending: '4년차부터 번개대행 솔빛지사에서 일했습니다.' },
       { id: 'shop', name: '가게 직고용', icon: 'heart',
-        gain: '마루치킨 전담 라이더가 됩니다. 주급이 정해져 있습니다.',
+        gain: '솔빛통닭 전담 라이더가 됩니다. 주급이 정해져 있습니다.',
         eff: '주 62만 원 고정, 콜 수가 줄고 안전이 덜 깎임',
         risk: '건당 수입을 더 올릴 길이 없고 한 가게 사정에 묶입니다.',
-        need: { text: '평판 60', rep: 60, cut: 'jinOffer' }, ending: '4년차부터 마루치킨 전담 라이더로 일했습니다.' },
+        need: { text: '평판 60', rep: 60, cut: 'jinOffer' }, ending: '4년차부터 솔빛통닭 전담 라이더로 일했습니다.' },
       { id: 'prep', name: '다른 일 준비', icon: 'cap',
         gain: '콜을 줄이고 정비 기술이나 강사 과정을 배웁니다.',
         eff: '체력 회복 늘어남, 공부할 일이 생김',
@@ -1106,22 +1106,22 @@
 
   /* ---------- 결말 ---------- */
   D.TITLES = {
-    ace: '솔빛동 고참 라이더', boss: '번개대행 솔빛지사장', lead: '솔빛지사 배차 팀장', owner: '마루치킨 2대 사장',
-    shopRider: '마루치킨 전담 라이더', mech: '이륜차 정비사', garage: '정비소 사장', coach: '교통안전 교육 강사', quit: '오토바이를 내려놓은 라이더'
+    ace: '솔빛동 고참 라이더', boss: '번개대행 솔빛지사장', lead: '솔빛지사 배차 팀장', owner: '솔빛통닭 2대 사장',
+    shopRider: '솔빛통닭 전담 라이더', mech: '이륜차 정비사', garage: '정비소 사장', coach: '교통안전 교육 강사', quit: '오토바이를 내려놓은 라이더'
   };
   D.END = {
     ace: '솔빛동 골목을 다 외운 라이더로 15년차를 마쳤습니다. 출입구가 두 개인 단지와 계단이 가파른 원룸 건물을 다 압니다.',
     boss: '번개대행 솔빛지사장으로 마쳤습니다. 가게 계약서와 라이더 정산표가 책상에 나란히 놓여 있습니다.',
     lead: '솔빛지사 배차 팀장으로 마쳤습니다. 라이더 열 명의 콜을 나누는 일을 오래 했습니다.',
-    owner: '마루치킨 2대 사장이 되었습니다. 이제 픽업 창구 앞에서 라이더를 기다리는 쪽입니다.',
-    shopRider: '마루치킨 전담 라이더로 마쳤습니다. 가게 단골들의 집 앞을 거의 다 압니다.',
+    owner: '솔빛통닭 2대 사장이 되었습니다. 이제 픽업 창구 앞에서 라이더를 기다리는 쪽입니다.',
+    shopRider: '솔빛통닭 전담 라이더로 마쳤습니다. 가게 단골들의 집 앞을 거의 다 압니다.',
     mech: '이륜차 정비 기술을 익혀 정비사로 마쳤습니다. 라이더들이 오토바이 소리만 듣고도 찾아옵니다.',
     garage: '동네 이륜차 정비소 사장이 되었습니다. 단골 라이더들의 오토바이 상태를 장부에 적어 둡니다.',
     coach: '{y}년차에 교통안전 교육 강사가 되었습니다. 신규 라이더들의 첫 세 시간을 맡습니다.',
     quit: '{y}년차에 {letgo} 물류 창고 일을 시작했습니다. 쉬는 날에는 쉼터에 들러 인사합니다.',
     calls: '마친 콜은 모두 {n}건이었습니다.', crash0: '사고 처리를 한 일 없이 마쳤습니다.', crashN: '사고 처리를 {n}번 하고 다시 탔습니다.',
     rest1: '한 반기는 앱을 끄고 쉬었습니다.', restN: '{n}번 앱을 끄고 쉬었습니다.',
-    pathApp: '4년차부터 앱 전업으로 탔습니다.', pathBranch: '4년차부터 번개대행 솔빛지사에서 일했습니다.', pathShop: '4년차부터 마루치킨 전담 라이더로 일했습니다.', pathPrep: '4년차부터 콜을 줄이고 다른 일을 배웠습니다.'
+    pathApp: '4년차부터 앱 전업으로 탔습니다.', pathBranch: '4년차부터 번개대행 솔빛지사에서 일했습니다.', pathShop: '4년차부터 솔빛통닭 전담 라이더로 일했습니다.', pathPrep: '4년차부터 콜을 줄이고 다른 일을 배웠습니다.'
   };
 
   /* ---------- 용어 도감 ---------- */
@@ -1149,15 +1149,15 @@
 
   /* ---------- 제도 도감 ---------- */
   D.BOOK = [
-    { id: 'start', src: '보도', title: '교육과 보험', body: '2026년 12월 3일부터 새로 배달 일을 시작하는 사람은 3시간 교통안전 교육을 받고 유상운송 보험에 가입해야 플랫폼과 계약할 수 있습니다. 보험에 들지 않은 종사자와는 계약할 수 없고, 수료를 확인하지 않은 사업자에게는 과태료가 매겨집니다.' },
-    { id: 'grade', src: '보도', title: '등급과 미션', body: '2025년 8월 보도에 따르면 한 앱은 골드에서 마스터까지 등급을 두었고, 마스터는 한 달 750건·25일 근무가 조건이었습니다. 다른 앱은 2주 400건, 주 100건, 수락률 90%를 넘으면 배달료의 30%를 보상했습니다.' },
+    { id: 'start', src: '공식', title: '교육과 보험', body: '돈을 받고 음식을 나르려면 유상운송 보험에 들어야 합니다. 가정용 보험으로는 배달 중 사고가 처리되지 않습니다. 새로 일을 시작하는 사람에게 교통안전 교육을 받게 하는 곳이 많습니다.' },
+    { id: 'grade', src: '보도', title: '등급과 미션', body: '배달 앱은 라이더 등급과 미션을 둡니다. 한 달 건수, 근무 일수, 수락률 같은 조건을 채우면 보상이 붙고, 조건은 앱과 시기마다 바뀝니다.' },
     { id: 'dispatch', src: '보도', title: '배차를 둘러싼 말', body: 'AI 배차를 잇달아 거절하면 배차가 늦어진다는 것이 라이더 노조의 주장입니다. 회사 쪽은 배차가 늦어 주문이 취소되면 회사가 손실을 부담한다고 설명했습니다. 알고리즘은 공개되지 않습니다.' },
-    { id: 'fee', src: '보도', title: '바뀐 배달료', body: '2025년 3월부터 한 앱은 배달료를 개편해 4km 배달료를 5,260원에서 5,900원으로 올리고 정산을 주 5회로 바꿨다고 밝혔습니다. 같은 시기 기본 배달료가 낮아졌다는 보도도 있어 회사 발표와 라이더 체감이 달랐습니다.' },
-    { id: 'income', src: '보도', title: '라이더 수입은 출처마다 다름', body: '노조와 국회입법조사처 설문(2023)은 지출 전 월 284만 원·주 54시간, 산업연구원 설문은 월 250만 원, 회사 발표는 월 414만 원이었습니다. 정부의 플랫폼 종사자 조사는 중단된 상태라 한 숫자를 평균으로 볼 수 없습니다.' },
-    { id: 'ins', src: '보도', title: '보험료', body: '2025년 10월 기준 유상운송 이륜차 보험료는 평균 연 103만 원이었고 종합보험 가입률은 26.3%였습니다. 전면 번호판이나 운행 기록 장치를 달면 할인 항목이 됩니다.' },
-    { id: 'injury', src: '공식·보도', title: '산재', body: '배달 라이더는 2021년 7월부터 플랫폼 종사자로 산재보험을 적용받고, 여러 곳에서 일해도 적용됩니다. 배달업 산재 승인은 2021년 561건에서 2025년 1,516건으로 늘었습니다.' },
+    { id: 'fee', src: '보도', title: '바뀐 배달료', body: '배달 앱은 배달료 체계를 여러 번 바꿨습니다. 먼 거리 배달료를 올렸다는 회사 발표와 기본 배달료가 낮아졌다는 라이더 쪽 말이 함께 나와, 발표와 체감이 다를 때가 많습니다.' },
+    { id: 'income', src: '보도', title: '라이더 수입은 출처마다 다름', body: '라이더 수입은 조사한 곳마다 크게 다릅니다. 노조 설문, 연구기관 설문, 회사 발표의 숫자가 서로 달라 한 숫자를 평균으로 보기 어렵습니다.' },
+    { id: 'ins', src: '보도', title: '보험료', body: '유상운송 이륜차 보험료는 가정용 보험보다 훨씬 비쌉니다. 종합보험까지 드는 라이더는 많지 않다는 보도가 있고, 전면 번호판이나 운행 기록 장치를 달면 할인 항목이 됩니다.' },
+    { id: 'injury', src: '공식', title: '산재', body: '배달 라이더도 산재보험을 적용받고, 여러 곳에서 일해도 적용됩니다. 일하다 다치거나 일 때문에 병이 생기면 산재를 신청할 수 있습니다.' },
     { id: 'branch', src: '보도', title: '배달대행 지사', body: '배달대행은 가게가 지사와 건당 계약하고, 지사는 배차 프로그램을 써서 소속 라이더에게 건당으로 줍니다. 대행 수수료에는 라이더 인건비, 프로그램 이용료, 지사 운영비가 들어간다는 2020년 보도가 있습니다.' },
-    { id: 'weather', src: '보도', title: '날씨와 접수 제한', body: '한 앱은 비·눈이 오거나 영하 5도 이하, 영상 33도 이상일 때 기상할증을 붙였습니다. 2026년 12월부터 이듬해 3월까지는 폭설·결빙 지역의 가게 주문 접수를 잠시 막는 시범을 한다고 밝혔습니다.' }
+    { id: 'weather', src: '보도', title: '날씨와 접수 제한', body: '배달 앱은 비나 눈이 오거나 아주 춥고 더운 날 배달료에 기상할증을 붙입니다. 눈이 많이 오면 그 지역 가게의 주문 접수를 잠시 막기도 합니다.' }
   ];
 
   root.RIDER_DATA = D;

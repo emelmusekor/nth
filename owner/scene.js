@@ -1,7 +1,7 @@
 /* 배달음식점 사장 「첫 주문」 장면: 소방관 장면(firefighter/scene.js)의 짜임(작은 방 + 큰 방 + 바깥, 사람·생활·행사 날)에 방·바깥·사람을 배달 가게로 바꿨다.
    오른쪽 위 = 가게(state.room: 'kitchen' 내 가게 주방과 픽업 창구 | 'two' 2호점까지 보는 사장 책상 | 'brand' 두 번째 배달 브랜드를 낸 주방 | 'fran' 가맹점 주방 | 'chef' 남의 가게 주방),
    왼쪽 아래 = 사는 곳(state.home: 'one' 가게 근처 원룸 | 'fam' 가족과 사는 집, year 8 이상이고 better 면 조금 넓은 집).
-   바깥 = 하람시 솔빛동 솔빛로 골목 끝. 가게 앞 오토바이 주차 칸(차도), 이웃 마루치킨(빨간 차양)·편의점·온기찜닭·든든덮밥, 가로등, 정류장(대로변 자리), 가게 옆 골목(길고양이 상자와 물그릇).
+   바깥 = 하람시 솔빛동 솔빛로 골목 끝. 가게 앞 오토바이 주차 칸(차도), 이웃 솔빛통닭(빨간 차양)·편의점·온기찜닭·든든덮밥, 가로등, 정류장(대로변 자리), 가게 옆 골목(길고양이 상자와 물그릇).
    이름은 모두 지어낸 것이다. 배달 앱은 색으로만 구분한다(달리미 = 주황, 콜마루 = 보라). 간판에는 글자 없이 색 판과 그림 기호만 그린다. 불이 솟는 장면·다친 손·벌레·이물질은 그리지 않는다.
    중심 긴장: 주문서 꽂이(state.orders 0~6), 픽업 창구 앞 헬멧 쓴 라이더(state.wait 0~3), 벽 리뷰 화면 별 칸(state.star → 0~5), 가게 앞 홍보 깃발(state.reach → 0~4), 바닥 얼룩·후드 기름때·쌓인 상자(state.clean).
    세계 단위 16 = 바닥 한 칸(화면 32×16). 가게 X 0~104, Y 0~88(벽 48). 사는 곳 X 0~88, Y 156~228(벽 40).
@@ -398,7 +398,7 @@
     var best = 9999;
     for (var i = 0; i < LAMPS.length; i++) { var dx = X - LAMPS[i][0], dy = Y - LAMPS[i][1]; var d = dx * dx + dy * dy * 1.4; if (d < best) best = d; }
     if (X > -10 && X < 112 && Y > 86 && Y < 118) best = Math.min(best, 120);  // 내 가게 앞(간판·창구 불빛)
-    if (X > -74 && X < -16 && Y > 78 && Y < 104) best = Math.min(best, 130);  // 마루치킨 앞
+    if (X > -74 && X < -16 && Y > 78 && Y < 104) best = Math.min(best, 130);  // 솔빛통닭 앞
     if (X > -128 && X < -78 && Y > 80 && Y < 106) best = Math.min(best, 110); // 편의점 앞
     if (X > STOPX - 6 && X < STOPX + 40 && Y > 86 && Y < 104) best = Math.min(best, 110); // 정류장
     if (X > 138 && X < 192 && Y > 150 && Y < 214) best = Math.min(best, 150); // 시장
@@ -589,7 +589,7 @@
   var GREYB = { hl: C.white, top: C.slate5, left: C.slate4, right: C.slate3, line: C.slate1 };
   var CREAMB = { hl: C.white, top: C.sand3, left: C.cream, right: C.sand3, line: C.sand0 };
   var BUILD = [
-    // 뒤쪽 왼편: 마루치킨(빨간 차양), 편의점, 솔빛마을 아파트, 빌라들
+    // 뒤쪽 왼편: 솔빛통닭(빨간 차양), 편의점, 솔빛마을 아파트, 빌라들
     { id: 'maru', X: -72, Y: 30, k: -2495, o: { w: 52, d: 52, h: 38, ramp: CREAMB, fl: 22, seed: 2, store: 'L', sign: C.red2, awn: C.red2, roofC: C.slate4, ac: 1 } },
     { id: 'conv', X: -126, Y: 48, k: -2500, o: { w: 42, d: 36, h: 28, ramp: WHITE, fl: 22, seed: 3, store: 'L', sign: C.leaf1, awn: C.blue2, roofC: C.slate4, ac: 1 } },
     { id: 'apt5', X: APT.X, Y: APT.Y, k: -2510, o: { w: APT.w, d: APT.d, h: 112, ramp: CREAMB, fl: 16, seed: 5, apt: 1, tank: 1, num: 7, ent: 37, roofC: C.slate3 } },
@@ -2379,7 +2379,7 @@
   };
   function outfitFor() { var d = DEF._dress; return d && SPEC[d] ? d : 'apron'; }
   function heroSpr(of, pose) { return unit(SPEC[of], pose); }
-  /* 진 사장(마루치킨, 50대): 짧은 회색 머리, 빨간 앞치마. 10년 뒤에는 평상복으로 놀러 온다 */
+  /* 진 사장(솔빛통닭, 50대): 짧은 회색 머리, 빨간 앞치마. 10년 뒤에는 평상복으로 놀러 온다 */
   function mgrSpec(sg) {
     if (sg >= 6) return { id: 'jinC', o: { hair: C.slate4, Hair: C.slate3, cloth: C.leaf2, Cloth: C.leaf1, pants: C.wood1, Pants: C.wood0 }, head: 'hair', hm: hairMap(C.slate4, C.slate3), glasses: true };
     return { id: 'jin', o: { hair: C.slate3, Hair: C.slate2, cloth: C.white, Cloth: C.slate5, pants: C.night1, Pants: C.night0 }, head: 'hair', hm: hairMap(C.slate3, C.slate2), glasses: true };
@@ -2531,7 +2531,7 @@
       if (!sh && rk !== 'brand' && rk !== 'fran' && rk !== 'two') { seated(host, frontSit(civSpec(2)), 70, 52, 0, null, false, 'sitf', 5); seated(host, backSit(civSpec(5)), 72, 70, 1, null, true, 'sit', 5); }
       crewAt(civSpec(3), 12, 86, false, 'back0'); crewAt(civSpec(6, 2), 22, 88, true, 'back0');
     }
-    // 진 사장: 마루치킨 앞(빨간 앞치마). 10년부터는 평상복으로 가게 앞에 놀러 온다
+    // 진 사장: 솔빛통닭 앞(빨간 앞치마). 10년부터는 평상복으로 가게 앞에 놀러 온다
     var mpos = sg >= 6 ? [26, 97, true] : [-44, 94, false];
     var M = mk({ X: mpos[0], Y: mpos[1], pose: 'front0', speed: 0.028, look: specLook(mgrSpec(sg)) }); M.flip = mpos[2]; M.autoZ = true; M.Z = zAt(mpos[0], mpos[1]); M.role = 'manager';
     if (sg < 6) M.after = function (b, p, now) { overlay(b, p, now, M, 'apron', C.red2, C.red0); };
