@@ -38,6 +38,21 @@
     if (!S.ride && S.st.ride) S.ride = S.st.ride;
     if (!S.ins) S.ins = 'time';
   }
+  /* v33: 타는 것에 따라 바뀌는 낱말. {bike} 오토바이/스쿠터, {fuel} 기름값/충전비, {letgo} 그만둘 때 탈것 정리 */
+  var TOKW = { bike: { used: '오토바이', lease: '오토바이', ev: '스쿠터' }, fuel: { used: '기름값', lease: '기름값', ev: '충전비' }, letgo: { used: '오토바이를 팔고', lease: '리스를 끝내고', ev: '렌탈을 끝내고' }, rent: { used: '수리비', lease: '리스료', ev: '렌탈비' } };
+  function rideOf(S) { return (S && (S.ride || (S.st && S.st.ride))) || 'lease'; }
+  function tok(t, S) { if (typeof t !== 'string' || t.indexOf('{') < 0) return t; var r = rideOf(S || cur); return fill(t, { bike: TOKW.bike[r], fuel: TOKW.fuel[r], letgo: TOKW.letgo[r], rent: TOKW.rent[r] }); }
+  function live(o, seen) {
+    if (!o || typeof o !== 'object') return o;
+    seen = seen || []; if (seen.indexOf(o) >= 0) return o; seen.push(o);
+    Object.keys(o).forEach(function (k) {
+      var ds = Object.getOwnPropertyDescriptor(o, k); if (!ds || ds.get) return;
+      var v = o[k];
+      if (typeof v === 'string' && /\{(bike|fuel|letgo|rent)\}/.test(v)) Object.defineProperty(o, k, { enumerable: true, configurable: true, get: function () { return tok(v, cur); } });
+      else if (v && typeof v === 'object') live(v, seen);
+    });
+    return o;
+  }
   function zoneOpt(S) { var ax = find(D.STARTS, 'zone'); return find(ax.opts, (S && S.st && S.st.zone) || 'alley') || ax.opts[0]; }
   /* 단계: 0 입문(1~2) 1 고수(3~4) 2 길(6~8) 3 고참(10~12) 4 마지막(15) */
   function phaseOf(S) { var y = S ? yearOf(S) : 1; return y <= 2 ? 0 : y <= 4 ? 1 : y <= 8 ? 2 : y <= 12 ? 3 : 4; }
@@ -67,7 +82,8 @@
     var t = JSON.parse(JSON.stringify(D.TASKS[k])); delete t.titles;
     Object.defineProperty(t, 'titles', { enumerable: true, get: function () {
       var L = D.TITLES_BY_TIER[k], l = L[Math.min(L.length - 1, phaseOf(cur))], pl = zoneOpt(cur).place;
-      return l.map(function (x) { return x.replace('{place}', pl); });
+      var ev = rideOf(cur) === 'ev', l2 = ev ? l.filter(function (x) { return !/엔진|체인/.test(x); }) : l; // 전기 스쿠터에는 엔진 오일·체인이 없다
+      return (l2.length ? l2 : l).map(function (x) { return tok(x.replace('{place}', pl), cur); });
     } });
     TASKS[k] = t;
   });
@@ -105,7 +121,7 @@
 
   function lowText(l, S) {
     var list = l.texts[phaseOf(S)], used = (S && S.lowUsed) || [];
-    return list.filter(function (t) { return used.indexOf(t) < 0; })[0] || list[(S ? S.si : 0) % list.length];
+    return tok(list.filter(function (t) { return used.indexOf(t) < 0; })[0] || list[(S ? S.si : 0) % list.length], S);
   }
   var LOW = D.LOW.map(function (l) {
     var x = Object.assign({}, l); delete x.texts;
@@ -138,7 +154,7 @@
       missMul: 1.35, cardMul: 1.0, overlapFrom: 4, overlapRate: 0.15, slots: 3, tutFx: { hp: -1, skill: 2 }, low: []
     },
     TASKS: TASKS,
-    TUTORIAL: D.TUTORIAL, TUT_WEEKS: 4,
+    TUTORIAL: live(D.TUTORIAL.map(function (t) { return Object.assign({}, t); })), TUT_WEEKS: 4,
     CARDS: cards,
     UNLOCK: { cardsFirstSem: false },
     ASSIGN: { groups: [
@@ -147,8 +163,8 @@
     ] },
     FLAGS: D.FLAGS,
     WARN_EVENTS: K.warn(D.WARN_EVENTS, ['hours', 'apps']),
-    DILEMMAS: DLG,
-    EVENTS: K.timed(ST0, D.EVENTS),
+    DILEMMAS: DLG.map(function (d) { return live(d); }),
+    EVENTS: K.timed(ST0, D.EVENTS).map(function (e) { return live(e); }),
     CROSS: { stage: K.stageByYear(ST0, D.FORK.year), week: K.w0(D.FORK.week), head: T.forkHead, body: T.forkBody, paths: paths },
     KNOWHOW: D.KNOWHOW.map(function (k) { return Object.assign({}, k); }).concat([K.slotKnow('plan4', '반기 근무 계획표', '반기 카드를 네 가지까지 고를 수 있습니다.')]),
     BOOK: D.BOOK,
@@ -159,6 +175,7 @@
     hooks: {}
   };
   var H = P.hooks, FORK_SI = K.fromYear(ST0, D.FORK.year);
+  H.fill = function (t, S) { return tok(t, S); };
   P.DILEMMAS.forEach(function (d) { if (d.cond === undefined) delete d.cond; });
 
   /* ---------- 통장: 주 수입은 쌓였다가 달 끝에 정산 ---------- */
@@ -381,7 +398,7 @@
       } });
     });
   });
-  H.letter = function (S, A) { return { head: T.letter, text: K.letter(S, A, LET) }; };
+  H.letter = function (S, A) { return { head: T.letter, text: tok(K.letter(S, A, LET), S) }; };
   function gradeWord(v) { return T.gradeWord[v >= 70 ? 2 : v >= 40 ? 1 : 0]; }
   H.yearRows = function (S) {
     return [[T.yearCalls, (S.yr.rest === true ? 0 : yrN(S, 'calls')) + '건'], [T.yearGrade, Math.round(S.res.grade) + ' ' + gradeWord(S.res.grade)],
@@ -414,7 +431,7 @@
     L.push(fill(END.calls, { n: Math.round(S.cnt.calls || 0) }));
     if (S.rests.length === 1) L.push(END.rest1); else if (S.rests.length >= 2) L.push(fill(END.restN, { n: S.rests.length }));
     var pe = { app: END.pathApp, branch: END.pathBranch, shop: END.pathShop, prep: END.pathPrep }[S.path];
-    var main = fill(END[key] || '', o);
+    var main = fill(tok(END[key] || '', S), o);
     return { head: T.endHead, text: (main + (pe && (k === 'coach' || k === 'quit' || k === 'owner') ? ' ' + pe : '')).trim(), lines: L.slice(0, 3),
       rows: [[T.calls, Math.round(S.cnt.calls || 0) + '건'], [T.crash, cr + '번'], [T.bank, Math.round(S.coin) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번'],
         [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']] };
@@ -496,12 +513,13 @@
       var x = Object.assign({}, d);
       x.steps = d.steps.map(function (sp) {
         var y = Object.assign({}, sp), base = sp.text, tx = sp.texts; delete y.texts; delete y.text;
-        Object.defineProperty(y, 'text', { enumerable: true, get: function () { var S = cur, id = S ? ST0[S.si].id : ''; return (tx && S && (tx[id + '_' + (S.path || '')] || tx[id])) || base; } });
+        Object.defineProperty(y, 'text', { enumerable: true, get: function () { var S = cur, id = S ? ST0[S.si].id : ''; return tok((tx && S && (tx[id + '_' + (S.path || '')] || tx[id])) || base, S); } });
         return y;
       });
       return x;
     });
   }
+  if (MO) ['ARCS', 'WEEKEND', 'SHOP', 'DAYS'].forEach(function (k) { if (MO[k]) live(MO[k]); });
   P.MORE = MO;
 
   /* ---------- 판마다 달라지는 것(엔진 VARY·START_AXES·SITS) ---------- */
@@ -517,7 +535,7 @@
     { id: 'wet', name: '비가 잦은 해', text: '장마가 길고 비 오는 날이 많습니다. 궂은 날 콜과 할증이 늘고 안전이 더 빨리 닳습니다.', mod: { rate: { storm: 1.3 } }, dlg: { safe: 1.2 } },
     { id: 'newApt', name: '새 단지가 들어선 해', text: '솔빛동에 새 아파트 단지가 입주했습니다. 단지 배달과 먼 콜이 늘고 길눈이 더 빨리 오릅니다.', mod: { rate: { apt: 1.3, far: 1.15 }, gainMul: { skill: 1.1 } } },
     { id: 'promo', name: '프로모션이 많은 해', text: '두 앱이 라이더를 붙잡으려고 미션을 자주 띄웁니다. 콜이 늘고 등급이 더 잘 오릅니다.', mod: { rate: { call: 1.15, bundle: 1.15 }, gainMul: { grade: 1.15 } } },
-    { id: 'fuel', name: '기름값이 오른 해', text: '기름값과 부품값이 올랐습니다. 통장이 줄어든 채 시작하고 점검이 더 자주 옵니다.', start: { coin: -40 }, mod: { rate: { maint: 1.2 } } },
+    { id: 'fuel', cond: function (S) { return rideOf(S) !== 'ev'; }, name: '기름값이 오른 해', text: '기름값과 부품값이 올랐습니다. 통장이 줄어든 채 시작하고 점검이 더 자주 옵니다.', start: { coin: -40 }, mod: { rate: { maint: 1.2 } } },
     { id: 'crowd', name: '라이더가 늘어난 해', text: '부업 라이더가 많이 늘어 콜이 나뉩니다. 콜이 덜 오고 평판이 걸린 선택의 손익이 커집니다.', mod: { rate: { call: 0.85, bundle: 0.85 } }, dlg: { rep: 1.25 } },
     { id: 'shops', name: '새 가게가 많은 해', text: '골목에 새 가게가 여럿 문을 열었습니다. 조리 대기가 늘고 가게와 사이를 쌓을 일이 많습니다.', mod: { rate: { wait: 1.3 }, gainMul: { rep: 1.1 } } }
   ];

@@ -187,7 +187,7 @@
       ] },
     /* 은재 */
     { id: 'eunjae1', who: 'eunjae', stage: 'y6', week: 34, tag: '부업 신입', title: '첫 한 달 정산', bubble: 'ask',
-      text: '은재가 부업 첫 한 달 정산을 보여 줍니다. 건수는 늘었는데 기름값과 보험료를 빼면 통장에 남는 돈이 생각보다 적다고 합니다.',
+      text: '은재가 부업 첫 한 달 정산을 보여 줍니다. 건수는 늘었는데 오토바이 값과 보험료를 빼면 통장에 남는 돈이 생각보다 적다고 합니다.',
       choices: [
         C('비용 계산을 같이 해 본다', { hp: -2, rep: 3, skill: 1 }, null, { flag: 'eunjaeCalc', lean: 'calc' }),
         C('돈 되는 시간대를 알려 준다', { hp: -1, rep: 1, coin: 2 }, null, { flag: 'eunjaeTime', lean: 'call' }),
@@ -227,7 +227,7 @@
       { id: 'sleep', name: '푹 자기', icon: 'rest', track: 'rest', fx: { hp: 8 }, bubble: 'sleepy',
         lines: ['앱을 켜지 않고 점심때까지 잤습니다.', '알림 소리가 없는 방에서 해가 높이 뜬 뒤에 일어났습니다.', '휴대폰을 서랍에 넣어 두고 하루를 보냈습니다.'] },
       { id: 'wash', name: '오토바이 세차와 정비', icon: 'star', track: 'hobby', fx: { safe: 3, hp: -1, coin: -1 }, bubble: 'idea',
-        lines: ['오토바이를 닦으며 타이어와 브레이크를 하나씩 살폈습니다.', '체인에 기름을 치고 거울 각도를 다시 맞췄습니다.', '새 걸레가 금세 까매졌습니다.'] },
+        lines: ['{bike}{을} 닦으며 타이어와 브레이크를 하나씩 살폈습니다.', '브레이크 레버와 거울 각도를 다시 맞췄습니다.', '새 걸레가 금세 까매졌습니다.'] },
       { id: 'ride', name: '오토바이 없이 산책', icon: 'sun', track: 'hobby', fx: { hp: 3, skill: 1 }, bubble: 'music',
         lines: ['솔빛공원을 한 바퀴 걸었습니다.', '평소에 타고만 지나던 골목을 걸으니 간판이 새로 보였습니다.', '걷다 보니 지름길 하나가 눈에 들어왔습니다.'] },
       { id: 'study', name: '자격증 책 읽기', icon: 'cap', track: 'learn', fx: { skill: 2, hp: -3 }, bubble: 'book',
