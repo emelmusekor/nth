@@ -554,6 +554,32 @@
     y10: { text: '올해 영상 10편', kind: 'yv', target: 10 },
     y12: { text: '시청자 신뢰 74', kind: 'res', id: 'trust', target: 74 }
   };
+  /* v28 새 판의 올해 목표(옛 저장본은 위 GOALS 그대로). 고른 창이 움직이는 수치로만 정한다.
+     subs 목표는 분야마다 크기가 달라 GOAL_K[분야] = [1~2년차 배율, 4년차부터 배율]을 곱한다.
+     8년차는 6년차에 고른 길에 따라 목표가 달라진다. */
+  D.GOALS2 = {
+    y1: { kind: 'cnt', id: 'subs', target: 400, round: 50 },
+    y2: { kind: 'cnt', id: 'subs', target: 1200, round: 100 },
+    y3: { text: '수익 창출 승인', kind: 'ypp', target: 1 },
+    y4: { text: '시청자 신뢰 67', kind: 'res', id: 'trust', target: 67 },
+    y5: { text: '인맥 75', kind: 'res', id: 'net', target: 75 },
+    y6: { kind: 'cnt', id: 'subs', target: 11000, round: 500 },
+    y8: { solo: { text: '시청자 신뢰 69', kind: 'res', id: 'trust', target: 69 },
+      team: { text: '올해 영상 6편', kind: 'yv', target: 6 },
+      mcn: { kind: 'cnt', id: 'subs', target: 25000, round: 1000 } },
+    y10: { kind: 'cnt', id: 'subs', target: 36000, round: 1000 },
+    y12: { text: '시청자 신뢰 71', kind: 'res', id: 'trust', target: 71 }
+  };
+  /* v28: 시청자 신뢰 기본값(오래 두면 돌아가는 값, 처음 60)이 바뀔 때 */
+  D.TSHIFT = { noteDown: '신뢰 기본값 −2', noteUp: '신뢰 기본값 +2',
+    down: '구독자 수를 앞세운 선택이 쌓여 시청자 신뢰의 기본값이 {v}{으로} 내려갔습니다.', up: '구독자를 내주고 시청자를 챙긴 선택으로 시청자 신뢰의 기본값이 {v}{으로} 올라갔습니다.', base: '기본값 {v}' };
+  D.GOAL_K = { travel: [1, 1], cook: [1.1, 0.9], mukbang: [0.85, 0.72], sing: [0.9, 0.9], fitness: [1.1, 0.85], game: [1.1, 0.68] };
+  /* 해 끝 화면 목표 줄 아래 한 줄: {m} 수치 이름, {n} 고른 창이 움직인 몫, {t} 가장 크게 움직인 창, {d} 그 몫, {gap} 모자란 몫 */
+  D.GOAL_WHY = {
+    names: { subs: '구독자', trust: '시청자 신뢰', net: '인맥', yv: '영상' },
+    ok: '고른 창으로 {m} {n}', okTop: '고른 창으로 {m} {n} · 가장 큰 것 「{t}」 {d}', okNone: '고른 창과 상관없이 일로 채웠습니다',
+    fail: '모자란 {m} {gap}', failSome: '모자란 {m} {gap} · 고른 창으로 {n}', failTop: '모자란 {m} {gap} · 고른 창으로 {n}, 가장 큰 것 「{t}」 {d}'
+  };
 
   /* ---------- 딜레마 ---------- */
   /* fx: 바로 적용, out: 확률 갈래 [{p, fx, news, flag, delay}], note: 미리보기 끝에 붙는 한 줄, cond: 앞 선택이 남긴 flag·분야로 나오는 것 */

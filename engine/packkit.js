@@ -71,7 +71,7 @@
   K.eul = function (w) { var c = String(w).charCodeAt(String(w).length - 1); if (c < 0xAC00 || c > 0xD7A3) return /[0-9]$/.test(w) ? (/[136780]$/.test(w) ? '을' : '를') : '를'; return (c - 0xAC00) % 28 ? '을' : '를'; };
   /* 세 모드가 같이 쓰는 화면 낱말(모드 data 의 T 가 같은 키를 가지면 그쪽이 이김) */
   K.T = {
-    tutDone: '마쳤습니다', goalHead: '올해 목표', goalOk: '이룸', goalFail: '못 이룸', goalDone: '올해 목표를 이루었습니다', goalBonus: '노하우 한 장을 더 얻었습니다',
+    tutDone: '마쳤습니다', goalHead: '올해 목표', goalOk: '이룸', goalFail: '못 이룸', goalDone: '올해 목표를 이루었습니다', goalByChoice: '「{t}」에서 고른 것으로 올해 목표를 이루었습니다 · {g}', goalBonus: '노하우 한 장을 더 얻었습니다',
     lateTask: '빨리 넘긴 일이 더 큰 일이 되어 돌아왔습니다.', laterWord: '나중에', bigTag: '다시 온 일',
     goodHint: '체력이 더 들고 신뢰나 실력이 오릅니다.', quickHint: '체력이 덜 들지만 오르는 것이 없고, 가끔 더 큰 일이 되어 돌아옵니다.',
     from: '에서 ', to: '로', slots: '칸', locked: '잠김', needNow: '지금', grade: '등급', goalsSum: '이룬 목표', yearWord: '해'

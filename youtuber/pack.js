@@ -310,6 +310,7 @@
 
   /* ---------- 흐름 ---------- */
   H.start = function (S, A) {
+    S.gv = 2; // v28: 새 판은 새 목표(GOALS2)
     S.coin = PAY.start || 0; S.fam = {}; S.mix = 0; S.prog = 0; S.hw = []; S.mv = 0; S.incSum = 0;
     var ef = ENV.YT_FIELD;
     if (ef && FD[ef]) setField(S, ef);
@@ -320,7 +321,7 @@
     S.yr.in = 0; S.yr.out = 0; S.yr.inc = 0; S.yr.subs = 0; S.yr.views = 0; S.yr.minCoin = S.coin; S.yv = 0;
     if (S.flags.camLoan && S.camLoanSi !== undefined && S.si > S.camLoanSi) delete S.flags.camLoan; // 할부는 1년
     if (S.si > 0) {
-      S.openLines.push([T.subs, numFull(S.res.subs) + '명'], [T.trust, Math.round(S.res.trust) + ' · ' + T.keepTrust]);
+      S.openLines.push([T.subs, numFull(S.res.subs) + '명'], [T.trust, Math.round(S.res.trust) + ' · ' + (S.tShift ? fill(D.TSHIFT.base, { v: Math.round(60 + S.tShift) }) : T.keepTrust)]);
       if (!S.ypp) S.openLines.push([T.yppHead, fill(T.yppLine, { s: numFull(S.res.subs), h: numFull(hours12(S)) })]);
     }
   };
@@ -330,6 +331,7 @@
     if (S.tut >= P.TUTORIAL.length && D.TUTORIAL_DONE) A.news(D.TUTORIAL_DONE, 'good');
   };
   H.everyWeek = function (S, A) {
+    if (S.tShift) S.res.trust = Math.max(0, Math.min(100, S.res.trust + P.BAL.drift.rate * S.tShift)); // v28: 신뢰 기본값(60 + tShift)으로 돌아옴
     if (S.w % P.CAL.wpm !== P.CAL.wpm - 1) return;
     payday(S, A, A.month());
   };
@@ -395,7 +397,13 @@
     if (S.scandalAt && absW(S) >= S.scandalAt && !S.sick) { S.scandalAt = 0; A.queue({ kind: 'dilemma', id: 'collabScandal' }); }
     if (S.assign.job !== 'full' && S.yr.col >= 2 && !S.yr.boss && !S.sick) { S.yr.boss = 1; A.queue({ kind: 'dilemma', id: 'bossTalk' }); }
   };
+  /* v28: 구독자를 얻고 신뢰를 깎는 선택(숫자 앞세움)은 시청자 신뢰 기본값을 낮추고, 구독자를 내주고 신뢰를 지키는 선택은 올린다(새 판만) */
+  function tKind(c) { if (!c) return 0; var e = {}; [c.fx].concat((c.out || []).map(function (o) { return o.fx; })).forEach(function (f, i) { var p = i ? (c.out[i - 1].p || 0) : 1; Object.keys(f || {}).forEach(function (k) { if (typeof f[k] === 'number') e[k] = (e[k] || 0) + f[k] * p; }); });
+    if ((e.subs || 0) >= 50 && (e.trust || 0) <= -1.5) return -1; if ((e.trust || 0) >= 1 && (e.subs || 0) <= -30) return 1; return 0; }
+  DLG.concat(K.timed(ST, D.EVENTS || [])).forEach(function (d) { (d.choices || []).forEach(function (c) { var k = c._tk === undefined ? tKind(c) : 0; c._tk = k; if (k) c.note = (c.note ? c.note + ' · ' : '') + (k < 0 ? D.TSHIFT.noteDown : D.TSHIFT.noteUp); }); });
+  paths.forEach(function (p) { (p.events || []).forEach(function (d) { (d.choices || []).forEach(function (c) { var k = c._tk === undefined ? tKind(c) : 0; c._tk = k; if (k) c.note = (c.note ? c.note + ' · ' : '') + (k < 0 ? D.TSHIFT.noteDown : D.TSHIFT.noteUp); }); }); });
   H.dilemmaDone = function (S, d, a, A) {
+    if (S.gv && d.choices) { var tk = tKind(d.choices[a || 0]); if (tk) { var v0 = S.tShift || 0; S.tShift = Math.max(-6, Math.min(6, v0 + (tk < 0 ? -2 : 2))); if (S.tShift !== v0) A.news(fill(tk < 0 ? D.TSHIFT.down : D.TSHIFT.up, { v: Math.round(60 + S.tShift) }), tk < 0 ? 'bad' : 'good'); } }
     if (d.id === 'strike') { if (a === 1 && S.flags.strike2 && S.news[0] && /풀렸/.test(S.news[0].t)) S.strikeTo = 0; else S.strikeTo = absW(S) + (a === 1 ? 26 : a === 2 ? 18 : 13); S.flags.struck = true; }
     if (d.id === 'yppReject') { delete S.flags.reused; S.yppPend = absW(S) + (a === 0 ? 5 : 9); }
     if (d.id === 'equipLoan' && a === 0) S.camLoanSi = S.si;
@@ -521,9 +529,39 @@
   var GOAL_FIX = (function () { try { return JSON.parse(ENV.YT_GOALS || 'null'); } catch (e) { return null; } })() || {};
   P.GOALS = {}; Object.keys(D.GOALS).forEach(function (k) {
     var g = Object.assign({}, D.GOALS[k]), t = GOAL_FIX[k];
-    if (t !== undefined && t !== g.target) { g.text = g.text.replace(String(g.target), String(t)); g.target = t; }
+    if (t && typeof t === 'object') g = Object.assign(g, t); // sim 조정용(node 환경 변수만)
+    else if (t !== undefined && t !== g.target) { g.text = g.text.replace(String(g.target), String(t)); g.target = t; }
     P.GOALS[k] = goalFrom(g);
   });
+  /* v28: 새 판(S.gv 2)은 GOALS2. 구독자 목표는 분야 배율, 8년차는 고른 길에 따라. 옛 저장본(S.gv 없음)은 위 P.GOALS */
+  var G2C = {};
+  function subsText(n) { return '구독자 ' + (n >= 10000 ? num(n) + ' 명' : numFull(n) + '명'); }
+  P.goalFor = function (S, id) {
+    if (!S || !S.gv || !D.GOALS2) return P.GOALS[id] || null;
+    var g = D.GOALS2[id]; if (!g) return null;
+    var pk = '';
+    if (!g.kind) { pk = S.path && g[S.path] ? S.path : 'solo'; g = g[pk]; }
+    var f = fid(S), key = id + '|' + f + '|' + pk;
+    if (G2C[key]) return G2C[key];
+    var x = Object.assign({}, g);
+    if (x.kind === 'cnt' && x.id === 'subs') {
+      var k = (D.GOAL_K[f] || [1, 1])[['y1', 'y2'].indexOf(id) >= 0 ? 0 : 1], r = x.round || 100;
+      x.target = Math.max(r, Math.round(x.target * k / r) * r); x.text = subsText(x.target);
+    }
+    var o = goalFrom(x); o.key = x.kind === 'yv' ? 'yv' : x.kind === 'ypp' ? '' : x.id;
+    G2C[key] = o; return o;
+  };
+  /* v28: 해 끝 화면 목표 줄 아래 한 줄(엔진 goalWhy) */
+  H.goalWhy = function (S, info) {
+    var W = D.GOAL_WHY, g = info.goal, k = g && g.key; if (!W || !k) return '';
+    var m = W.names[k] || '', u = k === 'subs' ? '명' : k === 'yv' ? '편' : '', sg = function (v) { v = Math.round(v); return (v >= 0 ? '+' : '−') + numFull(Math.abs(v)) + u; };
+    var top = info.top[0], o = { m: m, n: sg(info.n), t: top ? top[0] : '', d: top ? sg(top[1]) : '' };
+    var big = Math.abs(info.n) >= (k === 'subs' ? 1 : 0.5);
+    if (info.ok) return fill(big ? (top ? W.okTop : W.ok) : W.okNone, o);
+    var cur = 0; try { cur = g.cur(S); } catch (e) {}
+    o.gap = numFull(Math.max(1, Math.round(g.target - cur))) + u;
+    return fill(big ? (top ? W.failTop : W.failSome) : W.fail, o);
+  };
   P.yearTitle = function (st) { return st.year + T.year; };
   P.yearLabel = function (y) { return y + T.year; };
   /* 할 일마다 주인공이 걸어갈 자리 */

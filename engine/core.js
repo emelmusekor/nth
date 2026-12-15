@@ -392,7 +392,7 @@
     S.later = keep;
   }
   /* 올해 목표 */
-  function goalOf(P, S) { return P.GOALS ? P.GOALS[P.STAGES[S.si].id] || null : null; }
+  function goalOf(P, S) { if (P.goalFor) return P.goalFor(S, P.STAGES[S.si].id) || null; return P.GOALS ? P.GOALS[P.STAGES[S.si].id] || null : null; } // v28: goalFor 로 판마다 다른 목표(옛 저장본은 옛 목표)
   function goalNow(P, S) { var g = goalOf(P, S); if (!g) return null; var A = api(P, S); return { text: g.text, cur: g.cur(S, A), target: g.target, state: S.yr.goal }; }
   function goalCheck(P, S) {
     var g = goalOf(P, S); if (!g || S.yr.goal || S.ended || tutOn(P, S) || S.yr.rest) return;
@@ -403,7 +403,8 @@
     var pool = P.KNOWHOW.filter(function (k) { return S.know.indexOf(k.id) < 0; });
     if (pool.length && S.si < P.STAGES.length - 1) { var k = pool[Math.floor(rnd(S) * pool.length)]; S.know.push(k.id); hit.know = k.id; }
     S.goalHit = hit;
-    news(P, S, (P.T.goalDone || '') + ' · ' + g.text, 'good');
+    news(P, S, S._gwT && P.T.goalByChoice ? String(P.T.goalByChoice).replace('{t}', S._gwT).replace('{g}', g.text) : (P.T.goalDone || '') + ' · ' + g.text, 'good'); // v28: 고른 창 때문에 넘었으면 그 창 이름을 적는다
+    if (S._gwT) hit.by = S._gwT;
     if (!S.fired.firstPhoto && P.MORE && P.MORE.PHOTO_TEXT) { S.fired.firstPhoto = 1; photo(P, S, P.MORE.PHOTO_TEXT.first); }
   }
 
@@ -1020,6 +1021,8 @@
   /* 대기열 맨 앞 창에 답한다. a 는 창마다 다르다(고른 번호, 카드 목록, 배정 묶음 등). */
   function answer(P, S, a) {
     var q = S.queue.shift(); if (!q) return null;
+    var gq = GW_K.indexOf(q.kind) >= 0 && S.yr && !S.yr.goal ? goalOf(P, S) : null, g0 = null, gT = ''; S._gwT = ''; // v28: 고른 창이 올해 목표 수치를 얼마나 움직였는지
+    if (gq) { try { g0 = gq.cur(S, api(P, S)); gT = ((lookup(P, S, q) || {}).title) || ''; } catch (e) { g0 = null; } }
     if (q.id !== undefined && ['dilemma', 'event', 'pathEvent', 'arc', 'low', 'custom'].indexOf(q.kind) >= 0) { S.seenN = S.seenN || {}; S.seenN[q.kind + ':' + q.id] = (S.seenN[q.kind + ':' + q.id] || 0) + 1; } // v18: 같은 창에 답한 횟수(묶음이 두 번째부터 글을 바꿀 때)
     var A = api(P, S), r = { fx: [], lines: [] };
     if (q.kind === 'dilemma' || q.kind === 'event' || q.kind === 'pathEvent' || q.kind === 'low') {
@@ -1122,12 +1125,21 @@
     } else if (q.kind === 'ending') {
       S.queue.unshift(q); // 결말은 닫히지 않는다
     }
-    goalCheck(P, S);
+    if (g0 !== null && S.yr && goalOf(P, S) === gq) { var g1 = null; try { g1 = gq.cur(S, api(P, S)); } catch (e) {} if (typeof g1 === 'number' && Math.abs(g1 - g0) >= 0.5) { var gw = S.yr.gw = S.yr.gw || { n: 0, by: {} }; gw.n = r1(gw.n + g1 - g0); gw.by[gT] = r1((gw.by[gT] || 0) + g1 - g0); if (g1 > g0) S._gwT = gT; } }
+    goalCheck(P, S); S._gwT = '';
     hold(P, S);
     if (!S.sick && S.res[hpId(P)] <= 0 && q.kind !== 'collapse' && q.kind !== 'skip' && !S.ended && !S.queue.some(function (x) { return x.kind === 'collapse'; })) S.queue.unshift({ kind: 'collapse' });
     return r;
   }
 
+  /* v28: 해 끝 화면의 목표 줄 아래 한 줄. 고른 창이 올해 목표 수치를 얼마나 움직였는지(묶음 hooks.goalWhy 가 있으면 그것) */
+  var GW_K = ['dilemma', 'event', 'pathEvent', 'low', 'arc', 'custom', 'day'];
+  function goalWhy(P, S, g) {
+    var gw = S.yr.gw || { n: 0, by: {} }, ks = Object.keys(gw.by).filter(function (k) { return k && Math.abs(gw.by[k]) >= 0.5; }).sort(function (a, b) { return Math.abs(gw.by[b]) - Math.abs(gw.by[a]); });
+    var info = { ok: S.yr.goal === 'ok', n: gw.n, top: ks.slice(0, 2).map(function (k) { return [k, gw.by[k]]; }), goal: g };
+    if (P.hooks.goalWhy) return P.hooks.goalWhy(S, info) || '';
+    return '';
+  }
   function yearLine(P, S) { return P.hooks.yearLine ? P.hooks.yearLine(S) : ''; }
 
   /* ---------- 해 마침 정보(화면이 읽음) ---------- */
@@ -1144,7 +1156,7 @@
     }
     S.yr.offer = S.yr.offer.filter(function (id) { return S.know.indexOf(id) < 0; });
     var g = goalOf(P, S), ly = leanYear(P, S); if (ly && ly[0]) rows = rows.concat([ly]);
-    return { rows: rows, letter: letter, offer: S.yr.offer, last: lastY, goal: g ? { text: g.text, ok: S.yr.goal === 'ok' } : null };
+    return { rows: rows, letter: letter, offer: S.yr.offer, last: lastY, goal: g ? { text: g.text, ok: S.yr.goal === 'ok', why: goalWhy(P, S, g) } : null };
   }
 
   /* ---------- 대표 해 사이 세월 ---------- */

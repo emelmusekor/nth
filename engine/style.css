@@ -198,6 +198,7 @@ body.paceHeld #speed .btn.on:not(.pause):not(.auto) { opacity: .6; } /* 빨리 �
 .rows > div b { font-weight: normal; color: var(--amber); text-align: right; min-width: 0; }
 .rows > p { margin: 0 0 4px 6px; }
 #dialog .rows .g.ok b { color: var(--good); } #dialog .rows .g.no b { color: #ff9b7a; }
+#dialog .rows > p.gwhy { grid-column: 1 / -1; margin: 0 0 2px; padding: 2px 8px; font-size: 13px; line-height: 1.35; color: var(--dim); } /* v28 */
 .letter { margin: 6px 0 10px; padding: 8px 10px; background: #efe6cc; color: #3a2a1c; box-shadow: 3px 3px 0 rgba(10,10,20,.7); }
 .letter small { display: block; color: #8a6a44; }
 .kh { display: flex; gap: 8px; align-items: baseline; margin: 6px 0; flex-wrap: wrap; } .kh span { color: var(--dim); font-family: 'Galmuri14'; font-size: var(--fs2); }

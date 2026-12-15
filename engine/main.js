@@ -598,7 +598,7 @@
   VIEWS.arc = function (q) {
     var d = C.lookup(P, S, q), pp = C.person(P, d.who, S) || { name: '', role: '' }, rel = S.rel[d.who] === undefined ? 2 : S.rel[d.who];
     var ch = d.choices.map(function (c) { return { label: c.label, pv: UI.pv(C.choicePreview(P, c)), off: c.off }; });
-    var body = '<div class="who"><div class="face">' + esc(String(pp.name).slice(0, 1)) + '</div><div class="say"><span class="nm">' + esc(pp.name) + hearts(rel) + '</span>' + esc(fill(d.text)) + '</div></div>';
+    var body = '<div class="who"><div class="say"><span class="nm">' + esc(pp.name) + hearts(rel) + '</span>' + esc(fill(d.text)) + '</div></div>';
     UI.dialog({ title: d.title, tags: [{ t: d.tag || pp.name, cls: 'kind' }], body: body, choices: ch });
     $('dialog').className = 'panel dlg story';
     var a = roleActor(pp.role);
@@ -735,7 +735,7 @@
     var y = C.yearEndInfo(P, S), st = P.STAGES[S.si], yt = yTitle(st);
     var head = yt + eul(yt) + ' ' + E.done;
     if (y.goal) y.rows = [[E.goalHead, y.goal.text + ' · ' + (y.goal.ok ? E.goalOk : E.goalFail)]].concat(y.rows);
-    var rows = '<div class="rows">' + y.rows.map(function (r, i) { return '<div' + (i >= 3 ? ' data-trim="' + (10 + i) + '"' : '') + '><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div>';
+    var rows = '<div class="rows">' + y.rows.map(function (r, i) { return '<div' + (i >= 3 ? ' data-trim="' + (10 + i) + '"' : '') + '><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>' + (i === 0 && y.goal && y.goal.why ? '<p class="gwhy">' + esc(y.goal.why) + '</p>' : ''); }).join('') + '</div>'; // v28: 목표 줄 아래 고른 창이 보탠 몫
     var letter = y.letter && y.letter.text ? '<div class="letter" data-trim="5"><small>' + esc(y.letter.head) + '</small>' + esc(y.letter.text) + '</div>' : '';
     var know = y.offer.length ? '<div class="kh"><b>' + esc(T('knowHead')) + '</b><span>' + esc(T('knowBody')) + '</span></div><div class="kgrid">' + y.offer.map(function (id) {
       var k = C.find(P.KNOWHOW, id); return '<button class="kc" data-know="' + id + '">' + icon(k.icon) + '<b>' + esc(k.name) + '</b><span>' + esc(k.text) + '</span></button>';
