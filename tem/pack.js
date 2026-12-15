@@ -280,6 +280,34 @@
   // 9차: 딜레마 손익 배율(체력 밖 수치 ×dlgMul, 체력 손실 ×dlgHp), 뒤 해일수록 신뢰가 가운데로 빨리 돌아옴. 목표 문턱은 v13 측정으로 맞춤
   P.BAL.dlgMul = 2.4; P.BAL.dlgHp = [[P.STAGES[4].id, 1.4]];
   if (P.BAL.drift) P.BAL.drift.late = [[P.STAGES[Math.floor(P.STAGES.length / 2)].id, 0.05]];
+  // v21: 판마다 달라지는 것(엔진 VARY). keep 은 pack 코드나 창 밖에서 쓰는 딜레마라 늘 나온다
+  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.2]], keep: ['dropped', 'phone', 'classclash', 'junior'] };
+  P.T.startHead = '이번 판';
+  P.START_AXES = [
+    { id: 'way', name: '입사한 길', opts: [
+      { id: 'special', name: '특성화고 졸업 입사', text: '기초가 있어 시편 다시 깎기가 줄지만 조원과는 서먹합니다.', fx: { skill: 4, crew: -5 }, mod: { rate: { redo: 0.85 } }, prefer: ['thick', 'eds'] },
+      { id: 'general', name: '일반고 졸업 입사', text: '처음이라 시편이 자주 틀어집니다. 대신 체력이 조금 빨리 돌아옵니다.', mod: { regen: 0.1, rate: { redo: 1.15 } }, prefer: ['expect', 'admit'] },
+      { id: 'moved', name: '다른 회사를 거쳐 온', text: '의뢰 부서와는 익숙해 급한 의뢰가 가볍지만 숙련은 처음부터입니다.', fx: { req: 5 }, mod: { cost: { urgent: 0.85 }, gainMul: { skill: 0.9 } }, prefer: ['handgap', 'queue'] }
+    ] },
+    { id: 'life', name: '사는 곳', opts: [
+      { id: 'dorm', name: '회사 기숙사', text: '쉬기 편하고 조원과 가깝습니다. 인수인계 일지가 더 자주 옵니다.', fx: { crew: 4 }, mod: { regen: 0.15, rate: { handover: 1.2 } }, prefer: ['handgap', 'phone'] },
+      { id: 'home', name: '부모님 집에서 출퇴근', text: '야간 수업 부담이 적지만 출퇴근이 길어 체력이 천천히 돌아옵니다.', mod: { regen: -0.15, cardCost: { night: 0.9 } }, prefer: ['sleep', 'offsub'] },
+      { id: 'study', name: '진학을 준비하는 중', text: '야간 수업 카드가 싸지만 체력이 천천히 돌아오고 숙련 관련 손익이 커집니다.', mod: { regen: -0.15, cardCost: { night: 0.8 } }, dlg: { skill: 1.2 }, prefer: ['nightclass', 'admit'] }
+    ] },
+    { id: 'mate', name: '처음 맡은 사수', opts: [
+      { id: 'strict', name: '깐깐한 사수', text: '숙련이 빨리 붙지만 조원과는 어색합니다. 시편 다시 깎기가 늘어납니다.', fx: { skill: 5, crew: -5 }, mod: { rate: { redo: 1.15 } }, prefer: ['thick', 'hole'] },
+      { id: 'kind', name: '마음 편한 사수', text: '조원 신뢰가 오르지만 숙련이 조금 천천히 오릅니다.', fx: { crew: 6 }, mod: { gainMul: { skill: 0.9 } }, avoid: ['dropped'], prefer: ['engineer', 'expect'] },
+      { id: 'shift', name: '조장이 자주 바뀌는 조', text: '인수인계 일지가 가볍지만 자주 오고, 조원 관련 선택의 손익이 커집니다.', mod: { rate: { handover: 1.25 }, cost: { handover: 0.8 } }, dlg: { crew: 1.2 }, prefer: ['leader', 'handgap'], unlock: 1 }
+    ] }
+  ];
+  P.SITS = [
+    { id: 'fewreq', name: '의뢰가 적은 해', text: '급한 의뢰가 덜 옵니다. 대신 조금 한가해 숙련이 천천히 오릅니다.', mod: { rate: { urgent: 0.8 }, gainMul: { skill: 0.95 } } },
+    { id: 'newgear', name: '장비가 새로 정비된 해', text: '장비 소모품이 넉넉합니다. 점검이 가볍고 숙련이 조금 더 오릅니다.', mod: { cost: { maint: 0.85 }, gainMul: { skill: 1.1 } } },
+    { id: 'rush', name: '급한 의뢰가 몰린 해', text: '의뢰가 한꺼번에 들어옵니다. 급한 의뢰가 자주 오고 의뢰 부서 신뢰가 걸린 선택의 손익이 커집니다.', mod: { rate: { urgent: 1.3 } }, dlg: { req: 1.3 } },
+    { id: 'stops', name: '장비가 자주 서는 해', text: '장비 고장이 잦습니다. 장비 점검이 자주 오고 체력도 더 듭니다.', mod: { rate: { maint: 1.3 }, cost: { maint: 1.1 } } },
+    { id: 'audits', name: '안전 점검이 잦은 해', text: '안전 교육이 자주 있습니다. 힘들지만 조원 신뢰가 조금 더 오릅니다.', mod: { rate: { safety: 1.3 }, gainMul: { crew: 1.1 } } },
+    { id: 'rookies', name: '신입이 많이 들어온 해', text: '신입이 늘어 조원 신뢰가 조금 오른 채 시작하지만 인수인계 일지가 더 자주 옵니다.', start: { crew: 4 }, mod: { rate: { handover: 1.2 } } }
+  ];
   root.TEM_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

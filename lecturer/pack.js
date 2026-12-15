@@ -283,6 +283,34 @@
   // 9차: 딜레마 손익 배율(체력 밖 수치 ×dlgMul, 체력 손실 ×dlgHp), 뒤 해일수록 신뢰가 가운데로 빨리 돌아옴. 목표 문턱은 v13 측정으로 맞춤
   P.BAL.dlgMul = 2.4; P.BAL.dlgHp = [[P.STAGES[4].id, 1.4]];
   if (P.BAL.drift) P.BAL.drift.late = [[P.STAGES[Math.floor(P.STAGES.length / 2)].id, 0.05]];
+  // v21: 판마다 달라지는 것(엔진 VARY). keep 은 pack 코드나 창 밖에서 쓰는 딜레마라 늘 나온다
+  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.45]], keep: ['taxmay'] };
+  P.T.startHead = '이번 판';
+  P.START_AXES = [
+    { id: 'way', name: '강사가 된 길', opts: [
+      { id: 'teacher', name: '교사 경력 뒤 출강', text: '강의력을 갖고 시작하지만 통장이 얇고 학부모 문자가 자주 옵니다.', fx: { skill: 10, coin: -20 }, prefer: ['latetext', 'survey'], mod: { rate: { ask: 1.15 } } },
+      { id: 'academy', name: '학원 강사 출신', text: '수업 준비는 빠르지만 수강생 문의가 더 자주 옵니다.', fx: { skill: 6 }, mod: { cost: { prep: 0.85 }, rate: { ask: 1.2 } }, prefer: ['agencycut', 'cutrate'] },
+      { id: 'fresh', name: '자격 따고 바로 시작', text: '체력이 잘 돌아오지만 통장이 얇아 제안서를 더 자주 써야 합니다.', fx: { coin: -20 }, mod: { regen: 0.15, rate: { pitch: 1.2 } }, prefer: ['freeask', 'contract'] }
+    ] },
+    { id: 'life', name: '생활 모습', opts: [
+      { id: 'car', name: '자가용으로 이동', text: '교구 이동이 가볍지만 차 비용으로 통장이 줄어든 채 시작합니다.', fx: { coin: -20 }, mod: { cost: { gear: 0.85 } }, prefer: ['bag', 'healthbill'] },
+      { id: 'transit', name: '대중교통으로 이동', text: '통장은 조금 여유가 있지만 교구 이동이 더 힘듭니다.', fx: { coin: 20 }, mod: { cost: { gear: 1.2 } }, prefer: ['bag', 'clash'] },
+      { id: 'kids', name: '아이를 키우는 집', text: '수강생 반응은 좋게 시작하지만 체력이 천천히 돌아오고 방학에도 덜 쉽니다.', fx: { stu: 6 }, mod: { regen: -0.15, vacRegen: -2 }, prefer: ['schoolday', 'latetext'] }
+    ] },
+    { id: 'circle', name: '주변 강사들', opts: [
+      { id: 'senior', name: '도와주는 선배 강사', text: '담당자 신뢰가 오르고 제안서가 줄지만 담당자 관련 선택의 손익이 커집니다.', fx: { req: 6 }, mod: { rate: { pitch: 0.85 } }, dlg: { req: 1.2 }, prefer: ['doublebook', 'agencycut'] },
+      { id: 'solo', name: '혼자 일하는 편', text: '강의력이 조금 더 빨리 오르지만 강사 모임 카드가 더 듭니다.', mod: { cardCost: { meet: 1.2 }, gainMul: { skill: 1.1 } }, prefer: ['freeask', 'planask'] },
+      { id: 'online', name: '온라인 강사 모임', text: '콘텐츠와 모임 카드가 싸지지만 청구 서류가 더 자주 옵니다.', mod: { cardCost: { content: 0.8, meet: 0.85 }, rate: { bill: 1.2 } }, dlg: { stu: 1.2 }, prefer: ['copyright', 'planask'], unlock: 1 }
+    ] }
+  ];
+  P.SITS = [
+    { id: 'apply', name: '신청이 몰린 해', text: '수강 신청이 많습니다. 통장이 조금 늘어난 채 시작하고 문의도 더 자주 옵니다.', start: { coin: 30 }, mod: { rate: { ask: 1.2 } } },
+    { id: 'loose', name: '일정이 느슨한 해', text: '수업 일정에 여유가 있습니다. 체력과 방학 휴식이 조금 더 잘 돌아옵니다.', mod: { regen: 0.15, vacRegen: 2 } },
+    { id: 'cut', name: '지원금이 줄어든 해', text: '학교와 기관 예산이 줄었습니다. 통장이 줄어든 채 시작하고 제안서를 더 자주 써야 합니다.', start: { coin: -30 }, mod: { rate: { pitch: 1.2 } } },
+    { id: 'flu', name: '감기가 도는 해', text: '아픈 사람이 많습니다. 체력이 천천히 돌아오고 수강생 문의가 늘어납니다.', mod: { regen: -0.15, rate: { ask: 1.15 } } },
+    { id: 'paper', name: '서류가 늘어난 해', text: '청구와 세금 서류가 늘었습니다. 담당자와 연락할 일이 많아 담당자 신뢰가 더 오릅니다.', mod: { rate: { bill: 1.3 }, gainMul: { req: 1.1 } } },
+    { id: 'trend', name: '새 수업이 유행한 해', text: '새 수업 분야가 인기를 끕니다. 강의력이 더 오르지만 수업 준비가 더 자주 옵니다.', mod: { gainMul: { skill: 1.15 }, rate: { prep: 1.2 } } }
+  ];
   root.LECTURER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

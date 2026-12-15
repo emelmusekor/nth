@@ -341,18 +341,18 @@
   P.START_AXES = [
     { id: 'way', name: '교사가 된 길', opts: [
       { id: 'fresh', name: '졸업하고 바로 발령', text: '처음이라 서툴지만 힘이 남아 체력이 조금 빨리 돌아옵니다.', mod: { regen: 0.2 }, prefer: ['record', 'night'] },
-      { id: 'temp', name: '기간제 교사 1년 뒤', text: '수업력을 조금 갖고 시작합니다. 일을 안다고 공문이 더 자주 옵니다.', fx: { skill: 12, staff: 4 }, mod: { rate: { doc: 1.15 } }, prefer: ['openclass', 'gongmunDue'] },
+      { id: 'temp', name: '기간제 교사 1년 뒤', text: '수업력을 갖고 시작합니다. 일을 안다고 공문이 더 옵니다.', fx: { skill: 12, staff: 4 }, mod: { rate: { doc: 1.15 } }, prefer: ['openclass', 'gongmunDue'] },
       { id: 'career', name: '회사에 다니다 온', text: '공문은 빨리 끝내지만 생활지도는 처음이라 더 힘듭니다.', fx: { par: 4 }, mod: { cost: { doc: 0.8, guide: 1.15 } }, prefer: ['attendFix', 'bonus'] }
     ] },
     { id: 'home', name: '사는 곳', opts: [
-      { id: 'parents', name: '부모님 집에서 출퇴근', text: '집안일을 덜어 학기 중에 덜 지칩니다. 방학에는 집안 일이 많아 덜 쉽니다.', mod: { regen: 0.15, vacRegen: -2 } },
-      { id: 'alone', name: '학교 근처에서 혼자', text: '학기 중에는 덜 쉬어지지만 방학에는 크게 쉽니다. 먼 학교 제안을 받습니다.', mod: { regen: -0.2, vacRegen: 3 }, prefer: ['farschool'] },
-      { id: 'kids', name: '아이를 키우며', unlock: 1, text: '체력이 덜 돌아옵니다. 부모 마음을 알아 학부모 문의가 덜 힘들고 학부모 신뢰가 걸린 선택의 손익이 커집니다.', fx: { par: 5 }, mod: { regen: -0.15, cost: { parent: 0.8 } }, dlg: { par: 1.2 }, prefer: ['night'] }
+      { id: 'parents', name: '부모님 집에서 출퇴근', text: '학기 중엔 덜 지치고, 방학에는 집안 일로 덜 쉽니다.', mod: { regen: 0.15, vacRegen: -2 } },
+      { id: 'alone', name: '학교 근처에서 혼자', text: '학기 중엔 덜 쉬지만 방학에 크게 쉽니다. 먼 학교 제안을 받습니다.', mod: { regen: -0.2, vacRegen: 3 }, prefer: ['farschool'] },
+      { id: 'kids', name: '아이를 키우며', unlock: 1, text: '체력이 덜 돌아옵니다. 학부모 문의가 덜 힘들고 학부모 신뢰가 높게 시작합니다.', fx: { par: 5 }, mod: { regen: -0.15, cost: { parent: 0.8 } }, dlg: { par: 1.2 }, prefer: ['night'] }
     ] },
     { id: 'mate', name: '동학년', opts: [
-      { id: 'warm', name: '잘 챙겨 주는 동학년', text: '동학년 모임이 덜 힘들고 교직원 신뢰를 조금 갖고 시작합니다. 부탁도 받습니다.', fx: { staff: 5 }, mod: { cardCost: { team: 0.6 } }, prefer: ['favor'] },
-      { id: 'strict', name: '꼼꼼한 학년 부장님', text: '서류를 자주 고쳐 공문이 더 오지만, 교직원 신뢰가 걸린 선택의 손익이 커집니다.', mod: { rate: { doc: 1.1 } }, dlg: { staff: 1.3 }, prefer: ['sgrec', 'gongmunDue'] },
-      { id: 'apart', name: '서로 바쁜 동학년', text: '서로 간섭하지 않아 체력은 덜 들지만 교직원 신뢰가 낮게 시작합니다. 같이 하자는 일이 적습니다.', fx: { staff: -4 }, mod: { regen: 0.1 }, avoid: ['favor', 'openclass'] }
+      { id: 'warm', name: '잘 챙겨 주는 동학년', text: '동학년 모임이 덜 힘들고 교직원 신뢰가 높게 시작합니다. 부탁도 받습니다.', fx: { staff: 5 }, mod: { cardCost: { team: 0.6 } }, prefer: ['favor'] },
+      { id: 'strict', name: '꼼꼼한 학년 부장님', text: '공문이 늘지만 교직원 신뢰가 걸린 선택의 손익이 커집니다.', mod: { rate: { doc: 1.1 } }, dlg: { staff: 1.3 }, prefer: ['sgrec', 'gongmunDue'] },
+      { id: 'apart', name: '서로 바쁜 동학년', text: '체력이 덜 들지만 교직원 신뢰가 낮게 시작하고 함께 하는 일이 적습니다.', fx: { staff: -4 }, mod: { regen: 0.1 }, avoid: ['favor', 'openclass'] }
     ] }
   ];
   P.SITS = [

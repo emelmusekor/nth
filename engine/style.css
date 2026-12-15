@@ -492,8 +492,9 @@ body.ui15 #cam { zoom: 1.5; } body.ui2 #cam { zoom: 2; }
 .choice.off { opacity: .55; }
 @media (max-width: 719px) { .card.goalc .bd { flex-wrap: wrap; row-gap: 2px; } .card.goalc .sit { flex-basis: 100%; margin: 0; font-size: 12px; } }
 /* v21: 이번 판 시작 조건 줄 */
-.srows > div { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; padding: 4px 0; border-top: 1px dashed #3a4150; }
+.srows > div { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; padding: 3px 0; border-top: 1px dashed #3a4150; }
 .srows > div:first-child { border-top: 0; }
 .srows span { color: var(--dim); font-size: var(--fs2); }
 .srows b { color: var(--amber); font-family: 'Galmuri14'; font-weight: normal; }
 .srows small { grid-column: 1 / -1; color: var(--text); font-size: var(--fs2); line-height: 1.35; }
+.tmeta span { white-space: nowrap; }

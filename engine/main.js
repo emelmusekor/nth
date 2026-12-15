@@ -39,7 +39,7 @@
   function metaLine() {
     var m = meta(), seen = Object.keys(m.seen || {}).length; if (!m.runs && !seen && !m.combos) return '';
     var paths = P.CROSS ? P.CROSS.paths.length : 0, cb = (P.START_AXES || []).reduce(function (a, ax) { return a * ax.opts.length; }, 1);
-    return '<div class="tmeta">' + [E.runs + ' ' + (m.runs || 0), E.seenD + ' ' + Math.min(seen, metaTotal()) + ' / ' + metaTotal(), paths ? E.paths + ' ' + Object.keys(m.paths || {}).length + ' / ' + paths : '', P.START_AXES ? E.combos + ' ' + Object.keys(m.combos || {}).length + ' / ' + cb : '', E.ends + ' ' + Object.keys(m.ends || {}).length].filter(Boolean).map(esc).join(' · ') + '</div>';
+    return '<div class="tmeta">' + [E.runs + ' ' + (m.runs || 0), E.seenD + ' ' + Math.min(seen, metaTotal()) + ' / ' + metaTotal(), paths ? E.paths + ' ' + Object.keys(m.paths || {}).length + ' / ' + paths : '', P.START_AXES ? E.combos + ' ' + Object.keys(m.combos || {}).length + ' / ' + cb : '', E.ends + ' ' + Object.keys(m.ends || {}).length].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' · ') + '</div>';
   }
   function records() { try { return JSON.parse(localStorage.getItem('jobtycoon.records') || '[]'); } catch (e) { return []; } }
   function T(k) { return P.T[k] || ''; }

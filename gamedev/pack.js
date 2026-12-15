@@ -315,6 +315,34 @@
   // 9차: 딜레마 손익 배율(체력 밖 수치 ×dlgMul, 체력 손실 ×dlgHp), 뒤 해일수록 신뢰가 가운데로 빨리 돌아옴. 목표 문턱은 v13 측정으로 맞춤
   P.BAL.dlgMul = 2.4; P.BAL.dlgHp = [[P.STAGES[4].id, 1.4]];
   if (P.BAL.drift) P.BAL.drift.late = [[P.STAGES[Math.floor(P.STAGES.length / 2)].id, 0.05]];
+  // v21: 판마다 달라지는 것(엔진 VARY). keep 은 pack 코드나 창 밖에서 쓰는 딜레마라 늘 나온다
+  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.45]], keep: ['blackbox', 'scopeCut', 'aiDisclose', 'releaseDate', 'price', 'publisher', 'mobilePort', 'sequel'] };
+  P.T.startHead = '이번 판';
+  P.START_AXES = [
+    { id: 'way', name: '개발을 시작한 길', opts: [
+      { id: 'dev', name: '회사 개발자 출신', text: '코드 상태가 좋게 시작하고 버그 잡기가 가볍습니다. 팬은 아직 없습니다.', fx: { code: 8, fans: -4 }, mod: { cost: { bug: 0.85 } }, prefer: ['boss', 'nightbug'] },
+      { id: 'art', name: '그림·기획 출신', text: '플레이어 반응은 좋게 시작하고 일지가 싸지만 기능 만들기가 더 힘듭니다.', fx: { fans: 6, code: -6 }, mod: { cardCost: { devlog: 0.8 }, cost: { make: 1.15 } }, prefer: ['friendart', 'sound'] },
+      { id: 'self', name: '비전공 독학', text: '개발력이 빨리 오르지만 기능 만들기가 더 힘듭니다.', mod: { gainMul: { skill: 1.1 }, cost: { make: 1.12 } }, prefer: ['blackbox', 'aiPlan'] }
+    ] },
+    { id: 'life', name: '생활 사정', opts: [
+      { id: 'savings', name: '모아 둔 돈이 있음', text: '통장이 넉넉하게 시작하지만 마음이 느슨해 개발력이 조금 천천히 오릅니다.', fx: { coin: 40 }, mod: { gainMul: { skill: 0.9 } }, prefer: ['price', 'bizreg'] },
+      { id: 'tight', name: '생활비가 빠듯함', text: '통장이 줄어든 채 시작하지만 외주 일 카드가 더 싸집니다.', fx: { coin: -30 }, mod: { cardCost: { gig: 0.8 } }, prefer: ['bizreg', 'chargeback'] },
+      { id: 'parents', name: '부모님 집에서 작업', text: '체력이 잘 돌아오지만 작업 공간이 좁아 기능 만들기가 더 힘듭니다.', mod: { regen: 0.2, cost: { make: 1.1 } }, prefer: ['sound', 'license'] }
+    ] },
+    { id: 'mate', name: '함께하는 사람', opts: [
+      { id: 'friend', name: '같이 만드는 친구', text: '플레이어 반응이 오르고 버그가 줄지만 반응 관련 선택의 손익이 커집니다.', fx: { fans: 4 }, mod: { rate: { bug: 0.85 } }, dlg: { fans: 1.2 }, prefer: ['jamKeep', 'scopeCut'] },
+      { id: 'online', name: '온라인 개발자 모임', text: '개발자 모임 카드가 싸지지만 평가 답하기가 더 자주 옵니다.', mod: { cardCost: { community: 0.8 }, rate: { reply: 1.2 } }, prefer: ['demofest', 'firstcomment'], unlock: 1 },
+      { id: 'alone', name: '혼자 만드는 편', text: '개발력이 조금 더 빨리 오르지만 플레이어 반응이 낮게 시작합니다.', fx: { fans: -4 }, mod: { gainMul: { skill: 1.1 } }, prefer: ['soloSick', 'burnout'] }
+    ] }
+  ];
+  P.SITS = [
+    { id: 'trend', name: '내 장르가 유행한 해', text: '내가 만드는 장르가 인기를 끕니다. 플레이어 반응이 더 오르고 홍보 일이 늘어납니다.', mod: { gainMul: { fans: 1.15 }, rate: { post: 1.15 } } },
+    { id: 'assets', name: '무료 소재가 풍성한 해', text: '쓸 수 있는 무료 소재가 많아졌습니다. 기능 만들기가 조금 가볍습니다.', mod: { cost: { make: 0.9 } } },
+    { id: 'bigtitle', name: '대작이 쏟아진 해', text: '큰 게임이 많이 나옵니다. 플레이어 반응이 천천히 오르고 반응이 걸린 선택의 손익이 커집니다.', mod: { gainMul: { fans: 0.85 } }, dlg: { fans: 1.3 } },
+    { id: 'fee', name: '수수료가 오른 해', text: '스토어 수수료가 올랐습니다. 통장이 줄어든 채 시작하고 정산 서류가 늘어납니다.', start: { coin: -20 }, mod: { rate: { paper: 1.2 } } },
+    { id: 'aitool', name: '도구가 좋아진 해', text: '개발 도구가 좋아졌습니다. 기능 만들기가 가볍지만 버그가 더 자주 나옵니다.', mod: { cost: { make: 0.85 }, rate: { bug: 1.2 } } },
+    { id: 'support', name: '지원사업이 늘어난 해', text: '지원 공고가 많습니다. 통장이 늘어난 채 시작하지만 지원서와 서류가 더 자주 옵니다.', start: { coin: 20 }, mod: { rate: { pitch: 1.2, paper: 1.2 } } }
+  ];
   root.GAMEDEV_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

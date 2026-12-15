@@ -541,6 +541,34 @@
     });
   }
   P.MORE = MO;
+  // v21: 판마다 달라지는 것(엔진 VARY). keep 은 pack 코드나 창 밖에서 쓰는 딜레마라 늘 나온다
+  P.VARY = { rate: 0.45, rate0: 0.7, min: 1, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.2]], keep: [] };
+  P.T.startHead = '이번 판';
+  P.START_AXES = [
+    { id: 'way', name: '소방관이 된 길', opts: [
+      { id: 'gong', name: '공채 시험 합격', text: '보고·일지가 덜 힘듭니다. 현장 장비는 처음이라 준비가 낮습니다.', fx: { ready: -4 }, mod: { cost: { paper: 0.85 } }, prefer: ['f_hose', 'f_quota'] },
+      { id: 'emt', name: '응급구조사 경력', text: '구급 출동이 덜 힘듭니다. 화재·구조 장비는 낯설어 준비가 낮습니다.', fx: { skill: 8, ready: -6 }, mod: { cost: { ems: 0.85 } }, prefer: ['f_cpr', 'f_drunk'] },
+      { id: 'mil', name: '의무소방 출신', text: '준비가 높게 시작합니다. 시민 응대가 서툴러 신뢰가 덜 오릅니다.', fx: { ready: 8 }, mod: { gainMul: { cit: 0.9 } }, prefer: ['f_alarm', 'f_hose'], unlock: 1 }
+    ] },
+    { id: 'habit', name: '몸과 생활', opts: [
+      { id: 'swim', name: '수영·운동 습관', text: '체력이 조금 빨리 돌아옵니다. 훈련이 더 자주 옵니다.', mod: { regen: 0.15, rate: { drill: 1.15 } }, prefer: ['f_junior', 'p_res3'] },
+      { id: 'light', name: '잠이 얕은 편', text: '늘 깨어 있어 준비가 높게 시작합니다. 체력 회복이 느립니다.', fx: { ready: 6 }, mod: { regen: -0.15 }, prefer: ['f_mate', 'f_quiet'] },
+      { id: 'town', name: '동네 모임 활동', text: '시민 신뢰가 높게 시작하고 안전교육이 더 자주 와서 더 힘듭니다.', fx: { cit: 6 }, mod: { rate: { safety: 1.3 }, cost: { safety: 1.15 } }, prefer: ['f_teach', 'f_bee'] }
+    ] },
+    { id: 'mate', name: '같은 센터', opts: [
+      { id: 'seo', name: '꼼꼼한 팀장', text: '준비가 높게 시작하고 장비 점검이 더 자주 옵니다.', fx: { ready: 6 }, mod: { rate: { gear: 1.2 } }, prefer: ['f_hose', 'f_junior'] },
+      { id: 'young', name: '젊은 팀', text: '팀 신뢰가 높게 시작합니다. 팀 신뢰가 걸린 선택의 손익이 커집니다.', fx: { team: 6 }, dlg: { team: 1.25 }, prefer: ['f_mate', 'f_quiet'] },
+      { id: 'far', name: '외곽 센터', text: '구조 출동이 늘어 숙련이 더 오르지만 체력 회복이 느립니다.', mod: { rate: { rescue: 1.2, minor: 0.8 }, gainMul: { skill: 1.1 }, regen: -0.1 }, prefer: ['f_old', 'f_bee'] }
+    ] }
+  ];
+  P.SITS = [
+    { id: 'newgear', name: '장비가 새로 온 해', text: '새 장비로 점검이 덜 오고 준비가 더 잘 오릅니다.', mod: { rate: { gear: 0.85 }, gainMul: { ready: 1.2 } } },
+    { id: 'calm', name: '출동이 뜸한 해', text: '신고가 줄어 구급 출동이 덜 오고 체력이 조금 빨리 돌아옵니다.', mod: { rate: { ems: 0.85 }, regen: 0.1 } },
+    { id: 'heat', name: '폭염과 한파의 해', text: '더위와 추위가 심해 구급·구조 출동이 늘고 체력 회복이 느립니다.', mod: { rate: { ems: 1.2, rescue: 1.15 }, regen: -0.15 } },
+    { id: 'short', name: '인원이 빠진 해', text: '팀 인원이 줄어 한 사람이 맡는 출동이 늘고 팀 신뢰가 걸린 선택의 손익이 커집니다.', mod: { regen: -0.1, rate: { ems: 1.1 } }, dlg: { team: 1.3 } },
+    { id: 'drill', name: '훈련이 많은 해', text: '훈련이 자주 와 힘들지만 숙련이 더 오릅니다.', mod: { rate: { drill: 1.3 }, cost: { drill: 1.1 }, gainMul: { skill: 1.15 } } },
+    { id: 'safeyr', name: '안전 점검이 많은 해', text: '안전교육·점검이 늘어 시민 신뢰가 더 오르지만 보고·일지도 늘어납니다.', mod: { rate: { safety: 1.4, paper: 1.15 }, gainMul: { cit: 1.2 } } }
+  ];
   root.FIREFIGHTER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

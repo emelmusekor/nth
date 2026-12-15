@@ -650,6 +650,34 @@
     });
   }
   P.MORE = MO;
+  // v21: 판마다 달라지는 것(엔진 VARY). keep 은 pack 코드나 창 밖에서 쓰는 딜레마라 늘 나온다
+  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.25]], keep: ['p_offer12'] };
+  P.T.startHead = '이번 판';
+  P.START_AXES = [
+    { id: 'way', name: '입직 경로', opts: [
+      { id: 'gong', name: '공채로 입직', text: '기록·보고는 익숙해 덜 힘듭니다. 긴급 출동은 처음이라 더 힘듭니다.', mod: { cost: { paper: 0.85, c1: 1.1 } }, prefer: ['p_sasu', 'p_record'] },
+      { id: 'major', name: '관련 학과 졸업', text: '판단력을 갖고 시작하지만 팀과는 낯설어 팀 신뢰가 낮습니다.', fx: { skill: 8, team: -5 }, prefer: ['p_taser', 'p_quota'] },
+      { id: 'career', name: '다른 직장 경력', text: '시민 신뢰가 높게 시작하고 평정은 낮게 시작합니다.', fx: { cit: 6, eval: -4 }, prefer: ['p_complaint', 'p_offer'] }
+    ] },
+    { id: 'habit', name: '몸과 생활', opts: [
+      { id: 'night', name: '밤샘에 강함', text: '체력이 조금 빨리 돌아옵니다. 주취자와 가정 다툼 신고가 더 자주 옵니다.', mod: { regen: 0.15, rate: { drunk: 1.2, home: 1.15 } }, prefer: ['p_prank', 'p_drunk'] },
+      { id: 'martial', name: '무도 유단자', text: '판단력이 높게 시작하고 긴급 출동이 덜 힘듭니다. 시민 신뢰는 덜 오릅니다.', fx: { skill: 6 }, mod: { cost: { c1: 0.85 }, gainMul: { cit: 0.9 } }, prefer: ['p_pushed', 'p_taser'] },
+      { id: 'near', name: '본가 근처 근무', text: '쉬는 날 잘 쉬어 체력이 돌아오지만 기록·보고가 더 힘듭니다.', mod: { regen: 0.1, cost: { paper: 1.15 } }, prefer: ['p_gapho', 'p_overtime'] }
+    ] },
+    { id: 'mate', name: '같은 팀', opts: [
+      { id: 'strict', name: '꼼꼼한 사수', text: '판단력이 높게 시작하지만 보고서 일이 늘고 팀 신뢰는 낮습니다.', fx: { skill: 6, team: -4 }, mod: { rate: { paper: 1.2 } }, prefer: ['p_sasu', 'p_junior_miss'] },
+      { id: 'easy', name: '분위기 편한 팀', text: '팀 신뢰가 높게 시작합니다. 배우는 속도는 조금 느립니다.', fx: { team: 8 }, mod: { gainMul: { skill: 0.9 } }, prefer: ['p_quiet', 'p_mentor'] },
+      { id: 'busy', name: '신고 많은 구역', text: '긴급·사건 일이 늘고 힘들지만 판단력이 빨리 오릅니다.', mod: { rate: { c1: 1.2, case: 1.2 }, gainMul: { skill: 1.15 }, regen: -0.1 }, prefer: ['p_dv_again', 'p_elder'], unlock: 1 }
+    ] }
+  ];
+  P.SITS = [
+    { id: 'gear', name: '장비를 새로 받은 해', text: '순찰차와 장비가 새로 와 긴급 출동이 덜 힘들고 체력이 조금 빨리 돌아옵니다.', mod: { cost: { c1: 0.9 }, regen: 0.1 } },
+    { id: 'kind', name: '시민 협조가 많은 해', text: '동네 분들이 잘 도와줍니다. 시민 신뢰가 더 잘 오르고 민원 일이 줄어듭니다.', mod: { gainMul: { cit: 1.15 }, rate: { desk: 0.85 } } },
+    { id: 'event', name: '행사가 많은 해', text: '큰 행사가 많아 대기·경비 일이 늘고 더 힘듭니다.', mod: { rate: { stand: 1.3 }, cost: { stand: 1.1 } } },
+    { id: 'short', name: '인력이 빠진 해', text: '팀 인원이 줄어 긴급·주취자 신고가 더 많이 오고 체력 회복이 느립니다.', mod: { rate: { c1: 1.15, drunk: 1.15 }, regen: -0.15 }, start: { team: -4 } },
+    { id: 'strictyr', name: '평가가 엄한 해', text: '기록·보고가 늘고 평정이 걸린 선택의 손익이 커집니다. 평정은 더 잘 오릅니다.', mod: { rate: { paper: 1.25 }, gainMul: { eval: 1.2 } }, dlg: { eval: 1.3 } },
+    { id: 'edu', name: '교육이 많은 해', text: '교육·훈련이 자주 오고 힘들지만 판단력이 더 오릅니다.', mod: { rate: { train: 1.4 }, cost: { train: 1.1 }, gainMul: { skill: 1.15 } } }
+  ];
   root.POLICE_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

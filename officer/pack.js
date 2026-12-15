@@ -560,6 +560,34 @@
     });
   }
   P.MORE = MO;
+  // v21: 판마다 달라지는 것(엔진 VARY). keep 은 pack 코드나 창 밖에서 쓰는 딜레마라 늘 나온다
+  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.5]], keep: ['o_long', 'o_interview2', 'o_exit_window', 'o_20years', 'o_20years_b'] };
+  P.T.startHead = '이번 판';
+  P.START_AXES = [
+    { id: 'way', name: '임관 경로', opts: [
+      { id: 'rotc', name: '학군단 출신', text: '행정 보고는 익숙해 덜 힘듭니다. 평정은 조금 높게 시작합니다.', fx: { eval: 4 }, mod: { cost: { paper: 0.85 } }, prefer: ['o_report100', 'o_school'] },
+      { id: 'academy', name: '사관학교 출신', text: '지휘 지식을 갖고 시작하지만 병사와는 처음이라 신뢰가 낮습니다.', fx: { skill: 10, trust: -5 }, mod: { cost: { talk: 1.15 } }, prefer: ['o_sgt', 'o_talk_due'] },
+      { id: 'civil', name: '사회 경험 뒤 임관', text: '병사들과 말이 잘 통하지만 훈련 체력이 모자라 훈련이 더 힘듭니다.', fx: { trust: 6 }, mod: { cost: { drill: 1.2 } }, prefer: ['o_teasing', 'o_leave2'] }
+    ] },
+    { id: 'habit', name: '생활 습관', opts: [
+      { id: 'runner', name: '달리기 습관', text: '체력이 조금 빨리 돌아옵니다. 대신 행정·보고가 더 자주 옵니다.', mod: { regen: 0.15, rate: { paper: 1.15 } }, prefer: ['o_heat', 'o_night_move'] },
+      { id: 'reader', name: '책 읽는 편', text: '공부한 만큼 지휘력이 더 오릅니다. 잠이 줄어 체력 회복이 느립니다.', mod: { regen: -0.1, gainMul: { skill: 1.15 } }, prefer: ['o_school', 'o_adminboy'] },
+      { id: 'family', name: '가족과 가까움', text: '가족 점수가 높게 시작하고 가족 관련 선택의 손익이 커집니다.', fx: { fam: 10 }, dlg: { fam: 1.25 }, prefer: ['o_duty_wed', 'o_holiday_work'] }
+    ] },
+    { id: 'mate', name: '함께하는 사람들', opts: [
+      { id: 'vet', name: '경험 많은 부사관', text: '현장 일이 안정돼 신뢰가 오르지만 행정 일이 조금 더 옵니다.', fx: { trust: 5 }, mod: { rate: { paper: 1.1 } }, prefer: ['o_sgt', 'o_backlog'] },
+      { id: 'newbie', name: '신병이 많은 소대', text: '면담이 자주 오고 신뢰가 걸린 선택의 손익이 커집니다.', mod: { rate: { talk: 1.2 } }, dlg: { trust: 1.25 }, prefer: ['o_count', 'o_parent'] },
+      { id: 'strict', name: '엄격한 중대장', text: '평정이 높게 시작하지만 보고가 많고 체력 회복이 조금 느립니다.', fx: { eval: 6 }, mod: { rate: { paper: 1.2 }, regen: -0.1 }, prefer: ['o_eval_eve', 'o_fix_number'], unlock: 1 }
+    ] }
+  ];
+  P.SITS = [
+    { id: 'quiet', name: '조용히 지나간 해', text: '큰 일 없이 지나갑니다. 체력이 조금 빨리 돌아오고 당직이 덜 옵니다.', mod: { regen: 0.15, rate: { duty: 0.85 } } },
+    { id: 'newgear', name: '장비가 새로 온 해', text: '새 장비가 들어와 점검이 덜 옵니다. 안전 점수가 더 잘 오릅니다.', mod: { rate: { check: 0.85 }, gainMul: { safe: 1.2 } } },
+    { id: 'short', name: '인원이 모자란 해', text: '근무자가 부족해 당직이 늘고 체력 회복이 느립니다.', mod: { rate: { duty: 1.25 }, regen: -0.1 } },
+    { id: 'rain', name: '날씨가 궂은 해', text: '비와 눈이 잦아 작업·시설 일이 늘고 안전이 걸린 선택의 손익이 커집니다.', mod: { rate: { work: 1.3 }, cost: { duty: 1.15 } }, dlg: { safe: 1.3 } },
+    { id: 'train', name: '훈련이 많은 해', text: '훈련이 자주 와 힘들지만 지휘력이 더 오릅니다.', mod: { rate: { drill: 1.25 }, gainMul: { skill: 1.15 } } },
+    { id: 'audit', name: '감사가 있는 해', text: '보고 일이 크게 늘고 평정이 걸린 선택의 손익이 커집니다.', mod: { rate: { paper: 1.25 } }, dlg: { eval: 1.3 } }
+  ];
   root.OFFICER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

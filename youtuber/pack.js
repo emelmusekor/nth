@@ -535,24 +535,24 @@
   if (MO && MO.SHOP_ALL) { var SA = MO.SHOP_ALL; Object.defineProperty(MO, 'SHOP', { enumerable: true, configurable: true, get: function () { return SA.filter(function (x) { return !x.field || x.field === cur; }); } }); }
   P.MORE = MO;
   // v21: 판마다 달라지는 것(엔진 VARY). 분야 고르기 앞에 시작 형편을 고른다
-  P.VARY = { rate: 0.55, rate0: 1, people: 3, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y2', 1.06]],
+  P.VARY = { rate: 0.35, rate0: 1, min: 1, people: 2, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y1', 0.98], ['y2', 1.06]],
     keep: [] };
   T.startHead = '이번 판';
   // 시작 조건: 분야는 직접 고르고, 그 위에 축마다 하나씩 뽑힘(직전 판과 같은 조합은 피함)
   P.START_AXES = [
     { id: 'gear', name: '장비', opts: [
       { id: 'phone', name: '휴대폰 하나', text: '장비를 사지 않아 통장에 여유가 있지만 촬영이 더 힘듭니다.', fx: { coin: 40 }, mod: { cost: { shoot: 1.15 } } },
-      { id: 'cam', name: '취미로 쓰던 카메라', text: '편집이 덜 힘들고 제작력을 조금 갖고 시작합니다. 장비 값을 갚느라 통장은 얇습니다.', fx: { skill: 6, coin: -30 }, mod: { cost: { edit: 0.9 } }, prefer: ['equipLoan'] },
+      { id: 'cam', name: '취미로 쓰던 카메라', text: '편집이 덜 힘들고 제작력을 갖고 시작합니다. 통장은 얇습니다.', fx: { skill: 6, coin: -30 }, mod: { cost: { edit: 0.9 } }, prefer: ['equipLoan'] },
       { id: 'studio', name: '같이 쓰는 작업실', text: '촬영과 편집이 덜 힘들지만 작업실 비용이 나가 통장이 얇습니다.', fx: { coin: -20 }, mod: { cost: { shoot: 0.9, edit: 0.95 } } }
     ] },
     { id: 'near', name: '곁에 있는 사람', opts: [
-      { id: 'friend', name: '영상 하는 친구', text: '크리에이터 모임이 덜 힘들고 인맥을 갖고 시작합니다. 친구 채널과 비교하는 댓글에 시청자 신뢰는 조금 낮게 시작합니다.', fx: { net: 10, trust: -4 }, mod: { cardCost: { meetup: 0.6 } }, prefer: ['subswap'] },
+      { id: 'friend', name: '영상 하는 친구', text: '모임이 덜 힘들고 인맥을 갖고 시작합니다. 시청자 신뢰는 조금 낮습니다.', fx: { net: 10, trust: -4 }, mod: { cardCost: { meetup: 0.6 } }, prefer: ['subswap'] },
       { id: 'family', name: '응원하는 가족', text: '가족이 영상을 알려 첫 구독자가 조금 있습니다. 체력이 조금 빨리 돌아옵니다.', fx: { subs: 30 }, mod: { regen: 0.15 } },
-      { id: 'alone', name: '혼자', text: '댓글을 혼자 다 챙겨 댓글 일이 더 힘들지만, 시청자 신뢰가 걸린 선택의 손익이 커집니다.', mod: { cost: { reply: 1.2 } }, dlg: { trust: 1.25 }, prefer: ['hateCmt'] }
+      { id: 'alone', name: '혼자', text: '댓글 일이 더 힘들지만 시청자 신뢰가 걸린 선택의 손익이 커집니다.', mod: { cost: { reply: 1.2 } }, dlg: { trust: 1.25 }, prefer: ['hateCmt'] }
     ] },
     { id: 'past', name: '전에 하던 일', opts: [
       { id: 'office', name: '사무 일', text: '협찬·정산 서류가 덜 힘듭니다. 사업자등록과 세금 고민이 꼭 옵니다.', mod: { cost: { paper: 0.6 } }, prefer: ['bizReg', 'taxMay'] },
-      { id: 'design', name: '디자인 일', text: '썸네일·제목이 덜 힘들고 자주 옵니다. 얼굴을 내는 것은 낯설어 캐릭터가 낮게 시작합니다.', fx: { chara: -5 }, mod: { cost: { thumb: 0.6 }, rate: { thumb: 1.2 } }, prefer: ['thumbBait'] },
+      { id: 'design', name: '디자인 일', text: '썸네일 일이 덜 힘들고 자주 옵니다. 캐릭터는 낮게 시작합니다.', fx: { chara: -5 }, mod: { cost: { thumb: 0.6 }, rate: { thumb: 1.2 } }, prefer: ['thumbBait'] },
       { id: 'talk', name: '말하는 일', unlock: 1, text: '캐릭터를 갖고 시작하지만 편집은 처음이라 더 힘듭니다.', fx: { chara: 12 }, mod: { cost: { edit: 1.2 } }, prefer: ['firstFace'] }
     ] }
   ];

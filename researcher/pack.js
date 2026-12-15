@@ -250,6 +250,34 @@
   // 9차: 딜레마 손익 배율(체력 밖 수치 ×dlgMul, 체력 손실 ×dlgHp), 뒤 해일수록 신뢰가 가운데로 빨리 돌아옴. 목표 문턱은 v13 측정으로 맞춤
   P.BAL.dlgMul = 2; P.BAL.dlgHp = [[P.STAGES[4].id, 1.4]];
   if (P.BAL.drift) P.BAL.drift.late = [[P.STAGES[Math.floor(P.STAGES.length / 2)].id, 0.05]];
+  // v21: 판마다 달라지는 것(엔진 VARY). keep 은 pack 코드나 창 밖에서 쓰는 딜레마라 늘 나온다
+  P.VARY = { rate: 0.45, rate0: 0.7, min: 1, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['m2', 1.25]], keep: ['author', 'dup', 'reject', 'lowresp', 'lastday', 'degree'] };
+  P.T.startHead = '이번 판';
+  P.START_AXES = [
+    { id: 'way', name: '대학원에 온 길', opts: [
+      { id: 'worker', name: '직장 경력 뒤 입학', text: '본업은 익숙해 보고서가 가볍지만 지도교수와는 아직 서먹합니다.', fx: { job: 8, adv: -4 }, mod: { cost: { report: 0.85 } }, prefer: ['tellboss', 'irb'] },
+      { id: 'scholar', name: '오래 준비한 입학', text: '연구력을 조금 갖고 시작합니다. 본업 신뢰는 낮고 발제가 자주 옵니다.', fx: { rs: 6, job: -6 }, mod: { rate: { seminar: 1.15 } }, prefer: ['firstauthor', 'harshrev'] },
+      { id: 'switch', name: '전공을 바꿔 입학', text: '논문 읽기가 더 힘들지만 새 시각으로 연구력이 조금 더 오릅니다.', mod: { cardCost: { read: 1.2 }, gainMul: { rs: 1.1 } }, prefer: ['nullresult', 'lowresp'] }
+    ] },
+    { id: 'home', name: '사는 곳', opts: [
+      { id: 'family', name: '아이를 키우는 집', text: '본업 자리는 든든하지만 체력이 천천히 돌아옵니다.', fx: { job: 4 }, mod: { regen: -0.15 }, prefer: ['family', 'dinner'] },
+      { id: 'alone', name: '혼자 사는 집', text: '체력이 잘 돌아옵니다. 방학에도 연구에 매달려 덜 쉽니다.', mod: { regen: 0.15, vacRegen: -2 }, prefer: ['dup', 'aiuse'] },
+      { id: 'far', name: '먼 곳에서 통학', text: '직장은 가깝지만 수업 발제 준비가 더 힘듭니다.', fx: { job: 6 }, mod: { cost: { seminar: 1.2 } }, prefer: ['dinner', 'promotion'] }
+    ] },
+    { id: 'lab', name: '연구실 분위기', opts: [
+      { id: 'strict', name: '꼼꼼한 지도교수', text: '지도교수 신뢰가 오르지만 메일이 더 자주 옵니다.', fx: { adv: 6 }, mod: { rate: { mail: 1.2 } }, prefer: ['harshrev', 'plagcheck'] },
+      { id: 'free', name: '자유로운 지도교수', text: '메일은 줄지만 지도교수 신뢰가 조금 낮게 시작합니다.', fx: { adv: -4 }, mod: { rate: { mail: 0.8 } }, avoid: ['advassist'], prefer: ['predatory', 'irb'] },
+      { id: 'many', name: '동료가 많은 연구실', text: '연구 모임이 가볍지만 지도교수 관련 선택의 손익이 커집니다.', fx: { adv: 2 }, mod: { cardCost: { group: 0.7 } }, dlg: { adv: 1.2 }, prefer: ['author', 'junior'], unlock: 1 }
+    ] }
+  ];
+  P.SITS = [
+    { id: 'grantyear', name: '연구비가 넉넉한 해', text: '연구비 지원이 늘었습니다. 지원서 카드가 싸지고 연구력이 조금 더 오릅니다.', mod: { cardCost: { grant: 0.8 }, gainMul: { rs: 1.1 } } },
+    { id: 'busyjob', name: '본업이 바쁜 해', text: '회사 일이 늘었습니다. 보고서가 자주 오고 본업 신뢰가 걸린 선택의 손익이 커집니다.', mod: { rate: { report: 1.25 } }, dlg: { job: 1.3 } },
+    { id: 'sabbat', name: '지도교수가 자리를 비운 해', text: '지도교수가 연구년을 갑니다. 메일은 줄지만 지도교수 신뢰가 천천히 오릅니다.', mod: { rate: { mail: 0.7 }, gainMul: { adv: 0.85 } } },
+    { id: 'confs', name: '학회가 많은 해', text: '발표할 학회가 많습니다. 학회 발표 카드가 싸지고 발제도 조금 늘어납니다.', mod: { cardCost: { conf: 0.8 }, rate: { seminar: 1.15 } } },
+    { id: 'quiet', name: '조용히 지나간 해', text: '큰일이 없습니다. 체력이 조금 빨리 돌아오고 보고서도 덜 옵니다.', mod: { regen: 0.15, rate: { report: 0.85 } } },
+    { id: 'shaky', name: '회사가 어수선한 해', text: '조직이 개편됩니다. 본업 신뢰가 조금 떨어진 채 시작하고 이 신뢰가 걸린 선택의 손익이 커집니다.', start: { job: -5 }, dlg: { job: 1.3 } }
+  ];
   root.RESEARCHER_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

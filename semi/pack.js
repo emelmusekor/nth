@@ -563,6 +563,34 @@
     });
   }
   P.MORE = MO;
+  // v21: 판마다 달라지는 것(엔진 VARY). keep 은 pack 코드나 창 밖에서 쓰는 딜레마라 늘 나온다
+  P.VARY = { rate: 0.45, rate0: 0.7, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['y1', 0.98], ['y2', 1.25]], keep: [] };
+  P.T.startHead = '이번 판';
+  P.START_AXES = [
+    { id: 'way', name: '입사 경로', opts: [
+      { id: 'grad', name: '대학원 졸업 입사', text: '숙련을 갖고 시작하지만 조원과는 낯설어 조 신뢰가 낮습니다.', fx: { skill: 8, team: -5 }, prefer: ['x_studyNight', 'x_dataAsk'] },
+      { id: 'tech', name: '현장 실습 출신', text: '손이 빨라 생산이 높게 시작합니다. 새 지식은 더디게 오릅니다.', fx: { out: 6 }, mod: { gainMul: { skill: 0.9 } }, prefer: ['x_glove', 'x_checkup'] },
+      { id: 'other', name: '다른 업계 경력', text: '조 신뢰가 높게 시작하고 일지가 덜 힘듭니다. 품질은 낮게 시작합니다.', fx: { team: 5, safe: -5 }, mod: { cost: { log: 0.85 } }, prefer: ['x_offer4', 'x_junior'], unlock: 1 }
+    ] },
+    { id: 'life', name: '사는 곳과 몸', opts: [
+      { id: 'near', name: '회사 근처에 삶', text: '체력이 조금 빨리 돌아옵니다. 일지·실적 입력이 더 자주 옵니다.', mod: { regen: 0.15, rate: { log: 1.15 } }, prefer: ['x_overtime', 'x_safetyEdu'] },
+      { id: 'far', name: '먼 곳에서 통근', text: '체력 회복이 느립니다. 통근 중 공부로 숙련이 더 오릅니다.', mod: { regen: -0.15, gainMul: { skill: 1.1 } }, prefer: ['x_home', 'x_studyNight'] },
+      { id: 'night', name: '야간 체질', text: '잠 규칙을 싸게 지킵니다. 알람 대응이 더 자주 옵니다.', mod: { regen: 0.1, cardCost: { sleep: 0.5 }, rate: { alarm: 1.2 } }, prefer: ['x_checkup', 'x_overtime'] }
+    ] },
+    { id: 'mate', name: '함께하는 사람들', opts: [
+      { id: 'kind', name: '잘 가르쳐 주는 선배', text: '숙련과 조 신뢰가 높게 시작합니다. 생산은 덜 오릅니다.', fx: { skill: 6, team: 4 }, mod: { gainMul: { out: 0.9 } }, prefer: ['x_junior', 'x_mentorAsk'] },
+      { id: 'strict', name: '엄격한 품질 담당', text: '품질이 높게 시작하지만 품질 시험이 더 자주 오고 체력 회복이 느립니다.', fx: { safe: 8 }, mod: { rate: { check: 1.2 }, regen: -0.1 }, prefer: ['x_ppe', 'x_audit'] },
+      { id: 'lone', name: '조원이 적은 조', text: '생산이 높게 시작하지만 조 신뢰가 낮고, 조 신뢰가 걸린 선택의 손익이 커집니다.', fx: { out: 6, team: -4 }, mod: { rate: { lot: 1.15 } }, dlg: { team: 1.25 }, prefer: ['x_overtime', 'x_juniorQuit'] }
+    ] }
+  ];
+  P.SITS = [
+    { id: 'stable', name: '라인이 안정된 해', text: '설비 알람이 줄고 체력이 조금 빨리 돌아옵니다.', mod: { rate: { alarm: 0.85 }, regen: 0.1 } },
+    { id: 'support', name: '교육 지원이 늘어난 해', text: '사내 교육 비용이 줄고 숙련이 더 오릅니다.', mod: { cardCost: { study: 0.8 }, gainMul: { skill: 1.15 } } },
+    { id: 'rush', name: '주문이 몰린 해', text: '로트 운영이 늘고 체력 회복이 느립니다. 생산이 걸린 선택의 손익이 커집니다.', mod: { rate: { lot: 1.25 }, regen: -0.1 }, dlg: { out: 1.3 } },
+    { id: 'short', name: '인원이 빠진 해', text: '알람 대응과 일지가 늘고 조 신뢰가 낮아집니다.', mod: { rate: { alarm: 1.15, log: 1.15 } }, start: { team: -4 } },
+    { id: 'audit', name: '감사가 많은 해', text: '품질 시험과 일지가 늘지만 품질이 더 잘 오릅니다.', mod: { rate: { check: 1.3, log: 1.2 }, gainMul: { safe: 1.2 } } },
+    { id: 'newproc', name: '새 공정을 들인 해', text: '교육이 자주 와 숙련이 더 오르지만 품질이 걸린 선택의 손익이 커집니다.', mod: { rate: { edu: 1.3 }, gainMul: { skill: 1.2 } }, dlg: { safe: 1.3 } }
+  ];
   root.SEMI_PACK = P;
   if (isNode) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);
