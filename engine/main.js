@@ -6,7 +6,7 @@
     restart: '새로 시작', toTitle: '처음 화면', week: '주', confirmNew: '지금 판을 지우고 새로 시작합니다', sickNow: '쉬는 중', more2: '그 밖에',
     timeline: '연차별 기록', feedback: '의견 보내기', shot: '사진', shotDone: '사진첩에 넣었습니다', shotName: '내가 찍은 사진', download: '내려받기', records: '쌓인 기록', skipYears: '해가 지났습니다', perWeek: '주마다', none: '없음',
     goalHead: '올해 목표', goalOk: '이룸', goalFail: '못 이룸', slots: '고른 칸', locked: '잠김', need: '필요', now: '지금', grade: '목표 달성',
-    done: '마쳤습니다', from: '에서', to: '로', slow: '일이 오면 1×로', auto: '자동', autoOn: '자동 켬', autoIn: '초 뒤 자동으로 고릅니다', readIn: '초 뒤 넘어갑니다 · 누르면 바로', pickTag: '고르기', lightTag: '자동으로 고름', goalTag: '목표', autoStop: '내가 고르기', terms: '용어 도감', termNew: '새 용어', termLocked: '아직 못 본 용어', nearLimit: '한계가 가깝습니다',
+    done: '마쳤습니다', from: '에서', to: '로', slow: '일이 오면 1×로', auto: '자동', autoOn: '자동 켬', autoIn: '초 뒤 자동으로 고릅니다', readIn: '초 뒤 넘어갑니다 · 누르면 바로', pickTag: '고르기', moreDown: '▼ 아래에 더 있습니다', lightTag: '자동으로 고름', goalTag: '목표', autoStop: '내가 고르기', terms: '용어 도감', termNew: '새 용어', termLocked: '아직 못 본 용어', nearLimit: '한계가 가깝습니다',
     navDeep: '기록', navBook: '도감', album: '사진첩', albumEmpty: '아직 찍은 사진이 없습니다.', shopHead: '가게', shopDone: '다 봤습니다',
     owned: '들임', locked2: '아직', relUp: '사이가 가까워졌습니다', relDown: '사이가 조금 멀어졌습니다', rel: '관계', people: '함께한 사람들',
     prev: '앞', next: '뒤', same: '그대로', runs: '끝낸 판', combos: '만난 조건', seenD: '만난 고민', branches: '본 갈래', paths: '가 본 길', ends: '본 칭호', sit: '올해 사정', deco: '방에 들인 것', wallet: '지갑' };
@@ -63,7 +63,7 @@
     var so = o.sceneOpt || {}; sizeClass(so);
     document.body.classList.toggle('coinMain', !!P.coinMain); // 통장이 핵심인 모드는 휴대폰 위 띠에도 통장을 보인다
     host = new SceneHost($('scene'), DEF, so);
-    function re() { lastStageH = 0; fitPhone(); sizeClass(host.opt); host.resize(); centerHero(); panBtn(); }
+    function re() { lastStageH = 0; fitPhone(); sizeClass(host.opt); host.resize(); centerHero(); panBtn(); moreHint(); }
     addEventListener('resize', re);
     if (root.ResizeObserver) { var rt; new ResizeObserver(function () { clearTimeout(rt); rt = setTimeout(re, 60); }).observe($('stage')); }
     bind();
@@ -478,6 +478,19 @@
     var box = document.createElement('div'); box.className = 'termbox'; box.dataset.id = id;
     box.innerHTML = '<b>' + esc(t.name) + '</b>' + esc(t.text);
     var host2 = el.closest('.body, .say') || el.parentNode; host2.appendChild(box);
+    moreHint();
+  }
+  /* v32: 창이 화면보다 길면(휴대폰에서 선택지 넷 등) 창 아래쪽에 「아래에 더 있습니다」 띠를 붙인다. 끝까지 내리면 사라지고, 누르면 아래로 넘긴다. */
+  function moreHint() {
+    var dl = $('dialog'); if (!dl) return;
+    var h = dl.querySelector('.morehint');
+    if (dl.style.display !== 'block' || dl.classList.contains('cardsdlg') || dl.classList.contains('peek')) { if (h) h.remove(); return; }
+    if (dl.scrollHeight - dl.scrollTop - dl.clientHeight <= 6) { if (h) h.classList.remove('on'); return; }
+    if (!h) { h = document.createElement('button'); h.type = 'button'; h.className = 'morehint'; h.dataset.down = '1'; h.textContent = E.moreDown; }
+    var cd = dl.querySelector('#autocd');
+    if (cd && cd.parentNode === dl) { if (h.nextSibling !== cd) dl.insertBefore(h, cd); h.style.bottom = cd.offsetHeight + 'px'; }
+    else { if (dl.lastChild !== h) dl.appendChild(h); h.style.bottom = '0px'; }
+    h.classList.add('on');
   }
   function termBook() {
     if (!P.TERMS) return '';
@@ -500,6 +513,7 @@
     markChoose(q);
     glow();
     autoArm(q.kind);
+    moreHint(); setTimeout(moreHint, 400); // v32
   }
   /* 자동이 켜져 있으면 창마다 5초를 세고, 그 안에 누르지 않으면 무난한 쪽을 고른다. 사람이 무엇이든 누르면 셈을 멈춘다. */
   /* 읽기만 하면 되는 창(고를 것이 하나뿐인 창, 세월, 해 끝 정리)은 자동을 켜지 않아도 5초 뒤 스스로 넘어간다. 창을 누르면 바로 넘어가고, 누르고 있으면 멈춘다. */
@@ -898,7 +912,8 @@
       var t = e.target.closest('button, a'); if (!t) return;
       var d = t.dataset;
       if (t.tagName === 'BUTTON') SFX.play('tap');
-      if (d.autostop) { autoClear(); return; }
+      if (d.autostop) { autoClear(); moreHint(); return; }
+      if (d.down) { var dd = $('dialog'); if (dd) dd.scrollBy({ top: Math.round(dd.clientHeight * 0.7), behavior: 'smooth' }); return; } // v32
       if (d.term && readMode) autoClear(); // 낱말 뜻을 보기 시작하면 읽기 창은 스스로 넘어가지 않는다
       if (d.dl !== undefined) { downloadShot(+d.dl); return; }
       if (d.term) { termShow(d.term, t); return; }
@@ -943,6 +958,7 @@
       if (!readMode) return;
       if (e.type === 'pointerup' && performance.now() - holdAt < 350 && !(e.target.closest && e.target.closest('button, a, .term, [data-term]'))) { autoDue = performance.now(); }
     }
+    $('dialog').addEventListener('scroll', moreHint, { passive: true }); // v32
     ['dialog', 'full'].forEach(function (id) { var el = $(id); if (!el) return; el.addEventListener('pointerdown', holdOn); el.addEventListener('pointerup', holdOff); el.addEventListener('pointercancel', holdOff); el.addEventListener('pointerleave', holdOff); });
     $('pan').addEventListener('click', function () { host.resetPan(); userPan = 0; centerHero(); });
     $('cam').addEventListener('click', takeShot);
