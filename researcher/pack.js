@@ -4,6 +4,7 @@
   var isNode = typeof module !== 'undefined' && module.exports;
   var D = root.FP_RESEARCHER || (isNode && require('./data.js'));
   var K = root.PACKKIT || (isNode && require('../engine/packkit.js'));
+  var C0 = root.FPCore || (isNode && require('../engine/core.js'));
   var T = Object.assign({}, K.T, D.T, {
     semBody: '고른 만큼 이번 학기 주마다 체력이 더 듭니다. 세 장까지 고를 수 있습니다.',
     sick: '3주 쉬기', sickCount: '3주 쉼', skipGo: '다음 해로', sickNote: '본업과 수업을 3주 내려놓고 체력 50으로 돌아옵니다. 그사이 마감이 지난 일은 신뢰를 깎습니다. 한 해에 한 번만 쓸 수 있습니다.',
@@ -32,7 +33,8 @@
     walk: { regen: 0.4, gain: { job: 0.05 } }
   };
   var CMOD = { group: { cost: { all: 0.85 } }, class: { rate: { seminar: 1.4 } }, conf: { rate: { abstract: 2.2 } }, reviewer: {}, teach: { rate: { mail: 1.2 } } };
-  var FLAGS = { weakJournal: { rate: { reply: 1.2 } }, dataFlag: { rate: { survey: 1.2 } }, graduated: { rate: { mail: 0 } }, noIrb: { rate: { survey: 1.1 } }, ceded: {}, noNote: { rate: { report: 1.1 } } };
+  var FLAGS = { weakJournal: { rate: { reply: 1.2 } }, dataFlag: { rate: { survey: 1.2 } }, graduated: { rate: { mail: 0 } }, noIrb: { rate: { survey: 1.1 } }, ceded: {}, noNote: { rate: { report: 1.1 } },
+    proseDrill: { cost: { abstract: 0.9 } }, readingClub: { gain: { rs: 0.08 } }, videoMeet: { regen: 0.1 }, reportForm: { cost: { mail: 0.9 } }, dutyBoard: { cardCost: { group: 0.9 } }, sharedLog: { cost: { report: 0.92 } } };
 
   var WALL = { _m: null, master: function () {
     if (this._m) return this._m;
@@ -196,13 +198,19 @@
     var TT = D.TITLES;
     if (S.rests.length >= 2) return TT.rest; if (S.cnt.pub >= 8) return TT.pub; if (S.res.job >= 70) return TT.job; if (S.res.adv >= 70) return TT.adv; return TT.even;
   };
+  /* v24: 결말 글 = 길 결말 첫 문장(뼈대) + 그 판에서 있었던 일(시작 조건·큰 선택·줄기·사람·올해 사정). 조각은 data.js D.END_BITS */
+  function endText(S, pe) {
+    var C1 = C0 || root.FPCore;
+    return K.endCompose(P, S, { bits: D.END_BITS || [], path: pe ? pe.text : '', fill: function (t) { return C1 ? C1.vFill(P, S, t) : t; },
+      who0: S.res.job >= 65 ? T.endJobHigh : '' });
+  }
   H.endInfo = function (S) {
     var pe = pathEnd(S);
     var L = [], g = S.hist.filter(function (h) { return h.goal === 'ok'; }).length, n = S.hist.length;
-    if (S.res.job >= 65) L.push(T.endJobHigh); else if (S.res.job < 35) L.push(T.endJobLow);
+    if (S.res.job < 35) L.push(T.endJobLow); // v24: 높을 때 줄은 결말 글 사람 자리로 옮김
     if (S.rests.length === 1) L.push(T.endRest1); else if (S.rests.length >= 2) L.push(T.endRestN.replace('{n}', S.rests.length));
     if (g >= n * 0.7) L.push(T.endGoalsHigh); else if (g < n * 0.35) L.push(T.endGoalsLow);
-    return { head: T.endHead, text: pe ? pe.text : '', lines: L.slice(0, 2),
+    return { head: T.endHead, text: endText(S, pe), lines: L.slice(0, 2),
       rows: [[T.pub, S.cnt.pub + '편'], [T.degree, T.degrees[S.cnt.degree] || ''], [T.restYears, S.rests.length + ''], [T.sickCount, S.sickTotal + '번'], [T.knowOwned, S.know.length + '장']] };
   };
   H.top = function () { return ['hp', 'rs', 'job', 'adv', 'pub']; };
@@ -251,7 +259,7 @@
   P.BAL.dlgMul = 2; P.BAL.dlgHp = [[P.STAGES[4].id, 1.4]];
   if (P.BAL.drift) P.BAL.drift.late = [[P.STAGES[Math.floor(P.STAGES.length / 2)].id, 0.05]];
   // v21: 판마다 달라지는 것(엔진 VARY). keep 은 pack 코드나 창 밖에서 쓰는 딜레마라 늘 나온다
-  P.VARY = { rate: 0.45, rate0: 0.7, min: 1, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['m2', 1.25]], keep: ['author', 'dup', 'reject', 'lowresp', 'lastday', 'degree'] };
+  P.VARY = { rate: 0.45, rate0: 0.7, min: 1, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['m2', 1.25]], keep: ['author', 'dup', 'reject', 'lowresp', 'lastday', 'degree', 'irb', 'firstauthor', 'labnote'] };
   P.T.startHead = '이번 판';
   P.START_AXES = [
     { id: 'way', name: '대학원에 온 길', opts: [
@@ -278,6 +286,15 @@
     { id: 'quiet', name: '조용히 지나간 해', text: '큰일이 없습니다. 체력이 조금 빨리 돌아오고 보고서도 덜 옵니다.', mod: { regen: 0.15, rate: { report: 0.85 } } },
     { id: 'shaky', name: '회사가 어수선한 해', text: '조직이 개편됩니다. 본업 신뢰가 조금 떨어진 채 시작하고 이 신뢰가 걸린 선택의 손익이 커집니다.', start: { job: -5 }, dlg: { job: 1.3 } }
   ];
+  // v24: 판마다 바뀌는 사람 이름({p:역할}), 갈래 기록
+  P.CAST = {
+    advisor: [{ name: '박 교수님' }, { name: '한 교수님' }, { name: '서 교수님' }],
+    lead: [{ name: '오 팀장님' }, { name: '문 팀장님' }, { name: '조 팀장님' }],
+    peer: [{ name: '하 선생님' }, { name: '문 선생님' }, { name: '길 선생님' }],
+    senior: [{ name: '이 선배님' }, { name: '최 선배님' }, { name: '송 선배님' }],
+    junior: [{ name: '윤 조교' }, { name: '한 조교' }, { name: '임 조교' }]
+  };
+  P.BRANCHES = D.BRANCHES || null;
   P.SCORE = { label: '게재 논문', get: function (S) { return S.cnt.pub || 0; } }; // v25 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   root.RESEARCHER_PACK = P;
   if (isNode) module.exports = P;
