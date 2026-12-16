@@ -405,10 +405,10 @@
   };
   /* v28 새 판의 올해 목표(옛 저장본은 위 GOALS + pack 의 GOAL_FIX). 고른 창이 움직이는 담당자 신뢰·강의력·통장을 번갈아 둔다 */
   D.GOALS2 = {
-    y1: { text: '담당자 신뢰 85', kind: 'res', id: 'req', target: 85 },
-    y2: { text: '강의력 90', kind: 'res', id: 'skill', target: 90 },
+    y1: { text: '담당자 신뢰 78', kind: 'res', id: 'req', target: 78 },
+    y2: { text: '강의력 75', kind: 'res', id: 'skill', target: 75 },
     y3: { text: '통장 130만 원 이상으로 해 넘기기', kind: 'coin', target: 130 },
-    y4: { text: '담당자 신뢰 90', kind: 'res', id: 'req', target: 90 },
+    y4: { text: '담당자 신뢰 80', kind: 'res', id: 'req', target: 80 },
     y5: { text: '강의력 180', kind: 'res', id: 'skill', target: 180 },
     y7: { text: '통장 190만 원 이상으로 해 넘기기', kind: 'coin', target: 190 },
     y10: { text: '담당자 신뢰 90', kind: 'res', id: 'req', target: 90 },
@@ -1045,6 +1045,11 @@
     { g: 'start', id: 'academy', when: SW('way', 'academy'), text: '학원 강사로 일하다 출강을 시작해 수업 준비는 빨랐지만 학교마다 다른 수업 방식을 익히는 데 시간이 걸렸습니다.' },
     { g: 'start', id: 'fresh', when: SW('way', 'fresh'), text: '자격을 따고 바로 출강을 시작해 첫 몇 학기는 소개서에 쓸 경력이 모자랐습니다.' },
     { g: 'start', id: 'kids', when: SW('life', 'kids'), text: '아이를 키우며 수업 일정을 짜서 시간표를 정할 때마다 가족의 하루를 먼저 놓고 보았습니다.' },
+    { g: 'start', id: 'car', when: SW('life', 'car'), text: '자가용으로 학교를 옮겨 다녀서 교구 상자는 늘 트렁크에 실어 두었습니다.' },
+    { g: 'start', id: 'transit', when: SW('life', 'transit'), text: '대중교통으로 학교를 옮겨 다녀서 교구는 접어서 들고 다닐 수 있는 것으로 골랐습니다.' },
+    { g: 'start', id: 'senior', when: SW('circle', 'senior'), text: '처음 몇 해는 선배 강사가 담당자를 소개해 주어 제안서를 덜 쓰고도 수업을 받았습니다.' },
+    { g: 'start', id: 'solo', when: SW('circle', 'solo'), text: '강사 모임에는 잘 나가지 않고 혼자 교안을 고치며 수업을 다듬었습니다.' },
+    { g: 'start', id: 'online', when: SW('circle', 'online'), text: '온라인 강사 모임에서 교안과 청구 서류 양식을 주고받으며 일했습니다.' },
     { g: 'choice', id: 'freeFavor', when: FL('freeFavor'), text: '공개 수업 날 특강을 무료로 해 준 일을 학교가 기억해 이듬해 외부 강사 명단에 이름이 먼저 올랐습니다.' },
     { g: 'choice', id: 'taxLate', when: FL('taxLate'), text: '5월 세금 신고를 한 번 미뤄 가산세 안내문을 받은 뒤로는 영수증을 달마다 한 곳에 모았습니다.' },
     { g: 'choice', id: 'insured', when: FL('insured'), text: '고용보험에 가입해 다치거나 일이 끊길 때를 대비했습니다.' },
@@ -1196,7 +1201,7 @@
         { when: function (S) { return (S.seenN && S.seenN['low:coin']) >= 1 && !!S.flags.borrowed; }, title: '다시 마이너스 잔액', text: '가족에게 빌린 돈을 갚는 중인데 잔액이 다시 마이너스가 되었습니다. 이번 달 월세도 다가옵니다.' },
         { when: function (S) { return (S.seenN && S.seenN['low:coin']) >= 1; }, title: '다시 마이너스 잔액', text: '지난번에 메워 둔 통장이 또 비었습니다. 고정 지출이 수입보다 먼저 나갔습니다.' }
       ],
-      choices: [{ label: '부업을 늘린다', fx: { hp: -8, coin: 12 } }, { label: '가족에게 빌린다', fx: { hp: -2, coin: 14 }, flag: 'borrowed', note: '주마다 갚는 돈이 나가 통장이 천천히 줄어듦' }, { label: '일감을 급히 받는다', fx: { hp: -6, coin: 10, req: -3, stu: -2 } }] }
+      choices: [{ label: '부업을 늘린다', fx: { hp: -8, coin: 12 } }, { label: '가족에게 빌린다', fx: { hp: -2, coin: 11 }, flag: 'borrowed', note: '주마다 갚는 돈이 나가 통장이 천천히 줄어듦' }, { label: '일감을 급히 받는다', fx: { hp: -6, coin: 10, req: -3, stu: -2 } }] }
   ];
 
   /* ---------- 한 해 정리에 뜨는 한 줄 ---------- */
