@@ -281,7 +281,11 @@
   /* v28: 새 판(S.gv 2)은 4년차·15년차의 "제대로 마친 일"(고르는 창과 무관) 대신 고르는 창이 가르는 숙련도·의뢰 신뢰. 옛 저장본은 위 목표 */
   var GK = { y1: 'req', y2: 'skill', y3: 'crew', y7: 'skill', y10: 'req', y20: 'crew', y25: 'req' }, G2 = {};
   Object.keys(P.GOALS).forEach(function (k) { G2[k] = Object.assign({}, P.GOALS[k], { key: GK[k] || '' }); });
-  G2.y4 = Object.assign(gl(T.skill + ' 230', function (S) { return S.res.skill; }, 230), { key: 'skill' });
+  G2.y4 = Object.assign(gl(T.skill + ' 215', function (S) { return S.res.skill; }, 215), { key: 'skill' });
+  /* v36: 새 판의 1~3년차 문턱을 조금 낮춤(서툰 사람 목표 수). 옛 저장본은 위 P.GOALS */
+  G2.y1 = Object.assign(gl(T.req + ' 72', function (S) { return S.res.req; }, 72), { key: 'req' });
+  G2.y2 = Object.assign(gl(T.skill + ' 115', function (S) { return S.res.skill; }, 115), { key: 'skill' });
+  G2.y3 = Object.assign(gl(T.crew + ' 73', function (S) { return S.res.crew; }, 73), { key: 'crew' });
   G2.y15 = Object.assign(gl(T.req + ' 82', function (S) { return S.res.req; }, 82), { key: 'req' });
   P.goalFor = function (S, id) { return (S && S.gv ? G2[id] : P.GOALS[id]) || null; };
   H.goalWhy = function (S, info) { return K.goalWhy(S, info, { req: [T.req, ''], skill: [T.skill, ''], crew: [T.crew, ''] }); };
@@ -300,9 +304,9 @@
   P.T.startHead = '이번 판';
   P.START_AXES = [
     { id: 'way', name: '입사한 길', opts: [
-      { id: 'special', name: '특성화고 졸업 입사', text: '기초가 있어 시편 다시 깎기가 줄지만 조원과는 서먹합니다.', fx: { skill: 4, crew: -5 }, mod: { rate: { redo: 0.85 } }, prefer: ['thick', 'eds'] },
+      { id: 'special', name: '특성화고 졸업 입사', text: '기초가 있어 시편 다시 깎기가 줄지만 조원과는 서먹합니다.', fx: { skill: 2, crew: -5 }, mod: { rate: { redo: 0.85 } }, prefer: ['thick', 'eds'] },
       { id: 'general', name: '일반고 졸업 입사', text: '처음이라 시편이 자주 틀어집니다. 대신 체력이 조금 빨리 돌아옵니다.', mod: { regen: 0.1, rate: { redo: 1.15 } }, prefer: ['expect', 'admit'] },
-      { id: 'moved', name: '다른 회사를 거쳐 온', text: '의뢰 부서와는 익숙해 급한 의뢰가 가볍지만 숙련은 처음부터입니다.', fx: { req: 5 }, mod: { cost: { urgent: 0.85 }, gainMul: { skill: 0.9 } }, prefer: ['handgap', 'queue'] }
+      { id: 'moved', name: '다른 회사를 거쳐 온', text: '의뢰 부서와는 익숙해 급한 의뢰가 가볍지만 숙련은 처음부터입니다.', fx: { req: 5 }, mod: { cost: { urgent: 0.85 }, gainMul: { skill: 0.99 } }, prefer: ['handgap', 'queue'] }
     ] },
     { id: 'life', name: '사는 곳', opts: [
       { id: 'dorm', name: '회사 기숙사', text: '쉬기 편하고 조원과 가깝습니다. 인수인계 일지가 더 자주 옵니다.', fx: { crew: 4 }, mod: { regen: 0.15, rate: { handover: 1.2 } }, prefer: ['handgap', 'phone'] },
@@ -310,8 +314,8 @@
       { id: 'study', name: '진학을 준비하는 중', text: '야간 수업 카드가 싸지만 체력이 천천히 돌아오고 숙련 관련 손익이 커집니다.', mod: { regen: -0.15, cardCost: { night: 0.8 } }, dlg: { skill: 1.2 }, prefer: ['nightclass', 'admit'] }
     ] },
     { id: 'mate', name: '처음 맡은 사수', opts: [
-      { id: 'strict', name: '깐깐한 사수', text: '숙련이 빨리 붙지만 조원과는 어색합니다. 시편 다시 깎기가 늘어납니다.', fx: { skill: 5, crew: -5 }, mod: { rate: { redo: 1.15 } }, prefer: ['thick', 'hole'] },
-      { id: 'kind', name: '마음 편한 사수', text: '조원 신뢰가 오르지만 숙련이 조금 천천히 오릅니다.', fx: { crew: 6 }, mod: { gainMul: { skill: 0.9 } }, avoid: ['dropped'], prefer: ['engineer', 'expect'] },
+      { id: 'strict', name: '깐깐한 사수', text: '숙련을 조금 갖고 시작하지만 조원과는 어색합니다. 시편 다시 깎기가 늘어납니다.', fx: { skill: 1, crew: -5 }, mod: { rate: { redo: 1.15 } }, prefer: ['thick', 'hole'] },
+      { id: 'kind', name: '마음 편한 사수', text: '조원 신뢰가 오르지만 숙련이 조금 천천히 오릅니다.', fx: { crew: 6 }, mod: { gainMul: { skill: 0.98 } }, avoid: ['dropped'], prefer: ['engineer', 'expect'] },
       { id: 'shift', name: '조장이 자주 바뀌는 조', text: '인수인계 일지가 가볍지만 자주 오고, 조원 관련 선택의 손익이 커집니다.', mod: { rate: { handover: 1.25 }, cost: { handover: 0.8 } }, dlg: { crew: 1.2 }, prefer: ['leader', 'handgap'], unlock: 1 }
     ] }
   ];
