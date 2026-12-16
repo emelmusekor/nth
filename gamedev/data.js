@@ -396,10 +396,10 @@
   /* v28 새 판의 올해 목표(옛 저장본은 위 GOALS + pack 의 GOAL_FIX). 고르는 창이 가르는 코드 상태·개발력·플레이어 반응·위시리스트로 */
   D.GOALS2 = {
     y1: { text: '코드 상태 80', kind: 'res', id: 'code', target: 80 },
-    y2: { text: '개발력 85', kind: 'res', id: 'skill', target: 85 },
-    y3: { text: '위시리스트 3,100명', kind: 'cnt', id: 'wish', target: 3100 },
-    y4: { text: '코드 상태 79', kind: 'res', id: 'code', target: 79 },
-    y5: { text: '플레이어 반응 82', kind: 'res', id: 'fans', target: 82 },
+    y2: { text: '개발력 80', kind: 'res', id: 'skill', target: 80 },
+    y3: { text: '위시리스트 2,500명', kind: 'cnt', id: 'wish', target: 2500 },
+    y4: { text: '코드 상태 78', kind: 'res', id: 'code', target: 78 },
+    y5: { text: '플레이어 반응 81', kind: 'res', id: 'fans', target: 81 },
     y6: { text: '플레이어 반응 82', kind: 'res', id: 'fans', target: 82 },
     y8: { text: '개발력 260', kind: 'res', id: 'skill', target: 260 },
     y10: { text: '플레이어 반응 82', kind: 'res', id: 'fans', target: 82 },
@@ -584,14 +584,14 @@
       text: '출시를 8주 앞두고 같은 주에 큰 회사의 신작이 나온다는 발표가 났습니다. 출시일을 공지한 지 한 달이 지났습니다.',
       choices: [
         { label: '그대로 낸다', fx: { fans: 2 }, flag: 'dateClash', lean: 'rule', note: '판매 수익 −25%' },
-        { label: '2주 미룬다', fx: { hp: -3, fans: -2 }, flag: 'dateMove', note: '판매 수익 +5%' },
+        { label: '2주 미룬다', fx: { hp: -3, fans: -2, wish: 150 }, flag: 'dateMove', note: '판매 수익 +5%' },
         { label: '한 주 앞당겨 낸다', fx: { hp: -7, code: -2 }, flag: 'dateEarly', lean: 'self', note: '판매 수익 −5%, 마무리를 서두름' }
       ] },
     { id: 'price', year: 4, week: 19, tag: '가격',
       title: '얼마에 팔까',
       text: '가격을 정할 때입니다. 비슷한 게임은 9,900원에서 19,800원 사이입니다. 스토어 몫은 가격과 상관없이 같은 비율로 떼입니다.',
       choices: [
-        { label: '9,900원', fx: { fans: 2 }, flag: 'priceLow', note: '판매 수익 −10%' },
+        { label: '9,900원', fx: { fans: 2, hp: -2 }, flag: 'priceLow', note: '판매 수익 −10% · 사는 사람이 늘어 문의 메일도 늘어남' },
         { label: '15,000원', fx: { fans: 1 }, note: '판매 수익 그대로' },
         { label: '19,800원', fx: { fans: -2 }, flag: 'priceHigh', note: '판매 수익 +10%' }
       ] },
