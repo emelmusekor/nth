@@ -327,14 +327,14 @@
   /* v32: 새 판 목표. 고르는 창이 가르는 통장·노출·사람 사이·평점을 번갈아(1년차는 위와 같음) */
   D.GOALS2 = {
     y1: { text: '평점 70', kind: 'res', id: 'star', target: 70 },
-    y2: { text: '해 끝 통장 1500만 원', kind: 'coinEnd', target: 1500 },
-    y3: { text: '노출 75', kind: 'res', id: 'reach', target: 75 },
-    y4: { text: '노출 87', kind: 'res', id: 'reach', target: 87 },
-    y6: { text: '사람 사이 81', kind: 'res', id: 'bond', target: 81 },
+    y2: { text: '해 끝 통장 1450만 원', kind: 'coinEnd', target: 1450 },
+    y3: { text: '노출 68', kind: 'res', id: 'reach', target: 68 },
+    y4: { text: '노출 78', kind: 'res', id: 'reach', target: 78 },
+    y6: { text: '사람 사이 76', kind: 'res', id: 'bond', target: 76 },
     y8: { text: '사람 사이 83', kind: 'res', id: 'bond', target: 83 },
-    y10: { text: '사람 사이 79', kind: 'res', id: 'bond', target: 79 },
-    y12: { text: '해 끝 통장 1억 원', kind: 'coinEnd', target: 10000 },
-    y15: { text: '평점 71', kind: 'res', id: 'star', target: 71 }
+    y10: { text: '사람 사이 78', kind: 'res', id: 'bond', target: 78 },
+    y12: { text: '해 끝 통장 9500만 원', kind: 'coinEnd', target: 9500 },
+    y15: { text: '평점 67', kind: 'res', id: 'star', target: 67 }
   };
   /* 남의 주방에 있는 해(S.chef)의 목표. 노출·위생은 내 가게가 없어 움직이지 않으므로 사람 사이·통장·손맛으로 */
   D.GOALS2_CHEF = {
@@ -396,8 +396,8 @@
         { when: FL('saebomNo'), text: '저녁마다 혼자서 조리와 포장, 인계를 다 합니다. 봄에 알바 자리를 물었던 새봄이 한 번 더 묻습니다.' }
       ],
       choices: [
-        { label: '주 20시간으로 쓴다', fx: { bond: 3 }, staff: 'full', note: '달마다 95만 원 · 회복이 빨라지고 주방이 더 받음', lean: 'people' },
-        { label: '바쁜 저녁만 주 12시간', fx: { bond: 1 }, staff: 'part', note: '달마다 55만 원', lean: 'margin' },
+        { label: '주 20시간으로 쓴다', fx: { bond: 3, hp: -2 }, staff: 'full', note: '달마다 95만 원 · 회복이 빨라지고 주방이 더 받음', lean: 'people' },
+        { label: '바쁜 저녁만 주 12시간', fx: { bond: 1, hp: -1 }, staff: 'part', note: '달마다 55만 원', lean: 'margin' },
         { label: '아직 혼자 한다', fx: { hp: -3 }, lean: 'self' }
       ] },
     { id: 'o_photo', year: 1, week: 30, tag: '배달 완료', keep: true,
@@ -476,7 +476,7 @@
       text: '앱이 수수료 구간과 점주 배달비를 바꿉니다. 손님이 내는 배달팁, 가게가 내는 배달비, 라이더가 받는 배달료는 서로 다른 돈입니다. 내 몫의 배달비를 어떻게 나눌지 정해야 합니다.',
       choices: [
         { label: '손님 배달팁을 올린다', fx: { reach: -5 }, flag: 'tipUp', note: '한 건에 남는 돈 +500원', lean: 'margin' },
-        { label: '내가 부담한다', fx: { reach: 2 }, flag: 'feeMine', note: '한 건에 남는 돈 −300원', lean: 'sell' },
+        { label: '내가 부담한다', fx: { reach: 2, coin: -10 }, flag: 'feeMine', note: '한 건에 남는 돈 −300원', lean: 'sell' },
         { label: '최소 주문 금액을 올린다', fx: { reach: -2 }, flag: 'minUp', out: [{ p: 0.35, fx: { star: -3 }, news: '혼자 먹기엔 최소 금액이 높다는 리뷰가 달렸습니다.' }, { p: 0.65, fx: {} }], lean: 'taste' }
       ] },
 
@@ -534,7 +534,7 @@
       title: '임대료 인상',
       text: '건물주가 재계약에서 임대료를 10% 올리겠다고 합니다.',
       choices: [
-        { label: '받아들인다', fx: { hp: 1 }, flag: 'rentUp', note: '달마다 임대료 +10%', lean: 'self' },
+        { label: '받아들인다', fx: { hp: 1, coin: -10 }, flag: 'rentUp', note: '이번 달부터 임대료 +10%', lean: 'self' },
         { label: '협상한다', fx: { hp: -3 }, out: [{ p: 0.5, fx: {}, flag: 'rentHalf', news: '5%만 올리기로 했습니다.' }, { p: 0.5, fx: {}, flag: 'rentUp', news: '처음 말대로 올랐습니다.' }], lean: 'margin' },
         { label: '옮길 곳을 알아본다', fx: { hp: -6, reach: -6, coin: -30 }, note: '임대료 그대로', lean: 'sell' }
       ] },
@@ -553,7 +553,7 @@
       title: '정직원 제안',
       text: '새봄이 졸업합니다. 정직원으로 남아 줄 수 있느냐고 묻자 4대 보험이 되면 생각해 보겠다고 합니다.',
       choices: [
-        { label: '정직원으로 쓴다', fx: { bond: 6 }, staff: 'regular', note: '달마다 180만 원 · 주방이 훨씬 더 받음', lean: 'people' },
+        { label: '정직원으로 쓴다', fx: { bond: 6, hp: -2 }, staff: 'regular', note: '달마다 180만 원 · 주방이 훨씬 더 받음', lean: 'people' },
         { label: '지금처럼 알바로', fx: { bond: -3 }, lean: 'margin' },
         { label: '다른 가게를 소개해 준다', fx: { bond: 2, hp: -3 }, staff: 'none', lean: 'self' }
       ] },
