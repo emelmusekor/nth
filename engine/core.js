@@ -68,7 +68,8 @@
 
   /* ---------- v21: 판마다 달라지는 것(변주) ----------
      P.VARY(없으면 기본값, false 면 끔) = { rate: 대표 해마다 보이는 딜레마 비율, min: 해마다 최소 수, people: 한 판에 나오는 사람 수,
-       days: 행사 날 비율, jitter: 홀로 선 딜레마 주 흔들기(±주), keep: [늘 나오는 창 id], weekK: 한 주 길이 배율(새 판만) }
+       days: 행사 날 비율, jitter: 홀로 선 딜레마 주 흔들기(±주), keep: [늘 나오는 창 id], weekK: 한 주 길이 배율(새 판만),
+       keepOut(v36): true 면 keep·prefer·첫 창은 비율 셈 밖에 두고 나머지 창에서 비율만큼 뽑음(keep 이 많은 해에 뽑히는 창이 0개가 되지 않게) }
      P.START_AXES = [{id, name, opts:[{id, name, text, fx, mod, prefer[], avoid[], unlock(끝낸 판 수)}]}] 시작 조건: 축마다 하나씩 판마다 뽑힘(직전 판 조합은 피함)
      P.SITS = [{id, name, text, mod, dlg{수치: 배율}, start{수치: +}, cond(S)}] 그 해의 사정(둘째 대표 해부터 해마다 하나)
      P.CAST = {역할: [{name, mul{수치: 배율}}]} 글의 {p:역할} 자리에 판마다 다른 사람(창에 cast: 역할)
@@ -131,7 +132,8 @@
     (P.EVENTS || []).forEach(function (e) { if (!e.choices || e.stage === undefined) return; (by[e.stage] = by[e.stage] || []).push({ k: 'e:' + e.id, id: e.id, d: e }); });
     var s0 = (by[P.STAGES[0].id] || []).slice().sort(function (a, b) { return a.d.week - b.d.week; }); if (s0[0]) first = s0[0].k; // 첫 해 첫 딜레마(안내 중에 오는 것)는 늘 나온다
     Object.keys(by).forEach(function (sg) {
-      var L = by[sg], n = L.length, want = Math.min(n, Math.max(mn, Math.round(n * (sg === P.STAGES[0].id && Vc.rate0 !== undefined ? Vc.rate0 : rate)))); // rate0: 첫 해만 다른 비율(손 뗀 판의 첫 해 길이를 지키려고)
+      var L = by[sg], n = L.length, fx = Vc.keepOut ? L.filter(function (x) { return keep[x.id] || prefer[x.id] || x.k === first; }).length : 0; // v36 keepOut: 늘 나오는 창은 비율 밖에 두고 나머지에서 비율만큼 뽑음
+      var want = Math.min(n, fx + Math.max(mn, Math.round((n - fx) * (sg === P.STAGES[0].id && Vc.rate0 !== undefined ? Vc.rate0 : rate)))); // rate0: 첫 해만 다른 비율(손 뗀 판의 첫 해 길이를 지키려고)
       var cand = shuffleIn(S, L.filter(function (x) { return !keep[x.id] && !prefer[x.id] && x.k !== first; }));
       cand.forEach(function (x) { if (avoid[x.id]) { drop[x.k] = 1; n--; } });
       cand = cand.filter(function (x) { return !avoid[x.id]; });
