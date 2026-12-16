@@ -92,16 +92,26 @@
     return x;
   }
   /* v23: 체력을 아끼는 선택은 그해 목표 수치를 내려놓는 쪽(D.GOAL_REST) */
+  /* v36: 새 판(S.gv)은 D.GOAL_REST2(새 목표 수치), 옛 저장본은 D.GOAL_REST. 판마다 달라서 fx 를 읽을 때 고른다 */
+  function restK(G, st, job) {
+    var g = G && G[st]; if (!g) return null;
+    var k = typeof g === 'object' ? (g.k || g[job]) : g; return k ? { k: k, amt: (typeof g === 'object' && g.amt) || G.amt } : null;
+  }
+  function addRest(fx, r) { if (!r || !(fx.hp >= 1)) return fx; var y = Object.assign({}, fx), v = fx[r.k] || 0; y[r.k] = v < 0 ? Math.min(v, r.amt) : v + r.amt; return y; }
   function restCost(st, job, ch) {
-    var G = D.GOAL_REST, g = G && G[st]; if (!g || !ch) return ch;
+    if (!ch || !((D.GOAL_REST || {})[st] || (D.GOAL_REST2 || {})[st])) return ch;
     return ch.map(function (c) {
-      var k = typeof g === 'object' ? (g.k || g[job]) : g, amt = (g && g.amt) || G.amt; if (!k || !c.fx) return c;
-      if (!(c.fx.hp >= 1)) return c;
-      var y = Object.assign({}, c), v = c.fx[k] || 0; y.fx = Object.assign({}, c.fx); y.fx[k] = v < 0 ? Math.min(v, amt) : v + amt; return y;
+      if (!c.fx || !(c.fx.hp >= 1)) return c;
+      var base = c.fx, old = addRest(base, restK(D.GOAL_REST, st, job)), byJob = {}, y = Object.assign({}, c); delete y.fx;
+      Object.defineProperty(y, 'fx', { enumerable: true, get: function () {
+        var S = cur; if (S && !S.gv) return old;
+        var jb = job || (S ? jobOf(S) : ''); return byJob[jb] || (byJob[jb] = addRest(base, restK(D.GOAL_REST2, st, jb)));
+      } });
+      return y;
     });
   }
   function prepD(d) {
-    var x = Object.assign({}, d); if (d.choices) x.choices = restCost(d.stage, d.job, d.choices).map(prep);
+    var x = Object.assign({}, d); if (d.choices) x.choices = restCost(d.stage, d.job, d.choices.map(prep));
     if (d.job) { var jj = d.job, c0 = d.cond; x.cond = function (S) { return S.job === jj && (!c0 || c0(S)); }; }
     return x;
   }
