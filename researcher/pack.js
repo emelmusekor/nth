@@ -123,7 +123,7 @@
     out: [{ p: 0.5, fx: {}, news: '200건이 채워져 분석을 바로 시작했습니다.' }, { p: 0.5, delay: 12, fx: { adv: -12, rs: -8, hp: -10 }, news: '응답 기록이 겹친 것이 드러나 연구윤리 문제로 번졌습니다. 그 자료는 쓸 수 없게 되었습니다.', flag: 'dataFlag' }] });
 
   var H = P.hooks;
-  H.start = function (S) { S.cnt.degree = ST[0].degree || 1; S.subs = 0; };
+  H.start = function (S) { S.cnt.degree = ST[0].degree || 1; S.subs = 0; S.gv = 2; }; // v36 gv: 새 판은 G2 목표
   H.yearOpen = function (S) {
     S.cnt.degree = ST[S.si].degree || S.cnt.degree; S.yrPub = S.cnt.pub; S.subs0 = S.subs || 0;
     if (grad(S)) { S.flags.graduated = true; if (S.assign.plan === 'thesisfocus') S.assign.plan = 'dom'; }
@@ -251,6 +251,17 @@
     a5: gl(T.rs + ' 686', function (S) { return S.res.rs; }, 686),
     a10: gl(T.job + ' 77', function (S) { return S.res.job; }, 77)
   };
+  /* v36: 새 판(S.gv 2) 목표. 한 정책(그해 목표만 좇기)이 판의 78%에서 가장 많이 이루던 것을 문턱을 조금씩 옮겨 고름(정책 8 × 100판). 옛 저장본은 위 P.GOALS */
+  var G2 = Object.assign({}, P.GOALS, {
+    m1: gl(T.adv + ' 67', function (S) { return S.res.adv; }, 67),
+    m2: gl(T.job + ' 83', function (S) { return S.res.job; }, 83),
+    comp: gl(T.job + ' 76', function (S) { return S.res.job; }, 76),
+    a1: gl(T.adv + ' 75', function (S) { return S.res.adv; }, 75),
+    a3: gl(T.job + ' 77', function (S) { return S.res.job; }, 77),
+    a5: gl(T.rs + ' 673', function (S) { return S.res.rs; }, 673),
+    a10: gl(T.job + ' 75', function (S) { return S.res.job; }, 75)
+  });
+  P.goalFor = function (S, id) { return (S && S.gv ? G2[id] : P.GOALS[id]) || null; };
   P.yearTitle = function (st) { return st.name; };
   P.yearLabel = function (y) { return y <= 6 ? (SHORT[ST.filter(function (s) { return s.year === y; }).map(function (s) { return s.id; })[0]] || '') : '+' + (y - 6); };
   // 4차: 지갑·가게·사람·주말·행사 날·사진첩(내용은 RESEARCHER_MORE, 없으면 꺼짐)
@@ -259,7 +270,7 @@
   P.BAL.dlgMul = 2; P.BAL.dlgHp = [[P.STAGES[4].id, 1.4]];
   if (P.BAL.drift) P.BAL.drift.late = [[P.STAGES[Math.floor(P.STAGES.length / 2)].id, 0.05]];
   // v21: 판마다 달라지는 것(엔진 VARY). keep 은 pack 코드나 창 밖에서 쓰는 딜레마라 늘 나온다
-  P.VARY = { rate: 0.45, rate0: 0.7, min: 1, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['m2', 1.25]], keep: ['author', 'dup', 'reject', 'lowresp', 'lastday', 'degree', 'irb', 'firstauthor', 'labnote'] };
+  P.VARY = { rate: 0.45, rate0: 0.7, min: 1, days: 0.5, jitter: 2, dlgK: 1.2, weekK: [['m2', 1.25]], keep: ['author', 'dup', 'reject', 'lowresp', 'lastday', 'degree'], keepOut: true, people: 2 }; // v36: 줄기 시작 창(irb·firstauthor·labnote)도 뽑힘, 늘 나오는 창은 비율 밖
   P.T.startHead = '이번 판';
   P.START_AXES = [
     { id: 'way', name: '대학원에 온 길', opts: [

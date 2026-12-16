@@ -917,6 +917,49 @@
    * 1) 시작 조건별 첫 해 창 9개(vfix: 뽑기 밖, 그 조건일 때만)
    * 2) 갈라지는 줄기 셋: 설문 승인(irb) · 저자 순서(firstauthor) · 연구노트(labnote). 시작 창은 pack.js keep, 갈래 창은 vfix + cond
    * 3) 결말 글 조각(D.END_BITS)과 갈래 기록(D.BRANCHES) */
+  /* v36: 해마다 고를 딜레마가 적은 해(석사 2년차·박사 1년차·수료·학위 뒤 3년)에 더한 창. 판마다 뽑힘(VARY) */
+  D.DILEMMAS.push(
+    { id: 'companydata', stage: 'm2', week: 40, tag: '자료',
+      title: '회사 자료로 논문을 쓸 수 있을까',
+      text: '학위논문 주제를 정할 때입니다. 지금 팀에서 다루는 고객 문의 기록을 분석하면 좋은 연구가 될 것 같습니다. 회사 자료를 밖에서 쓰려면 정보보호 부서의 승인을 받아야 합니다. {p:lead}은 일단 써 보고 나중에 알리자고 하십니다.',
+      choices: [
+        { label: '정보보호 부서에 정식으로 승인을 신청한다', fx: { hp: -4 }, lean: 'rule',
+          out: [{ p: 0.6, fx: { rs: 3, job: 1 }, news: '개인정보를 지운 자료로 쓰라는 승인이 났습니다.' }, { p: 0.4, fx: { rs: -2 }, news: '검토가 길어져 주제 정하기가 한 학기 늦어졌습니다.' }] },
+        { label: '{p:lead} 말대로 먼저 분석해 본다', fx: { rs: 4, job: 1 }, lean: 'craft', note: '보안 점검에 걸릴 수 있음',
+          out: [{ p: 0.7, fx: {} }, { p: 0.3, fx: { job: -7, adv: -3 }, news: '보안 점검에서 개인 노트북의 회사 자료가 나와 경위서를 썼습니다.' }] },
+        { label: '누구나 받을 수 있는 공개 통계 자료로 주제를 바꾼다', fx: { hp: -2, rs: 1 },
+          out: [{ p: 0.5, fx: { adv: 2 }, news: '{p:advisor}이 다른 연구자도 다시 확인할 수 있는 자료라 좋다고 하셨습니다.' }, { p: 0.5, fx: { rs: -1 }, news: '공개 자료에는 보고 싶던 항목이 없어 연구 질문을 줄였습니다.' }] }
+      ] },
+    { id: 'statclass', stage: 'd1', week: 12, tag: '수업',
+      title: '통계 과목을 하나 더 들을까',
+      text: '박사 과정 첫 학기입니다. 학위논문에 쓸 분석 방법을 제대로 배우려면 고급 통계 과목을 하나 더 들어야 합니다. 같은 학기에 회사는 큰 보고서 마감이 겹쳐 있습니다.',
+      choices: [
+        { label: '고급 통계 과목을 신청한다', fx: { hp: -6, rs: 4, job: -2 }, lean: 'craft' },
+        { label: '회사 교육 과정의 데이터 분석 강좌로 대신한다', fx: { hp: -3, rs: 2, job: 2 } },
+        { label: '이번 학기는 넘기고 연구실 분석 모임에만 나간다', fx: { hp: -1, rs: 1 }, lean: 'self',
+          out: [{ p: 0.5, fx: { adv: 2 }, news: '모임에서 {p:senior}이 쓰던 분석 코드를 나눠 주었습니다.' }, { p: 0.5, fx: { adv: -2 }, news: '{p:advisor}이 그 과목은 언제 들을 생각이냐고 물으셨습니다.' }] }
+      ] },
+    { id: 'deptassist', stage: 'comp', week: 24, tag: '학과',
+      title: '학과에서 온 강의 보조 부탁',
+      text: '학과 사무실에서 다음 학기 학부 수업의 강의 보조를 맡아 줄 수 있느냐고 연락이 왔습니다. 수료생에게 먼저 묻는 자리입니다. 평일 낮 수업이라 회사에 반차를 내야 합니다.',
+      choices: [
+        { label: '맡는다', fx: { hp: -5, adv: 3, job: -3 }, lean: 'people',
+          out: [{ p: 0.6, fx: { rs: 1 }, news: '학부생 질문에 답하다 보니 내 연구의 개념이 정리되었습니다.' }, { p: 0.4, fx: { hp: -2 }, news: '반차가 쌓여 남은 휴가가 거의 없습니다.' }] },
+        { label: '회사 일 때문에 어렵다고 답한다', fx: { job: 1 }, lean: 'self',
+          out: [{ p: 0.7, fx: {} }, { p: 0.3, fx: { adv: -2 }, news: '{p:advisor}이 학과 일에서 얼굴 보기가 어렵다고 하셨습니다.' }] },
+        { label: '연구실 동기 {p:peer}에게 넘기고 수업 자료 준비만 돕는다', fx: { hp: -2, adv: 1 },
+          out: [{ p: 0.6, fx: { adv: 1 }, news: '같이 만든 수업 자료를 보고 {p:advisor}이 둘 다 수고했다고 하셨습니다.' }, { p: 0.4, fx: { hp: -2 }, news: '자료 준비가 생각보다 길어져 주말이 줄었습니다.' }] }
+      ] },
+    { id: 'nameonly', stage: 'a3', week: 35, tag: '과제',
+      title: '제안서에 이름만 올려 달라는 부탁',
+      text: '옆 팀이 외부 연구 과제 제안서를 냅니다. 박사 학위가 있는 참여 연구원이 있으면 평가에 유리하다며 이름을 올려 달라고 합니다. 실제로 맡을 일은 아직 정해지지 않았습니다.',
+      choices: [
+        { label: '맡을 일과 시간을 정하고 참여 연구원으로 들어간다', fx: { hp: -6, job: 3, rs: 2 }, lean: 'craft' },
+        { label: '이름만 올린다', fx: { job: 3 }, note: '과제 점검에서 참여 기록을 볼 수 있음',
+          out: [{ p: 0.7, fx: {} }, { p: 0.3, fx: { job: -6, rs: -2 }, news: '과제 점검에서 참여 기록이 없는 연구원이 있다는 지적을 받았습니다.' }] },
+        { label: '이름은 빼고 제안서 검토만 돕는다', fx: { hp: -2, job: 1, rs: 1 }, lean: 'rule' }
+      ] }
+  );
   function SW(ax, id) { return function (S) { return !!(S.vary && S.vary.starts && S.vary.starts[ax] === id); }; }
   function F(k) { return function (S) { return !!S.flags[k]; }; }
   function CH(id) { return function (S) { return !!S.chose && S.chose['d:' + id] !== undefined; }; }
