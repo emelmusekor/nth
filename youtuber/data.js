@@ -561,19 +561,19 @@
     y1: { kind: 'cnt', id: 'subs', target: 400, round: 50 },
     y2: { kind: 'cnt', id: 'subs', target: 1200, round: 100 },
     y3: { text: '수익 창출 승인', kind: 'ypp', target: 1 },
-    y4: { text: '시청자 신뢰 67', kind: 'res', id: 'trust', target: 67 },
-    y5: { text: '인맥 75', kind: 'res', id: 'net', target: 75 },
+    y4: { text: '시청자 신뢰 62', kind: 'res', id: 'trust', target: 62 },
+    y5: { text: '인맥 62', kind: 'res', id: 'net', target: 62 },
     y6: { kind: 'cnt', id: 'subs', target: 11000, round: 500 },
     y8: { solo: { text: '시청자 신뢰 69', kind: 'res', id: 'trust', target: 69 },
       team: { text: '올해 영상 6편', kind: 'yv', target: 6 },
       mcn: { kind: 'cnt', id: 'subs', target: 25000, round: 1000 } },
     y10: { kind: 'cnt', id: 'subs', target: 36000, round: 1000 },
-    y12: { text: '시청자 신뢰 71', kind: 'res', id: 'trust', target: 71 }
+    y12: { text: '시청자 신뢰 72', kind: 'res', id: 'trust', target: 72 }
   };
   /* v28: 시청자 신뢰 기본값(오래 두면 돌아가는 값, 처음 60)이 바뀔 때 */
   D.TSHIFT = { noteDown: '신뢰 기본값 −2', noteUp: '신뢰 기본값 +2',
     down: '구독자 수를 앞세운 선택이 쌓여 시청자 신뢰의 기본값이 {v}{으로} 내려갔습니다.', up: '구독자를 내주고 시청자를 챙긴 선택으로 시청자 신뢰의 기본값이 {v}{으로} 올라갔습니다.', base: '기본값 {v}' };
-  D.GOAL_K = { travel: [1, 1], cook: [1.1, 0.9], mukbang: [0.85, 0.72], sing: [0.9, 0.9], fitness: [1.1, 0.85], game: [1.1, 0.68] };
+  D.GOAL_K = { travel: [0.8, 1], cook: [0.75, 0.9], mukbang: [0.65, 0.72], sing: [0.7, 0.9], fitness: [0.8, 0.85], game: [0.6, 0.6] }; // v36: 1~2년차 배율을 낮춤(서툰 사람 목표 수). 게임은 뒤 해 구독자도 낮춤(정책 차 4 이상이라 여유)
   /* 해 끝 화면 목표 줄 아래 한 줄: {m} 수치 이름, {n} 고른 창이 움직인 몫, {t} 가장 크게 움직인 창, {d} 그 몫, {gap} 모자란 몫 */
   D.GOAL_WHY = {
     names: { subs: '구독자', trust: '시청자 신뢰', net: '인맥', yv: '영상' },
@@ -599,7 +599,7 @@
       title: '배경에 깔 노래',
       text: '영상에 어울리는 노래가 있습니다. 요즘 인기 가수의 곡입니다. 다른 채널들도 쓰는 것 같습니다.',
       choices: [
-        { label: '그 노래를 깐다', fx: { trust: 1 }, flag: 'bgmUse', note: '권리자가 삭제를 요청하면 저작권 경고' },
+        { label: '그 노래를 깐다', fx: { chara: 1 }, flag: 'bgmUse', note: '권리자가 삭제를 요청하면 저작권 경고', out: [{ p: 0.3, fx: { trust: -2 }, news: '이 노래를 허락받고 쓴 것이냐는 댓글이 위에 올라왔습니다.' }, { p: 0.7, fx: {} }] },
         { label: '무료 음원을 쓴다', fx: { hp: -1 } },
         { label: '음원 사용권을 산다', fx: { coin: -8, trust: 1 }, flag: 'bgmBuy' }
       ] },
@@ -662,7 +662,7 @@
       title: '카메라를 살까',
       text: '휴대폰으로 찍은 화면이 어두운 곳에서 뭉개집니다. 카메라 몸체와 렌즈를 사면 300만 원입니다.',
       choices: [
-        { label: '12개월 할부로 산다', fx: { skill: 2 }, flag: 'camLoan', note: '달마다 통장 −6만 원(1년)' },
+        { label: '12개월 할부로 산다', fx: { skill: 2, coin: -6 }, flag: 'camLoan', note: '이번 달부터 달마다 통장 −6만 원(1년)' },
         { label: '중고로 산다', fx: { coin: -120, skill: 1.5 }, flag: 'camBuy' },
         { label: '휴대폰과 조명으로 버틴다', fx: { hp: -2, skill: 0.5 } }
       ] },
@@ -671,8 +671,8 @@
       text: '채널에서 돈이 들어오면 세무서에 1인 미디어 창작자로 등록해야 합니다. 등록하면 해마다 신고할 것이 생깁니다.',
       choices: [
         { label: '지금 등록한다', fx: { hp: -2 }, flag: 'bizOK', note: '편집자를 쓰기 전에는 면세사업자' },
-        { label: '수입이 더 커지면 한다', fx: { hp: 1 }, flag: 'bizLate', note: '5월 신고 때 한꺼번에 챙겨야 함' },
-        { label: '세무서 상담 창구에서 먼저 물어본다', fx: { hp: -2, coin: -10 },
+        { label: '수입이 더 커지면 한다', fx: { hp: 1 }, flag: 'bizLate', note: '5월 신고 때 한꺼번에 챙겨야 함', out: [{ p: 0.6, delay: 10, fx: { hp: -6 }, news: '5월 신고를 앞두고 한 해 치 수입 자료를 한꺼번에 모으느라 며칠을 썼습니다.' }, { p: 0.4, fx: {} }] },
+        { label: '세무서 상담 창구에서 먼저 물어본다', fx: { hp: -1, coin: -10 },
           out: [{ p: 0.7, fx: {}, flag: 'bizOK', news: '상담에서 지금 등록해야 할 때와 미뤄도 되는 때를 들었고 바로 등록했습니다.' }, { p: 0.3, fx: {}, flag: 'bizLate', news: '아직 수입이 적어 더 커지면 등록하라는 답을 들었습니다.' }] }
       ] },
     /* ---- 공통 4년차 ---- */
@@ -723,7 +723,7 @@
       text: '라이브 방송에서 받은 후원금이 생각보다 많이 쌓였습니다. 후원금도 사업 수입에 들어가는지 헷갈립니다.',
       choices: [
         { label: '수입에 넣어 신고한다', fx: { hp: -2 }, flag: 'donOK' },
-        { label: '용돈처럼 따로 둔다', fx: { coin: 30 }, flag: 'donHide', note: '세무서가 나중에 물을 수 있음' },
+        { label: '용돈처럼 따로 둔다', fx: { coin: 30 }, flag: 'donHide', note: '세무서가 나중에 물을 수 있음', out: [{ p: 0.3, fx: { trust: -3 }, news: '후원금은 신고하느냐는 댓글이 라이브 다시보기에 달렸습니다.' }, { p: 0.7, fx: {} }] },
         { label: '세무사에게 후원금 처리를 물어본다', fx: { hp: -1, coin: -15 }, flag: 'donOK', note: '후원금을 수입에 넣어 함께 신고' }
       ] },
     { id: 'mcnMeet', year: 5, week: 38, tag: 'MCN',
@@ -1184,7 +1184,7 @@
       choices: [{ label: '댓글을 하나씩 읽고 답한다', fx: { hp: -5, trust: 16 } }, { label: '근황 라이브로 직접 이야기한다', fx: { hp: -3, trust: 10, chara: 2 } }] },
     { res: 'coin', below: 0, title: '통장 잔액이 마이너스',
       text: '월말 정산 알림에 잔액이 마이너스로 찍혔습니다. 다음 달 월세 날짜가 다가옵니다.',
-      choices: [{ label: '편집 외주 일을 받는다', fx: { hp: -8, coin: 150 } }, { label: '가족에게 빌린다', fx: { hp: -2, coin: 200 } }, { label: '단기 아르바이트를 구한다', fx: { hp: -6, coin: 180, skill: -2 } }] }
+      choices: [{ label: '편집 외주 일을 받는다', fx: { hp: -8, coin: 150 } }, { label: '가족에게 빌린다', fx: { hp: -2, coin: 140 } }, { label: '단기 아르바이트를 구한다', fx: { hp: -6, coin: 180, skill: -2 } }] }
   ];
 
   /* ---------- 한 해 정리에 뜨는 한 줄 ---------- */
