@@ -451,7 +451,7 @@
   /* v32: 새 판 목표. 고르는 창이 가르는 등급·길눈·안전·평판을 번갈아(1년차는 위와 같음) */
   D.GOALS2 = {
     y2: { text: '등급 59', kind: 'res', id: 'grade', target: 59 },
-    y3: { text: '길눈 121', kind: 'res', id: 'skill', target: 121 },
+    y3: { text: '길눈 112', kind: 'res', id: 'skill', target: 112 },
     y4: { text: '등급 54', kind: 'res', id: 'grade', target: 54 },
     y6: { text: '길눈 213', kind: 'res', id: 'skill', target: 213 },
     y8: { text: '평판 85', kind: 'res', id: 'rep', target: 85 },
