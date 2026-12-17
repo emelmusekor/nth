@@ -119,10 +119,10 @@
         { id: 'm30', stage: 'y30', title: '줄어든 수업 시수',
           text: '교감 선생님이 이번 학기 학급 보결과 방과후 업무를 부탁하십니다. 수석교사의 수업시간 경감은 학교 사정에 따라 조정할 수 있다고 알고 있습니다. 후배들은 내 수업 나눔 시간이 줄어들까 걱정합니다.',
           choices: [
-            { label: '보결을 받아들이고 수업 나눔은 줄인다', fx: { hp: -6, staff: 1 } },
-            { label: '경감 시수를 지켜 달라고 말씀드린다', fx: { hp: -3 },
+            { label: '보결을 받아들이고 수업 나눔은 줄인다', fx: { hp: -4, staff: 3 }, note: '후배들과의 수업 나눔이 줄어듦' },
+            { label: '경감 시수를 지켜 달라고 말씀드린다', fx: { hp: -1 },
               out: [{ p: 0.6, fx: { staff: 3 }, news: '교감 선생님이 일정을 다시 짜 주셨습니다.' }, { p: 0.4, fx: { staff: -3, perf: -2 }, news: '교감 선생님이 학교 사정을 말씀하며 난처해하셨습니다.' }] },
-            { label: '후배들과 모여 수업 나눔 일정을 방과 후로 다시 짠다', fx: { hp: -6, staff: 2 }, lean: 'people',
+            { label: '후배들과 모여 수업 나눔 일정을 방과 후로 다시 짠다', fx: { hp: -6, staff: 2, skill: 2 }, lean: 'people',
               out: [{ p: 0.6, fx: { staff: 3 }, news: '후배들이 방과 후 시간에 모여 수업 나눔을 이어 갔습니다.' }, { p: 0.4, fx: { hp: -3 }, news: '방과 후에 시간이 맞는 날이 많지 않아 모임이 줄었습니다.' }] }
           ] }
       ],
@@ -181,7 +181,8 @@
             { label: '학교로 복귀해 교감 길을 다시 본다', fx: { hp: -5, perf: 1 },
               out: [{ p: 0.5, fx: { bonus: 0.3 }, news: '복귀한 학교에서 교감 후보 점수를 다시 모읍니다.' }, { p: 0.5, fx: { kid: -2 }, news: '교실의 말투와 일정이 낯설었습니다.' }] },
             { label: '교육청에 남아 연구관을 노린다', fx: { hp: -3 },
-              out: [{ p: 0.4, fx: { perf: 2 }, news: '직위가 올라 맡는 일이 커졌습니다.' }, { p: 0.6, fx: {}, news: '자리는 그대로이고 일의 종류만 바뀌었습니다.' }] }
+              out: [{ p: 0.4, fx: { perf: 2 }, news: '직위가 올라 맡는 일이 커졌습니다.' }, { p: 0.6, fx: { staff: -2 }, news: '자리는 그대로이고 일의 종류만 바뀌었습니다. 학교 쪽 연락은 뜸해졌습니다.' }] },
+            { label: '점수는 접고 평교사로 교실에 돌아간다', fx: { hp: 2, kid: 3, perf: -2 }, lean: 'people', note: '교감 후보 점수는 더 모으지 않음' }
           ] }
       ],
       ending: '교육청 사무실에서 학교 방문 일정을 짜는 일이 일상이 되었습니다. 현장을 떠나 현장을 돕는 자리에 오래 있었습니다. 학교로 돌아간 해에는 교실 문 여는 법부터 다시 익혔습니다.',
@@ -207,7 +208,7 @@
           text: '한 대학에서 교직 과목 강의를 맡아 달라는 연락이 왔습니다. 평일 오후 시간이라 학교에서 허가를 받아야 합니다. 학급은 후배 교사에게 부탁해야 합니다.',
           real: '영리업무와 겸직은 학교장 허가가 필요합니다.',
           choices: [
-            { label: '허가를 받아 한 학기만 맡는다', fx: { hp: -10, skill: 3, kid: -2 },
+            { label: '허가를 받아 한 학기만 맡는다', fx: { hp: -9, skill: 3, kid: -2, coin: 6 },
               out: [{ p: 0.6, fx: { staff: 1 }, news: '학교장이 허가해 주셨고 학기를 무사히 마쳤습니다.' }, { p: 0.4, fx: { kid: -3 }, news: '학급에서 아이들이 공백을 느꼈습니다.' }] },
             { label: '지금은 학급에 집중하겠다고 답한다', fx: { kid: 2 } },
             { label: '학기 중 강의 대신 방학 특강으로 하자고 제안한다', fx: { hp: -4, skill: 2 }, lean: 'craft',
@@ -610,9 +611,9 @@
         { label: '이쯤에서 서명하시도록 권한다', fx: { hp: -1, par: -3 }, note: '피해 학생 쪽이 압박으로 느낄 수 있음',
           out: [{ p: 0.5, fx: { par: 2 }, news: '어머니가 서명하셨고 일이 빨리 끝났습니다.' },
                 { p: 0.5, delay: 5, fx: { par: -8, staff: -3 }, news: '어머니가 담임이 서명을 재촉했다고 교감 선생님께 말씀하셨습니다.' }] },
-        { label: '책임교사가 두 절차의 차이를 함께 설명해 달라고 한다', fx: { hp: -2, staff: 1 },
-          out: [{ p: 0.8, fx: { par: 3 }, news: '책임교사가 두 절차를 설명했고 어머니가 시간을 두고 정하기로 했습니다.' },
-                { p: 0.2, fx: {}, news: '설명이 길어져 결정이 다음 주로 넘어갔습니다.' }] }
+        { label: '책임교사가 두 절차의 차이를 함께 설명해 달라고 한다', fx: { hp: -2, staff: 1 }, flag: 'sapanExplain', note: '결정이 늦어질 수 있음',
+          out: [{ p: 0.6, fx: { par: 3 }, news: '책임교사가 두 절차를 설명했고 어머니가 시간을 두고 정하기로 했습니다.' },
+                { p: 0.4, fx: { hp: -3, par: -1 }, news: '설명이 길어져 결정이 다음 주로 넘어갔고 어머니는 지쳐 보이셨습니다.' }] }
       ] },
     { id: 'gongmunDue', year: 5, week: 18, tag: '공문',
       title: '네 시까지 회신',
@@ -705,6 +706,24 @@
 
   /* ---------- 앞 선택이 돌아오는 소식(고를 것 없이 읽기 창으로 보임, 효과는 작게) ---------- */
   D.EVENTS = [
+    { id: 'echo_lunchNo', stage: 'y2', week: 9, echo: true, cond: function (S) { return S.flags.lunchNo; },
+      title: '운동회 간식', text: '지난해 운동회에서 도시락을 사양한 뒤로 학부모회가 올해 행사 간식을 반마다 똑같이 학교로 보내기로 정했습니다.', fx: { staff: 1, par: 1 } },
+    { id: 'echo_tripPhoto', stage: 'y3', week: 6, echo: true, cond: function (S) { return S.flags.tripPhoto; },
+      title: '알림장 답글', text: '체험학습 사진을 올린 뒤로 학부모님들이 알림장에 답글을 자주 다십니다. 답글을 확인하는 일이 하나 늘었습니다.', fx: { par: 2, hp: -2 } },
+    { id: 'echo_lineCut', stage: 'y4', week: 7, echo: true, cond: function (S) { return S.flags.lineCut; },
+      title: '긴 대사', text: '지난해 학예회에서 대사를 줄여 주었던 아이가 올해는 먼저 긴 대사를 맡겠다고 손을 들었습니다.', fx: { kid: 2 } },
+    { id: 'echo_gradTalk', stage: 'y4', week: 9, echo: true, cond: function (S) { return S.flags.gradTalk; },
+      title: '동생의 입학', text: '졸업생 어머니가 동생이 입학했다며 인사를 오셨습니다. 졸업식 날 나눈 이야기를 기억하고 계셨습니다.', fx: { par: 2 } },
+    { id: 'echo_yoonFix', stage: 'y4', week: 12, echo: true, cond: function (S) { return S.flags.yoonFix; },
+      title: '나눠 고친 시험지', text: '선배 선생님과 단원평가지를 반씩 나눠 고치기로 했습니다. 우리 반 문항을 손보는 저녁이 하루 늘었습니다.', fx: { skill: 1, hp: -2 } },
+    { id: 'echo_tugPlan', stage: 'y5', week: 6, echo: true, cond: function (S) { return S.flags.tugPlan; },
+      title: '작전 회의', text: '지난해 줄다리기 작전을 짜던 아이들이 학급 회의를 스스로 열기 시작했습니다. 회의가 길어지는 날도 있습니다.', fx: { kid: 2, hp: -1 } },
+    { id: 'echo_sapanExplain', stage: 'y5', week: 8, echo: true, cond: function (S) { return S.flags.sapanExplain; },
+      title: '절차 안내 순서', text: '지난해 책임교사와 함께 두 절차를 설명한 일을 계기로 학년 협의회에서 사안 안내 순서를 한 장으로 정리했습니다.', fx: { staff: 2 } },
+    { id: 'echo_lunchAsk', stage: 'y8', week: 8, echo: true, cond: function (S) { return S.flags.lunchAsk; },
+      title: '아침 간식', text: '체험학습 날 도시락을 꺼내지 않던 아이 집과 연락이 이어졌고, 복지 담당 선생님과 아침 간식 지원을 연결했습니다.', fx: { kid: 2, staff: 1, hp: -2 } },
+    { id: 'echo_pianoMe', stage: 'y11', week: 8, echo: true, cond: function (S) { return S.flags.pianoMe; },
+      title: '합창 지도', text: '합창 반주를 맡았던 일을 들은 음악 선생님이 올해 학년 합창 지도를 같이 하자고 하셨습니다.', fx: { staff: 2, hp: -2 } },
     { id: 'echo_sgCareful', stage: 'y5', week: 6, echo: true, cond: function (S) { return S.flags.sgCareful; },
       title: '졸업한 반 학부모의 문자', text: '재작년 겨울 한 명씩 써 준 종합의견을 읽었다며 학부모 한 분이 고맙다는 문자를 보내셨습니다.', fx: { par: 3 } },
     { id: 'echo_sgPeer', stage: 'y4', week: 6, echo: true, cond: function (S) { return S.flags.sgPeer; },
