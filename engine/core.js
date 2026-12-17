@@ -444,7 +444,8 @@
     var cc = vac ? 0 : cardCost(P, S, S.cards);
     if (sh && cc > 0) cc *= Math.max(0.6, sh.cost);
     S.tasks.forEach(function (t) { t.flash = 0; });
-    var stress = 0; S.tasks.forEach(function (t) { if (t.over) { var st = B.overSteps || [B.overStress || 0]; stress += st[Math.min(t.overW || 0, st.length - 1)]; t.overW = (t.overW || 0) + 1; return; } var age = t.due - t.left; stress += (B.pendingStress || 0) * (1 + Math.pow(age, B.agePow || 1) / 2); }); // 마감 지난 일은 처리할 때까지 매주 무겁다 // 오래 묵힌 일일수록 더 무겁다
+    var stress = 0, overS = 0; S.tasks.forEach(function (t) { if (t.over) { var st = B.overSteps || [B.overStress || 0]; overS += st[Math.min(t.overW || 0, st.length - 1)]; t.overW = (t.overW || 0) + 1; return; } var age = t.due - t.left; stress += (B.pendingStress || 0) * (1 + Math.pow(age, B.agePow || 1) / 2); }); // 마감 지난 일은 처리할 때까지 매주 무겁다 // 오래 묵힌 일일수록 더 무겁다
+    stress += B.overCap ? Math.min(B.overCap, overS) : overS; // v36: overCap 이 있으면 마감 지난 일들의 한 주 부담 합에 상한(여러 일이 한꺼번에 밀린 판만 덜 급하게)
     S.res[hp] = clampRes(P, hp, S.res[hp] + regen - cc - stress);
     if (S.dbg) { S.dbg.regen += regen; S.dbg.cc += cc; S.dbg.stress += stress; S.dbg.wk++; }
     // 카드와 길의 주마다 얻는 것
