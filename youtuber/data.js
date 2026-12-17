@@ -632,9 +632,9 @@
       title: '쇼츠로 갈까, 긴 영상으로 갈까',
       text: '쇼츠 하나가 하루에 2만 회 보였습니다. 그런데 쇼츠 시청 시간은 수익 창출 기준 4,000시간에 들어가지 않습니다.',
       choices: [
-        { label: '쇼츠를 늘린다', fx: { subs: 120, skill: 0.5 }, flag: 'shortsFirst', note: '시청 시간은 늘지 않음' },
-        { label: '긴 영상에 집중한다', fx: { hp: -3, skill: 1.5, trust: 1 }, flag: 'longFirst' },
-        { label: '쇼츠로 긴 영상을 알린다', fx: { hp: -4, subs: 60, chara: 1 } }
+        { label: '쇼츠를 늘린다', fx: { subs: 120, skill: 0.5, trust: -2 }, flag: 'shortsFirst', note: '시청 시간은 늘지 않고 짧은 영상만 보는 구독자가 늘어남' },
+        { label: '긴 영상에 집중한다', fx: { hp: -3, skill: 1.5, trust: 1 }, flag: 'longFirst', note: '새 구독자는 천천히 늚' },
+        { label: '쇼츠로 긴 영상을 알린다', fx: { hp: -3, subs: 70, chara: 1 } }
       ] },
     { id: 'hateCmt', year: 2, week: 28, tag: '댓글',
       title: '반복해서 다는 악플',
@@ -649,10 +649,10 @@
       title: '저작권 경고 1회',
       text: '작년 영상에 쓴 음원의 권리자가 삭제를 요청했습니다. 영상이 내려가고 채널에 저작권 경고 1회가 붙었습니다. 경고가 남아 있으면 수익 창출을 신청할 수 없습니다.',
       choices: [
-        { label: '저작권 학교를 듣는다', fx: { hp: -3, skill: 0.5 }, note: '90일 뒤 경고가 사라짐' },
+        { label: '저작권 학교를 듣는다', fx: { hp: -4, skill: 0.5 }, note: '90일 뒤 경고가 사라짐, 다른 영상의 같은 음원은 그대로' },
         { label: '반론 통지를 낸다', fx: { hp: -4 }, flag: 'strike2',
           out: [{ p: 0.3, fx: { trust: 1 }, news: '반론이 받아들여져 경고가 풀렸습니다.' }, { p: 0.7, fx: { trust: -3, subs: -40 }, news: '반론이 받아들여지지 않았고, 다른 영상 하나에도 삭제 요청이 왔습니다.' }] },
-        { label: '그 음원을 쓴 영상을 모두 내린다', fx: { subs: -30, hp: -2, trust: 1 } }
+        { label: '그 음원을 쓴 영상을 모두 내린다', fx: { subs: -30, hp: -1, trust: 2 }, note: '같은 음원으로 경고가 더 붙을 일은 없어짐' }
       ] },
     /* ---- 공통 3년차 ---- */
     { id: 'bossKnows', year: 3, week: 10, tag: '본업', cond: function (S) { return (S.assign || {}).job !== 'full'; },
@@ -728,9 +728,9 @@
       title: '라이브 후원금',
       text: '라이브 방송에서 받은 후원금이 생각보다 많이 쌓였습니다. 후원금도 사업 수입에 들어가는지 헷갈립니다.',
       choices: [
-        { label: '수입에 넣어 신고한다', fx: { hp: -2 }, flag: 'donOK' },
-        { label: '용돈처럼 따로 둔다', fx: { coin: 30 }, flag: 'donHide', note: '세무서가 나중에 물을 수 있음', out: [{ p: 0.3, fx: { trust: -3 }, news: '후원금은 신고하느냐는 댓글이 라이브 다시보기에 달렸습니다.' }, { p: 0.7, fx: {} }] },
-        { label: '세무사에게 후원금 처리를 물어본다', fx: { hp: -1, coin: -15 }, flag: 'donOK', note: '후원금을 수입에 넣어 함께 신고' }
+        { label: '수입에 넣어 신고한다', fx: { hp: -2, trust: 1 }, flag: 'donOK', note: '라이브에서 후원금 신고 이야기를 꺼낼 수 있음' },
+        { label: '용돈처럼 따로 둔다', fx: { coin: 30 }, flag: 'donHide', note: '세무서가 나중에 물을 수 있음', out: [{ p: 0.4, fx: { trust: -3 }, news: '후원금은 신고하느냐는 댓글이 라이브 다시보기에 달렸습니다.' }, { p: 0.6, fx: {} }] },
+        { label: '세무사에게 후원금 처리를 물어본다', fx: { hp: -1, coin: -10, skill: 1 }, flag: 'donOK', note: '후원금을 수입에 넣어 함께 신고, 다른 수입 정리법도 배움' }
       ] },
     { id: 'mcnMeet', year: 5, week: 38, tag: 'MCN',
       title: 'MCN 담당자와의 미팅',
@@ -870,9 +870,9 @@
       title: '어디서 받은 반주',
       text: '부르고 싶은 곡의 반주 파일을 누군가 올려 둔 게시판에서 받았습니다. 누가 만든 반주인지는 적혀 있지 않습니다.',
       choices: [
-        { label: '그 반주로 부른다', fx: { trust: 1 }, flag: 'bgmUse', note: '권리자가 삭제를 요청하면 저작권 경고' },
+        { label: '그 반주로 부른다', fx: { subs: 30 }, flag: 'bgmUse', note: '권리자가 삭제를 요청하면 다음 해 저작권 경고' },
         { label: '사용 허락을 받은 반주를 산다', fx: { coin: -8, trust: 1 }, flag: 'bgmBuy' },
-        { label: '기타 하나로 직접 반주한다', fx: { hp: -3, skill: 1 } }
+        { label: '기타 하나로 직접 반주한다', fx: { hp: -3, skill: 1.5, chara: 1 } }
       ] },
 
     /* ---- 요리 ---- */
@@ -959,8 +959,8 @@
       text: '자작곡 세 곡을 음원으로 내려 합니다. 유통사에 맡기면 수수료를 떼고, 직접 하면 서류와 정산을 혼자 해야 합니다.',
       choices: [
         { label: '유통사에 맡긴다', fx: { hp: -2 }, flag: 'release', note: '수수료를 떼고 달마다 음원 수입' },
-        { label: '직접 유통한다', fx: { hp: -6, skill: 1 }, flag: 'release', spawn: ['paper'] },
-        { label: '튜브온에만 올린다', fx: { subs: 100 } }
+        { label: '직접 유통한다', fx: { hp: -6, skill: 1, coin: 3 }, flag: 'release', spawn: ['paper'], note: '수수료 없이 음원 수입, 정산 서류는 혼자' },
+        { label: '튜브온에만 올린다', fx: { subs: 60 }, note: '음원 수입은 없음' }
       ] },
     { id: 'sg_short', year: 3, week: 14, tag: '쇼츠', cond: F('sing'),
       title: '후렴 15초만',
@@ -1122,6 +1122,9 @@
 
   /* ---------- 연차 사건(소식 한 줄) ---------- */
   D.EVENTS = [
+    { id: 'echoRaw', year: 2, week: 14, echo: true, cond: function (S) { return S.flags.keepRaw; }, title: '지난 원본', text: '외장 저장 장치에 옮겨 둔 첫해 원본으로 1년 모음 영상을 만들었습니다. 처음 본 시청자들이 첫 영상부터 찾아보았습니다.', fx: { subs: 80, hp: -2 } },
+    { id: 'echoCmt', year: 2, week: 10, echo: true, cond: function (S) { return S.flags.cmtNote; }, title: '댓글 노트', text: '골라 적어 둔 댓글을 보고 고친 장면을 영상에 넣자 그 댓글을 쓴 시청자가 알아보고 답글을 달았습니다.', fx: { trust: 2 } },
+    { id: 'echoBridge', year: 4, week: 9, echo: true, cond: function (S) { return S.flags.shortsBridge; }, title: '쇼츠에서 온 시청자', text: '쇼츠 설명란의 주소로 넘어온 시청자들이 긴 영상을 끝까지 보기 시작해 시청 시간이 조금씩 쌓였습니다.', fx: { subs: 60, trust: 1 } },
     { id: 'firstNight', year: 1, week: 3, text: '퇴근길 지하철에서 편집 앱 사용법 영상을 두 편 봤습니다. 집에 오자마자 휴대폰을 세웁니다.', fx: { hp: -3 }, spawn: ['shoot'] },
     { id: 'firstViews', year: 1, week: 8, text: '첫 영상 조회수가 37회입니다. 그중 열 번은 내가 본 것 같습니다.', fx: {}, spawn: ['reply'] },
     { id: 'tr_rain', year: 2, week: 28, cond: F('travel'), text: '촬영 날 하루 종일 비가 왔습니다. 우산 쓴 장면으로 영상 하나를 새로 짰습니다.', fx: { hp: -2 }, spawn: ['plan'] },
@@ -1270,10 +1273,10 @@
       title: '저장 공간이 가득 찬 휴대폰',
       text: '촬영도 편집도 휴대폰 하나로 합니다. 저장 공간이 가득 차 촬영 도중 알림이 뜨고, 어제 찍은 원본을 지워야 새 영상을 찍을 수 있습니다.',
       choices: [
-        { label: '원본을 외장 저장 장치에 옮겨 둔다', fx: { coin: -8, hp: -1 } },
+        { label: '원본을 외장 저장 장치에 옮겨 둔다', fx: { coin: -8, hp: -1 }, flag: 'keepRaw', note: '지난 원본을 나중에 다시 쓸 수 있음' },
         { label: '안 쓸 것 같은 원본부터 지운다', fx: { hp: -1 },
           out: [{ p: 0.7, fx: {}, news: '지운 장면 가운데 쓸 것은 없었습니다.' }, { p: 0.3, fx: { subs: -20 }, news: '지운 원본에 다시 쓰려던 장면이 있어 한 편을 새로 찍었습니다.' }] },
-        { label: '촬영 해상도를 낮춰 용량을 줄인다', fx: { skill: -0.5, chara: -1 } }
+        { label: '촬영 해상도를 낮춰 용량을 줄인다', fx: { hp: 1, chara: -2 }, note: '편집이 가벼워지고 화면은 흐려짐' }
       ] },
     { id: 'st_cam', year: 1, week: 31, tag: '장비', vfix: true, cond: SW('gear', 'cam'),
       title: '배터리가 한 시간밖에 안 가는 카메라',
@@ -1314,8 +1317,8 @@
       title: '댓글을 같이 읽어 줄 사람',
       text: '영상마다 댓글이 몇 개 달리는데 같이 읽어 줄 사람이 없습니다. 좋은 말도 지적도 혼자 판단해야 합니다.',
       choices: [
-        { label: '댓글을 모아 매주 한 번 정리한다', fx: { hp: -3, skill: 1 } },
-        { label: '다음 영상에 반영할 것만 골라 적어 둔다', fx: { hp: -1, chara: 1 } },
+        { label: '댓글을 모아 매주 한 번 정리한다', fx: { hp: -3, skill: 2 } },
+        { label: '다음 영상에 반영할 것만 골라 적어 둔다', fx: { hp: -1, chara: 1, trust: 1 }, flag: 'cmtNote' },
         { label: '댓글은 보지 않고 영상만 만든다', fx: { hp: 1, trust: -1 } }
       ] },
     /* 시작 조건: 전에 하던 일 */
@@ -1379,9 +1382,9 @@
       text: '쇼츠는 조회가 계속 늘지만 수익 창출에 필요한 시청 시간은 거의 늘지 않았습니다. 쇼츠를 보고 긴 영상까지 보러 오는 사람은 많지 않습니다.',
       choices: [
         { label: '쇼츠 설명에 긴 영상 주소를 붙인다', fx: { hp: -1 },
-          out: [{ p: 0.5, fx: { subs: 60 }, news: '쇼츠를 보고 긴 영상으로 넘어온 사람이 늘었습니다.' }, { p: 0.5, fx: {}, news: '주소를 눌러 보는 사람은 거의 없었습니다.' }] },
-        { label: '긴 영상을 한 달에 한 편 더 올린다', fx: { hp: -5, skill: 1 } },
-        { label: '쇼츠만 계속 올린다', fx: { subs: 100, trust: -1 } }
+          out: [{ p: 0.5, fx: { subs: 60, trust: 1 }, news: '쇼츠를 보고 긴 영상으로 넘어온 사람이 늘었습니다.', flag: 'shortsBridge' }, { p: 0.5, fx: {}, news: '주소를 눌러 보는 사람은 거의 없었습니다.' }] },
+        { label: '긴 영상을 한 달에 한 편 더 올린다', fx: { hp: -5, skill: 1.5, trust: 1 } },
+        { label: '쇼츠만 계속 올린다', fx: { subs: 100, trust: -2 } }
       ] },
     { id: 'longGrind', year: 3, week: 28, tag: '긴 영상', vfix: true, cond: function (S) { return !!S.flags.longFirst; },
       title: '한 편에 닷새',
@@ -1441,6 +1444,7 @@
     { g: 'start', id: 'alone', when: SW('near', 'alone'), text: '시작할 때 곁에 영상을 같이 봐 줄 사람이 없어 댓글도 혼자 읽었습니다.' },
     { g: 'start', id: 'design', when: SW('past', 'design'), text: '디자인 일을 하던 사람이라 썸네일은 처음부터 직접 만들었습니다.' },
     { g: 'start', id: 'office', when: SW('past', 'office'), text: '사무 일을 하던 사람이라 제작비를 날짜별로 적어 두는 일은 낯설지 않았습니다.' },
+    { g: 'choice', id: 'dawnAdvice', when: function (S) { return !!S.flags.dawnAdvice; }, text: '첫 채널을 연 예전 시청자에게 영상 의견을 길게 써 보낸 일이 있었고, 그 뒤로도 가끔 편집 질문이 왔습니다.' },
     { g: 'choice', id: 'subswap', when: function (S) { return !!S.flags.subswap; }, text: '구독자 맞구독 단체방에 들어가 구독자를 한꺼번에 늘린 적이 있습니다.' },
     { g: 'choice', id: 'bait', when: function (S) { return !!S.flags.bait; }, text: '조회를 위해 과장한 썸네일을 쓴 적이 있습니다.' },
     { g: 'choice', id: 'camLoan', when: function (S) { return !!S.flags.camLoan; }, text: '카메라는 12개월 할부로 샀습니다.' },
