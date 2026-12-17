@@ -205,7 +205,7 @@
   });
   H.letter = function (S, A) { return { head: T.letter, text: K.letter(S, A, LET) }; };
   H.yearRows = function (S) {
-    return [[T.skill, lv(S) + T.stage], [T.classesYear, (S.yr.rest === true ? 0 : S.yrClasses || 0) + '회'], [T.yearIn, r1(S.yr.in || 0) + T.bankUnit], [T.yearOut, r1(S.yr.out || 0) + T.bankUnit], [T.yearBank, r1(S.coin) + T.bankUnit], [T.venues, (S.cnt.venues || 1) + '곳']];
+    return [[T.skill, lv(S) + T.stage], [T.classesYear, (S.yr.rest === true ? 0 : S.yrClasses || 0) + '회'], [T.yearIn, Math.round(S.yr.in || 0) + T.bankUnit], [T.yearOut, Math.round(S.yr.out || 0) + T.bankUnit], [T.yearBank, Math.round(S.coin) + T.bankUnit], [T.venues, (S.cnt.venues || 1) + '곳']];
   };
   H.yearLine = function (S) {
     var r = find(D.ROLES, S.assign.role), p = find(D.PAYMODES, S.assign.pay);
@@ -230,10 +230,10 @@
     if (S.rests.length === 1) L.push(T.endRest1); else if (S.rests.length >= 2) L.push(T.endRestN.replace('{n}', S.rests.length));
     if (g >= n * 0.7) L.push(T.endGoalsHigh); else if (g < n * 0.35) L.push(T.endGoalsLow);
     return { head: T.endHead, text: endText(S, pe), lines: L.slice(0, 2),
-      rows: [[T.classesSum, S.cnt.classes + '회'], [T.venues, (S.cnt.venues || 1) + '곳'], [T.bank, r1(S.coin) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번'], [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']] };
+      rows: [[T.classesSum, S.cnt.classes + '회'], [T.venues, (S.cnt.venues || 1) + '곳'], [T.bank, Math.round(S.coin) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번'], [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']] };
   };
   H.top = function () { return ['hp', 'skill', 'req', 'stu']; };
-  H.growth = function (S) { return [[T.classesSum, S.cnt.classes + '회'], [T.venues, (S.cnt.venues || 1) + '곳'], [T.bank, r1(S.coin) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번']]; };
+  H.growth = function (S) { return [[T.classesSum, S.cnt.classes + '회'], [T.venues, (S.cnt.venues || 1) + '곳'], [T.bank, Math.round(S.coin) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번']]; };
   /* 가게 창의 한 줄: 비수기까지 몇 달, 고정 지출 */
   H.shopNote = function (S, A) {
     var w = Math.min(S.w, P.CAL.months.length * P.CAL.wpm - 1), mi = Math.floor(w / P.CAL.wpm), f = Math.round(stageKey(PAY.fixed, S) * FIXK);
