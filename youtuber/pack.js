@@ -548,6 +548,10 @@
       var k = (D.GOAL_K[f] || [1, 1])[['y1', 'y2'].indexOf(id) >= 0 ? 0 : 1], r = x.round || 100;
       x.target = Math.max(r, Math.round(x.target * k / r) * r); x.text = subsText(x.target);
     }
+    var fo = D.GOAL_F && D.GOAL_F[f] && D.GOAL_F[f][id]; // v36: 분야마다 따로 정한 목표(혼자 하는 길·길 없는 해만)
+    if (fo !== undefined && (!pk || pk === 'solo') && (x.kind === 'res' || (x.kind === 'cnt' && x.id === 'subs'))) {
+      x.target = fo; x.text = x.kind === 'res' ? x.text.replace(/\d+$/, String(fo)) : subsText(fo);
+    }
     var o = goalFrom(x); o.key = x.kind === 'yv' ? 'yv' : x.kind === 'ypp' ? '' : x.id;
     G2C[key] = o; return o;
   };
