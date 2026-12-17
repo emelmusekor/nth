@@ -635,7 +635,7 @@
     if (g.kind === 'lowRcl' || g.kind === 'path_local') return yrN(S, 'rcl') <= g.max ? 1 : 0;
     if (g.kind === 'path_inv') return yrN(S, 'cases');
     if (g.kind === 'path_riot') return yrN(S, 'stood');
-    if (g.kind === 'noLeave') return !S.flags.leaveHurt && !S.yr['low:team'] && S.res.team >= 72 ? 1 : 0;
+    if (g.kind === 'noLeave') return !S.flags.leaveHurt && !S.flags.pushLeave && !S.yr['low:team'] && S.res.team >= 72 ? 1 : 0; // v36: 실적을 몰아붙인 해(t_push 1번) 뒤 팀원이 옮겼으면(pushLeave) 이탈이 있던 해
     return 0;
   }
   P.GOALS = {};

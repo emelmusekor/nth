@@ -753,7 +753,7 @@
       title: '팀 실적',
       text: '과장이 팀 실적을 올리라고 합니다. 팀원들은 지난달 야간이 겹쳐 이미 지쳤습니다.',
       choices: [
-        { label: '실적에 집중한다', fx: { eval: 5, team: -5 }, flag: 'pushHard', lean: 'perf' },
+        { label: '실적에 집중한다', fx: { eval: 5, team: -5 }, flag: 'pushHard', note: '지친 팀원이 다른 지구대로 옮길 수 있음', out: [{ p: 0.7, delay: 8, flag: 'pushLeave', fx: { team: -2 }, news: '지친 팀원 한 명이 다른 지구대로 옮기겠다고 신청했습니다.' }, { p: 0.3, fx: {} }], lean: 'perf' },
         { label: '팀을 지킨다', fx: { team: 4, eval: -5 }, lean: 'team' },
         { label: '신고 처리의 질로 평가하자고 건의한다', fx: { hp: -4 }, out: [{ p: 0.3, fx: { eval: 3, team: 3 }, news: '건의가 받아들여져 처리 기록도 실적에 들어가게 되었습니다.' }, { p: 0.7, fx: { eval: -2 }, news: '건의는 검토하겠다는 말로 끝났습니다.' }], lean: 'rule' }
       ] },
@@ -790,7 +790,7 @@
       title: '수는 한 명',
       text: '팀원 다섯 가운데 근무성적 수를 줄 수 있는 사람은 한 명입니다. 실적이 큰 팀원, 승진 심사를 앞둔 팀원, 지난번 못 받은 팀원이 있습니다.',
       choices: [
-        { label: '실적이 큰 팀원', fx: { eval: 2, team: -2 }, flag: 'gradeMerit', lean: 'perf' },
+        { label: '실적이 큰 팀원', fx: { eval: 2, team: -2 }, flag: 'gradeMerit', out: [{ p: 0.4, delay: 6, fx: { eval: -4 }, news: '수를 받지 못한 팀원들이 맡은 일만 하기 시작해 팀 실적이 줄었습니다.' }, { p: 0.6, fx: {} }], lean: 'perf' },
         { label: '승진 심사를 앞둔 팀원', fx: { team: 1 }, out: [{ p: 0.5, fx: { team: -3 }, news: '다른 팀원 둘이 기준을 묻습니다.' }, { p: 0.5, fx: { team: 2 } }], lean: 'team' },
         { label: '지난번 못 받은 팀원', fx: { team: -1, hp: -2 }, flag: 'gradeTurn', note: '기준을 설명할 일이 생김', lean: 'rule' }
       ] },
@@ -921,7 +921,7 @@
     { id: 'e_nearParent', year: 16, week: 4, cond: FL('nearParent'), text: '부모님 댁 가까운 경찰서에서 2년을 보내고 돌아왔습니다. 그사이 부모님은 다시 혼자 지내실 수 있게 되었습니다.', fx: { hp: 2 } },
     { id: 'e_schoolGo', year: 16, week: 4, cond: FL('schoolGo'), text: '아이가 학교 진로 발표에서 경찰관 이야기를 했다고 들었습니다.', fx: { hp: 2 } },
     { id: 'e_shiftVote', year: 20, week: 4, cond: FL('shiftVote'), echo: true, text: '4년 전 팀원 의견을 모아 올린 교대 체계안이 다른 지구대 회의 자료로 쓰였습니다.', fx: { eval: 2, team: 1 } },
-    { id: 'e_pushHard', year: 20, week: 6, cond: FL('pushHard'), text: '4년 전 실적을 몰아붙인 해에 팀을 떠난 팀원이 다른 지구대에서 팀장이 되었습니다.', fx: { team: -2 } },
+    { id: 'e_pushHard', year: 20, week: 6, cond: FL('pushLeave'), text: '4년 전 실적을 몰아붙인 해에 팀을 떠난 팀원이 다른 지구대에서 팀장이 되었습니다.', fx: { team: -2 } },
     { id: 'e_teamDrill', year: 20, week: 6, cond: FL('teamDrill'), echo: true, text: '4년 전 잡은 대응 교육 뒤로 팀원이 현장에서 다친 일이 없었습니다.', fx: { team: 3 } },
     { id: 'e_gradeMerit', year: 24, week: 6, cond: FL('gradeMerit'), text: '4년 전 수를 받지 못한 팀원이 다른 팀으로 옮겼습니다.', fx: { team: -2 } },
     { id: 'e_gradeTurn', year: 24, week: 6, cond: FL('gradeTurn'), echo: true, text: '4년 전 수를 받았던 팀원이 그때 설명해 준 기준으로 신임을 평가하겠다고 합니다.', fx: { team: 2, eval: 1 } },
@@ -1554,7 +1554,7 @@
     { g: 'choice', id: 'moved9', when: F('moved9'), text: '9년차에 다른 경찰서에서 2년을 일하고 누리지구대로 돌아왔습니다.' },
     { g: 'choice', id: 'nearParent', when: F('nearParent'), text: '혼자 지내시는 부모님 댁 가까운 경찰서에서 2년을 일했습니다.' },
     { g: 'choice', id: 'teamShort', when: F('y_teamShort'), text: '집회 지원으로 팀 인원이 빠진 해에는 야간 순찰차가 한 대로 줄었습니다.' },
-    { g: 'choice', id: 'pushHard', when: F('pushHard'), text: '팀 실적을 몰아붙인 해에는 팀원 한 명이 다른 지구대로 옮겼습니다.' },
+    { g: 'choice', id: 'pushHard', when: F('pushLeave'), text: '팀 실적을 몰아붙인 해에는 팀원 한 명이 다른 지구대로 옮겼습니다.' },
     { g: 'stem', id: 'sasuA', when: function (S) { return sasuA(S) && SEEN('d:s1_a2')(S); }, text: '신임 때 사수 방식대로 줄여 쓴 보호조치 기록은 2년차에 서의 보완 요청으로 돌아왔습니다.' },
     { g: 'stem', id: 'sasuB', when: function (S) { return sasuB(S) && SEEN('d:s1_b2')(S); }, text: '신임 때부터 규정대로 자세히 쓴 보호조치 기록은 2년차에 옆 팀에서 양식을 달라고 할 만큼 알려졌습니다.' },
     { g: 'stem', id: 'dvA', when: SEEN('d:s2_a4'), text: '2년차에 처리한 같은 집 신고는 4년차에 학교 사례 회의 요청으로 돌아왔습니다.' },
