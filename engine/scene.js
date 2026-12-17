@@ -155,6 +155,7 @@
     if (f) p = this.screen(f.X, f.Y, f.Z || 0);
     else if (a && !a.hidden) { p = this.screen(a.X, a.Y, a.Z || 0); p.y -= 8; }
     else p = this.screen(64, 56, 0);
+    p = { x: Math.round(p.x), y: Math.round(p.y) }; // v38: 걷는 중이면 좌표가 소수라 버퍼 칸 번호가 정수가 아니게 되어 검은 사진이 나왔다
     var k = 1; while (w * k > b.w * 1.6 && k > 1) k--;
     var cw = w * k, ch = h * k, x0 = Math.max(0, Math.min(b.w - cw, p.x - (cw >> 1))), y0 = Math.max(0, Math.min(b.h - ch, p.y - (ch >> 1)));
     var out = new ISO.Buf(w, h);
