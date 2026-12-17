@@ -102,6 +102,7 @@
     reachDecay: 1.1, cleanDecay: 0.3, starDrift: 0.02,
     over: { star: 1.5 },
     hold: { below: -200, weeks: 10, from: 3, max: 3 },
+    chefOffer: { years: [6, 8], week: 20, hp: 40, star: 50 },
     weekK: [['y2', 1.2]]
   };
   D.COLLAPSE = { sickWeeks: 2 };
@@ -913,6 +914,21 @@
     wallet: '주급이 달마다 들어오고 생활비와 상환금이 나갑니다.',
     weekendHead: '쉬는 날',
     weekendWork: { name: '쉬는 날에도 일을 더 받는다', lines: ['쉬는 날 다른 가게 주방에서 하루 일을 도왔습니다.', '점심과 저녁 주문서를 쉬지 않고 받았습니다.', '일을 마치고 나니 다리가 풀렸습니다.'] },
+    offer: { title: '주방장 자리 제안', tag: '주방 자리',
+      text: '역 앞 큰 한식집 사장이 저녁 주방을 맡아 달라고 합니다. 주급은 달마다 같고 임대료와 리뷰 걱정은 없습니다. 맡으려면 지금 가게를 넘겨야 합니다.',
+      choices: [
+        { act: 'stay', label: '고맙지만 내 가게를 지킨다', fx: { skill: 2, hp: -2 }, lean: 'taste' },
+        { act: 'help', label: '쉬는 날에만 그 주방을 돕는다', fx: { hp: -6, coin: 40, bond: 3 }, lean: 'people' },
+        { act: 'go', label: '가게를 넘기고 그 주방으로 간다', fx: { hp: 6 }, note: '권리금 일부를 받고 주급을 받음 · 내 가게 일은 여기서 끝남', lean: 'self' }
+      ] },
+    hold: { title: '빚 갚는 달',
+      text: ['주급으로 생활비와 상환금을 내고 나면 통장이 두 달째 마이너스입니다.', '다시 통장이 바닥났습니다. 카드 대금과 상환금이 같은 주에 나갑니다.', '통장이 또 바닥났습니다. 은행은 더 빌려줄 수 없다고 합니다.'],
+      choices: [
+        { act: 'loan', label: '상환 기간을 늘려 달라고 한다', fx: { coin: 300, hp: -4 }, note: '달마다 상환 +15만 원', lean: 'margin' },
+        { act: 'extra', label: '다른 가게 저녁 주방을 하나 더 맡는다', fx: { coin: 200, hp: -14 }, note: '쉬는 날이 줄어 체력이 크게 듦', lean: 'sell' },
+        { act: 'cut', label: '더 작은 방으로 이사한다', fx: { coin: 150, hp: -3 }, note: '달마다 생활비 −10만 원', lean: 'self' },
+        { act: 'family', label: '가족에게 사정을 말하고 빌린다', fx: { coin: 200, hp: -1, bond: -2 }, note: '달마다 갚는 돈 +10만 원', lean: 'people' }
+      ] },
     lowTitle: '돈이 모자란 날',
     lowTexts: ['주급이 들어오기 전에 통장이 마이너스입니다.', '생활비 카드 대금이 밀렸습니다.', '대출 상환일이 주급날보다 먼저 옵니다.'],
     lowChoices: [{ label: '쉬는 날에 일을 더 받는다', fx: { hp: -12, coin: 50 } }, { label: '생활비를 줄인다', fx: { hp: -3, coin: 25 } }, { label: '쓰던 조리 도구 몇 개를 판다', fx: { coin: 25, bond: -2 } }],

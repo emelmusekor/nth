@@ -262,7 +262,7 @@
     if (S.st.fund === 'loan' && y <= PAY.loan.years) f += PAY.loan.month + (S.flags.loanUp ? 5 : 0) - (S.flags.loanPaid ? 10 : 0);
     if (S.st.fund === 'family' && y <= PAY.family.years) f += PAY.family.month;
     f += 15 * (S.holdLoan || 0);
-    if (S.chef) return r1(f);
+    if (S.chef) return r1(f + 10 * (S.famLoan || 0) - (S.flags.chefCut ? 10 : 0));
     var rent = PAY.rent[S.st.spot] || PAY.rent.alley;
     if (S.flags.rentUp) rent *= 1.1; else if (S.flags.rentHalf) rent *= 1.05;
     f += rent + PAY.upkeep + staffCost(S);
@@ -303,25 +303,30 @@
 
   /* ---------- 「버틸까」 ---------- */
   var HD = D.HOLD;
+  /* v38: 남의 주방(S.chef)에는 가게·임대료가 없으므로 「버틸까」 대신 생활비 고민 창(D.CHEF.hold). 은행 대출은 셋째 창부터 막히고 가족에게 빌리기가 열림, 방 줄이기는 한 번만 */
+  function chefHoldList(S, d) {
+    var i = d.i || 0, cut = !!S.flags.chefCut;
+    return D.CHEF.hold.choices.filter(function (c) { return c.act === 'loan' ? i < 2 : c.act === 'cut' ? !cut : c.act === 'family' ? i >= 2 : true; });
+  }
   function holdView(S, d) {
+    if (S.chef) {
+      var CH = D.CHEF.hold;
+      return { title: CH.title, tag: T.holdTag, text: CH.text[Math.min(CH.text.length - 1, d.i || 0)], choices: chefHoldList(S, d).map(function (c) { return { label: c.label, fx: Object.assign({}, c.fx), note: c.note, lean: c.lean }; }) };
+    }
     var ch = HD.choices.map(function (c) { return { label: c.label, fx: Object.assign({}, c.fx), note: c.note, lean: c.lean }; });
-    if (S.chef) ch = ch.filter(function (c, i) { return HD.choices[i].act === 'loan'; });
-    else if ((d.i || 0) >= 2) ch = ch.filter(function (c, i) { return HD.choices[i].act !== 'loan'; });
+    if ((d.i || 0) >= 2) ch = ch.filter(function (c, i) { return HD.choices[i].act !== 'loan'; });
     return { title: T.holdHead, tag: T.holdTag, text: HD.text[Math.min(HD.text.length - 1, d.i || 0)], choices: ch };
   }
   var KIND_ORDER = ['chicken', 'snack', 'jjim', 'bowl'];
   function holdChoose(S, d, a, A) {
+    if (S.chef) return chefHoldChoose(S, d, a, A);
     var v = holdView(S, d), i = a || 0, c = v.choices[i] || v.choices[0], src = find(HD.choices.map(function (x) { return Object.assign({ id: x.act }, x); }), (HD.choices.filter(function (x) { return x.label === c.label; })[0] || HD.choices[0]).act);
     S.lean = S.lean || {}; S.leanN = S.leanN || {}; var seen = {};
     v.choices.forEach(function (x) { if (x.lean && !seen[x.lean]) { seen[x.lean] = 1; S.leanN[x.lean] = (S.leanN[x.lean] || 0) + 1; } });
     if (c.lean) { S.lean[c.lean] = (S.lean[c.lean] || 0) + 1; S.yr.lean = S.yr.lean || {}; S.yr.lean[c.lean] = (S.yr.lean[c.lean] || 0) + 1; }
     var res = A.fx(c.fx), lines = [];
     if (src.act === 'loan') { S.holdLoan = (S.holdLoan || 0) + 1; }
-    else if (src.act === 'sell') {
-      var back = Math.round(PAY.sellBack * (PAY.rent[S.st.spot] || 110) * 4);
-      A.fx({ coin: back }).forEach(function (x) { res.push(x); });
-      setChef(S, 1); S.staffK = 'none'; delete S.flags.handMore; delete S.flags.ownRider; delete S.flags.ownRiderHalf;
-    } else if (src.act === 'reopen') {
+    else if (src.act === 'sell') sellShop(S, A, res); else if (src.act === 'reopen') {
       A.fx({ closes: 1, coin: 250 - PAY.reopenCost }).forEach(function (x) { res.push(x); });
       var k = kindOf(S), nk = KIND_ORDER[(KIND_ORDER.indexOf(k) + 1) % 4]; S.kindNow = nk; S.st.kind = nk;
       S.res.star = 45; S.res.reach = 35; S.weeksOpen = 0; S.reopened = 1;
@@ -330,8 +335,40 @@
     S.holdW = 0;
     return { fx: res, lines: lines };
   }
+  function sellShop(S, A, res) {
+    var back = Math.round(PAY.sellBack * (PAY.rent[S.st.spot] || 110) * 4);
+    A.fx({ coin: back }).forEach(function (x) { res.push(x); });
+    setChef(S, 1); S.staffK = 'none'; delete S.flags.handMore; delete S.flags.ownRider; delete S.flags.ownRiderHalf;
+  }
+  /* v38: 빚이 없어도 남의 주방으로 갈 수 있는 계기. 6~8년차 가운데 지친 해(체력·평점이 낮거나, 내 몸 쪽을 많이 골랐거나, 통장이 마이너스였던 해가 있으면) 한 번 */
+  var OF = D.CHEF.offer;
+  function offerOk(S) { return S.res.hp < B.chefOffer.hp || S.res.star < B.chefOffer.star || S.selfLean || (S.minusYears || 0) >= 1; }
+  function offerView(S) { return { title: OF.title, tag: OF.tag, text: OF.text, choices: OF.choices.map(function (c) { return { label: c.label, fx: Object.assign({}, c.fx), note: c.note, lean: c.lean }; }) }; }
+  function offerChoose(S, d, a, A) {
+    var src = OF.choices[a || 0] || OF.choices[0];
+    S.lean = S.lean || {}; S.leanN = S.leanN || {}; var seen = {};
+    OF.choices.forEach(function (x) { if (x.lean && !seen[x.lean]) { seen[x.lean] = 1; S.leanN[x.lean] = (S.leanN[x.lean] || 0) + 1; } });
+    if (src.lean) { S.lean[src.lean] = (S.lean[src.lean] || 0) + 1; S.yr.lean = S.yr.lean || {}; S.yr.lean[src.lean] = (S.yr.lean[src.lean] || 0) + 1; }
+    var res = A.fx(src.fx);
+    if (src.act === 'go') { sellShop(S, A, res); S.flags.chefOffer = true; }
+    else if (src.act === 'help') S.flags.chefHelp = true;
+    return { fx: res, lines: [] };
+  }
+  function chefHoldChoose(S, d, a, A) {
+    var list = chefHoldList(S, d), src = list[a || 0] || list[0];
+    S.lean = S.lean || {}; S.leanN = S.leanN || {}; var seen = {};
+    list.forEach(function (x) { if (x.lean && !seen[x.lean]) { seen[x.lean] = 1; S.leanN[x.lean] = (S.leanN[x.lean] || 0) + 1; } });
+    if (src.lean) { S.lean[src.lean] = (S.lean[src.lean] || 0) + 1; S.yr.lean = S.yr.lean || {}; S.yr.lean[src.lean] = (S.yr.lean[src.lean] || 0) + 1; }
+    var res = A.fx(src.fx);
+    if (src.act === 'loan') S.holdLoan = (S.holdLoan || 0) + 1;
+    else if (src.act === 'family') S.famLoan = (S.famLoan || 0) + 1;
+    else if (src.act === 'cut') S.flags.chefCut = true;
+    S.holdW = 0;
+    return { fx: res, lines: [] };
+  }
   H.custom = {
-    hold: { view: function (S, d) { bind(S); return holdView(S, d); }, choose: holdChoose, auto: function (S) { return 0; } }
+    hold: { view: function (S, d) { bind(S); return holdView(S, d); }, choose: holdChoose, auto: function (S) { return 0; } },
+    chefOffer: { view: function (S, d) { bind(S); return offerView(S); }, choose: offerChoose, auto: function (S) { return 0; } }
   };
 
   /* ---------- 흐름 ---------- */
@@ -396,6 +433,9 @@
         if (!nx.need || (S.coin || 0) >= nx.need.coin) { S.fired['d:' + nx.id] = 1; A.queue({ kind: 'dilemma', id: nx.id }); free = false; }
         else if (cw >= nx.after + 60) S.fired['d:' + nx.id] = 1;
       }
+    }
+    if (free && !S.chef && !S.endKind && !S.fired.chefOffer && S.gv && B.chefOffer.years.indexOf(yearOf(S)) >= 0 && S.w >= B.chefOffer.week && offerOk(S)) {
+      S.fired.chefOffer = 1; A.queue({ kind: 'custom', id: 'chefOffer' }); free = false;
     }
     if (free && S.si >= HOLD_SI && S.holdW >= B.hold.weeks && (S.holdN || 0) < B.hold.max && !S.endKind) {
       A.queue({ kind: 'custom', id: 'hold', data: { i: S.holdN || 0 } }); S.holdN = (S.holdN || 0) + 1; S.holdW = 0;
