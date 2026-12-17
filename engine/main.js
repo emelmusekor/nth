@@ -310,7 +310,7 @@
     var g = C.goalNow(P, S);
     if (g && !C.tutOn(P, S)) {
       var pct = Math.max(0, Math.min(1, g.cur / g.target));
-      nodes.push(UI.card({ cls: 'goalc', head: E.goalHead, html: '<p class="goal' + (g.state === 'ok' ? ' ok' : '') + '">' + esc(g.text) + (g.state === 'ok' ? ' · ' + E.goalOk : '') + '</p><div class="gbar"><i style="width:' + (g.state === 'ok' ? 100 : Math.round(pct * 100)) + '%"></i>' + (g.state === 'ok' ? '' : '<span>' + Math.round(Math.min(g.cur, g.target)) + ' / ' + g.target + '</span>') + '</div>' + (C.vSit && C.vSit(P, S) ? '<p class="sit">' + esc((T('sitHead') || E.sit) + ' · ' + C.vSit(P, S).name) + '</p>' : '') }));
+      nodes.push(UI.card({ cls: 'goalc', head: E.goalHead, html: '<p class="goal' + (g.state === 'ok' ? ' ok' : '') + '">' + esc(g.text) + (g.state === 'ok' ? ' · ' + (g.at ? esc(g.at) + '에 ' : '') + E.goalOk : '') + '</p><div class="gbar"><i style="width:' + (g.state === 'ok' ? 100 : Math.round(pct * 100)) + '%"></i>' + (g.state === 'ok' ? '' : '<span>' + Math.round(Math.min(g.cur, g.target)) + ' / ' + g.target + '</span>') + '</div>' + (C.vSit && C.vSit(P, S) ? '<p class="sit">' + esc((T('sitHead') || E.sit) + ' · ' + C.vSit(P, S).name) + '</p>' : '') }));
     }
     if (S.sick) nodes.push(UI.card({ head: E.sickNow, what: S.sick + E.week }));
     if (S.cards.length) {
@@ -755,7 +755,7 @@
   VIEWS.yearEnd = function () {
     var y = C.yearEndInfo(P, S), st = P.STAGES[S.si], yt = yTitle(st);
     var head = yt + eul(yt) + ' ' + E.done;
-    if (y.goal) y.rows = [[E.goalHead, y.goal.text + ' · ' + (y.goal.ok ? E.goalOk : E.goalFail)]].concat(y.rows);
+    if (y.goal) y.rows = [[E.goalHead, y.goal.text + ' · ' + (y.goal.ok ? (y.goal.at ? y.goal.at + '에 ' : '') + E.goalOk : E.goalFail)]].concat(y.rows);
     var rows = '<div class="rows">' + y.rows.map(function (r, i) { return '<div' + (i >= 3 ? ' data-trim="' + (10 + i) + '"' : '') + '><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>' + (i === 0 && y.goal && y.goal.why ? '<p class="gwhy">' + esc(y.goal.why) + '</p>' : ''); }).join('') + '</div>'; // v28: 목표 줄 아래 고른 창이 보탠 몫
     var letter = y.letter && y.letter.text ? '<div class="letter" data-trim="5"><small>' + esc(y.letter.head) + '</small>' + esc(y.letter.text) + '</div>' : '';
     var know = y.offer.length ? '<div class="kh"><b>' + esc(T('knowHead')) + '</b><span>' + esc(T('knowBody')) + '</span></div><div class="kgrid">' + y.offer.map(function (id) {

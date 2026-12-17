@@ -395,12 +395,14 @@
   }
   /* 올해 목표 */
   function goalOf(P, S) { if (P.goalFor) return P.goalFor(S, P.STAGES[S.si].id) || null; return P.GOALS ? P.GOALS[P.STAGES[S.si].id] || null : null; } // v28: goalFor 로 판마다 다른 목표(옛 저장본은 옛 목표)
-  function goalNow(P, S) { var g = goalOf(P, S); if (!g) return null; var A = api(P, S); return { text: g.text, cur: g.cur(S, A), target: g.target, state: S.yr.goal }; }
+  function goalNow(P, S) { var g = goalOf(P, S); if (!g) return null; var A = api(P, S); return { text: g.text, cur: g.cur(S, A), target: g.target, state: S.yr.goal, at: goalAt(P, S, g) }; }
+  // v38: 해 중에 넘은 목표는 넘은 달을 함께 보인다(해 끝 수치가 목표보다 낮아도 읽히게). 해 끝 판정 목표·옛 저장본은 빈 글
+  function goalAt(P, S, g) { return S.yr.goal === 'ok' && !g.atEnd && typeof S.yr.goalW === 'number' ? month(P, Math.min(S.yr.goalW, WPY(P) - 1)) + (P.T.monthWord || '월') : ''; }
   function goalCheck(P, S) {
     var g = goalOf(P, S); if (!g || S.yr.goal || S.ended || tutOn(P, S) || S.yr.rest) return;
     if (g.atEnd && !S.yr.closed) return; // "해 넘기기" 목표는 해 끝에만 판정
     if (Math.round(g.cur(S, api(P, S))) < g.target) return; // 화면에 보이는 반올림 값으로 판정
-    S.yr.goal = 'ok';
+    S.yr.goal = 'ok'; S.yr.goalW = S.w;
     var R = P.GOAL_REWARD || { hp: 12 }, hit = { text: g.text, fx: applyFx(P, S, R) };
     var pool = P.KNOWHOW.filter(function (k) { return S.know.indexOf(k.id) < 0; });
     if (pool.length && S.si < P.STAGES.length - 1) { var k = pool[Math.floor(rnd(S) * pool.length)]; S.know.push(k.id); hit.know = k.id; }
@@ -1159,7 +1161,7 @@
     }
     S.yr.offer = S.yr.offer.filter(function (id) { return S.know.indexOf(id) < 0; });
     var g = goalOf(P, S), ly = leanYear(P, S); if (ly && ly[0]) rows = rows.concat([ly]);
-    return { rows: rows, letter: letter, offer: S.yr.offer, last: lastY, goal: g ? { text: g.text, ok: S.yr.goal === 'ok', why: goalWhy(P, S, g) } : null };
+    return { rows: rows, letter: letter, offer: S.yr.offer, last: lastY, goal: g ? { text: g.text, ok: S.yr.goal === 'ok', at: goalAt(P, S, g), why: goalWhy(P, S, g) } : null };
   }
 
   /* ---------- 대표 해 사이 세월 ---------- */
