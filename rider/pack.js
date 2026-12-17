@@ -257,6 +257,7 @@
     if (!S.sick) { inc = weekIncome(S); if (S.hurtTo !== undefined && S.w < S.hurtTo) inc *= 0.15; }
     S.mIn = (S.mIn || 0) + inc; S.lastInc = inc;
     if (S.cv && !S.sick && S.yr.rest !== true) S.cnt.calls = (S.cnt.calls || 0) + weekCalls(S);
+    mDue(S, A);
     if (S.w % P.CAL.wpm === P.CAL.wpm - 1) payday(S, A, A.month());
   };
   H.leaveWeeks = function (S, from, to, A) {
@@ -300,7 +301,61 @@
     lines.forEach(function (l) { A.news(l, 'event'); });
     return { fx: res, lines: lines };
   }
+  /* ---------- v38 돈 고민 창(D.MONEY) ---------- */
+  var MNY = D.MONEY;
+  function mTopic(id) { return MNY.topics.filter(function (t) { return t.id === id; })[0]; }
+  function mOk(S, t) { return !(t.noShop && S.path === 'shop'); }
+  function mNext(S, A) {
+    if (!S.mOrd) { var ids = MNY.topics.map(function (t) { return t.id; }), o = []; while (ids.length) o.push(ids.splice(Math.floor(A.rnd() * ids.length), 1)[0]); S.mOrd = o; }
+    S.mSeen = S.mSeen || {}; var best = null;
+    S.mOrd.forEach(function (id) { var t = mTopic(id); if (!t || !mOk(S, t)) return; if (!best || (S.mSeen[id] || 0) < (S.mSeen[best] || 0)) best = id; });
+    return best;
+  }
+  function mC(S) { return Math.max(MNY.min, Math.min(MNY.max, Math.round((S.coin || 0) * MNY.frac / 10) * 10)); }
+  function mView(S, d) {
+    var t = mTopic(d.id), c = d.c;
+    return { title: t.title, tag: t.tag, text: t.text[Math.min(t.text.length - 1, d.n || 0)], choices: t.choices.map(function (ch) {
+      var fx = Object.assign({}, ch.fx || {}); if (ch.cost) fx.coin = -Math.round(ch.cost * c);
+      var x = { label: ch.label, fx: fx, lean: ch.lean }; if (ch.note) x.note = ch.note.replace('{inc}', Math.round((d.inc || 0) * (ch.rest || 0) * 0.85)); return x;
+    }) };
+  }
+  function mChoose(S, d, a, A) {
+    var t = mTopic(d.id), v = mView(S, d), i = a || 0, ch = t.choices[i] || t.choices[0], c = v.choices[i] || v.choices[0];
+    S.lean = S.lean || {}; S.leanN = S.leanN || {}; var seen = {};
+    v.choices.forEach(function (x) { if (x.lean && !seen[x.lean]) { seen[x.lean] = 1; S.leanN[x.lean] = (S.leanN[x.lean] || 0) + 1; } });
+    if (c.lean) { S.lean[c.lean] = (S.lean[c.lean] || 0) + 1; S.yr.lean = S.yr.lean || {}; S.yr.lean[c.lean] = (S.yr.lean[c.lean] || 0) + 1; }
+    var res = A.fx(c.fx);
+    if (ch.rest) S.hurtTo = Math.min(47, S.w + ch.rest);
+    if (ch.later) {
+      var r = A.rnd(), acc = 0, o = null;
+      ch.later.forEach(function (x) { if (!o) { acc += x.p; if (r < acc) o = x; } });
+      if (o) { S.mq = S.mq || []; S.mq.push({ at: Math.min(P.CAL.wpm * 12 - 2, S.w + o.w), coin: Math.round((o.coin || 0) * d.c), fx: o.fx || null, text: o.text, good: o.good ? 1 : 0 }); }
+    }
+    return { fx: res, lines: [] };
+  }
+  function mDue(S, A, all) {
+    if (!S.mq || !S.mq.length) return;
+    var keep = [];
+    S.mq.forEach(function (x) {
+      if (!all && x.at > S.w) { keep.push(x); return; }
+      var fx = Object.assign({}, x.fx || {}); if (x.coin) fx.coin = (fx.coin || 0) + x.coin;
+      A.fx(fx); if (x.text) A.news(x.text, x.good ? 'good' : 'bad');
+    });
+    S.mq = keep;
+  }
+  function mQueue(S, A) {
+    if (!S.cv || yearOf(S) < MNY.from || yearOf(S) > MNY.to || S.endKind || (S.coin || 0) < MNY.minCoin) return false;
+    var slots = MNY.weeks.slice(); if ((S.coin || 0) >= MNY.third.coin) slots.push(MNY.third.week);
+    S.yr.mDone = S.yr.mDone || {};
+    var k = slots.filter(function (w) { return S.w >= w && S.w < w + 6 && !S.yr.mDone[w]; })[0]; if (k === undefined) return false;
+    S.yr.mDone[k] = 1;
+    var id = mNext(S, A); if (!id) return false;
+    var n = S.mSeen[id] || 0; S.mSeen[id] = n + 1;
+    A.queue({ kind: 'custom', id: 'money', data: { id: id, n: n, c: mC(S), inc: Math.round(S.lastInc || 0) } });
+    return true;
+  }
   H.custom = {
+    money: { view: function (S, d) { bind(S); return mView(S, d); }, choose: mChoose, auto: function (S, d) { var t = mTopic(d.id); return t ? t.auto || 0 : 0; } },
     crash: { view: function (S, d) { bind(S); return crashView(S, d); }, choose: crashChoose, auto: function (S) { return S.ins === 'time' ? 2 : 0; } }
   };
 
@@ -323,6 +378,7 @@
     if (S.flags.toUsed) { S.ride = 'used'; delete S.flags.toUsed; }
     if (S.flags.leaseOwn && S.ride === 'lease') { S.ride = 'used'; S.owned = 1; }
     S.nameAt[S.si] = stName(S.si);
+    mDue(S, A, true); // v38: 지난해에 남은 돈 고민 결과(없어야 정상)
     S.yr.in = 0; S.yr.out = 0; S.yr.minCoin = S.coin; S.yr.crash = 0; S.hurtTo = undefined;
     if (S.si > 0) S.openLines.push([T.grade, Math.round(S.res.grade) + ''], [T.bank, Math.round(S.coin) + T.bankUnit]);
     if (S.si > FORK_SI && !S.path) A.queue({ kind: 'cross' });
@@ -357,6 +413,7 @@
     S.coachOk = !!(S.flags.unionSafe || S.flags.nxCoach || S.flags.eunSafe) || S.safeLean || S.res.safe >= 66;
     var free = !S.queue.length && !S.sick && !A.tutOn();
     if (free && !S.path && S.si === FORK_SI && S.w > P.CROSS.week) { A.queue({ kind: 'cross' }); free = false; }
+    if (free && mQueue(S, A)) free = false; // v38 돈 고민 창
     // 「길 위에서」
     if (free && (S.si > 0 || S.w >= B.crash.from + 8) && (S.yr.crash || 0) < B.crash.max && !(S.hurtTo !== undefined && S.w < S.hurtTo + 6) && A.rnd() < crashP(S)) {
       S.yr.crash = (S.yr.crash || 0) + 1;
