@@ -136,7 +136,8 @@
     shopWeek: 57, shopPaid: 6, shopOther: 10, leadMul: 0.15, bossWeek: 110, ownerWeek: 105, garageWeek: 80, nxJobWeek: 60,
     apps: { one: 1, two: 1.08, sub: 0.95 },
     extra: { union: 1, evSpare: 3, newBike: 20, twoBikes: 6, evNew: 5, rentUp: 8, rentHalf: 4, rentFar: -7 },
-    restMul: 0.8
+    restMul: 0.8,
+    callsWeek: { long: 110, mid: 85, short: 60 }, callsShop: 70 // v38: 새 판은 주마다 실제로 마친 콜을 셈(일 카드는 그중 눈에 띄는 콜)
   };
 
   /* ---------- 판마다 뽑히는 시작 조건(축마다 하나, 직전 판 조합은 피함) ----------
@@ -309,7 +310,7 @@
     { id: 'books', name: '정비 책', when: { study: 20 } },
     { id: 'note', name: '손님 감사 쪽지', when: { flag: 'thanks' } },
     { id: 'cup', name: '라이더 모임 머그', when: { flag: 'unionIn' } },
-    { id: 'badge', name: '무사고 배지', when: { calls: 400 } }
+    { id: 'badge', name: '무사고 배지', when: { calls: 400, calls2: 15000 } }
   ];
 
   /* ---------- 대표 해 ---------- */

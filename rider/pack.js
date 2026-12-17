@@ -203,6 +203,15 @@
     if (S.cards.indexOf('rest') >= 0) m *= PAY.restMul;
     return m;
   }
+  /* v38: 한 주에 마친 콜(새 판 S.cv). 해 끝 「올해 마친 콜」, 세월의 콜, 결말의 「마친 콜」이 모두 같은 셈 */
+  function weekCalls(S) {
+    var lr = lateRole(S); if (lr === 'boss' || lr === 'owner' || lr === 'garage') return 0;
+    if (S.path === 'prep' && S.flags.nxJob) return 0;
+    var n = S.path === 'shop' ? PAY.callsShop : PAY.callsWeek[S.si >= HOURS_FROM ? S.assign.hours : 'mid'] || PAY.callsWeek.mid;
+    if (S.cards.indexOf('rest') >= 0) n *= PAY.restMul;
+    if (S.hurtTo !== undefined && S.w < S.hurtTo) n *= 0.15;
+    return Math.round(n);
+  }
   function insCost(S) {
     var c = PAY.ins[S.ins] || PAY.ins.time;
     if (S.insUp !== undefined && S.insUp >= S.si) c += PAY.ins.up;
@@ -247,6 +256,7 @@
     var inc = 0;
     if (!S.sick) { inc = weekIncome(S); if (S.hurtTo !== undefined && S.w < S.hurtTo) inc *= 0.15; }
     S.mIn = (S.mIn || 0) + inc; S.lastInc = inc;
+    if (S.cv && !S.sick && S.yr.rest !== true) S.cnt.calls = (S.cnt.calls || 0) + weekCalls(S);
     if (S.w % P.CAL.wpm === P.CAL.wpm - 1) payday(S, A, A.month());
   };
   H.leaveWeeks = function (S, from, to, A) {
@@ -299,7 +309,7 @@
   function setEnd(S, k) { if (S.endKind) return; S.endKind = k; S.endY = yearOf(S); S.endNow = 1; }
   function leanRate(S, k) { var N = (S.leanN || {})[k] || 0; return N >= 4 ? ((S.lean || {})[k] || 0) / N : 0; }
   H.start = function (S) {
-    S.nameAt = {}; S.crashN = 0; S.mIn = 0; S.ins = 'time'; S.gv = 2; // v32 gv: 새 목표
+    S.nameAt = {}; S.crashN = 0; S.mIn = 0; S.ins = 'time'; S.gv = 2; S.cv = 1; // v32 gv: 새 목표 · v38 cv: 콜을 주마다 셈
     bind(S);
   };
   H.yearOpen = function (S, A) {
@@ -371,7 +381,7 @@
     var s = D.SKIPS.filter(function (x) { return x.from === info.from.year && x.to === info.to.year; })[0];
     var care = habit && habit.care !== undefined ? habit.care : 0.5;
     if (s && s.fx && s.fx.skill) S.res.skill += Math.round(s.fx.skill * (0.3 + care * 0.9));
-    var add = s ? Math.round(s.calls * (0.6 + care * 0.5)) : 0; S.cnt.calls = (S.cnt.calls || 0) + add;
+    var add = S.cv ? Math.round((S.yr.calls || yrN(S, 'calls')) * n * (0.85 + care * 0.15)) : s ? Math.round(s.calls * (0.6 + care * 0.5)) : 0; S.cnt.calls = (S.cnt.calls || 0) + add; // v38: 새 판은 지난해 콜 수로 이어 셈
     var net = Math.round((S.lastNet || 0) * n * 0.7); S.coin = r1(S.coin + net);
     lines.push([T.calls, '+' + add + '건'], [T.bank, (net >= 0 ? '+' : '') + net + T.bankUnit]);
   };
@@ -467,7 +477,7 @@
     sc.waiting = (S.tasks || []).some(function (t) { return t.k === 'wait'; }) ? 1 : 0;
     D.SCENE.forEach(function (o) {
       var wh = o.when; if (!wh) return;
-      if ((wh.study && (cn.study || 0) >= wh.study) || (wh.calls && (cn.calls || 0) >= wh.calls) || (wh.flag && fl[wh.flag])) sc[o.id] = 1;
+      if ((wh.study && (cn.study || 0) >= wh.study) || (wh.calls && (cn.calls || 0) >= (S.cv && wh.calls2 ? wh.calls2 : wh.calls)) || (wh.flag && fl[wh.flag])) sc[o.id] = 1;
     });
     return sc;
   };
