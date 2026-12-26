@@ -76,7 +76,7 @@
       choices: [
         C('같이 나간다', { hp: -3, fans: 1, skill: 1 }, null, { flag: 'jamTeam' }),
         C('이름만 지어 준다', { hp: 1 }),
-        C('혼자 나가 보겠다 한다', { hp: -3, skill: 2 })
+        C('혼자 나가 보겠다 한다', { hp: -3, skill: 2 }, null, { rel: -1 })
       ] },
     { id: 'dohyun2', who: 'dohyun', stage: 'y6', week: 18, tag: '친구', title: '{p:mate}의 그림 폴더', bubble: 'ask',
       alt: [
@@ -277,7 +277,7 @@
     ])
   );
 
-  M.PHOTO_TEXT = { first: '첫 게임을 놀이판에 올린 날', deco: '{name}{을} 들인 날' };
+  M.PHOTO_TEXT = { first: '처음으로 올해 목표를 이룬 날', deco: '{name}{을} 들인 날' };
 
   root.GAMEDEV_MORE = M;
   if (isNode) module.exports = M;

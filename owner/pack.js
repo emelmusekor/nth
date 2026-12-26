@@ -34,7 +34,7 @@
   var DEF_ST = { kind: 'snack', spot: 'alley', fund: 'save' };
   function sync(S) {
     var v = S.vary && S.vary.starts;
-    if (v && (!S.st || S.st._k !== S.vary.start)) { S.st = Object.assign({ _k: S.vary.start }, v); if (S.kindNow) S.st.kind = S.kindNow; }
+    if (v && (!S.st || S.st._k !== S.vary.start)) { S.st = Object.assign({ _k: S.vary.start }, v); if (S.kindNow) S.st.kind = S.kindNow; if (S.si === 0 && !S.w && S.nameAt) S.nameAt[0] = postFor(S, 0); } // 가게 자리는 첫 bind 뒤에 뽑힘
     if (!S.st) S.st = Object.assign({}, DEF_ST);
     if (S.kindNow) S.st.kind = S.kindNow;
   }
@@ -111,7 +111,7 @@
   function need(p) {
     var n = p.need; if (!n) return null;
     return { text: n.text,
-      now: function (S) { var a = []; if (n.coin) a.push(Math.round(S.coin || 0) + T.bankUnit); if (n.star) a.push(T.star + ' ' + Math.round(S.res.star)); if (n.lv) a.push(T.skill + ' ' + lv(S) + T.stage); return a.join(' · '); },
+      now: function (S) { var a = []; if (n.coin) a.push(K.won(Math.round(S.coin || 0), T.bankUnit)); if (n.star) a.push(T.star + ' ' + Math.round(S.res.star)); if (n.lv) a.push(T.skill + ' ' + lv(S) + T.stage); return a.join(' · '); },
       ok: function (S) { return (!n.coin || (S.coin || 0) >= n.coin) && (!n.star || S.res.star >= n.star) && (!n.lv || lv(S) >= n.lv); } };
   }
   var paths = D.FORK.paths.map(function (p) {
@@ -155,7 +155,7 @@
       pendingStress: B.pendingStress, rates: B.rates, monthBusy: B.monthBusy,
       sickWeeks: D.COLLAPSE.sickWeeks || 2, sickHp: B.sickHp, sickRegen: 14, leaveHp: B.leaveHp, leaveTo: 'sem', yearHp: 75, firstBusy: 0.95,
       rateMul: 1.0, rateCap: 0.6, pileAt: 2, termGain: 1, overStress: 0, overSteps: [2, 5, 12, 24], autoWait: 1, autoGood: 82, autoQuick: 12, autoCards: 1, autoGoalW: 1.5,
-      drift: { ids: ['star', 'bond'], to: 55, rate: 0.02, late: [['y10', 0.03]] },
+      drift: { ids: ['star', 'bond'], to: 55, rate: 0.02, late: [['y10', 0.03]] }, goalKeep: { y8: 6, y10: 11, y15: 6 },
       dlgMul: [['y6', 1.2], ['y10', 1.35], ['y15', 1.45]], dlgHp: [['y10', 1.2]],
       weekK: B.weekK || [['y2', 1.2]],
       missMul: 1.35, cardMul: 1.0, overlapFrom: 4, overlapRate: 0.15, slots: 3, tutFx: { hp: -1, skill: 2 }, low: []
@@ -373,7 +373,9 @@
 
   /* ---------- 흐름 ---------- */
   function setPath(S, p) { S.path = p; PATHS.concat('chef').forEach(function (x) { delete S.flags['pc_' + x]; }); if (S.chef) S.flags.pc_chef = true; else if (p) S.flags['pc_' + p] = true; }
-  function setChef(S, on) { S.chef = on ? 1 : 0; if (on && !S.chefY) S.chefY = yearOf(S); if (on && !S.path) S.path = 'keep'; setPath(S, S.path); }
+  function setChef(S, on) { S.chef = on ? 1 : 0; if (on && !S.chefY) S.chefY = yearOf(S); if (on && !S.path) S.path = 'keep'; setPath(S, S.path); if (on && S.yr) S.yr.cg = coinAim(S); }
+  /* 통장 목표를 그 판의 통장에 맞춘다(4년차 뒤): 지금 통장 + 지난해 남긴 돈의 8할(적어도 300), 남의 주방에서는 남은 주에 모을 만한 돈. 이미 넘었거나 닿을 수 없는 목표를 막음 */
+  function coinAim(S) { var up = S.chef ? 420 * Math.max(0, 48 - S.w) / 48 : Math.max(300, (S.lastNet || 0) * 0.8); return Math.max(50, Math.round(((S.coin || 0) + up) / 50) * 50); }
   function setEnd(S, k) { if (S.endKind) return; S.endKind = k; S.endY = yearOf(S); S.endNow = 1; }
   function leanRate(S, k) { var N = (S.leanN || {})[k] || 0; return N >= 4 ? ((S.lean || {})[k] || 0) / N : 0; }
   H.start = function (S) {
@@ -396,9 +398,9 @@
     if (S.flags.franOut && S.path === 'fran' && yearOf(S) >= 15) { setPath(S, 'keep'); S.franLeft = 1; }
     if (S.flags.reopenNow && S.chef) { setChef(S, 0); delete S.flags.reopenNow; S.reopened = 1; S.res.star = 50; S.res.reach = 40; S.weeksOpen = 0; }
     S.nameAt[S.si] = stName(S.si);
-    S.yr.in = 0; S.yr.out = 0; S.yr.minCoin = S.coin;
+    S.yr.in = 0; S.yr.out = 0; S.yr.minCoin = S.coin; if (S.gv && yearOf(S) >= 4) S.yr.cg = coinAim(S);
     volFlags(S);
-    if (S.si > 0) S.openLines.push.apply(S.openLines, (S.chef ? [] : [[T.star, Math.round(S.res.star) + '']]).concat([[T.bank, Math.round(S.coin) + T.bankUnit]]));
+    if (S.si > 0) S.openLines.push.apply(S.openLines, (S.chef ? [] : [[T.star, Math.round(S.res.star) + '']]).concat([[T.bank, K.won(Math.round(S.coin), T.bankUnit)]]));
     if (S.si > FORK_SI && !S.path) A.queue({ kind: 'cross' });
   };
   H.tut = function (S, t, A) { if (S.tut >= D.TUTORIAL.length && D.TUTORIAL_DONE) A.news(D.TUTORIAL_DONE, 'good'); };
@@ -472,7 +474,7 @@
     if (s && s.fx && s.fx.skill) S.res.skill += Math.round(s.fx.skill * (0.3 + care * 0.9));
     var add = Math.round((S.yr.orders || yrN(S, 'orders') || 0) * n * 0.9); S.cnt.orders = (S.cnt.orders || 0) + add;
     var net = Math.round((S.lastNet || 0) * n * 0.7); S.coin = r1(S.coin + net);
-    lines.push([T.orders, '+' + add + T.orderUnit], [T.bank, (net >= 0 ? '+' : '') + net + T.bankUnit]);
+    lines.push([T.orders, '+' + add + T.orderUnit], [T.bank, (net >= 0 ? '+' : '') + K.won(net, T.bankUnit)]);
   };
 
   /* ---------- 한 해 정리 ---------- */
@@ -502,9 +504,9 @@
   H.letter = function (S, A) { bind(S); return { head: T.letter, text: fillMenu(K.letter(S, A, LET), S) }; };
   H.yearRows = function (S) {
     var on = (S.yr.rest === true ? 0 : yrN(S, 'orders')) + T.orderUnit;
-    if (S.chef) return [[D.CHEF.yearOrders, on], [D.CHEF.yearIn, Math.round(S.yr.in || 0) + T.bankUnit], [T.yearOut, Math.round(S.yr.out || 0) + T.bankUnit], [T.yearBank, Math.round(S.coin) + T.bankUnit]];
+    if (S.chef) return [[D.CHEF.yearOrders, on], [D.CHEF.yearIn, K.won(Math.round(S.yr.in || 0), T.bankUnit)], [T.yearOut, K.won(Math.round(S.yr.out || 0), T.bankUnit)], [T.yearBank, K.won(Math.round(S.coin), T.bankUnit)]];
     return [[T.yearOrders, on], [T.yearStar, Math.round(S.res.star) + ''],
-      [T.yearIn, Math.round(S.yr.in || 0) + T.bankUnit], [T.yearOut, Math.round(S.yr.out || 0) + T.bankUnit], [T.yearBank, Math.round(S.coin) + T.bankUnit]];
+      [T.yearIn, K.won(Math.round(S.yr.in || 0), T.bankUnit)], [T.yearOut, K.won(Math.round(S.yr.out || 0), T.bankUnit)], [T.yearBank, K.won(Math.round(S.coin), T.bankUnit)]];
   };
   H.yearLine = function (S) {
     if (S.yr.rest === true) return T.restYearMark;
@@ -530,7 +532,7 @@
     var pe = (S.pathPicked || (S.path && !S.chefY)) && { keep: END.pathKeep, second: END.pathSecond, brand: END.pathBrand, fran: END.pathFran }[S.path];
     var main = fill(fillMenu(END[k] || '', S), o) + (k === 'chef' && S.flags.chefHead ? D.CHEF.endHead : '');
     return { head: T.endHead, text: (main + (pe && (k === 'pass' || k === 'close' || k === 'reopen') ? ' ' + pe : '')).trim(), lines: L.slice(0, 3),
-      rows: [[T.orders, Math.round(S.cnt.orders || 0) + T.orderUnit], [T.star, Math.round(S.res.star) + ''], [T.bank, Math.round(S.coin) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번'],
+      rows: [[T.orders, Math.round(S.cnt.orders || 0) + T.orderUnit], [T.star, Math.round(S.res.star) + ''], [T.bank, K.won(Math.round(S.coin), T.bankUnit)], [T.minusYears, (S.minusYears || 0) + '번'],
         [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']] };
   };
   H.top = function (S) { return S && S.chef ? ['hp', 'skill', 'bond'] : ['hp', 'star', 'reach', 'clean']; };
@@ -542,7 +544,7 @@
       rows.push([T.perOrder, Math.round(w.per * 10000 / 100) * 100 + T.perOrderUnit], [T.weekOrders, Math.round(S.lastN || 0) + T.orderUnit], [T.kitchenCap, Math.round(w.cap) + T.orderUnit],
         [T.feeNow, (feeRate(S, w.n) * 100).toFixed(1).replace(/\.0$/, '') + '%']);
     }
-    rows.push([T.outNow, Math.round(fixed(S)) + T.bankUnit], [T.orders, Math.round(S.cnt.orders || 0) + T.orderUnit]);
+    rows.push([T.outNow, K.won(Math.round(fixed(S)), T.bankUnit)], [T.orders, Math.round(S.cnt.orders || 0) + T.orderUnit]);
     if ((S.cnt.closes || 0) > 0) rows.push([T.closes, Math.round(S.cnt.closes) + '번']);
     rows.push([T.minusYears, (S.minusYears || 0) + '번']);
     return rows;
@@ -593,7 +595,10 @@
   function g2(g) { return { text: g.text, target: g.target, atEnd: g.kind === 'coinEnd', key: g.kind === 'coinEnd' ? 'coin' : g.kind === 'res' ? g.id : null, cur: function (S) { bind(S); return gCur(g, S); } }; }
   Object.keys(G2D).forEach(function (id) { G2[id] = g2(G2D[id]); });
   Object.keys(D.GOALS2_CHEF || {}).forEach(function (id) { G2C[id] = g2(D.GOALS2_CHEF[id]); });
-  P.goalFor = function (S, id) { return (S && S.gv && ((S.chef && G2C[id]) || G2[id])) || P.GOALS[id] || null; };
+  P.goalFor = function (S, id) {
+    var g = (S && S.gv && ((S.chef && G2C[id]) || G2[id])) || P.GOALS[id] || null, n = S && S.gv && S.yr && S.yr.cg;
+    return g && n && g.key === 'coin' ? { text: '해 끝 통장 ' + K.won(n, T.bankUnit), target: n, atEnd: true, key: 'coin', cur: g.cur } : g;
+  };
   H.goalWhy = function (S, info) { return K.goalWhy(S, info, { star: [T.star, ''], reach: [T.reach, ''], clean: [T.clean, ''], bond: [T.bond, ''], skill: [T.skill, ''], coin: [T.bank, T.bankUnit] }); };
   P.SCORE = { label: T.orders, get: function (S) { return Math.round(S.cnt.orders || 0); } }; // v32 계정 기록의 대표 수치(순위: 이룬 목표 수 다음)
   P.yearTitle = function (st) { return st.year + T.year; };

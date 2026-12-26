@@ -277,7 +277,7 @@
       var c = C.find(P.CNT, id) || { name: id };
       return { id: id, icon: c.icon || 'star', label: c.name, val: (src.cnt[id] || 0), fmt: function (v) { return Math.round(v) + (c.unit || ''); } };
     }).map(function (s) { s.icon = ic(s.icon); return s; });
-    if (S && P.MORE && P.MORE.WALLET) stats.push({ id: 'coin', icon: 'hobong', label: P.MORE.WALLET.name || E.wallet, val: S.coin || 0, bad: P.coinMain && S.coin < 0, fmt: function (v) { var u = P.MORE.WALLET.unit || ''; return phone() ? Math.round(v) + u.replace(/\s*원$/, '') : Math.round(v) + u; } });
+    if (S && P.MORE && P.MORE.WALLET) stats.push({ id: 'coin', icon: 'hobong', label: P.MORE.WALLET.name || E.wallet, val: S.coin || 0, bad: P.coinMain && S.coin < 0, fmt: function (v) { var u = P.MORE.WALLET.unit || ''; return phone() ? (Math.abs(v) >= 10000 ? Math.round(v / 1000) / 10 + '억' : Math.round(v) + u.replace(/\s*원$/, '')) : won(v); } });
     var when = S ? whenText() : { text: P.TITLE.title };
     var tutNow = !S || C.tutOn(P, S);
     if (S && !tutNow && S.tasks.length && !S.fired.autoHint) { S.fired.autoHint = 1; autoBlink = performance.now() + 1700; } // 안내 뒤 첫 할 일이 오면 한 번 반짝
@@ -318,8 +318,8 @@
     }
     var g = C.goalNow(P, S);
     if (g && !C.tutOn(P, S)) {
-      var pct = Math.max(0, Math.min(1, g.cur / g.target));
-      nodes.push(UI.card({ cls: 'goalc', head: E.goalHead, html: '<p class="goal' + (g.state === 'ok' ? ' ok' : '') + '">' + esc(g.text) + (g.state === 'ok' ? ' · ' + (g.at ? esc(g.at) + '에 ' : '') + E.goalOk : '') + '</p><div class="gbar"><i style="width:' + (g.state === 'ok' ? 100 : Math.round(pct * 100)) + '%"></i>' + (g.state === 'ok' ? '' : '<span>' + Math.round(Math.min(g.cur, g.target)) + ' / ' + g.target + '</span>') + '</div>' + (C.vSit && C.vSit(P, S) ? '<p class="sit">' + esc((T('sitHead') || E.sit) + ' · ' + C.vSit(P, S).name) + '</p>' : '') }));
+      var pct = Math.max(0, Math.min(1, g.cur / (g.keep ? 100 : g.target))), kp = g.keep && g.state !== 'ok', lo = kp && Math.round(g.cur) < g.target; // 지키는 목표: 막대는 지금 값, 금은 지킬 값
+      nodes.push(UI.card({ cls: 'goalc', head: E.goalHead, html: '<p class="goal' + (g.state === 'ok' ? ' ok' : '') + '">' + esc(g.text) + (g.state === 'ok' ? ' · ' + (g.at ? esc(g.at) + '에 ' : '') + E.goalOk : '') + '</p><div class="gbar' + (kp ? ' kp' : '') + (lo ? ' lo' : '') + '"><i style="width:' + (g.state === 'ok' ? 100 : Math.round(pct * 100)) + '%"></i>' + (kp ? '<b style="left:' + g.target + '%"></b>' : '') + (g.state === 'ok' ? '' : '<span>' + (kp ? E.now + ' ' + Math.round(g.cur) : Math.round(Math.min(g.cur, g.target)) + ' / ' + g.target) + '</span>') + '</div>' + (C.vSit && C.vSit(P, S) ? '<p class="sit">' + esc((T('sitHead') || E.sit) + ' · ' + C.vSit(P, S).name) + '</p>' : '') }));
     }
     if (S.sick) nodes.push(UI.card({ head: E.sickNow, what: S.sick + E.week }));
     if (S.cards.length) {
@@ -617,6 +617,7 @@
     if (r && r.dayEnd && DEF.setDress) { try { DEF.setDress(null, host); } catch (e) {} userPan = 0; centerHero(); }
     if (after) after(r);
   }
+  function won(v) { var u = P.MORE.WALLET.unit || '', n = Math.round(v); return root.PACKKIT && PACKKIT.won && /만/.test(u) ? PACKKIT.won(n, u) : n + u; } // 1억부터 '1억 4305만 원'
   function choicesHtml(list) {
     return '<div class="choices">' + list.map(function (c, i) {
       return '<button class="choice' + (c.off ? ' off' : '') + '" data-choice="' + i + '"' + (c.off ? ' disabled' : '') + '><b>' + (i + 1) + '.</b>' + esc(c.label) + '<span class="pv">' + (c.pv || '') + '</span></button>';
@@ -673,7 +674,7 @@
     var M = P.MORE, W = M.WALLET || {};
     function draw() {
       var list = C.shopList(P, S).slice().sort(function (a, b) { return a.price - b.price; });
-      var html = '<div class="wallet">' + icon('hobong') + '<b>' + esc(W.name || E.wallet) + ' ' + Math.round(S.coin) + esc(W.unit || '') + '</b></div>' +
+      var html = '<div class="wallet">' + icon('hobong') + '<b>' + esc(W.name || E.wallet) + ' ' + esc(won(S.coin)) + '</b></div>' +
         (W.note ? '<p class="dim">' + esc(W.note) + '</p>' : '') + (P.hooks.shopNote ? '<p class="dim">' + esc(P.hooks.shopNote(S) || '') + '</p>' : '') + '<div class="shop">' + list.map(function (x) {
           var own = S.deco.indexOf(x.id) >= 0, poor = !own && x.price > S.coin;
           return '<button class="si' + (own ? ' own' : '') + (poor ? ' poor' : '') + '" data-buy="' + x.id + '"' + (own ? ' disabled' : '') + '><span class="ph" data-ico="' + x.id + '"></span><span class="sx"><b>' + esc(x.name) + '</b><span>' + esc(x.eff) + '</span><em>' + esc(x.line) + '</em></span><span class="pr">' + (own ? E.owned : x.price + esc(W.unit || '')) + '</span></button>';
@@ -914,7 +915,7 @@
     }
     if (id === 'growth' && P.MORE) {
       var W = P.MORE.WALLET || {};
-      html += '<div class="sec">' + esc(W.name || E.wallet) + ' · ' + Math.round(S.coin || 0) + esc(W.unit || '') + '</div>' +
+      html += '<div class="sec">' + esc(W.name || E.wallet) + ' · ' + esc(won(S.coin || 0)) + '</div>' +
         '<div class="sec">' + E.deco + '</div><p>' + (S.deco.length ? S.deco.map(function (id) { var x = C.find(P.MORE.SHOP, id); return esc(x ? x.name : id); }).join(' · ') : '<span class="dim">' + esc(T('none') || E.none) + '</span>') + '</p>' +
         '<div class="sec">' + E.people + '</div>' + peopleRows();
     }

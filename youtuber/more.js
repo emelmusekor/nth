@@ -74,14 +74,14 @@
       choices: [
         C('편집 단축키를 배운다', { hp: -2, skill: 1 }),
         C('한 편만 맡겨 본다', { coin: -4, hp: 3 }),
-        C('내가 계속 한다', { hp: -2, chara: 0.5 })
+        C('내가 계속 한다', { hp: -2, chara: 0.5 }, null, { rel: 0 })
       ] },
     { id: 'jiwoo2', who: 'jiwoo', stage: 'y6', week: 16, tag: '친구', title: '편집자 제안', bubble: 'ask',
       text: '{p:mate}가 프리랜서 일이 줄어서 내 채널 편집을 정기적으로 맡고 싶다고 합니다. 한 편당 단가를 먼저 묻습니다.',
       choices: [
         C('단가를 정해 맡긴다', { coin: -6, hp: 4, skill: 0.5 }),
         C('한 달 시험으로 맡긴다', { coin: -3, hp: 2 }),
-        C('아직 내가 한다고 한다', { hp: -3, skill: 1 })
+        C('아직 내가 한다고 한다', { hp: -3, skill: 1 }, null, { rel: -1 })
       ] },
     { id: 'jiwoo3', who: 'jiwoo', stage: 'y12', week: 26, tag: '친구', title: '{p:mate}의 작은 사무실', bubble: 'star',
       photo: '{p:mate}의 편집실 문 앞에서',
@@ -208,7 +208,7 @@
     ])
   );
 
-  M.PHOTO_TEXT = { first: '첫 영상을 올린 날', deco: '{name}{을} 들인 날' };
+  M.PHOTO_TEXT = { first: '처음으로 올해 목표를 이룬 날', deco: '{name}{을} 들인 날' };
 
   root.YOUTUBER_MORE = M;
   if (isNode) module.exports = M;

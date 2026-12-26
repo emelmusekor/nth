@@ -26,7 +26,7 @@
   var cards = D.CARDS.map(function (c) { var x = Object.assign({}, c); x.fromStage = K.fromYear(ST, c.from || 1); return x; });
   var NEED_NOW = {
     skillStage: function (S) { return lv(S) + T.stage; }, code: function (S) { return Math.round(S.res.code) + ''; },
-    fans: function (S) { return Math.round(S.res.fans) + ''; }, coin: function (S) { return Math.round(S.coin || 0) + T.bankUnit; },
+    fans: function (S) { return Math.round(S.res.fans) + ''; }, coin: function (S) { return K.won(Math.round(S.coin || 0), T.bankUnit); },
     games: function (S) { return (S.cnt.games || 0) + '개'; }
   };
   var NEED_OK = {
@@ -213,7 +213,7 @@
     S.cnt.builds += s.builds || 0;
     var sc = s.fx && s.fx.coin ? Math.round(s.fx.coin) : 0; S.coin = r1(S.coin + sc);
     if (s.fx && s.fx.skill) S.res.skill += Math.round(s.fx.skill * (0.3 + (habit.care || 0.5) * 0.9));
-    lines.push([T.buildsSum, '+' + (s.builds || 0) + '개'], [T.bank, (sc ? '+' + sc : '0') + T.bankUnit]);
+    lines.push([T.buildsSum, '+' + (s.builds || 0) + '개'], [T.bank, (sc ? '+' + K.won(sc, T.bankUnit) : '0' + T.bankUnit)]);
   };
 
   /* ---------- 편지 ---------- */
@@ -255,7 +255,7 @@
   LET.forEach(function (l) { if (/\{p:/.test(l.text)) { var f = l.ok; l.ok = function (S) { return f(S) && (!S.gv || metAll(S, l.text)); }; } });
   H.letter = function (S, A) { var t = K.letter(S, A, LET); return { head: T.letter, text: C0 && t ? C0.vFill(P, S, t) : t }; };
   H.yearRows = function (S) {
-    return [[T.skill, lv(S) + T.stage], [T.buildsYear, (S.yr.rest === true ? 0 : S.yrBuilds || 0) + '개'], [T.yearSales, r1(S.yr.sales || 0) + T.bankUnit], [T.yearIn, r1(S.yr.in || 0) + T.bankUnit], [T.yearOut, r1(S.yr.out || 0) + T.bankUnit], [T.yearBank, r1(S.coin) + T.bankUnit]];
+    return [[T.skill, lv(S) + T.stage], [T.buildsYear, (S.yr.rest === true ? 0 : S.yrBuilds || 0) + '개'], [T.yearSales, K.won(r1(S.yr.sales || 0), T.bankUnit)], [T.yearIn, K.won(r1(S.yr.in || 0), T.bankUnit)], [T.yearOut, K.won(r1(S.yr.out || 0), T.bankUnit)], [T.yearBank, K.won(r1(S.coin), T.bankUnit)]];
   };
   H.yearLine = function (S) {
     var c = find(D.CODES, S.assign.code), j = find(D.JOBS, S.assign.job), p = curPath(S);
@@ -280,11 +280,11 @@
     var tx = K.endCompose(P, S, { bits: D.END_BITS || [], path: pe ? pe.text : '', fill: function (t) { return C0 ? C0.vFill(P, S, t) : t; }, who0: S.minusYears ? '' : T.endCoinHigh }).split('\n').filter(Boolean);
     if (!tx.length) tx = ['']; if (gl) tx[0] = (tx[0] ? tx[0] + ' ' : '') + gl;
     return { head: T.endHead, text: tx.join('\n'), lines: L.slice(0, 2),
-      rows: [[T.games, (S.cnt.games || 0) + '개'], [T.buildsSum, S.cnt.builds + '개'], [T.salesSum, Math.round(S.salesSum || 0) + T.bankUnit], [T.bank, Math.round(S.coin) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번'], [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']] };
+      rows: [[T.games, (S.cnt.games || 0) + '개'], [T.buildsSum, S.cnt.builds + '개'], [T.salesSum, K.won(Math.round(S.salesSum || 0), T.bankUnit)], [T.bank, K.won(Math.round(S.coin), T.bankUnit)], [T.minusYears, (S.minusYears || 0) + '번'], [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']] };
   };
   P.actorsShown = function (S) { return { mate: !!((S.scene || {}).playtest || S.si > 0) }; }; // 도현은 같이 해 보기 안내부터 방에 온다
   H.top = function () { return ['hp', 'skill', 'code', 'fans']; };
-  H.growth = function (S) { var rn = D.RELEASE.filter(function (r) { return !S.fired['rel:' + r.stage]; })[0]; return (rn ? [[T.relHead, fill(T.relProg, { name: rn.name, d: Math.floor(S.dev || 0), n: rn.need })]] : []).concat([[T.games, (S.cnt.games || 0) + '개'], [T.wish, Math.round(S.cnt.wish || 0) + '명'], [T.buildsSum, S.cnt.builds + '개'], [T.salesSum, Math.round(S.salesSum || 0) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번']]); };
+  H.growth = function (S) { var rn = D.RELEASE.filter(function (r) { return !S.fired['rel:' + r.stage]; })[0]; return (rn ? [[T.relHead, fill(T.relProg, { name: rn.name, d: Math.floor(S.dev || 0), n: rn.need })]] : []).concat([[T.games, (S.cnt.games || 0) + '개'], [T.wish, Math.round(S.cnt.wish || 0) + '명'], [T.buildsSum, S.cnt.builds + '개'], [T.salesSum, K.won(Math.round(S.salesSum || 0), T.bankUnit)], [T.minusYears, (S.minusYears || 0) + '번']]); };
   H.shopNote = function (S) { return fill(T.shopNote, { f: Math.round(fixed(S)), s: Math.round(S.lastSale || 0) }); };
   H.sceneState = function (S) {
     var sc = Object.assign({}, S.scene), y = stageYear(S), cn = S.cnt || {}; // 처음 화면의 가짜 상태에는 assign·cnt 가 없을 수 있다

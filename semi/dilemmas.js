@@ -843,7 +843,7 @@
       choices: [
         { label: '아침 팀에 직접 전화로 말하고 메모 양식을 바꾼다', fx: { hp: -3, safe: 2, team: 1 }, lean: 'safe' },
         { label: '메모에 한 줄을 더 적어 두고 넘어간다', fx: { hp: -1, safe: 1 }, lean: 'self' },
-        { label: '인계 때 메모 말고 말로 한 번 더 확인하자고 {p:peer}와 정한다', fx: { hp: -3, team: 3 }, lean: 'team' }
+        { label: '인계 때 메모 말고 말로 한 번 더 확인하자고 {p:peer}과 정한다', fx: { hp: -3, team: 3 }, lean: 'team' }
       ] },
     /* 시작 조건: 함께하는 사람들 */
     { id: 'st_kind', year: 1, week: 44, tag: '질문', vfix: true, cond: SW('mate', 'kind'),

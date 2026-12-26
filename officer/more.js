@@ -56,7 +56,7 @@
       text: '{p:manager} 대위가 내 첫 분기 교육 계획서를 읽고, 야간 사격 준비가 이틀에 몰려 있다고 합니다. 고치려면 이번 주 안에 다시 내야 합니다.',
       choices: [
         C('{p:manager} 대위 말대로 고친다', { hp: -4, eval: 2, skill: 0.6 }, null, { flag: 'yoonPlan' }),
-        C('이유를 달아 그대로 낸다', { hp: -1, eval: -1, trust: 1, skill: 1 }),
+        C('이유를 달아 그대로 낸다', { hp: -1, eval: -1, trust: 1, skill: 1 }, null, { rel: 0 }),
         C('부소대장과 같이 고친다', { hp: -2, trust: 2 })
       ] },
     { id: 'yoon2x', who: 'yoon', stage: 'y10', week: 14, tag: '작전과장', title: '훈련 계획 초안', bubble: 'note', cond: has('yoonPlan'),
@@ -95,44 +95,44 @@
     { id: 'kim1', who: 'kim', stage: 'y1', week: 26, tag: '동기', title: '빌려 달라는 부탁', bubble: 'ask',
       text: '같은 대대 1중대 {p:mate} 소위가 사격장 정비 일손이 모자라다며 우리 소대 병사 두 명을 하루 빌릴 수 있느냐고 묻습니다.',
       choices: [
-        C('병사 둘을 보낸다', { eval: 2, trust: -2, safe: -2 }, null, { flag: 'kimLent', rel: 0 }),
+        C('병사 둘을 보낸다', { eval: 2, trust: -2, safe: -2 }, null, { flag: 'kimLent', rel: 1 }),
         C('한 명 보내고 같이 간다', { hp: -3, trust: 1, eval: 1 }, null, { flag: 'kimLent' }),
-        C('소대 일정을 이유로 거절한다', { eval: -1, trust: 2 })
+        C('소대 일정을 이유로 거절한다', { eval: -1, trust: 2 }, null, { rel: -1 })
       ] },
     { id: 'kim2x', who: 'kim', stage: 'y5', week: 19, tag: '동기', title: '중대장끼리', bubble: 'sweat', cond: has('kimLent'),
       text: '중대장이 된 {p:mate} 대위가 이번 달 근무표를 못 채웠다며 하사 둘을 2주만 보내 달라고 합니다. 소위 때 도와줬던 일을 먼저 꺼냅니다.',
       choices: [
-        C('하사 둘을 보낸다', { trust: -3, eval: 2, safe: -3 }, null, { flag: 'kimOwes', rel: -1 }),
-        C('한 명만 보내고 조건을 단다', { hp: -2, eval: 1, trust: -1 }, null, { flag: 'kimOwes' }),
-        C('우리 중대 일정을 말한다', { hp: 1, eval: -1, trust: 2 })
+        C('하사 둘을 보낸다', { trust: -3, eval: 2, safe: -3 }, null, { flag: 'kimOwes', rel: 1 }),
+        C('한 명만 보내고 조건을 단다', { hp: -2, eval: 1, trust: -1 }, null, { rel: 0, flag: 'kimOwes' }),
+        C('우리 중대 일정을 말한다', { hp: 1, eval: -1, trust: 2 }, null, { rel: -1 })
       ] },
     { id: 'kim2n', who: 'kim', stage: 'y5', week: 19, tag: '동기', title: '중대장끼리', bubble: 'sweat', cond: lacks('kimLent'),
       text: '중대장이 된 {p:mate} 대위가 이번 달 근무표를 못 채웠다며 하사 둘을 2주만 보내 달라고 합니다. 같은 대대라 거절하기도 어렵습니다.',
       choices: [
-        C('하사 둘을 보낸다', { trust: -4, eval: 2, safe: -4 }, null, { flag: 'kimOwes', rel: -1 }),
-        C('한 명만 보내고 조건을 단다', { hp: -3, eval: 1, trust: -1 }, null, { flag: 'kimOwes' }),
-        C('우리 중대 일정을 말한다', { eval: -2, trust: 2 })
+        C('하사 둘을 보낸다', { trust: -4, eval: 2, safe: -4 }, null, { flag: 'kimOwes', rel: 1 }),
+        C('한 명만 보내고 조건을 단다', { hp: -3, eval: 1, trust: -1 }, null, { rel: 0, flag: 'kimOwes' }),
+        C('우리 중대 일정을 말한다', { eval: -2, trust: 2 }, null, { rel: -1 })
       ] },
     { id: 'kim3x', who: 'kim', stage: 'y12', week: 16, tag: '동기', title: '하나뿐인 자리', bubble: 'ask', cond: has('kimOwes'),
       text: '동기 {p:mate} 소령이 상급 부대 과제팀 자리가 하나뿐이라며 양보를 청합니다. 예전에 하사를 보내 준 일을 말합니다.',
       choices: [
-        C('양보한다', { trust: 2, eval: -3, fam: 2 }),
-        C('둘 다 지원한다', { eval: 2, hp: -3, trust: -2 }),
-        C('먼저 지원서를 낸다', { eval: 4, trust: -3 })
+        C('양보한다', { trust: 2, eval: -3, fam: 2 }, null, { rel: 1 }),
+        C('둘 다 지원한다', { eval: 2, hp: -3, trust: -2 }, null, { rel: 0 }),
+        C('먼저 지원서를 낸다', { eval: 4, trust: -3 }, null, { rel: -1 })
       ] },
     { id: 'kim3n', who: 'kim', stage: 'y12', week: 16, tag: '동기', title: '하나뿐인 자리', bubble: 'ask', cond: lacks('kimOwes'),
       text: '동기 {p:mate} 소령이 상급 부대 과제팀 자리가 하나뿐이라며 내가 지원할 생각인지 먼저 묻습니다.',
       choices: [
-        C('양보한다', { trust: 2, eval: -4, fam: 2 }),
-        C('둘 다 지원한다', { eval: 2, hp: -4, trust: -2 }),
-        C('먼저 지원서를 낸다', { eval: 4, trust: -4 })
+        C('양보한다', { trust: 2, eval: -4, fam: 2 }, null, { rel: 1 }),
+        C('둘 다 지원한다', { eval: 2, hp: -4, trust: -2 }, null, { rel: 0 }),
+        C('먼저 지원서를 낸다', { eval: 4, trust: -4 }, null, { rel: -1 })
       ] },
     /* 정 중사 */
     { id: 'jung1', who: 'jung', stage: 'y3', week: 8, tag: '부사관', title: '입교 신청서', bubble: 'ask',
       text: '{p:senior} 중사가 부사관 전문 교육 입교 신청서에 확인 서명을 부탁합니다. 6주 동안 중대 빈자리가 생기고 중대 평가는 한 달 뒤입니다.',
       choices: [
         C('서명하고 대신 맡는다', { hp: -5, trust: 3, safe: 2 }, null, { flag: 'jungSchool', rel: 1 }),
-        C('서명하고 시기만 늦춘다', { eval: 1, trust: -1, safe: 1 }, null, { flag: 'jungSchool' }),
+        C('서명하고 시기만 늦춘다', { eval: 1, trust: -1, safe: 1 }, null, { rel: 0, flag: 'jungSchool' }),
         C('이번에는 보류한다', { eval: 3, trust: -4 })
       ] },
     { id: 'jung2x', who: 'jung', stage: 'y7', week: 18, tag: '행정보급관', title: '당직 순번표', bubble: 'note', cond: has('jungSchool'),
@@ -182,7 +182,7 @@
       text: '대학생이 된 {p:student} 씨가 학교 과제로 군 생활 인터뷰를 하고 싶다며 연락했습니다. 질문 목록에 부대 사정을 묻는 항목이 섞여 있습니다.',
       choices: [
         C('말할 수 있는 것만 답한다', { hp: -3, trust: 2, eval: 1 }, null, { flag: 'parkTalk' }),
-        C('서면 질문에만 답한다', { hp: -1, trust: -1, eval: 1 }),
+        C('서면 질문에만 답한다', { hp: -1, trust: -1, eval: 1 }, null, { rel: 0 }),
         C('다른 사람을 소개한다', { hp: 1, trust: -2 })
       ] },
     { id: 'park3x', who: 'park', stage: 'y10', week: 12, tag: '소대장', title: '전입 온 소위', bubble: 'star', cond: has('parkTalk'),

@@ -126,7 +126,7 @@
       text: '{p:junior}이 처음 혼자 찍은 사진을 보여 줍니다. 구도는 좋은데 시편이 조금 두껍습니다.',
       choices: [
         C('칭찬부터 한다', { hp: -1, crew: 3 }),
-        C('두께부터 짚는다', { hp: -1, skill: 2, req: 1, crew: -1 }),
+        C('두께부터 짚는다', { hp: -1, skill: 2, req: 1, crew: -1 }, null, { rel: 0 }),
         C('같이 다시 깎는다', { hp: -5, crew: 3, skill: 1 })
       ] },
     { id: 'minsu3', who: 'minsu', stage: 'y10', week: 28, tag: '후배', title: '책상 위 메모', bubble: 'heart',
@@ -218,7 +218,7 @@
     ])
   );
 
-  M.PHOTO_TEXT = { first: '첫 성공을 찍은 날', deco: '{name}{을} 들인 날' };
+  M.PHOTO_TEXT = { first: '처음으로 올해 목표를 이룬 날', deco: '{name}{을} 들인 날' };
 
   M.LEAN = {
     row: '올해 고른 쪽',

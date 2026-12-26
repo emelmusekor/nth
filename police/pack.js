@@ -52,6 +52,7 @@
   var STAGES = ST0.map(function (st, i) {
     var x = {}; Object.keys(st).forEach(function (k) { x[k] = st[k]; });
     Object.defineProperty(x, 'name', { enumerable: true, get: function () { return stName(i); } });
+    if (st.goal2) ['goal', 'opens'].forEach(function (k) { Object.defineProperty(x, k, { enumerable: true, get: function () { return cur && rankI(cur) === 4 && cur.path !== 'inv' ? st[k] : st[k + '2']; } }); }); // 마지막 해: 지구대장이 아니면 다른 글
     return x;
   });
 
@@ -657,15 +658,21 @@
 
   var ROLE = { manager: 'manager', peer: 'mate', agency: 'senior', learner: 'student' };
   function haLine(S) {
-    if (S && (S.path === 'inv' || S.path === 'riot')) return '동네 고등학생·수험생으로 지구대에 드나들던 하. 경찰 공채를 준비한다고 했습니다.';
+    if (S && (S.path === 'inv' || S.path === 'riot')) return '동네 고등학생·수험생으로 지구대에 드나들었습니다. 경찰 공채를 준비한다고 했습니다.';
     var y = S && S.si !== undefined ? ST0[S.si].year : 1;
     return y < 9 ? '1~6년차에는 동네 고등학생·수험생입니다. 경찰 공채를 준비합니다.' : y < 16 ? '9년차에 하 순경으로 누리지구대에 신임으로 왔습니다.' : '하 순경으로 누리지구대에 신임으로 와 지금은 하 경사입니다.';
+  }
+  /* 사람 이름표: 해가 가면 계급이 바뀌고(names), 그만둔 사람은 이름만(gone = [깃발, 이름]) */
+  function nameAt(p, S) {
+    if (!S || S.si === undefined) return p.name; if (p.gone && S.flags && S.flags[p.gone[0]]) return p.gone[1];
+    var y = ST0[S.si].year, n = p.name; Object.keys(p.names).forEach(function (k) { if (y >= +k) n = p.names[k]; }); return n;
   }
   var MO = root.POLICE_MORE || (isNode && (function () { try { return require('./more.js'); } catch (e) { return null; } })()) || null;
   if (MO) {
     MO = Object.assign({}, MO);
     if (MO.PEOPLE) MO.PEOPLE = MO.PEOPLE.map(function (p) {
       var x = Object.assign({}, p, { role: ROLE[p.role] || p.role });
+      if (p.names) Object.defineProperty(x, 'name', { enumerable: true, get: function () { return nameAt(p, cur); } });
       if (p.id === 'ha') Object.defineProperty(x, 'line', { enumerable: true, get: function () { return haLine(cur); } }); // v24: 하의 소개는 그 판의 길·해에 맞춤
       return x;
     });

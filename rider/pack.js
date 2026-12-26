@@ -33,7 +33,7 @@
   var DEF_ST = { ride: 'lease', home: 'one', zone: 'alley' };
   function sync(S) {
     var v = S.vary && S.vary.starts;
-    if (v && (!S.st || S.st._k !== S.vary.start)) { S.st = Object.assign({ _k: S.vary.start }, v); }
+    if (v && (!S.st || S.st._k !== S.vary.start)) { S.st = Object.assign({ _k: S.vary.start }, v); if (S.si === 0 && !S.w) S.ride = S.st.ride; } // 시작 조건은 첫 bind 뒤에 뽑히므로 타는 것도 여기서 맞춘다
     if (!S.st) S.st = Object.assign({}, DEF_ST);
     if (!S.ride && S.st.ride) S.ride = S.st.ride;
     if (!S.ins) S.ins = 'time';
@@ -148,7 +148,7 @@
       pendingStress: B.pendingStress, rates: B.rates, monthBusy: B.monthBusy,
       sickWeeks: D.COLLAPSE.sickWeeks || 2, sickHp: B.sickHp, sickRegen: 14, leaveHp: B.leaveHp, leaveTo: 'sem', yearHp: 75, firstBusy: 0.95,
       rateMul: 1.0, rateCap: 0.6, pileAt: 2, termGain: 1, overStress: 0, overSteps: [2, 5, 12, 24], autoWait: 1, autoGood: 74, autoCards: 1, autoGoalW: 1.5,
-      drift: { ids: ['rep', 'safe'], to: 55, rate: 0.02, late: [['y10', 0.03]] },
+      drift: { ids: ['rep', 'safe'], to: 55, rate: 0.02, late: [['y10', 0.03]] }, goalKeep: { y10: 13, y12: 9 },
       dlgMul: [['y6', 1.2], ['y10', 1.35], ['y15', 1.45]], dlgHp: [['y10', 1.2]],
       weekK: B.weekK || [['y2', 1.2]],
       missMul: 1.35, cardMul: 1.0, overlapFrom: 4, overlapRate: 0.15, slots: 3, tutFx: { hp: -1, skill: 2 }, low: []
@@ -311,12 +311,13 @@
     S.mOrd.forEach(function (id) { var t = mTopic(id); if (!t || !mOk(S, t)) return; if (!best || (S.mSeen[id] || 0) < (S.mSeen[best] || 0)) best = id; });
     return best;
   }
+  function mBy(S, o, k) { var x = o[rideOf(S)]; return x && x[k] !== undefined ? x[k] : o[k]; } // 리스·전기 스쿠터에 맞는 글
   function mC(S) { return Math.max(MNY.min, Math.min(MNY.max, Math.round((S.coin || 0) * MNY.frac / 10) * 10)); }
   function mView(S, d) {
     var t = mTopic(d.id), c = d.c;
-    return { title: t.title, tag: t.tag, text: t.text[Math.min(t.text.length - 1, d.n || 0)], choices: t.choices.map(function (ch) {
+    return { title: tok(t.title, S), tag: tok(t.tag, S), text: mBy(S, t, 'text')[Math.min(mBy(S, t, 'text').length - 1, d.n || 0)], choices: t.choices.map(function (ch) {
       var fx = Object.assign({}, ch.fx || {}); if (ch.cost) fx.coin = -Math.round(ch.cost * c);
-      var x = { label: ch.label, fx: fx, lean: ch.lean }; if (ch.note) x.note = ch.note.replace('{inc}', Math.round((d.inc || 0) * (ch.rest || 0) * 0.85)); return x;
+      var x = { label: mBy(S, ch, 'label'), fx: fx, lean: ch.lean }; if (ch.note) x.note = ch.note.replace('{inc}', Math.round((d.inc || 0) * (ch.rest || 0) * 0.85)); return x;
     }) };
   }
   function mChoose(S, d, a, A) {
@@ -329,7 +330,7 @@
     if (ch.later) {
       var r = A.rnd(), acc = 0, o = null;
       ch.later.forEach(function (x) { if (!o) { acc += x.p; if (r < acc) o = x; } });
-      if (o) { S.mq = S.mq || []; S.mq.push({ at: Math.min(P.CAL.wpm * 12 - 2, S.w + o.w), coin: Math.round((o.coin || 0) * d.c), fx: o.fx || null, text: o.text, good: o.good ? 1 : 0 }); }
+      if (o) { S.mq = S.mq || []; S.mq.push({ at: Math.min(P.CAL.wpm * 12 - 2, S.w + o.w), coin: Math.round((o.coin || 0) * d.c), fx: o.fx || null, text: tok(o.text, S), good: o.good ? 1 : 0 }); }
     }
     return { fx: res, lines: [] };
   }

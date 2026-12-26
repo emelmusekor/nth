@@ -70,7 +70,7 @@
       text: '{p:mate}도 이번 공고에 지원했다고 합니다. 모집은 한 자리입니다. 같이 시작한 사이라 말이 어렵습니다.',
       choices: [
         C('서류를 서로 봐 준다', { hp: -3, req: 1 }, null, { flag: 'harinPaper', lean: 'people' }),
-        C('말없이 각자 낸다', { hp: -1 }),
+        C('말없이 각자 낸다', { hp: -1 }, null, { rel: 0 }),
         C('다른 곳을 찾아본다', { hp: -4 }, [O(0.5, { coin: 3, req: 1 }, '다른 학교 공고에서 면접 연락이 왔습니다.'), O(0.5, {}, '공고가 이미 마감된 곳뿐이었습니다.')])
       ] },
     { id: 'harin2', who: 'harin', stage: 'y7', week: 16, tag: '동료', title: '{p:mate}의 소식', bubble: 'ask',
@@ -251,7 +251,7 @@
     }
   };
 
-  M.PHOTO_TEXT = { first: '첫 수업을 마친 날', deco: '{name}{을} 들인 날' };
+  M.PHOTO_TEXT = { first: '처음으로 올해 목표를 이룬 날', deco: '{name}{을} 들인 날' };
 
   root.LECTURER_MORE = M;
   if (isNode) module.exports = M;

@@ -107,6 +107,11 @@
     return [of('start').concat([p1]), of('choice').concat(of('stem')), who.concat([K.sitLine(P, S)])]
       .map(function (p) { return p.filter(Boolean).join(' '); }).filter(Boolean).join('\n');
   };
+  /* 큰돈 읽기: 1억(10000만)부터 '1억 4305만 원'으로 적는다. n = 만 원 수, u = 단위 글(만 원) */
+  K.won = function (n, u) {
+    var a = Math.abs(Math.round(n)); if (a < 10000) return n + u;
+    return (n < 0 ? '−' : '') + Math.floor(a / 10000) + '억' + (a % 10000 ? ' ' + a % 10000 + '만' : '') + (/원$/.test(u) ? ' 원' : '');
+  };
   K.slotKnow = function (id, name, text) { return { id: id, name: name, icon: 'flag', text: text, mod: { slots: 1 } }; };
   /* v28: 해 끝 화면 목표 줄 아래 한 줄(엔진 hooks.goalWhy 에서 부름). info = 엔진 goalWhy 정보, M = { 수치키: [이름, 단위] }, 목표 객체에 key(수치키)가 있어야 함.
      고른 창이 움직인 몫이 작으면(작음 = small, 기본 0.5) "일로 채웠습니다" / "모자란 …" 만 */

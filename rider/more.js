@@ -70,7 +70,7 @@
       choices: [
         C('도하를 따라 한 바퀴 돈다', { hp: -3, skill: 3, grade: -2, rep: 2 }, null, { flag: 'dohaRoute', lean: 'people' }),
         C('길 메모만 받아 적는다', { hp: -1, skill: 1, safe: 1 }, null, { flag: 'dohaMemo', lean: 'calc' }),
-        C('점심 콜부터 받는다', { hp: -4, grade: 3, coin: 3, rep: -1 }, null, { lean: 'call' }),
+        C('점심 콜부터 받는다', { hp: -4, grade: 3, coin: 3, rep: -1 }, null, { rel: -1, lean: 'call' }),
         C('오늘은 쉬고 다음에 듣는다', { hp: 2, grade: -1 }, null, { lean: 'self' })
       ] },
     { id: 'doha2', who: 'doha', stage: 'y4', week: 4, tag: '선배 라이더', title: '두 앱 쓰는 요령', bubble: 'note',
@@ -93,9 +93,9 @@
       ],
       choices: [
         C('구역 일부를 신입에게 넘긴다', { hp: 3, coin: -6, rep: 3, grade: -2 }, null, { lean: 'people' }),
-        C('내 구역을 그대로 지킨다', { hp: -3, coin: 6, grade: 3, rep: -1 }, null, { lean: 'call' }),
+        C('내 구역을 그대로 지킨다', { hp: -3, coin: 6, grade: 3, rep: -1 }, null, { rel: -1, lean: 'call' }),
         C('신입 안전 교육을 같이 연다', { hp: -3, safe: 3, rep: 3, coin: -2 }, null, { lean: 'safe' }),
-        C('건수 기록표로 따져 본다', { hp: -1, coin: 3, skill: 1, rep: -1 }, null, { lean: 'calc' })
+        C('건수 기록표로 따져 본다', { hp: -1, coin: 3, skill: 1, rep: -1 }, null, { rel: 0, lean: 'calc' })
       ] },
     /* 오 지사장 */
     { id: 'oh1', who: 'oh', stage: 'y3', week: 34, tag: '지사장', title: '지사 단가표', bubble: 'note',
@@ -116,7 +116,7 @@
         C('주말 하루 배차를 돕는다', { hp: -4, rep: 3, coin: 5 }, null, { flag: 'ohHelp', lean: 'people', when: pathNot('branch') }),
         C('팀장으로 주말 배차표를 짠다', { hp: -5, rep: 4, coin: 4 }, null, { flag: 'ohHelp', lean: 'people', when: pathIs('branch') }),
         C('사람 구하는 글을 써 준다', { hp: -2, rep: 3, coin: -1 }, null, { lean: 'people' }),
-        C('단가가 왜 이런지 묻는다', { hp: -1, skill: 1, coin: 2, rep: -1 }, null, { flag: 'ohAsk', lean: 'calc' }),
+        C('단가가 왜 이런지 묻는다', { hp: -1, skill: 1, coin: 2, rep: -1 }, null, { rel: 0, flag: 'ohAsk', lean: 'calc' }),
         C('내 시간이 안 된다고 한다', { hp: 2, rep: -2 }, null, { lean: 'self' })
       ] },
     { id: 'oh3', who: 'oh', stage: 'y12', week: 4, tag: '지사장', title: '신입 배차 맡기', bubble: 'heart',
@@ -129,7 +129,7 @@
         C('한 달 동안 맡는다', { hp: -3, rep: 4, coin: -4, grade: -3 }, null, { lean: 'people', when: lacks('brLead') }),
         C('팀장 일을 신입에게 나눈다', { hp: -2, rep: 4, coin: -3, grade: -2 }, null, { lean: 'people', when: has('brLead') }),
         C('내 단골 콜을 신입과 나눈다', { hp: -1, rep: 2, coin: -3, safe: 2 }, null, { lean: 'safe' }),
-        C('내 콜만 계속 받는다', { hp: -3, coin: 8, grade: 3, rep: -3 }, null, { lean: 'call' }),
+        C('내 콜만 계속 받는다', { hp: -3, coin: 8, grade: 3, rep: -3 }, null, { rel: -1, lean: 'call' }),
         C('신입 단가표를 정리한다', { hp: -2, coin: 2, skill: 1, rep: 1 }, null, { lean: 'calc' })
       ] },
     /* 진 사장 */
@@ -137,8 +137,8 @@
       text: '솔빛통닭 튀김이 밀려 픽업이 20분 늦어집니다. 진 사장이 미안하다며 찬물을 한 병 건네는데, 다음 콜은 이미 떠 있습니다.',
       choices: [
         C('물을 받고 기다린다', { hp: 1, rep: 3, grade: -2 }, null, { flag: 'jinWait', lean: 'people' }),
-        C('대기 시간을 적어 둔다', { hp: -1, coin: 1, skill: 1, rep: -1 }, null, { flag: 'jinLog', lean: 'calc' }),
-        C('다음 콜로 먼저 간다', { hp: -3, grade: 2, coin: 3, rep: -3 }, null, { lean: 'call' }),
+        C('대기 시간을 적어 둔다', { hp: -1, coin: 1, skill: 1, rep: -1 }, null, { rel: 0, flag: 'jinLog', lean: 'calc' }),
+        C('다음 콜로 먼저 간다', { hp: -3, grade: 2, coin: 3, rep: -3 }, null, { rel: -1, lean: 'call' }),
         C('기다리며 오토바이를 살핀다', { hp: -1, safe: 3, grade: -2, rep: 1 }, null, { lean: 'safe' })
       ] },
     { id: 'jin2', who: 'jin', stage: 'y6', week: 24, tag: '솔빛통닭', title: '가게 사정', bubble: 'sweat',
@@ -172,7 +172,7 @@
       choices: [
         C('포장 순서를 같이 정리한다', { hp: -2, rep: 3, grade: -1 }, null, { flag: 'saebomHelp', lean: 'people' }),
         C('주문 많은 시간을 알려 준다', { hp: -1, rep: 2, skill: 1 }, null, { flag: 'saebomTime', lean: 'calc' }),
-        C('괜찮다고 하고 다음 콜로 간다', { hp: -2, grade: 2, coin: 2, rep: -1 }, null, { lean: 'call' })
+        C('괜찮다고 하고 다음 콜로 간다', { hp: -2, grade: 2, coin: 2, rep: -1 }, null, { rel: 0, lean: 'call' })
       ] },
     { id: 'saebom2', who: 'saebom', stage: 'y3', week: 14, tag: '골목 끝 새 가게', title: '시험 기간 알바', bubble: 'ask',
       text: '새봄이 시험 기간이라 저녁 알바를 줄이고 싶다며, 주문이 몰리는 시간을 피해 픽업해 줄 수 있느냐고 묻습니다.',
@@ -183,7 +183,7 @@
       choices: [
         C('몰리는 시간을 피해 간다', { hp: -1, rep: 3, grade: -2, coin: -2 }, null, { lean: 'people' }),
         C('주문 시간표를 만들어 준다', { hp: -2, rep: 2, skill: 1, coin: -1 }, null, { lean: 'calc' }),
-        C('내 콜 순서는 그대로 둔다', { hp: -2, grade: 2, coin: 3, rep: -2 }, null, { lean: 'call' })
+        C('내 콜 순서는 그대로 둔다', { hp: -2, grade: 2, coin: 3, rep: -2 }, null, { rel: -1, lean: 'call' })
       ] },
     /* 은재 */
     { id: 'eunjae1', who: 'eunjae', stage: 'y6', week: 34, tag: '부업 신입', title: '첫 한 달 정산', bubble: 'ask',

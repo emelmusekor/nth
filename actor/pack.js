@@ -94,7 +94,7 @@
       regen: B.regen, vacRegen: B.regen, stageRegen: B.stageRegen, taskDue: 7,
       pendingStress: B.pendingStress, rates: B.rates, monthBusy: B.monthBusy,
       sickWeeks: 3, sickHp: B.sickHp, sickRegen: 14, sickCoin: B.sickCoin, leaveHp: B.leaveHp, leaveTo: 'sem', yearHp: 75, firstBusy: 1,
-      rateMul: 1.0, rateCap: 0.6, pileAt: 2, termGain: 1, overStress: 0, overSteps: [2, 5, 12, 24], autoWait: 1, autoGood: 82, autoCards: 1, autoGoalW: 1.5,
+      rateMul: 1.0, rateCap: 0.6, pileAt: 2, termGain: 1, overStress: 0, overSteps: [2, 5, 12, 24], autoWait: 1, autoGood: 82, autoCards: 1, autoGoalW: 1.5, goalKeep: { y16: 6, y20: 6 },
       drift: { ids: ['rep'], to: 50, rate: 0.02, late: [['y13', 0.03]] },
       dlgMul: [['y7', 1.2], ['y13', 1.35]], dlgHp: [['y7', 1.1]],
       weekK: B.weekK,
@@ -524,6 +524,7 @@
       cur: function (S) { bind(S); return gCur(gOf(id, S), S); }
     };
   });
+  H.goalFit = function (S, g, v) { return /출연작/.test(g.text) ? { t: g.text.replace(/\d+/, v + 2), n: v + 2 } : null; }; // 해가 시작될 때 이미 넘은 출연작 목표는 두 편 더(엔진 goalFit)
   P.yearTitle = function (st) { return st.year + T.year; };
   P.yearLabel = function (y) { return y + T.year; };
   P.SPOT = { audition: 'mirror', profile: 'home_desk', lesson: 'studio_spot', rehearse: 'studio_spot', shoot: ['bus_spot', 'set_spot'], parttime: ['home_door', 'cafe_spot'], money: 'home_desk',

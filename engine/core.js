@@ -272,6 +272,7 @@
     if (P.hooks.yearOpen) P.hooks.yearOpen(S, api(P, S));
     if (S.vary) vYear(P, S); // v21: 그 해의 사정
     S.yr.start = copy(S.res);
+    if (!first) goalFit(P, S);
     // 해 첫 주: 배정 고르기 → 학기 카드
     var st = P.STAGES[S.si];
     var groups = (P.ASSIGN.groups || []).filter(function (g) { return groupOpen(P, S, g); });
@@ -394,8 +395,31 @@
     S.later = keep;
   }
   /* 올해 목표 */
-  function goalOf(P, S) { if (P.goalFor) return P.goalFor(S, P.STAGES[S.si].id) || null; return P.GOALS ? P.GOALS[P.STAGES[S.si].id] || null : null; } // v28: goalFor 로 판마다 다른 목표(옛 저장본은 옛 목표)
-  function goalNow(P, S) { var g = goalOf(P, S); if (!g) return null; var A = api(P, S); return { text: g.text, cur: g.cur(S, A), target: g.target, state: S.yr.goal, at: goalAt(P, S, g) }; }
+  function goalBase(P, S) { if (P.goalFor) return P.goalFor(S, P.STAGES[S.si].id) || null; return P.GOALS ? P.GOALS[P.STAGES[S.si].id] || null : null; } // v28: goalFor 로 판마다 다른 목표(옛 저장본은 옛 목표)
+  /* 해가 시작될 때 이미 넘어 있는 목표는 그해에 할 것이 없으므로(첫 주에 저절로 이룸) 그 판의 지금 값에 맞춰 바꾼다. S.yr.gf = { b 원래 글, t 글, n 목표, end 해 끝 판정, r 볼 수치 }
+     0~100 수치: 지금 값보다 조금 아래(5, 저절로 많이 내려가는 해는 BAL.goalKeep { 해 id: 폭 })를 지켜 해 넘기기 / 쌓이는 수치와 단계: 지난해에 오른 만큼에 맞춰 더(BAL.goalUp 까지, 기본 60) / 횟수: 하나 더. 묶음 hooks.goalFit(S, 목표, 지금 값)이 정할 수 있다. 하던 해(gf 없음)는 그대로 */
+  function goalFit(P, S) {
+    var g = goalBase(P, S); if (!g || g.atEnd || P.BAL.goalFit === false) return;
+    var A = api(P, S), v = g.cur(S, A), t = g.text, x = null; if (typeof v !== 'number' || Math.round(v) < g.target) return;
+    if (P.hooks.goalFit) x = P.hooks.goalFit(S, g, v);
+    if (!x && !/만/.test(t)) {
+      var lr = lvRes(P), hit = null, up = Math.max(8, Math.min(P.BAL.goalUp || 60, Math.round((S.lg || 20) * 0.9))), n;
+      var num = function (k) { return t.replace(/\d[\d,]*(?!.*\d)/, function (o) { return o.indexOf(',') > 0 ? String(k).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : String(k); }); };
+      P.RES.forEach(function (r) { if (hit || r.id === hpId(P)) return; var S2 = Object.assign({}, S, { res: Object.assign({}, S.res) }); S2.res[r.id] += 7; if (Math.abs(g.cur(S2, A) - v - 7) < 0.01) hit = r; });
+      if (hit && !(lr && lr.id === hit.id) && (hit.max || 100) <= 100) { var kp = P.BAL.goalKeep; n = Math.round(v) - ((kp && (typeof kp === 'number' ? kp : kp[P.STAGES[S.si].id])) || 5); x = { t: num(n) + (P.T.goalKeep || ' 이상으로 해 넘기기'), n: n, end: 1 }; }
+      else if (hit) { n = Math.round(v) + up; x = { t: num(n), n: n }; }
+      else if (lr && v === level(P, S) && t.indexOf(P.T.stage || '단계') >= 0) { n = Math.round(S.res[lr.id]) + up; x = { t: lr.name + ' ' + n, n: n, r: lr.id }; }
+      else if (v < 50 && num(0) !== t) { n = Math.round(v) + 1; x = { t: num(n), n: n }; }
+    }
+    if (x) { x.b = t; S.yr.gf = x; }
+  }
+  var _gf = null;
+  function goalOf(P, S) {
+    var g = goalBase(P, S), f = S.yr && S.yr.gf; if (!g || !f || g.text !== f.b) return g; // 해 중에 길이 바뀌어 목표가 달라지면 새 목표 그대로
+    if (!_gf || _gf.f !== f || _gf.g !== g) { var o = {}; Object.keys(g).forEach(function (k) { o[k] = g[k]; }); o.text = f.t; o.target = f.n; o.atEnd = !!f.end; o.cur = f.r ? function (S1) { return S1.res[f.r]; } : g.cur; _gf = { f: f, g: g, o: o }; }
+    return _gf.o;
+  }
+  function goalNow(P, S) { var g = goalOf(P, S); if (!g) return null; var A = api(P, S); return { text: g.text, cur: g.cur(S, A), target: g.target, state: S.yr.goal, at: goalAt(P, S, g), keep: !!(S.yr.gf && S.yr.gf.end && S.yr.gf.t === g.text) }; }
   // v38: 해 중에 넘은 목표는 넘은 달을 함께 보인다(해 끝 수치가 목표보다 낮아도 읽히게). 해 끝 판정 목표·옛 저장본은 빈 글
   function goalAt(P, S, g) { return S.yr.goal === 'ok' && !g.atEnd && typeof S.yr.goalW === 'number' ? month(P, Math.min(S.yr.goalW, WPY(P) - 1)) + (P.T.monthWord || '월') : ''; }
   function goalCheck(P, S) {
@@ -1123,6 +1147,7 @@
       if (S.si >= P.STAGES.length - 1 || S.endNow) { S.ended = true; S.queue.unshift({ kind: 'ending' }); if (P.hooks.ending) P.hooks.ending(S, A); }
       else S.queue.unshift({ kind: 'skip', from: S.si, to: S.si + 1 });
     } else if (q.kind === 'skip') {
+      var lr1 = lvRes(P); S.lg = lr1 && S.yr.start ? S.res[lr1.id] - S.yr.start[lr1.id] : 0; // 지난해에 오른 만큼(goalFit)
       var lines = skipYears(P, S, q.from, q.to);
       S.si = q.to; S.tasks = []; S.sick = 0;
       yearOpen(P, S, false);

@@ -2,7 +2,7 @@
    이 모드만의 것
    - 근무 주기: 한 주 = 한 칸으로 당번·비번·휴무가 돈다(CAL.shift). 다음 주 근무에 따라 출동 수가 달라진다(깃발 w_duty·w_off).
    - 준비(ready): 주마다 BAL.readyDecay 씩 줄고(진압 길 ×0.7, 예방 길 ×1.3, 노하우 hoseRoll ×0.75), 훈련·장비 점검·비번 훈련·카드로 오른다.
-   - 「큰 출동」 창: 해마다 BAL.bigWeeks(1년차 bigWeeks1, 예방 길은 한 번). 결과 확률 = base + 준비 × ready + (숙련 단계 − 3) × lv + 선택지 p + 준비 × rp.
+   - 「큰 출동」 창: 해마다 BAL.bigWeeks(1년차 bigWeeks1, 예방 길은 한 번, 큰 출동이 두 번인 해는 똑같이 두 번). 결과 확률 = base + 준비 × ready + (숙련 단계 − 3) × lv + 선택지 p + 준비 × rp.
      큰 출동은 준비를 BAL.big.cost 만큼 쓴다. 나쁘게 끝나면 heavy(마음에 남은 출동) +1. 단계·길마다 글 키가 다르고 같은 글은 두 번 오지 않는다.
    - 「마음에 남은 출동」 창: heavy 가 BAL.talkAt 에 닿을 때(한 판 세 번까지). 상담 = 4주 출동 없음(S.calm), 버팀 = 그해 체력 최대 90.
    - 계급(S.rank s0 소방사~s4 소방경)은 해 끝에서만 바뀐다. 근속 기본 + 4·9년차 끝 시험·심사 + 20년차 끝 소방경 심사. 징계·시보 '가'·육아휴직은 다음 승진을 늦춘다.
@@ -48,6 +48,7 @@
   var STAGES = ST0.map(function (st, i) {
     var x = {}; Object.keys(st).forEach(function (k) { x[k] = st[k]; });
     Object.defineProperty(x, 'name', { enumerable: true, get: function () { return stName(i); } });
+    if (st.goal2) Object.defineProperty(x, 'goal', { enumerable: true, get: function () { return cur && rankI(cur) === 4 && cur.path !== 'admin' ? st.goal : st.goal2; } }); // 마지막 해: 센터장이 아니면 다른 글
     return x;
   });
 
@@ -342,7 +343,7 @@
     S.nameAt[S.si] = stName(S.si);
     S.yr.tk = {}; S.yr.big = 0; S.yr.bigOk = 0; S.calm = 0;
     var wk = S.si === 0 ? B.bigWeeks1 : (B.bigTwice && B.bigTwice[ST0[S.si].id]) || B.bigWeeks;
-    if (S.path === 'admin') wk = wk.slice(0, 1);
+    if (S.path === 'admin' && !(B.bigTwice && B.bigTwice[ST0[S.si].id])) wk = wk.slice(0, 1); // 큰 출동 두 번이 목표인 해는 예방 길도 두 번
     S.yr.bigAt = wk.map(function (w) { return K.w0(w) + Math.floor(A.rnd() * 3) - 1; });
     if (S.si > 0) S.openLines.push([T.rankNow, T.rankNames[S.rank]]);
     if (S.si > FORK_SI && !S.path) A.queue({ kind: 'cross' });
@@ -550,11 +551,17 @@
     var y = S && S.si !== undefined ? ST0[S.si].year : 1;
     return y < 9 ? '1~6년차에는 동네 고등학생·수험생입니다. 소방 공채를 준비합니다.' : y < 12 ? '9년차에 진 소방사로 푸른결119안전센터에 신임으로 왔습니다.' : y < 16 ? '진 소방사로 푸른결119안전센터에 신임으로 와 지금은 진 소방교입니다.' : '진 소방사로 푸른결119안전센터에 신임으로 와 지금은 진 소방장입니다.';
   }
+  /* 사람 이름표: 해가 가면 계급이 바뀌고(names), 그만둔 사람은 이름만(gone = [깃발, 이름]) */
+  function nameAt(p, S) {
+    if (!S || S.si === undefined) return p.name; if (p.gone && S.flags && S.flags[p.gone[0]]) return p.gone[1];
+    var y = ST0[S.si].year, n = p.name; Object.keys(p.names).forEach(function (k) { if (y >= +k) n = p.names[k]; }); return n;
+  }
   var MO = root.FIREFIGHTER_MORE || (isNode && (function () { try { return require('./more.js'); } catch (e) { return null; } })()) || null;
   if (MO) {
     MO = Object.assign({}, MO);
     if (MO.PEOPLE) MO.PEOPLE = MO.PEOPLE.map(function (p) {
       var x = Object.assign({}, p, { role: ROLE[p.role] || p.role });
+      if (p.names) Object.defineProperty(x, 'name', { enumerable: true, get: function () { return nameAt(p, cur); } });
       if (p.id === 'jin') Object.defineProperty(x, 'line', { enumerable: true, get: function () { return jinLine(cur); } }); // v24: 진의 소개는 그 판의 해에 맞춤
       return x;
     });

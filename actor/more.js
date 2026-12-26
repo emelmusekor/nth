@@ -74,7 +74,7 @@
       text: '공개 오디션 대기실에서 만난 {p:peer}가 다음 주 같은 역 오디션에도 간다고 합니다. 같이 준비하자고 합니다.',
       choices: [
         C('대사를 서로 봐 준다', { hp: -3, skill: 2, rep: 1 }, null, { flag: 'peerRead', lean: 'people' }),
-        C('각자 준비해서 간다', { hp: -2, skill: 3 }, null, { flag: 'peerSolo', lean: 'craft' }),
+        C('각자 준비해서 간다', { hp: -2, skill: 3 }, null, { rel: -1, flag: 'peerSolo', lean: 'craft' }),
         C('그 주 알바를 늘린다', { hp: -4, coin: 9, rep: -1 }, null, { lean: 'self' })
       ] },
     { id: 'peer2', who: 'peer', stage: 'y5', week: 27, tag: '동기 배우', title: '겹친 일정', bubble: 'sweat',
@@ -85,7 +85,7 @@
         { when: has('peerSolo'), text: '각자 오디션을 다니던 {p:peer}가 일이 끊겼다고 합니다. 광고 촬영과 연극 연습이 겹쳐 한 곳은 놓아야 합니다.' }
       ],
       choices: [
-        C('광고를 하고 연극은 포기', { hp: -3, coin: 15, range: -2 }, null, { flag: 'peerKept', lean: 'self' }),
+        C('광고를 하고 연극은 포기', { hp: -3, coin: 15, range: -2 }, null, { rel: 0, flag: 'peerKept', lean: 'self' }),
         C('연극을 하고 광고는 {p:peer}에게 넘긴다', { hp: -4, skill: 2, range: 3, rep: 1 }, null, { flag: 'peerGave', lean: 'people' }),
         C('제작팀에 일정을 묻는다', { hp: -2, rep: 1 }, [O(0.5, { coin: 12, range: 1 }, '촬영을 하루 옮겨 주어 두 곳을 다 갔습니다.'), O(0.5, { rep: -3 }, '일정은 바꿀 수 없다는 답이 왔습니다.')], { lean: 'rule' })
       ] },
@@ -119,7 +119,7 @@
       ],
       choices: [
         C('소극장 오디션에 간다', { hp: -3, range: 3, coin: -4 }, null, { flag: 'seniorStage', lean: 'craft' }),
-        C('들어온 일을 먼저 한다', { hp: -2, coin: 13, rep: 2, range: -2 }, null, { flag: 'seniorKeep', lean: 'self' }),
+        C('들어온 일을 먼저 한다', { hp: -2, coin: 13, rep: 2, range: -2 }, null, { rel: 0, flag: 'seniorKeep', lean: 'self' }),
         C('영상으로 보내도 되나 묻는다', { hp: -2, range: 1, rep: 1 }, null, { lean: 'rule' })
       ] },
     { id: 'senior3', who: 'senior', stage: 'y16', week: 27, tag: '선배 배우', title: '마지막 시즌', bubble: 'heart',

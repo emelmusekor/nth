@@ -69,7 +69,7 @@
       text: '한 선배가 자기가 써 온 작업 순서 메모를 건네며 한 달만 그대로 따라 해 보라고 합니다. 처음에는 일이 느려집니다.',
       choices: [
         C('메모대로 순서를 지킨다', { hp: -2, safe: 2, out: -1 }, null, { flag: 'hanFollow', lean: 'safe' }),
-        C('내 방식으로 먼저 해 본다', { hp: -1, skill: 1, safe: -1 }, null, { flag: 'hanOwn', lean: 'learn' }),
+        C('내 방식으로 먼저 해 본다', { hp: -1, skill: 1, safe: -1 }, null, { rel: -1, flag: 'hanOwn', lean: 'learn' }),
         C('동기와 같이 보며 맞춘다', { hp: -1, team: 2, out: -1 }, null, { lean: 'team' })
       ] },
     { id: 'han2', who: 'han', stage: 'y6', week: 21, tag: '선배', title: '넘겨도 되는 값', bubble: 'sweat',
@@ -79,9 +79,9 @@
         { when: has('hanOwn'), text: '내 방식으로 일해 온 걸 아는 한 선배가 이 정도 값은 넘겨도 된다고 합니다. 이번에는 내 판단으로 정해야 합니다.' }
       ],
       choices: [
-        C('세우고 한 번 더 확인한다', { hp: -2, out: -2, safe: 3 }, null, { flag: 'hanStop', lean: 'safe' }),
+        C('세우고 한 번 더 확인한다', { hp: -2, out: -2, safe: 3 }, null, { rel: 0, flag: 'hanStop', lean: 'safe' }),
         C('선배 말대로 넘긴다', { hp: 1, out: 2, safe: -3 }, null, { flag: 'hanPass', lean: 'line' }),
-        C('확인 요청을 위에 올린다', { hp: -1, team: -1, safe: 1 }, null, { lean: 'team' }),
+        C('확인 요청을 위에 올린다', { hp: -1, team: -1, safe: 1 }, null, { rel: -1, lean: 'team' }),
         C('순서 메모에 이 값을 넣는다', { hp: -2, skill: 1, team: 1, out: -1 }, null, { lean: 'learn', when: has('hanFollow') })
       ] },
     { id: 'han3', who: 'han', stage: 'y16', week: 13, tag: '퇴직', title: '선배 메모 정리', bubble: 'heart',
@@ -102,7 +102,7 @@
       text: '다른 직군으로 들어온 동기 서가 어제 라인이 선 일을 이야기합니다. 서는 원인이 내 쪽 작업 방식에 있는 것 같다고 합니다.',
       choices: [
         C('내 기록을 같이 펴 본다', { hp: -2, safe: 2, team: 1 }, null, { flag: 'seoCheck', lean: 'safe' }),
-        C('서 쪽 기록도 보자고 한다', { hp: -1, skill: 1, team: -1 }, null, { lean: 'learn' }),
+        C('서 쪽 기록도 보자고 한다', { hp: -1, skill: 1, team: -1 }, null, { rel: 0, lean: 'learn' }),
         C('오늘은 밥만 먹는다', { hp: 1, team: 1, safe: -1 }, null, { flag: 'seoSkip', lean: 'self' })
       ] },
     { id: 'seo2', who: 'seo', stage: 'y9', week: 23, tag: '동기', title: '같이 하는 개선 과제', bubble: 'ask',
@@ -114,7 +114,7 @@
       ],
       choices: [
         C('과제에 같이 나선다', { hp: -3, team: 2, skill: 1 }, null, { flag: 'seoJoint', lean: 'learn', when: lacks('seoQuit') }),
-        C('내 직군 일만 맡는다', { hp: -1, out: 1, team: -1 }, null, { lean: 'line', when: lacks('seoQuit') }),
+        C('내 직군 일만 맡는다', { hp: -1, out: 1, team: -1 }, null, { rel: -1, lean: 'line', when: lacks('seoQuit') }),
         C('쉬는 날 만나 이야기 듣는다', { hp: -2, coin: -3, team: 1 }, null, { flag: 'seoMeet', lean: 'team', when: has('seoQuit') }),
         C('안부 연락만 한다', { hp: 1, team: -1 }, null, { lean: 'self', when: has('seoQuit') }),
         C('서의 새 회사 사람들과 하는 기술 세미나에 같이 간다', { hp: -3, skill: 2, coin: -2 }, null, { lean: 'learn', when: has('seoQuit') }),
@@ -143,7 +143,7 @@
       ],
       choices: [
         C('필요한 점검 시간을 지킨다', { safe: 2, out: -2, team: 1 }, null, { flag: 'moonKeep', lean: 'safe' }),
-        C('필수 항목만 하고 줄인다', { hp: -1, out: 2, safe: -2 }, null, { flag: 'moonCut', lean: 'line' }),
+        C('필수 항목만 하고 줄인다', { hp: -1, out: 2, safe: -2 }, null, { rel: -1, flag: 'moonCut', lean: 'line' }),
         C('양쪽 일정을 다시 맞춰 본다', { hp: -2, team: 2, out: -1 }, null, { lean: 'team' })
       ] },
     { id: 'moon2', who: 'moon', stage: 'y12', week: 21, tag: '고객·협력', title: '서비스 리포트 문구', bubble: 'note',
@@ -157,7 +157,7 @@
       ],
       choices: [
         C('데이터를 같이 놓고 읽는다', { hp: -2, safe: 2, team: 2 }, null, { flag: 'moonData', lean: 'safe' }),
-        C('문구를 고쳐 달라고 요청한다', { hp: -1, out: 1, team: -2 }, null, { flag: 'moonPush', lean: 'line' }),
+        C('문구를 고쳐 달라고 요청한다', { hp: -1, out: 1, team: -2 }, null, { rel: -1, flag: 'moonPush', lean: 'line' }),
         C('합동 회의에 올려 윗선이 정하게 한다', { hp: 1, team: 1, out: -2 }, null, { lean: 'team' })
       ] },
     { id: 'moon3', who: 'moon', stage: 'y25', week: 13, tag: '고객·협력', title: '장비 사례집', bubble: 'star',
@@ -199,7 +199,7 @@
       ],
       choices: [
         C('가 보라고 추천서를 쓴다', { hp: -1, team: 2, out: -2 }, null, { lean: 'team' }),
-        C('남아 달라고 말한다', { hp: -1, out: 2, team: -2 }, null, { lean: 'line' }),
+        C('남아 달라고 말한다', { hp: -1, out: 2, team: -2 }, null, { rel: 0, lean: 'line' }),
         C('인수인계 계획을 같이 짠다', { hp: -2, team: 1, safe: 1 }, null, { lean: 'safe' })
       ] }
   ];

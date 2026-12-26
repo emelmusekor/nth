@@ -156,6 +156,7 @@
   function shiftAt(S, w) { var c = D.SHIFT[jobOf(S)].cycle; return c[((w % c.length) + c.length) % c.length]; }
 
   var BAL = {
+    goalKeep: { y12: 7, y16: 8, y25: 9 },
     regen: 2.0, vacRegen: 2.0, stageRegen: B.stageRegen, taskDue: 6,
     pendingStress: B.pendingStress, monthBusy: B.monthBusy,
     sickWeeks: D.COLLAPSE.sickWeeks || 3, sickHp: B.sickHp, sickRegen: 14, leaveHp: B.leaveHp, leaveTo: 'sem', yearHp: 75, firstBusy: 0.95,

@@ -51,10 +51,10 @@
   ];
 
   M.PEOPLE = [
-    { id: 'seo', role: 'manager', name: '서 소방장', line: '푸른결119안전센터 2팀 첫 선임. 나보다 열다섯 살쯤 많고 현장 경험이 많습니다. 이후 서 소방위 팀장, 서 소방경 센터장이 되고 24년차에 퇴직합니다.' },
-    { id: 'mun', role: 'peer', name: '문 소방사', line: '소방학교 동기. 같은 센터 다른 팀에서 근무합니다. 서로 근무표가 맞을 때 같이 밥을 먹습니다.' },
+    { id: 'seo', role: 'manager', name: '서 소방장', names: { 6: '서 소방위', 12: '서 소방경' }, line: '푸른결119안전센터 2팀 첫 선임. 나보다 열다섯 살쯤 많고 현장 경험이 많습니다. 이후 서 소방위 팀장, 서 소방경 센터장이 되고 24년차에 퇴직합니다.' },
+    { id: 'mun', role: 'peer', name: '문 소방사', names: { 4: '문 소방교', 9: '문 소방장', 16: '문 소방위' }, gone: ['munQuit', '문'], line: '소방학교 동기. 같은 센터 다른 팀에서 근무합니다. 서로 근무표가 맞을 때 같이 밥을 먹습니다.' },
     { id: 'kang', role: 'agency', name: '강 대장', line: '가온시장 모퉁이 철물점 주인이자 의용소방대장. 동네 사람이고 센터에 자주 들러 동네 사정을 알려 줍니다.' },
-    { id: 'jin', role: 'learner', name: '진', line: '1~6년차에는 동네 고등학생·수험생. 9년차에 진 소방사로 푸른결119안전센터에 신임으로 오고 이후 진 소방교, 진 소방장이 됩니다.' }
+    { id: 'jin', role: 'learner', name: '진', names: { 9: '진 소방사', 12: '진 소방교', 16: '진 소방장' }, line: '1~6년차에는 동네 고등학생·수험생. 9년차에 진 소방사로 푸른결119안전센터에 신임으로 오고 이후 진 소방교, 진 소방장이 됩니다.' }
   ];
 
   M.ARCS = [
@@ -63,7 +63,7 @@
       text: '당번이 끝난 아침, 서 소방장이 구급 일지 쓰는 요령을 알려 주겠다며 한 시간만 남으라고 합니다. 퇴근이 그만큼 늦어집니다.',
       choices: [
         C('남아서 같이 쓴다', { hp: -3, skill: 1, team: 2 }, null, { flag: 'seoTaught', lean: 'team' }),
-        C('서식 파일만 받아 간다', { hp: -1, eval: 1, team: -1 }, null, { flag: 'seoTemplate', lean: 'self' }),
+        C('서식 파일만 받아 간다', { hp: -1, eval: 1, team: -1 }, null, { rel: 0, flag: 'seoTemplate', lean: 'self' }),
         C('비번에 따로 배운다', { hp: -2, skill: 1, ready: 1 }, null, { lean: 'prep' })
       ] },
     { id: 'seo2', who: 'seo', stage: 'y12', week: 10, tag: '센터장', title: '야간 훈련 일정', bubble: 'note',
@@ -74,15 +74,15 @@
       ],
       choices: [
         C('팀원 의견부터 모은다', { hp: -3, team: 2, ready: 1 }, null, { flag: 'seoAsk', lean: 'team' }),
-        C('지난해 일정을 그대로 쓴다', { hp: -1, eval: 1, ready: -1 }, null, { lean: 'rule', when: lacks('seoTaught') }),
+        C('지난해 일정을 그대로 쓴다', { hp: -1, eval: 1, ready: -1 }, null, { rel: 0, lean: 'rule', when: lacks('seoTaught') }),
         C('서 소방경에게 먼저 상의한다', { hp: -2, eval: 1, team: 1 }, null, { lean: 'rule', when: has('seoTaught') }),
         C('부족한 훈련 위주로 짠다', { hp: -4, ready: 3, team: -1 }, null, { flag: 'seoPlan', lean: 'prep' })
       ] },
     { id: 'seo3', who: 'seo', stage: 'y24', week: 8, tag: '퇴직', title: '센터 훈련 방침', bubble: 'heart',
-      text: '퇴직을 앞둔 서 소방경이 센터 훈련 방침을 정리해 두고 싶다며 센터장인 내게 맡깁니다. 지금은 팀마다 방식이 다릅니다.',
+      text: '퇴직을 앞둔 서 소방경이 센터 훈련 방침을 정리해 두고 싶다며 내게 맡깁니다. 지금은 팀마다 방식이 다릅니다.',
       alt: [
-        { when: has('seoPlan'), text: '퇴직을 앞둔 서 소방경이 예전에 내가 짠 훈련 일정을 꺼내며, 센터 훈련 방침 정리를 센터장인 내게 맡깁니다.' },
-        { when: has('seoAsk'), text: '퇴직을 앞둔 서 소방경이 팀원 의견을 모아 일정을 짜던 일을 꺼내며, 센터 훈련 방침 정리를 센터장인 내게 맡깁니다.' }
+        { when: has('seoPlan'), text: '퇴직을 앞둔 서 소방경이 예전에 내가 짠 훈련 일정을 꺼내며, 센터 훈련 방침 정리를 내게 맡깁니다.' },
+        { when: has('seoAsk'), text: '퇴직을 앞둔 서 소방경이 팀원 의견을 모아 일정을 짜던 일을 꺼내며, 센터 훈련 방침 정리를 내게 맡깁니다.' }
       ],
       choices: [
         C('센터 훈련 방침으로 올린다', { hp: -4, ready: 3, eval: 1 }, null, { lean: 'prep', when: lacks('seoPlan') }),
@@ -95,7 +95,7 @@
       text: '같은 센터 다른 팀 문 소방사가 올해 구급 교육을 같이 신청하자고 합니다. 교육 날이 비번과 겹쳐 쉬는 날이 줄어듭니다.',
       choices: [
         C('같이 신청한다', { hp: -3, skill: 1, team: 2 }, null, { flag: 'munTogether', lean: 'team' }),
-        C('나는 따로 신청한다', { hp: -3, skill: 3 }, null, { lean: 'prep' }),
+        C('나는 따로 신청한다', { hp: -3, skill: 3 }, null, { rel: -1, lean: 'prep' }),
         C('올해는 쉬겠다고 한다', { hp: 1, team: -1, ready: -4 }, null, { lean: 'self' })
       ] },
     { id: 'mun2s', who: 'mun', stage: 'y6', week: 18, tag: '동기', title: '비번 훈련 모임', bubble: 'sweat', cond: lacks('munQuit'),
@@ -106,7 +106,7 @@
       choices: [
         C('비번 모임에 나간다', { hp: -4, ready: 3, team: 2 }, null, { flag: 'munGroup', lean: 'prep' }),
         C('한 달에 한 번만 나간다', { hp: -1, ready: -2, team: 1 }, null, { lean: 'self' }),
-        C('당번 중 훈련에 합친다', { hp: -3, ready: 1, eval: 1, team: -1 }, null, { lean: 'rule' })
+        C('당번 중 훈련에 합친다', { hp: -3, ready: 1, eval: 1, team: -1 }, null, { rel: 0, lean: 'rule' })
       ] },
     { id: 'mun2q', who: 'mun', stage: 'y6', week: 18, tag: '동기', title: '그만둔 동기', bubble: 'ask', cond: has('munQuit'),
       text: '소방을 그만둔 문 씨가 연락해 옵니다. 지금은 안전교육 일을 하는데 센터 요즘 이야기를 듣고 싶다며 견학도 가능하냐고 묻습니다.',
@@ -126,7 +126,7 @@
       choices: [
         C('합동 훈련으로 합친다', { hp: -4, ready: 3, team: 1 }, null, { lean: 'prep', when: lacks('munGroup') }),
         C('모임 일정표를 같이 쓴다', { hp: -3, ready: 3, team: 2 }, null, { lean: 'prep', when: has('munGroup') }),
-        C('내 팀 일정을 지킨다', { hp: -2, ready: 1, eval: 1 }, null, { lean: 'rule' }),
+        C('내 팀 일정을 지킨다', { hp: -2, ready: 1, eval: 1 }, null, { rel: -1, lean: 'rule' }),
         C('팀원 의견을 먼저 묻는다', { hp: -1, team: 2, ready: -1, eval: -1 }, null, { lean: 'team' })
       ] },
     { id: 'mun3q', who: 'mun', stage: 'y20', week: 16, tag: '동기', title: '지인의 행사 부탁', bubble: 'note', cond: has('munQuit'),
@@ -158,7 +158,7 @@
       choices: [
         C('점검에 같이 돈다', { hp: -3, cit: 3 }, null, { flag: 'kangMarket', lean: 'field', when: lacks('kangExt') }),
         C('대원들과 같이 돈다', { hp: -3, cit: 3, team: 1 }, null, { flag: 'kangMarket', lean: 'field', when: has('kangExt') }),
-        C('보고만 받는다', { hp: -1, eval: 1, cit: 1, team: -2 }, null, { flag: 'kangReport', lean: 'rule' }),
+        C('보고만 받는다', { hp: -1, eval: 1, cit: 1, team: -2 }, null, { rel: -1, flag: 'kangReport', lean: 'rule' }),
         C('후배에게 맡긴다', { hp: -2, team: 2, cit: 1 }, null, { lean: 'team' })
       ] },
     { id: 'kang3', who: 'kang', stage: 'y16', week: 36, tag: '의용소방대', title: '가을 축제 안전', bubble: 'star',
@@ -170,7 +170,7 @@
       choices: [
         C('점검에 직접 나가 말한다', { hp: -4, cit: 3, ready: 1 }, null, { lean: 'field' }),
         C('팀원 둘을 보낸다', { hp: -1, team: 1, cit: 1, ready: -2 }, null, { lean: 'team' }),
-        C('서면 의견서를 보낸다', { hp: -1, eval: 2, cit: -2 }, null, { lean: 'rule' })
+        C('서면 의견서를 보낸다', { hp: -1, eval: 2, cit: -2 }, null, { rel: 0, lean: 'rule' })
       ] },
     /* 진 */
     { id: 'jin1', who: 'jin', stage: 'y4', week: 24, tag: '수험생', title: '소방 공채 질문', bubble: 'ask',

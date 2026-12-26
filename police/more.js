@@ -49,10 +49,10 @@
   ];
 
   M.PEOPLE = [
-    { id: 'oh', role: 'manager', name: '오 경사', line: '누리지구대 3팀 첫 사수. 나보다 열다섯 살쯤 많고 현장 경험이 많습니다. 이후 오 경위 팀장, 오 경감 지구대장이 되고 24년차에 퇴직합니다.' },
-    { id: 'yoon', role: 'peer', name: '윤 순경', line: '중앙경찰학교 동기. 같은 지구대 다른 팀에서 근무합니다. 서로 근무표가 맞을 때 같이 밥을 먹습니다.' },
+    { id: 'oh', role: 'manager', name: '오 경사', names: { 4: '오 경위', 16: '오 경감' }, line: '누리지구대 3팀 첫 사수. 나보다 열다섯 살쯤 많고 현장 경험이 많습니다. 이후 오 경위 팀장, 오 경감 지구대장이 되고 24년차에 퇴직합니다.' },
+    { id: 'yoon', role: 'peer', name: '윤 순경', names: { 4: '윤 경장', 12: '윤 경사', 20: '윤 경위' }, gone: ['yoonQuit', '윤'], line: '중앙경찰학교 동기. 같은 지구대 다른 팀에서 근무합니다. 서로 근무표가 맞을 때 같이 밥을 먹습니다.' },
     { id: 'park', role: 'agency', name: '박 사장', line: '한결시장 상인회 일을 보는 상인. 동네 사람이고 지구대에 자주 들러 시장 사정을 알려 줍니다.' },
-    { id: 'ha', role: 'learner', name: '하', line: '1~6년차에는 동네 고등학생·수험생. 9년차에 하 순경으로 누리지구대에 신임으로 오고 이후 하 경장, 하 경사가 됩니다.' }
+    { id: 'ha', role: 'learner', name: '하 학생', names: { 9: '하 순경', 12: '하 경장', 16: '하 경사' }, line: '1~6년차에는 동네 고등학생·수험생. 9년차에 하 순경으로 누리지구대에 신임으로 오고 이후 하 경장, 하 경사가 됩니다.' }
   ];
 
   M.ARCS = [
@@ -61,7 +61,7 @@
       text: '오 경사가 신고 때마다 수첩에 시각과 한 줄을 적는 습관을 알려 주며 해 보겠느냐고 합니다. 한 건에 5분쯤 더 듭니다.',
       choices: [
         C('신고마다 적는다', { hp: -3, skill: 1, eval: 1 }, null, { flag: 'ohNotes', lean: 'rule' }),
-        C('큰 신고만 적는다', { hp: -1, cit: 1, eval: -1 }, null, { lean: 'self' }),
+        C('큰 신고만 적는다', { hp: -1, cit: 1, eval: -1 }, null, { rel: 0, lean: 'self' }),
         C('오 경사 양식을 빌려 쓴다', { hp: -2, team: 2 }, null, { flag: 'ohForm', lean: 'team' })
       ] },
     { id: 'oh2', who: 'oh', stage: 'y6', week: 25, tag: '팀장', title: '분기 처리 자료', bubble: 'note', cond: onPatrol,
@@ -72,7 +72,7 @@
       ],
       choices: [
         C('빈 곳은 비워 두고 낸다', { hp: -1, eval: -2, team: 1 }, null, { flag: 'ohHonest', lean: 'rule' }),
-        C('기억으로 맞춰 채운다', { hp: -2, eval: 2, cit: -1 }, null, { flag: 'ohFilled', lean: 'perf', when: lacks('ohNotes') }),
+        C('기억으로 맞춰 채운다', { hp: -2, eval: 2, cit: -1 }, null, { rel: 0, flag: 'ohFilled', lean: 'perf', when: lacks('ohNotes') }),
         C('수첩 메모로 채운다', { hp: -2, eval: 1, skill: 1 }, null, { flag: 'ohHonest', lean: 'rule', when: has('ohNotes') }),
         C('오 경위와 같이 확인한다', { hp: -3, team: 2 }, null, { lean: 'team' })
       ] },
@@ -95,7 +95,7 @@
       choices: [
         C('스터디에 같이 나간다', { hp: -4, skill: 1, team: 2 }, null, { flag: 'yoonStudy', lean: 'perf' }),
         C('문제집만 서로 바꾼다', { hp: -1, skill: 1 }, null, { lean: 'self' }),
-        C('혼자 공부한다', { hp: -2, skill: 2, team: -1 }, null, { lean: 'rule' })
+        C('혼자 공부한다', { hp: -2, skill: 2, team: -1 }, null, { rel: -1, lean: 'rule' })
       ] },
     { id: 'yoon1q', who: 'yoon', stage: 'y4', week: 5, tag: '동기', title: '그만둔 동기', bubble: 'ask', cond: has('yoonQuit'),
       text: '경찰을 그만둔 윤 씨가 연락해 옵니다. 다른 일을 하고 있는데 가끔 지구대 근무가 생각난다며 요즘 이야기를 듣고 싶다고 합니다.',
@@ -112,7 +112,7 @@
       choices: [
         C('교대를 바꿔 준다', { hp: -4, team: 3 }, null, { flag: 'yoonSwap', lean: 'team', when: lacks('yoonStudy') }),
         C('바꿔 주고 휴무를 돌려받는다', { hp: -2, team: 2, eval: -1 }, null, { flag: 'yoonSwap', lean: 'team', when: has('yoonStudy') }),
-        C('다음 달 교대로 하자고 한다', { hp: -1, team: -1, eval: 1 }, null, { lean: 'self' }),
+        C('다음 달 교대로 하자고 한다', { hp: -1, team: -1, eval: 1 }, null, { rel: -1, lean: 'self' }),
         C('팀장에게 같이 조정을 청한다', { team: 1, eval: -1 }, null, { lean: 'rule' })
       ] },
     { id: 'yoon2q', who: 'yoon', stage: 'y12', week: 15, tag: '동기', title: '공채 준비생 소개', bubble: 'sweat', cond: has('yoonQuit'),
@@ -163,7 +163,7 @@
         C('신청서를 같이 써 준다', { hp: -3, cit: 1, eval: 2 }, null, { flag: 'parkForm', lean: 'rule' }),
         C('가게마다 동의를 구한다', { hp: -4, cit: 3 }, null, { lean: 'cit', when: lacks('parkMarket') }),
         C('상인회 연락망을 쓴다', { hp: -2, cit: 2, eval: -1 }, null, { lean: 'cit', when: has('parkMarket') }),
-        C('서에서 접수하라고 안내한다', { hp: -1, cit: -1, eval: 1 }, null, { lean: 'self' })
+        C('서에서 접수하라고 안내한다', { hp: -1, cit: -1, eval: 1 }, null, { rel: 0, lean: 'self' })
       ] },
     { id: 'park3', who: 'park', stage: 'y20', week: 35, tag: '상인회', title: '시장 안전 점검', bubble: 'star', cond: onPatrol,
       text: '박 사장이 상인회 안전 점검에 와서 지구대 의견을 말해 달라고 합니다. 점검표는 상인회가 쓰고 지구대는 의견만 냅니다.',
@@ -173,11 +173,11 @@
       choices: [
         C('점검에 직접 나가 말한다', { hp: -4, cit: 3, eval: 1 }, null, { lean: 'cit' }),
         C('팀원 둘을 보낸다', { hp: -1, team: 1, cit: 1 }, null, { lean: 'team' }),
-        C('서면 의견서를 보낸다', { hp: -1, eval: 2, cit: -2 }, null, { lean: 'perf' })
+        C('서면 의견서를 보낸다', { hp: -1, eval: 2, cit: -2 }, null, { rel: 0, lean: 'perf' })
       ] },
     /* 하 */
     { id: 'ha1', who: 'ha', stage: 'y4', week: 11, tag: '수험생', title: '공채 준비 질문', bubble: 'ask',
-      text: '지구대에 자주 오는 고등학생 하가 경찰 공채를 준비한다며 순찰 일이 어떤지 묻습니다. 체력 시험은 어떻게 준비하는지도 묻습니다.',
+      text: '지구대에 자주 오는 하 학생이 경찰 공채를 준비한다며 순찰 일이 어떤지 묻습니다. 체력 시험은 어떻게 준비하는지도 묻습니다.',
       choices: [
         C('순찰 이야기를 해 준다', { hp: -2, cit: 2 }, null, { flag: 'haAsk', lean: 'cit' }),
         C('공채 안내문을 건넨다', { hp: -1, cit: 1, eval: 1 }, null, { lean: 'rule' }),

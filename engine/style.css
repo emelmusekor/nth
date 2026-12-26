@@ -109,7 +109,11 @@ body.paceHeld #speed .btn.on:not(.pause):not(.auto) { opacity: .6; } /* 빨리 �
 .card .goal.ok { color: var(--good); }
 .gbar { position: relative; height: 18px; background: #0c0c18; border: 2px solid #0c0c18; box-shadow: inset 0 0 0 1px #2b313a; }
 .gbar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--amber); box-shadow: inset 0 2px 0 #ffe08a; }
+.gbar b { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fffbea; }
+.gbar.lo i { background: #c8463c; box-shadow: inset 0 2px 0 #f08a7a; }
 .gbar span { position: absolute; right: 4px; top: 0; font-family: 'Galmuri14'; font-size: var(--fs2); line-height: 14px; color: #fffbea; text-shadow: 1px 1px 0 #0c0c18; }
+.gbar.kp span { left: 5px; right: auto; color: #1d1d2b; text-shadow: none; }
+.gbar.kp.lo span { color: #fffbea; text-shadow: 1px 1px 0 #0c0c18; }
 
 /* 할 일 카드: 위에 이름과 남은 주, 아래에 두 단추가 반씩 */
 .task { display: flex; flex-direction: column; gap: 6px; padding: 8px; position: relative; flex: none; }
@@ -470,6 +474,8 @@ body.peeking #veil { opacity: 0; transition: opacity .2s; }
 #dialog:not(.choose) .choices .choice:only-child { min-height: 44px; }
 button.term { all: unset; cursor: pointer; color: var(--amber-hi); border-bottom: 2px dotted var(--amber); }
 button.term.new::after { content: '?'; font-family: 'Galmuri14'; font-size: .6em; vertical-align: super; color: var(--amber); }
+.who .say button.term { color: #8a4b00; border-bottom-color: #b06a12; } /* 밝은 말풍선 안에서는 진한 갈색 */
+.who .say button.term.new::after { color: #b06a12; }
 .termbox { margin-top: 8px; padding: 8px 10px; background: var(--slate-lo); border-left: 4px solid var(--amber); font-family: 'Galmuri14'; font-size: var(--fs2); line-height: 1.55; }
 .termbox b { display: block; color: var(--amber-hi); font-family: 'Galmuri11'; font-size: var(--fs); }
 .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; margin-bottom: 8px; }

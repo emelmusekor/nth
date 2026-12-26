@@ -32,7 +32,8 @@
 
   /* ---------- 지금 분야: 처음 화면·할 일 제목·안내 글이 읽는다 ---------- */
   var cur = null;
-  function bind(S) { if (S && S.field) cur = S.field; return S; }
+  var curS = null;
+  function bind(S) { if (S && S.field) cur = S.field; if (S && S.res) curS = S; return S; }
   function fid(S) { return (S && S.field) || cur || 'travel'; }
   function fld(S) { return FD[fid(S)]; }
 
@@ -49,7 +50,7 @@
   });
 
   var cards = D.CARDS.map(function (c) { var x = Object.assign({}, c); x.fromStage = K.fromYear(ST, c.from || 1); return x; });
-  var NEED_NOW = { subs: function (S) { return numFull(S.res.subs) + '명'; }, coin: function (S) { return Math.round(S.coin || 0) + T.bankUnit; } };
+  var NEED_NOW = { subs: function (S) { return numFull(S.res.subs) + '명'; }, coin: function (S) { return K.won(Math.round(S.coin || 0), T.bankUnit); } };
   var NEED_OK = { subs: function (S, v) { return S.res.subs >= v; }, coin: function (S, v) { return (S.coin || 0) >= v; } };
   function need(n) {
     if (!n) return null;
@@ -90,7 +91,11 @@
       { id: 'subs', name: T.subs, icon: 'star', max: 1e8, start: 0, fmt: function (v) { return num(v); } }
     ],
     CNT: [{ id: 'videos', name: T.videos, icon: 'focus', start: 0, unit: '편' }, { id: 'subs2', name: T.subs2, icon: 'star', start: 0, unit: '명' }],
-    STAGES: ST,
+    STAGES: ST.map(function (st) { // 수익 창출을 일찍 받은 판은 3년차 이름·글이 다름(on)
+      var x = Object.assign({}, st); if (!st.on) return x;
+      ['name', 'goal'].forEach(function (k) { Object.defineProperty(x, k, { enumerable: true, get: function () { return curS && curS.ypp && (!curS.yppY || curS.yppY < st.year) ? st.on[k] : st[k]; } }); });
+      return x;
+    }),
     SKIP: function (a, b) { var s = D.SKIPS.filter(function (x) { return x.from === a.year && x.to === b.year; })[0]; return s ? s.text : ''; },
     BAL: {
       regen: B.regen, vacRegen: B.vacRegen, stageRegen: B.stageRegen, taskDue: 6,
@@ -267,7 +272,7 @@
         lines.push(fill(HOP.collabNews, o));
       } else { A.fx(c.out[1].fx).forEach(function (x) { res.push(x); }); if (S.hopLast[t] === 'collab') S.hopLast[t] = 'ok'; lines.push(fill(HOP.noNews, o)); }
     } else {
-      S.fam[t] = (S.fam[t] || 0) + 12; if (!S.hopLast[t]) S.hopLast[t] = 'prep'; lines.push(fill(HOP.prepNews, o));
+      S.fam[t] = (S.fam[t] || 0) + 12; if (!S.hopLast[t]) S.hopLast[t] = 'prep'; S.hopPr = (S.hopPr || 0) + 1; lines.push(fill(HOP.prepNews[(S.hopPr - 1) % HOP.prepNews.length], o));
     }
     lines.forEach(function (l) { A.news(l, 'event'); });
     return { fx: res, lines: lines };
@@ -419,7 +424,7 @@
     S.res.subs += gain; S.cnt.videos += Math.round((S.yv || 0) * B.skipSubs * n); S.coin = r1(S.coin + net);
     if (S.ypp) S.incSum = r1((S.incSum || 0) + (S.yr.inc || 0) * B.skipCoin * n);
     if (s && s.fx && s.fx.skill) S.res.skill += Math.round(s.fx.skill * (0.3 + (habit.care || 0.5) * 0.9));
-    lines.push([T.subs, '+' + numFull(gain) + '명'], [T.bank, (net >= 0 ? '+' : '') + net + T.bankUnit]);
+    lines.push([T.subs, '+' + numFull(gain) + '명'], [T.bank, (net >= 0 ? '+' : '') + K.won(net, T.bankUnit)]);
   };
 
   /* ---------- 편지 ---------- */
@@ -447,7 +452,8 @@
   H.letter = function (S, A) { var t = K.letter(S, A, LET); return { head: T.letter, text: C0 && t ? C0.vFill(P, S, t) : t }; };
   H.yearRows = function (S) {
     // 휴대폰 한 화면에 노하우 세 장까지 들어가게 네 줄만(지금 구독자 수는 위 띠에 있음)
-    return [[T.yearSubs, ((S.yr.subs || 0) >= 0 ? '+' : '') + numFull(S.yr.subs || 0) + '명'], [T.yearVideos, (S.yr.rest === true ? 0 : S.yv || 0) + '편'], [T.yearInc, r1(S.yr.inc || 0) + T.bankUnit], [T.yearBank, r1(S.coin) + T.bankUnit]];
+    var up = S.yr.start && S.yr.start.subs !== undefined ? Math.round(S.res.subs - S.yr.start.subs) : Math.round(S.yr.subs || 0); // 고른 창으로 늘어난 몫까지
+    return [[T.yearSubs, (up >= 0 ? '+' : '') + numFull(up) + '명'], [T.yearVideos, (S.yr.rest === true ? 0 : S.yv || 0) + '편'], [T.yearInc, K.won(r1(S.yr.inc || 0), T.bankUnit)], [T.yearBank, K.won(r1(S.coin), T.bankUnit)]];
   };
   H.yearLine = function (S) {
     var p = curPath(S), st = styleOf(S), j = jobOf(S);
@@ -478,7 +484,7 @@
     var tx = K.endCompose(P, S, { bits: D.END_BITS || [], path: lead, fill: function (t) { return C0 ? C0.vFill(P, S, t) : t; }, who0: S.minusYears ? '' : END.coinHigh }).split('\n').filter(Boolean);
     if (!tx.length) tx = ['']; if (p && p.ending) tx[0] = (tx[0] + ' ' + p.ending).trim();
     return { head: T.endHead, text: tx.join('\n'), lines: L.slice(0, 3),
-      rows: [[T.subs, numFull(S.res.subs) + '명'], [T.videos, (S.cnt.videos || 0) + '편'], [T.incSum, Math.round(S.incSum || 0) + T.bankUnit], [T.bank, Math.round(S.coin) + T.bankUnit]]
+      rows: [[T.subs, numFull(S.res.subs) + '명'], [T.videos, (S.cnt.videos || 0) + '편'], [T.incSum, K.won(Math.round(S.incSum || 0), T.bankUnit)], [T.bank, K.won(Math.round(S.coin), T.bankUnit)]]
         .concat(S.cnt.subs2 ? [[T.subs2, numFull(S.cnt.subs2) + '명']] : []).concat([[T.minusYears, (S.minusYears || 0) + '번'], [T.restYears, S.rests.length + ''], [T.knowOwned, S.know.length + '장']]) };
   };
   P.actorsShown = function (S) { return { mate: !!(S.si > 0) }; };
@@ -489,7 +495,7 @@
     return [[T.vidProg, fill(T.vidProgLine, { d: r1(S.prog || 0), n: needNow(S) })], [T.subs, numFull(S.res.subs) + '명'], [T.hours, numFull(hours12(S)) + T.hoursUnit],
       [T.yppHead, S.ypp ? T.yppOn : S.yppPend ? '심사 중' : T.yppOff], [T.skill, lv(S) + T.stage], [T.net, Math.round(S.res.net) + ''], [T.mixLine, Math.round(S.mix || 0) + '']]
       .concat(fam ? [[T.famHead, fam]] : []).concat(S.cnt.subs2 ? [[T.subs2, numFull(S.cnt.subs2) + '명']] : [])
-      .concat([[T.videos, (S.cnt.videos || 0) + '편'], [T.incSum, Math.round(S.incSum || 0) + T.bankUnit], [T.minusYears, (S.minusYears || 0) + '번']]);
+      .concat([[T.videos, (S.cnt.videos || 0) + '편'], [T.incSum, K.won(Math.round(S.incSum || 0), T.bankUnit)], [T.minusYears, (S.minusYears || 0) + '번']]);
   };
   H.shopNote = function (S) { return fill(T.shopNote, { f: Math.round(fixed(S)), s: Math.round(S.lastInc || 0) }); };
   H.fill = function (t, S) { return String(t).replace(/\{f\}/g, fld(S).name); }; // 이야기·행사 글의 {f} = 주 분야 이름
@@ -554,6 +560,11 @@
     }
     var o = goalFrom(x); o.key = x.kind === 'yv' ? 'yv' : x.kind === 'ypp' ? '' : x.id;
     G2C[key] = o; return o;
+  };
+  /* 해가 시작될 때 이미 넘은 구독자 목표와 이미 받은 수익 창출은 지금 구독자의 1.3배로(엔진 goalFit) */
+  H.goalFit = function (S, g, v) {
+    var ypp = g.key === '' && g.text.indexOf(T.yppOkHead) >= 0; if (g.key !== 'subs' && !ypp) return null;
+    var s = ypp ? S.res.subs : v, r = s < 3000 ? 100 : s < 20000 ? 500 : 1000, n = Math.ceil(s * 1.3 / r) * r; return { t: subsText(n), n: n, r: ypp ? 'subs' : undefined };
   };
   /* v28: 해 끝 화면 목표 줄 아래 한 줄(엔진 goalWhy) */
   H.goalWhy = function (S, info) {

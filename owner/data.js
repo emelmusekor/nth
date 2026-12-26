@@ -652,7 +652,8 @@
       text: '새봄이 가게를 맡아 보고 싶다고 합니다. 넘기면 권리금을 나눠 받고 나는 다른 일을 찾게 됩니다.',
       choices: [
         { label: '가게를 넘긴다', fx: { coin: 60, bond: 4 }, end: 'pass', note: '12년차 끝에 결말', lean: 'people' },
-        { label: '함께 운영한다', fx: { bond: 3, hp: 4 }, staff: 'regular', lean: 'self' },
+        { when: function (S) { return S.staffK !== 'regular'; }, label: '함께 운영한다', fx: { bond: 3, hp: 4 }, staff: 'regular', note: '달마다 180만 원 · 주방이 훨씬 더 받음', lean: 'self' },
+        { when: function (S) { return S.staffK === 'regular'; }, label: '함께 운영한다', fx: { bond: 3, hp: 4 }, note: '주급은 지금 그대로', lean: 'self' },
         { label: '아직은 내가 한다', fx: { bond: -3 }, lean: 'sell' }
       ] },
     { id: 'o_close', year: 12, week: 40, tag: '정리', keep: true,

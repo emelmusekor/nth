@@ -63,7 +63,7 @@
       choices: [
         C('같이 계산표를 만든다', { hp: -3, skill: 0.5, bond: 2 }, null, { flag: 'jinCalc', lean: 'margin' }),
         C('쿠폰 쓰는 법을 묻는다', { hp: -1, reach: 3, coin: -6 }, null, { flag: 'jinCoupon', lean: 'sell' }),
-        C('계산보다 메뉴를 다듬는다', { hp: -2, skill: 0.6, star: 1, coin: -3 }, null, { lean: 'taste' })
+        C('계산보다 메뉴를 다듬는다', { hp: -2, skill: 0.6, star: 1, coin: -3 }, null, { rel: 0, lean: 'taste' })
       ] },
     { id: 'jin2', who: 'jin', stage: 'y6', week: 24, tag: '이웃 사장', title: '쉬는 날 정하기', bubble: 'note', cond: notChef,
       text: '진 사장은 20년째 매주 월요일에 문을 닫는다고 합니다. 나도 쉬는 날을 정해 손님에게 알리는 편이 좋다고 권합니다.',
@@ -73,7 +73,7 @@
       ],
       choices: [
         C('매주 월요일을 쉰다', { hp: 5, coin: -8, reach: -2 }, null, { flag: 'jinRest', lean: 'self' }),
-        C('쉬는 날 없이 연다', { hp: -5, coin: 8, reach: 2 }, null, { lean: 'sell' }),
+        C('쉬는 날 없이 연다', { hp: -5, coin: 8, reach: 2 }, null, { rel: 0, lean: 'sell' }),
         C('쉬는 날에 알바를 쓴다', { hp: -1, bond: 2, coin: -10 }, null, { lean: 'people' }),
         C('쉬는 날에 새 메뉴를 만든다', { hp: -1, skill: 0.8, coin: -3 }, null, { lean: 'taste' })
       ] },
@@ -96,7 +96,7 @@
       choices: [
         C('다음 주에 체험 근무를 한다', { hp: -3, bond: 2, coin: -3 }, null, { flag: 'saebomTry', lean: 'people' }),
         C('시급·시간을 정해 두고 답한다', { hp: -1, bond: 1, coin: -2 }, null, { flag: 'saebomPlan', lean: 'margin' }),
-        C('아직은 혼자 해 보겠다', { hp: -4, coin: 3, bond: -1 }, null, { flag: 'saebomNo', lean: 'self' })
+        C('아직은 혼자 해 보겠다', { hp: -4, coin: 3, bond: -1 }, null, { rel: -1, flag: 'saebomNo', lean: 'self' })
       ] },
     { id: 'saebom2', who: 'saebom', stage: 'y6', week: 4, tag: '직원', title: '졸업 뒤의 일', bubble: 'ask', cond: notChef,
       text: '새봄이 곧 졸업합니다. 다른 곳에 지원할 수도 있다며, 이 가게에서 일을 계속 배울 수 있을지 조심스럽게 묻습니다.',

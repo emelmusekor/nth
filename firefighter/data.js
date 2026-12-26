@@ -298,7 +298,7 @@
     { id: 'y12', year: 12, short: '12', goal: '큰 출동을 무사히 치릅니다.', opens: ['옮길 기회'] },
     { id: 'y16', year: 16, short: '16', goal: '팀장으로 팀 전체의 준비를 챙깁니다.', opens: ['들어갈지 기다릴지 정하는 지휘'] },
     { id: 'y20', year: 20, short: '20', goal: '소방경 심사 대상이 됩니다.', opens: ['근무성적 매기기'] },
-    { id: 'y24', year: 24, short: '24', goal: '센터 전체를 맡고 바깥에 설명합니다.', opens: ['센터 예산', '결말'] }
+    { id: 'y24', year: 24, short: '24', goal: '센터 전체를 맡고 바깥에 설명합니다.', goal2: '마지막 해를 마치고 정년까지 어디서 일할지 정합니다.', opens: ['센터 예산', '결말'] }
   ];
   D.POSTS = {
     y1: '푸른결119안전센터 2팀', y2: '푸른결119안전센터 2팀',
@@ -647,6 +647,7 @@
     { id: 'f_budget', year: 24, week: 6, tag: '센터 예산',
       title: '올해 센터 예산',
       text: '올해 센터 예산의 큰 몫을 어디에 쓸지 정합니다. 낡은 장비 교체, 대원 휴게실, 동네 안전교육 차량 셋 가운데 하나만 됩니다.',
+      alt: [{ when: function (S) { return !(S.rank === 's4' && S.path !== 'admin'); }, text: '센터장이 올해 센터 예산의 큰 몫을 어디에 쓰면 좋을지 내 의견을 묻습니다. 낡은 장비 교체, 대원 휴게실, 동네 안전교육 차량 셋 가운데 하나만 됩니다.' }],
       choices: [
         { label: '장비를 바꾼다', fx: { ready: 10, team: -2 }, flag: 'y_bGear', lean: 'prep' },
         { label: '휴게실을 고친다', fx: { team: 5, hp: 4, cit: -3 }, flag: 'y_bRest', note: '동네 안전교육은 한 해 미뤄짐', lean: 'team' },
@@ -665,7 +666,7 @@
       title: '정년까지',
       text: '소방관 생활 24년째입니다. 정년까지 남을지, 지금 그만두고 다른 일을 시작할지 정합니다.',
       choices: [
-        { label: '정년까지 센터에 남는다', fx: { team: 2, hp: -2 }, lean: 'team' },
+        { label: '정년까지 지금 자리에 남는다', fx: { team: 2, hp: -2 }, lean: 'team' },
         { label: '교육 부서로 옮겨 신임을 가르친다', fx: { skill: 2, cit: -2, eval: 1 }, lean: 'prep' },
         { label: '그만두고 다른 일을 시작한다', fx: { team: -2 }, end: 'quit', note: '올해 끝에 판이 끝남: 사직 · 정년까지의 몇 해를 내려놓음', lean: 'self', when: function (S) { return !!S.flags.jobLook || (S.selfRate || 0) >= 0.4; } }
       ] },
@@ -1295,7 +1296,7 @@
     /* 줄기 2 · 일주일에 세 번 — 갈래 A: 복지 연계·의용소방대 방문(oldLink·oldKang) */
     { id: 's2_a9', year: 9, week: 36, tag: '반복 신고', vfix: true, cond: oldAct,
       title: '사례 회의에 와 달라는 연락',
-      text: '4년차에 돌봄과 안부 방문으로 이어 둔 어르신 건으로 복지사 {p:liaison}가 연락해 왔습니다. 그 어르신 일로 사례 회의를 하는데 구급 출동을 해 본 대원이 같이 앉아 달라고 합니다. 당번 다음 날 낮입니다.',
+      text: '4년차에 돌봄과 안부 방문으로 이어 둔 어르신 건으로 구청 {p:liaison}가 연락해 왔습니다. 그 어르신 일로 사례 회의를 하는데 구급 출동을 해 본 대원이 같이 앉아 달라고 합니다. 당번 다음 날 낮입니다.',
       choices: [
         { label: '혼자 참석해 출동 기록을 설명한다', fx: { hp: -5, cit: 4 }, lean: 'cit' },
         { label: '구급대원 한 명과 같이 간다', fx: { hp: -4, team: 7, cit: 2 }, lean: 'team' },
@@ -1365,9 +1366,10 @@
     { g: 'choice', id: 'moved12', when: F('moved12'), text: '12년차에 다른 시 소방서로 옮겨 관내를 처음부터 다시 익혔습니다.' },
     { g: 'choice', id: 'coughFiled', when: F('coughFiled'), text: '기침이 낫지 않아 공상을 신청했고 그때 모은 출동 기록은 센터에 남았습니다.' },
     { g: 'choice', id: 'unionTalk', when: F('unionTalk'), text: '휴일 근무 수당을 함께 청구할 때는 설명 모임을 열어 후배들에게 절차를 말해 주었습니다.' },
-    { g: 'choice', id: 'bGear', when: F('y_bGear'), text: '센터장이 된 해의 예산은 낡은 장비를 바꾸는 데 썼습니다.' },
-    { g: 'choice', id: 'bRest', when: F('y_bRest'), text: '센터장이 된 해의 예산은 대원 휴게실을 고치는 데 썼습니다.' },
-    { g: 'choice', id: 'bEdu', when: F('y_bEdu'), text: '센터장이 된 해의 예산은 안전교육 차량을 들이는 데 썼습니다.' },
+    { g: 'choice', id: 'bGear', when: F('y_bGear'), text: function (S) { return S.rank === 's4' && S.path !== 'admin' ? '센터장이 된 해의 예산은 낡은 장비를 바꾸는 데 썼습니다.' : '마지막 해 센터 예산은 내 의견대로 낡은 장비를 바꾸는 데 쓰였습니다.'; } },
+    { g: 'choice', id: 'bRest', when: F('y_bRest'), text: function (S) { return S.rank === 's4' && S.path !== 'admin' ? '센터장이 된 해의 예산은 대원 휴게실을 고치는 데 썼습니다.' : '마지막 해 센터 예산은 내 의견대로 대원 휴게실을 고치는 데 쓰였습니다.'; } },
+    { g: 'choice', id: 'bEdu', when: F('y_bEdu'), text: function (S) { return S.rank === 's4' && S.path !== 'admin' ? '센터장이 된 해의 예산은 안전교육 차량을 들이는 데 썼습니다.' : '마지막 해 센터 예산은 내 의견대로 안전교육 차량을 들이는 데 쓰였습니다.'; } },
+    { g: 'choice', id: 'lastTeach', pri: 2, when: function (S) { return CH(S, 'f_last') === 1; }, text: '24년차가 끝날 때 교육 부서로 옮겨 신임을 가르치기로 했습니다.' },
     { g: 'stem', id: 'hoseA', when: function (S) { return hoseA(S) && SEEN('d:s1_a2')(S); }, text: '1년차에 미리 체크해 둔 점검표는 2년차 점검에서 틀린 칸으로 돌아왔습니다.' },
     { g: 'stem', id: 'hoseB', when: function (S) { return hoseB(S) && SEEN('d:s1_b2')(S); }, text: '1년차 점검표를 미루지 않고 쓴 방식은 2년차에 소방서 점검반의 눈에 띄었습니다.' },
     { g: 'stem', id: 'oldA', when: SEEN('d:s2_a9'), text: '4년차에 돌봄으로 이어 둔 어르신 건은 9년차에 사례 회의 요청으로 돌아왔습니다.' },
@@ -1378,7 +1380,7 @@
     { g: 'person', id: 'munQuit', when: function (S) { return REL('mun')(S) && SEEN('a:mun3q')(S); }, text: '소방을 그만둔 문과는 안전교육 일 이야기를 가끔 나눴습니다.' },
     { g: 'person', id: 'munStay', when: function (S) { return REL('mun')(S) && SEEN('a:mun3s')(S); }, text: '같은 센터 문과는 합동 훈련 날짜를 맞추며 지냈습니다.' },
     { g: 'person', id: 'kang', when: function (S) { return REL('kang')(S) && SEEN('a:kang3')(S); }, text: '의용소방대 강 대장은 축제 안전 점검 때마다 센터 의견을 먼저 구했습니다.' },
-    { g: 'person', id: 'jin', when: function (S) { return REL('jin')(S) && SEEN('a:jin3')(S); }, text: '센터에 드나들던 고등학생이던 진은 같은 팀 팀원이 되어 구조 자격 시험을 치렀습니다.' }
+    { g: 'person', id: 'jin', when: function (S) { return REL('jin')(S) && SEEN('a:jin3')(S); }, text: '고등학생 때 센터에 드나들던 진은 같은 팀 팀원이 되어 구조 자격 시험을 치렀습니다.' }
   ];
   D.BRANCHES = [
     { id: 'hoseA', when: hoseA }, { id: 'hoseB', when: hoseB },
