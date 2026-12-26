@@ -471,7 +471,7 @@
       text: '마지막 고객 호출입니다. 처음 설치했던 장비이고, 고객사는 이 장비를 내년에 내보낸다고 합니다.',
       choices: [
         { label: '끝까지 고쳐 놓는다', fx: { hp: -4, team: 2, skill: 1 }, lean: 'learn' },
-        { label: '후배에게 맡기고 옆에서 본다', fx: { team: 3, hp: -1 }, lean: 'team' },
+        { label: '후배에게 맡기고 옆에서 본다', fx: { team: 4, hp: -1, out: -2 }, lean: 'team' },
         { label: '부품만 갈고 리포트에 남긴다', fx: { out: 2, hp: 1 }, lean: 'self' }
       ] },
 
@@ -922,7 +922,7 @@
       text: '마지막 해입니다. 후배들이 한 달씩 번갈아 파트 일을 판단해 보고 싶다고 합니다. 내가 보고서를 쓰게 하고 옆에서 봐 주던 방식이 이어진 결과입니다.',
       choices: [
         { label: '지금까지처럼 중요한 판단은 내가 한다', fx: { hp: -2, out: 2, team: -3 }, lean: 'line' },
-        { label: '후배 한 명이 한 달 동안 판단하고 나는 옆에서만 본다', fx: { hp: -4, team: 9 }, lean: 'team' },
+        { label: '후배 한 명이 한 달 동안 판단하고 나는 옆에서만 본다', fx: { hp: -4, team: 7, out: -2 }, lean: 'team' },
         { label: '후배들과 일정을 같이 짜되 안전과 품질 판단만 내가 맡는다', fx: { hp: -3, team: 3, safe: 2 }, lean: 'safe' }
       ] },
     /* 갈래 B: 내 이름으로 보고서를 쓰거나 조용히 정리함(x_junior 1·3번) */

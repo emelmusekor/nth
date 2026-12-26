@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   var E = { otherJob: '다른 직업 해 보기', home: 'N년차', more: '더보기', sound: '소리', on: '켜짐', off: '꺼짐', close: '닫기',
-    restart: '새로 시작', toTitle: '처음 화면', week: '주', confirmNew: '지금 판을 지우고 새로 시작합니다', sickNow: '쉬는 중', more2: '그 밖에',
+    restart: '새로 시작', toTitle: '처음 화면', week: '주', confirmNew: '지금 판을 지우고 새로 시작', newOver: '새 판 시작', sickNow: '쉬는 중', more2: '그 밖에',
     timeline: '연차별 기록', feedback: '의견 보내기', shot: '사진', shotDone: '사진첩에 넣었습니다', shotName: '내가 찍은 사진', download: '내려받기', records: '쌓인 기록', skipYears: '해가 지났습니다', perWeek: '주마다', none: '없음',
     goalHead: '올해 목표', goalOk: '이룸', goalFail: '못 이룸', slots: '고른 칸', locked: '잠김', need: '필요', now: '지금', grade: '목표 달성',
     done: '마쳤습니다', from: '에서', to: '로', slow: '일이 오면 1×로', auto: '자동', autoOn: '자동 켬', autoIn: '초 뒤 자동으로 고릅니다', readIn: '초 뒤 넘어갑니다 · 누르면 바로', pickTag: '고르기', moreDown: '▼ 아래에 더 있습니다', lightTag: '자동으로 고름', goalTag: '목표', autoStop: '내가 고르기', terms: '용어 도감', termNew: '새 용어', termLocked: '아직 못 본 용어', nearLimit: '한계가 가깝습니다',
@@ -24,7 +24,12 @@
   function esc(s) { return UI.esc(s == null ? '' : s); }
   function ic(n) { return ICONS.names.indexOf(n) >= 0 ? n : 'star'; }
   function icon(n) { return UI.icon(ic(n)); }
-  function save() { try { if (S && !S.ended) localStorage.setItem(P.save, JSON.stringify(S)); } catch (e) {} }
+  /* 저장 칸이 가득 차면 사진 그림부터 비우고 다시 저장한다(진행한 판이 먼저) */
+  function save() {
+    if (!S || S.ended) return;
+    try { localStorage.setItem(P.save, JSON.stringify(S)); }
+    catch (e) { try { localStorage.setItem(P.save, JSON.stringify(S, function (k, v) { return k === 'img' ? undefined : v; })); } catch (e2) {} }
+  }
   function load() { try { var s = JSON.parse(localStorage.getItem(P.save) || 'null'); return s && s.v === 2 ? C.fix(P, s) : null; } catch (e) { return null; } }
   /* v21: 회차 기록(모드마다): 끝낸 판 수, 만난 고민, 본 칭호, 가 본 길, 고른 시작 조건 */
   function metaKey() { return 'jobtycoon.meta.' + P.id; }
@@ -69,6 +74,10 @@
     bind();
     root.NTH_PACK = P; // v34: account.js 가 선택 통계를 미리 받아 둘 모드
     if (!root.NTH_ACCT && MAIN_SRC) { var as = document.createElement('script'); as.src = MAIN_SRC.replace(/main\.js(\?.*)?$/, 'account.js'); document.body.appendChild(as); } // v25 계정(가입·기록 올리기). 없어도 게임은 그대로
+    // 화면을 떠날 때 저장하고, 떠나 있던 동안은 자동 넘김 셈을 멈춘다
+    var hidAt = 0;
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { hidAt = performance.now(); save(); } else if (hidAt) { if (autoDue) autoDue += performance.now() - hidAt; hidAt = 0; } });
+    addEventListener('pagehide', save);
     requestAnimationFrame(loop);
     title();
   }
@@ -101,8 +110,8 @@
     $('full').innerHTML = '<div class="titlebox panel">' +
       '<div class="tt">' + esc(P.TITLE.title) + '</div><div class="ts">' + esc(P.TITLE.sub) + '</div>' +
       '<p class="tq">' + esc(P.TITLE.question) + '</p>' +
-      '<div class="tb"><button class="btn pri" data-go="new">' + esc(T('start')) + '</button>' +
-      (sv ? '<button class="btn dark" data-go="cont">' + esc(T('cont')) + '<small>' + esc(C.dateText(P, sv)) + '</small></button>' : '') + '</div>' +
+      '<div class="tb">' + (sv ? '<button class="btn pri" data-go="cont">' + esc(T('cont')) + '<small>' + esc(C.dateText(P, sv)) + '</small></button><button class="btn dark" data-go="new" data-over="1">' + E.newOver + '</button>' // 하던 판이 있으면 이어 하기가 먼저, 새 판은 한 번 더 눌러야 시작
+        : '<button class="btn pri" data-go="new">' + esc(T('start')) + '</button>') + '</div>' +
       (rec.length ? '<div class="trec"><b>' + esc(T('records')) + '</b>' + rec.map(function (r) { return '<div>' + esc(r.title) + (r.date ? ' <small>' + esc(r.date) + '</small>' : '') + '</div>'; }).join('') + '</div>' : '') +
       metaLine() + '<a class="back" href="' + (opts.home || '../index.html') + '">' + E.home + '</a></div>';
     $('full').className = 'on dim';
@@ -574,7 +583,7 @@
     if (ro) box.insertAdjacentHTML('beforeend', '<div class="autocd readcd" id="autocd"><i></i><span><b>' + n0 + '</b>' + esc(E.readIn) + '</span></div>');
     else box.insertAdjacentHTML('beforeend', '<div class="autocd" id="autocd"><i></i><span><b>' + n0 + '</b>' + esc(E.autoIn) + '</span><button class="btn dark" data-autostop="1">' + esc(E.autoStop) + '</button></div>');
   }
-  function autoTick(now) { var b = document.querySelector('#autocd b'); if (b) { var n = Math.max(1, Math.ceil((autoDue - now) / 1000)); if (b.textContent !== String(n)) b.textContent = n; } var i = document.querySelector('#autocd i'); if (i) i.style.width = Math.max(0, (autoDue - now) / AUTO_WAIT * 100) + '%'; }
+  function autoTick(now) { var b = document.querySelector('#autocd b'); if (b) { var n = Math.max(1, Math.ceil((autoDue - now) / 1000)); if (b.textContent !== String(n)) b.textContent = n; } var i = document.querySelector('#autocd i'); if (i) i.style.width = Math.max(0, Math.min(100, (autoDue - now) / AUTO_WAIT * 100)) + '%'; }
   function autoClear() { autoDue = 0; autoKind = null; readMode = false; readHold = 0; var c = $('autocd'); if (c) c.remove(); }
   var autoNow = 0; // v34: 자동 넘김으로 고르는 중(선택 통계에 넣지 않는다)
   function autoDecide() { autoNow = 1; try { autoDecide0(); } finally { autoNow = 0; } }
@@ -927,6 +936,7 @@
       if (d.dl !== undefined) { downloadShot(+d.dl); return; }
       if (d.term) { termShow(d.term, t); return; }
       if (autoDue && (d.card || d.g || d.path || d.buy)) autoClear(); // 사람이 고르기 시작하면 셈을 멈춘다
+      if (d.go === 'new' && d.over) { delete d.over; t.textContent = E.confirmNew; t.classList.add('warn'); return; }
       if (d.go) return begin(d.go === 'cont');
       if (d.speed !== undefined) { limBack = 0; if (speed > 0) lastSp = speed; speed = +d.speed; if (speed > 0) lastSp = speed; acc = 0; top(); return; } // 멈추기 전 속도를 기억
       if (d.auto) return toggleAuto();
@@ -973,7 +983,7 @@
     $('cam').addEventListener('click', takeShot);
     $('scene').addEventListener('pointerdown', function () { userPan = performance.now(); });
     document.addEventListener('keydown', function (e) {
-      if (e.target.tagName === 'INPUT') return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
       if (e.key === ' ') { e.preventDefault(); if (speed) { lastSp = speed; speed = 0; } else speed = lastSp || 1; acc = 0; top(); }
       if ((e.key === 'a' || e.key === 'A') && !e.ctrlKey && !e.metaKey && !e.altKey) toggleAuto();
       if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey) takeShot();

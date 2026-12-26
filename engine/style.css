@@ -1,9 +1,9 @@
 /* N년차 화면 틀. 모서리 반경 0, 흐림 없는 그림자, 도드라진 판.
    글자 기준(4차): 본문 Galmuri11 22px, 보조 Galmuri14 14px, 큰 숫자 Galmuri14 28px. 누르는 것은 높이 48px 이상.
    지금 눌러야 하는 것 하나만 .glow(호박색, 숨 쉬듯), 나머지 단추는 청회색. */
-@font-face { font-family: 'Galmuri11'; src: url('fonts/Galmuri11.woff2') format('woff2'); font-display: block; }
-@font-face { font-family: 'Galmuri11'; font-weight: bold; src: url('fonts/Galmuri11-Bold.woff2') format('woff2'); font-display: block; }
-@font-face { font-family: 'Galmuri14'; src: url('fonts/Galmuri14.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Galmuri11'; src: url('fonts/Galmuri11.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Galmuri11'; font-weight: bold; src: url('fonts/Galmuri11-Bold.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Galmuri14'; src: url('fonts/Galmuri14.woff2') format('woff2'); font-display: swap; }
 :root {
   --panel: #2b313a; --panel2: #22262f; --edge-hi: #6b7688; --edge-lo: #16162a; --line: #454e5e;
   --text: #f1ecdd; --dim: #a9b4c2; --amber: #f5b21a; --amber-hi: #ffe27a; --amber-lo: #c07a16; --amber-ink: #3e2226;
@@ -69,6 +69,19 @@ body.paceHeld #speed .btn.on:not(.pause):not(.auto) { opacity: .6; } /* 빨리 �
 .task .btn.press { background: var(--amber); color: var(--amber-ink); transform: translate(1px, 1px); box-shadow: inset 2px 2px 0 var(--amber-lo), inset -2px -2px 0 var(--amber-hi); }
 #top.compact .stat .l { display: none; }
 #top.compact .stat.hp .l { display: inline; }
+@media (min-width: 720px) and (max-width: 1100px) { /* 태블릿: 위 띠가 두 줄이 되지 않게 */
+  #top.compact .stat.hp .l { display: none; }
+  #top.compact { gap: 6px; padding: 6px; }
+  #top.compact .when { font-size: 18px; }
+  #top.compact .when small { margin-right: 4px; }
+  #top.compact #stats { gap: 2px; }
+  #top.compact .stat { gap: 2px; padding-right: 4px; }
+  #top.compact .stat .n { font-size: 18px; }
+  #top.compact .stat.hp .bar { width: 64px; }
+  #top.compact #speed { gap: 4px; }
+  #top.compact #speed .btn { padding: 4px 6px; }
+  #top.compact #speed .btn.auto { min-width: 56px; }
+}
 
 #mid { position: relative; flex: 1; min-height: 0; }
 #stage { position: absolute; inset: 0; overflow: hidden; background: #d2b27c; touch-action: pan-y; }
@@ -249,6 +262,7 @@ a.btn { text-decoration: none; }
 .titlebox .tq { margin: 0 0 14px; }
 .titlebox .tb { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
 .titlebox .tb .btn { flex-direction: column; gap: 0; }
+.titlebox .tb .btn.warn { background: #7a2f2a; color: #ffe9d6; }
 .trec { margin-top: 14px; text-align: left; background: #232830; padding: 6px 10px; } .trec > div { font-family: 'Galmuri14'; font-size: var(--fs2); }
 .titlebox .back { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: 8px; color: var(--dim); }
 .skipbox { display: flex; gap: 24px; align-items: center; max-width: 720px; flex-wrap: wrap; justify-content: center; }
@@ -439,7 +453,7 @@ body.peeking #veil { opacity: 0; transition: opacity .2s; }
 /* 7차: 자동 셈, 용어 */
 .autocd { position: relative; display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 6px 8px; background: var(--panel2); border: 2px solid var(--amber); font-family: 'Galmuri14'; font-size: var(--fs2); }
 .autocd i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--amber); width: 100%; }
-.autocd span { flex: 1; } .autocd b { color: var(--amber); font-size: 1.3em; margin-right: 6px; }
+.autocd span { flex: 1; min-width: 0; } .autocd b { color: var(--amber); font-size: 1.3em; margin-right: 6px; }
 .autocd .btn { min-height: 36px; padding: 2px 10px; font-size: var(--fs2); }
 #full .autocd { max-width: 520px; margin: 10px auto 0; }
 .autocd.readcd { border-color: var(--line); color: var(--dim); cursor: pointer; }

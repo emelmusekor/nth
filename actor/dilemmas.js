@@ -345,7 +345,7 @@
       ] },
     { id: 's3_b10', year: 10, week: 16, tag: '같은 결', vfix: true, cond: function (S) { return CH(S, 'a_type') === 1; },
       title: '전혀 다른 역의 작은 연극',
-      text: '5년 전 같은 역을 거절한 뒤로 들어오는 역의 결이 조금씩 넓어졌습니다. 이번엔 골목극장에서 나이 든 시계공 역을 제안합니다.',
+      text: '5년 전 같은 역을 거절한 뒤로 들어오는 역이 조금씩 다양해졌습니다. 이번엔 골목극장에서 나이 든 시계공 역을 제안합니다.',
       choices: [
         { label: '받는다', fx: { range: 5, hp: -6, shows: 20, works: 1, coin: 15 }, lean: 'craft' },
         { label: '출연료가 적어 거절한다', fx: { coin: 10 }, lean: 'self' },
@@ -556,7 +556,7 @@
     { g: 'stem', id: 'unpaidA4', when: function (S) { return CH(S, 's2_a10') === 2; }, text: '3년차에 밀린 출연료를 받아 냈지만, 10년차에 같은 일을 묻는 후배에게는 바빠서 나중에 보자고 했습니다.' },
     { g: 'stem', id: 'unpaidB', when: SEEN('d:s2_b10'), text: '3년차에 기다렸던 출연료 정산은 10년차에도 다시 늦어졌습니다.' },
     { g: 'stem', id: 'typeA', when: SEEN('d:s3_a13'), text: '5년차에 받은 친구 역은 13년차 오디션장에서도 먼저 기억되었습니다.' },
-    { g: 'stem', id: 'typeB', when: SEEN('d:s3_b13'), text: '5년차에 같은 역을 거절한 뒤로 들어오는 역의 결이 넓어졌습니다.' },
+    { g: 'stem', id: 'typeB', when: SEEN('d:s3_b13'), text: '5년차에 같은 역을 거절한 뒤로 들어오는 역이 다양해졌습니다.' },
     /* 사람: 그 사람의 마지막 이야기에서 고른 것에 맞춤. 햇수는 이야기가 있었던 해만 씀 */
     { g: 'person', id: 'peer', when: function (S) { return REL('peer')(S) && SEEN('a:peer3')(S); }, text: '1년차 공개 오디션 대기실에서 만난 {p:peer}와 13년차에도 같은 역 오디션 대기실에 나란히 앉았습니다.' },
     { g: 'person', id: 'senior0', when: function (S) { return REL('senior')(S) && CHA(S, 'senior3') === 0; }, text: '16년차에 무대를 떠나는 {p:senior}의 배역을 이어받았습니다.' },

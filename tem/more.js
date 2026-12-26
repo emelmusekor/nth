@@ -197,7 +197,7 @@
       { id: 'contest2', stages: ['y10', 'y15'], week: 36, name: '기술 경연', dress: 'contest', photo: '경연 무대 뒤 조원들', news: '경연 결과는 다음 주에 나옵니다. 조원들은 이미 축하할 준비를 합니다.',
         steps: [
           { text: '이번 경연은 후배와 함께 나갑니다. 발표를 누가 맡을지 정해야 합니다.',
-            choices: [C('후배에게 맡긴다', { hp: 1, crew: 3 }), C('내가 한다', { hp: -3, skill: 2 }), C('나눠서 한다', { hp: -2, crew: 2, skill: 1 })] },
+            choices: [C('후배에게 맡긴다', { hp: 1, crew: 2 }), C('내가 한다', { hp: -3, skill: 3 }), C('나눠서 한다', { hp: -2, crew: 2, skill: 1 })] },
           { text: '결과 발표 전 대기실, 모두 말이 없습니다.',
             choices: [C('농담을 던진다', { crew: 2 }), C('조용히 기다린다', { hp: 1 }), C('간식을 돌린다', { coin: -1, crew: 3 })] }
         ] },
