@@ -845,7 +845,7 @@
     var gc = C.goalCount(P, S), tc = P.TERMS ? C.termCount(P, S) : null, tb = tc && tc.all ? tc.n / tc.all : 0, stars = gc.all ? Math.min(5, Math.round((gc.ok + tb) / gc.all * 5)) : 0; // 모은 용어는 목표 하나 몫까지 별에 보탠다
     $('full').innerHTML = '<div class="endbox panel"><div class="hd">' + esc(info.head) + '</div>' +
       '<div class="ttl">' + (le && le.pre ? '<small class="lean">' + esc(le.pre) + '</small>' : '') + esc(ttl) + '</div>' +
-      '<div class="grade" title="' + gc.ok + ' / ' + gc.all + '">' + (stars ? '★★★★★'.slice(0, stars) + '<s>' + '★★★★★'.slice(0, 5 - stars) + '</s>' : '') + '<span>' + E.grade + ' ' + gc.ok + ' / ' + gc.all + (tc ? ' · ' + E.terms + ' ' + tc.n + ' / ' + tc.all : '') + '</span></div>' +
+      '<div class="grade" title="' + gc.ok + ' / ' + gc.all + '">' + (stars ? '★★★★★'.slice(0, stars) + '<s>' + '★★★★★'.slice(0, 5 - stars) + '</s>' : '') + '<span>' + (E.grade + ' ' + gc.ok + ' / ' + gc.all).replace(/ /g, '\u00a0') + (tc ? ' · ' + (E.terms + ' ' + tc.n + ' / ' + tc.all).replace(/ /g, '\u00a0') : '') + '</span></div>' +
       (path ? '<div class="pathn">' + icon(path.icon) + esc(path.name) + '</div>' : '') +
       (info.text ? String(info.text).split('\n').filter(Boolean).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') : '') + ((info.lines || []).length ? '<p class="more">' + info.lines.map(esc).join(' ') + '</p>' : '') +
       '<div class="sec">' + E.timeline + '</div>' + tl +
